@@ -4,7 +4,7 @@ This application is developed for research purposes.
 In order to create runnable jar run the next command:
 
 ```shell
-./mvnw clean package
+mvn clean package
 ```
 
 Then, you can run the application with the next command:
@@ -16,7 +16,7 @@ java -jar target/demo-0.1.jar
 You can run the application in development mode with the next command:
 
 ```shell
-./mvnw mn:run
+mvn mn:run
 ```
 
 ## Micronaut 3.9.3 Documentation
