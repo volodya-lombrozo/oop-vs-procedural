@@ -4,11 +4,16 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 /**
- * One number from the libraries CSV, found by its name, that the paper inputs in its text.
+ * One number from the libraries CSV, found by its name, that the paper inputs in its text:
+ * a share of one library, a summary of the shares across libraries, or a share of all
+ * calls pooled across libraries.
  */
 public final class TexNumber implements Tex {
 
@@ -25,32 +30,83 @@ public final class TexNumber implements Tex {
     public String text() {
         final List<Library> all = StreamSupport.stream(this.libraries.spliterator(), false)
             .collect(Collectors.toList());
+        final Function<Library, String> slug = lib -> lib.name().toLowerCase(Locale.ROOT)
+            .replace(' ', '-');
+        final Function<Double, String> brief = value -> String.format(
+            Locale.ROOT, "%.1f", value
+        );
+        final BiFunction<List<Library>, String, Double> pooled = (some, prefix) ->
+            100.0 * some.stream().mapToLong(lib -> lib.count(prefix)).sum()
+                / some.stream().mapToLong(Library::calls).sum();
         final Map<String, String> kinds = new LinkedHashMap<>(0);
         kinds.put("static", "Static");
         kinds.put("instance", "Instance");
         kinds.put("constructors", "Constructors");
         kinds.put("other", "Not Found");
-        final Map<String, String> numbers = new LinkedHashMap<>(0);
-        numbers.put("libraries-count", String.valueOf(all.size()));
+        final Map<String, Supplier<String>> numbers = new LinkedHashMap<>(0);
+        numbers.put("libraries-count", () -> String.valueOf(all.size()));
+        all.forEach(
+            lib -> numbers.put(
+                String.format("%s-calls", slug.apply(lib)),
+                () -> brief.apply(
+                    100.0 * lib.calls() / all.stream().mapToLong(Library::calls).sum()
+                )
+            )
+        );
         kinds.forEach(
             (kind, prefix) -> {
                 numbers.put(
                     String.format("mean-%s", kind),
-                    String.format(
-                        Locale.ROOT,
-                        "%.1f",
+                    () -> brief.apply(
                         all.stream().mapToDouble(lib -> lib.share(prefix)).average().getAsDouble()
                     )
                 );
-                all.forEach(
-                    lib -> numbers.put(
-                        String.format(
-                            "%s-%s",
-                            lib.name().toLowerCase(Locale.ROOT).replace(' ', '-'),
-                            kind
-                        ),
-                        String.format(Locale.ROOT, "%.2f", lib.share(prefix))
+                numbers.put(
+                    String.format("median-%s", kind),
+                    () -> {
+                        final double[] sorted = all.stream()
+                            .mapToDouble(lib -> lib.share(prefix))
+                            .sorted()
+                            .toArray();
+                        return brief.apply(
+                            (sorted[(sorted.length - 1) / 2] + sorted[sorted.length / 2]) / 2
+                        );
+                    }
+                );
+                numbers.put(
+                    String.format("min-%s", kind),
+                    () -> brief.apply(
+                        all.stream().mapToDouble(lib -> lib.share(prefix)).min().getAsDouble()
                     )
+                );
+                numbers.put(
+                    String.format("max-%s", kind),
+                    () -> brief.apply(
+                        all.stream().mapToDouble(lib -> lib.share(prefix)).max().getAsDouble()
+                    )
+                );
+                numbers.put(
+                    String.format("pooled-%s", kind),
+                    () -> brief.apply(pooled.apply(all, prefix))
+                );
+                all.forEach(
+                    lib -> {
+                        numbers.put(
+                            String.format("%s-%s", slug.apply(lib), kind),
+                            () -> String.format(Locale.ROOT, "%.2f", lib.share(prefix))
+                        );
+                        numbers.put(
+                            String.format("pooled-%s-without-%s", kind, slug.apply(lib)),
+                            () -> brief.apply(
+                                pooled.apply(
+                                    all.stream()
+                                        .filter(other -> other != lib)
+                                        .collect(Collectors.toList()),
+                                    prefix
+                                )
+                            )
+                        );
+                    }
                 );
             }
         );
@@ -59,6 +115,6 @@ public final class TexNumber implements Tex {
                 String.format("There is no number '%s' in the libraries CSV", this.name)
             );
         }
-        return String.format("%s%%%n", numbers.get(this.name));
+        return String.format("%s%%%n", numbers.get(this.name).get());
     }
 }

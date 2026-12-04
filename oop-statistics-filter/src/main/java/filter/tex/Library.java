@@ -26,6 +26,18 @@ public final class Library {
             .sum();
     }
 
+    public long count(final String prefix) {
+        return this.record.toMap().entrySet().stream()
+            .filter(entry -> entry.getKey().startsWith(prefix))
+            .filter(entry -> !entry.getKey().endsWith(", %"))
+            .mapToLong(entry -> Long.parseLong(entry.getValue()))
+            .sum();
+    }
+
+    public long calls() {
+        return Long.parseLong(this.record.get("Total"));
+    }
+
     public Map<String, Double> shares() {
         final Map<String, Double> shares = new LinkedHashMap<>(0);
         this.record.toMap().entrySet().stream()

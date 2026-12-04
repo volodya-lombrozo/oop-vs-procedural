@@ -71,4 +71,100 @@ final class TexNumberTest {
             "does not reject a number that the libraries CSV cannot give"
         );
     }
+
+    @Test
+    void printsPooledShareOfAllCalls() {
+        MatcherAssert.assertThat(
+            "does not print the static share of all calls pooled across libraries",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Static Public Methods,Instance Public Methods,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nQux 0.9,1013,97,916,9.5755,90.4245\nBar 4.1,23,19,4,82.6087,17.3913\n"
+                    )
+                ),
+                "pooled-static"
+            ).text(),
+            Matchers.equalTo("11.2%\n")
+        );
+    }
+
+    @Test
+    void printsPooledShareWithoutOneLibrary() {
+        MatcherAssert.assertThat(
+            "does not print the pooled static share of all calls outside one library",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Static Public Methods,Instance Public Methods,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nQux 0.9,1013,97,916,9.5755,90.4245\nBar 4.1,23,19,4,82.6087,17.3913\n"
+                    )
+                ),
+                "pooled-static-without-qux-0.9"
+            ).text(),
+            Matchers.equalTo("82.6%\n")
+        );
+    }
+
+    @Test
+    void printsPortionOfCallsInOneLibrary() {
+        MatcherAssert.assertThat(
+            "does not print the portion of all calls made in one library",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Static Public Methods,Instance Public Methods,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nQux 0.9,1013,97,916,9.5755,90.4245\nBar 4.1,23,19,4,82.6087,17.3913\n"
+                    )
+                ),
+                "qux-0.9-calls"
+            ).text(),
+            Matchers.equalTo("97.8%\n")
+        );
+    }
+
+    @Test
+    void printsMedianShareAcrossLibraries() {
+        MatcherAssert.assertThat(
+            "does not print the median static share across libraries",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nA 1,2.5,97.5\nB 2,31,69\nC 3,9.25,90.75\nD 4,4,96\n"
+                    )
+                ),
+                "median-static"
+            ).text(),
+            Matchers.equalTo("6.6%\n")
+        );
+    }
+
+    @Test
+    void printsMinimumShareAcrossLibraries() {
+        MatcherAssert.assertThat(
+            "does not print the smallest static share across libraries",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nA 1,2.5,97.5\nB 2,31,69\nC 3,9.25,90.75\nD 4,4,96\n"
+                    )
+                ),
+                "min-static"
+            ).text(),
+            Matchers.equalTo("2.5%\n")
+        );
+    }
+
+    @Test
+    void printsMaximumShareAcrossLibraries() {
+        MatcherAssert.assertThat(
+            "does not print the largest static share across libraries",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nA 1,2.5,97.5\nB 2,31,69\nC 3,9.25,90.75\nD 4,4,96\n"
+                    )
+                ),
+                "max-static"
+            ).text(),
+            Matchers.equalTo("31.0%\n")
+        );
+    }
 }

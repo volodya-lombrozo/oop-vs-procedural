@@ -28,4 +28,42 @@ final class LibraryTest {
             Matchers.closeTo(priv + pub, 0.001)
         );
     }
+
+    @Test
+    void sumsCountsOfColumnsWithPrefix() {
+        final long priv = ThreadLocalRandom.current().nextLong(0, 100_000);
+        final long pub = ThreadLocalRandom.current().nextLong(0, 100_000);
+        MatcherAssert.assertThat(
+            "does not sum the counts of all static columns",
+            new Libraries(
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "Application,Static Private Methods,\"Static Private Methods, %%\",Static Public Methods,Constructors%nЖук 1.0,%d,12.5,%d,31%n",
+                        priv,
+                        pub
+                    )
+                )
+            ).iterator().next().count("Static"),
+            Matchers.equalTo(priv + pub)
+        );
+    }
+
+    @Test
+    void readsTotalCalls() {
+        final long total = ThreadLocalRandom.current().nextLong(1, 1_000_000_000L);
+        MatcherAssert.assertThat(
+            "does not read the total number of calls",
+            new Libraries(
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "Application,Total,Static Public Methods%nЁж 2.3,%d,7%n",
+                        total
+                    )
+                )
+            ).iterator().next().calls(),
+            Matchers.equalTo(total)
+        );
+    }
 }
