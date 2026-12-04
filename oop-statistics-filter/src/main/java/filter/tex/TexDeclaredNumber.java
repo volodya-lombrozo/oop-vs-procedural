@@ -34,7 +34,7 @@ public final class TexDeclaredNumber implements Tex {
     public String text() {
         final List<Library> all = StreamSupport.stream(this.declared.spliterator(), false)
             .collect(Collectors.toList());
-        final Executed runs = new Executed(this.executed);
+        final Shares runs = new Shares(this.executed);
         final Map<String, String> numbers = new LinkedHashMap<>(0);
         numbers.put("declared-count", String.valueOf(all.size()));
         numbers.put(

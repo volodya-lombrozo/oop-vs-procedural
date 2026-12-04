@@ -127,6 +127,21 @@ find [here](../cost-of-oop/src/main/profiling).
   skipped. **Unparsed Files** counts the source files that the parser
   rejected, whatever their package.
 
+- `call-sites.csv`, which `make` generates and Git ignores, holds the number
+  of calls that the developers of each library wrote in the same production
+  sources, by the kind of method or constructor that each call reaches:
+  **Static Methods**, **Instance Private Methods**, **Instance Other
+  Methods**, and **Constructors** (object creations). Every call is resolved
+  to its declaration with the JavaParser symbol solver over the JDK and all
+  production sources of the checkout, but without the dependency jars. Only
+  the calls written in the packages of the library and reaching a declaration
+  in these packages count by kind.
+  **Outside Calls** reach a declaration elsewhere, mostly in the JDK, and
+  **Unresolved Calls** could not be resolved, mostly because their targets
+  live in dependencies. The shares of the four kinds are taken among the calls
+  that reach the library, and **Unresolved Calls, %** among all calls. Method
+  references and `this(...)` or `super(...)` calls are not counted.
+
 - [verification.csv](verification.csv) is file contains the technical
   verification data produced to check the correctness of the aggregation and
   profiling processes. Specifically, profiling was applied to handwritten

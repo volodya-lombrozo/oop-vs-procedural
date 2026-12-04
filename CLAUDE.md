@@ -12,3 +12,8 @@ Keep reviewing double-blind: hold the `anonymous` class option,
 Never type numbers or tables from the experiments into `main.tex`.
 `make` generates each of them as a file in `paper/tex/`,
   and the paper reads it with `\input`.
+
+# Data
+
+Keep every file that a script or `make` generates out of Git,
+  listing it in `.gitignore`.

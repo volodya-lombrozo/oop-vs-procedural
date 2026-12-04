@@ -10,6 +10,7 @@ CLASSPATH := $(FILTER)/target/classpath.txt
 LIBRARIES := $(FILTER)/libraries-new.csv
 VERIFICATION := $(FILTER)/verification.csv
 DECLARATIONS := $(FILTER)/declarations.csv
+SITES := $(FILTER)/call-sites.csv
 TEX := $(addprefix paper/,$(sort $(shell grep -oE 'tex/[a-z0-9.-]+\.tex' paper/main.tex)))
 
 .PHONY: all profiling profile aggregation paper clean
@@ -28,7 +29,7 @@ profile:
 	  (cd "$$(dirname "$${script}")" && "./$$(basename "$${script}")")
 	done
 
-aggregation: $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS)
+aggregation: $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES)
 
 $(CLASSPATH): $(FILTER)/pom.xml $(shell find $(FILTER)/src -name '*.java')
 	mvn -f $(FILTER)/pom.xml -B test dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
@@ -44,11 +45,18 @@ $(VERIFICATION): $(wildcard $(PROFILING)/verification-*/method-list-cpu.csv) $(C
 $(DECLARATIONS): $(CLASSPATH)
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterDeclarations $@
 
+$(SITES): $(CLASSPATH)
+	java -Xss16m -Xmx8g -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterCallSites $@
+
 paper: paper/main.pdf
 
-paper/tex/declared-%.tex: $(DECLARATIONS) $(LIBRARIES) $(CLASSPATH)
+paper/tex/declared-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(CLASSPATH)
 	mkdir -p paper/tex
-	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperDeclarations declared-$* $(DECLARATIONS) $(LIBRARIES) $@
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperDeclarations declared-$* $(DECLARATIONS) $(LIBRARIES) $(SITES) $@
+
+paper/tex/sites-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(CLASSPATH)
+	mkdir -p paper/tex
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperDeclarations sites-$* $(DECLARATIONS) $(LIBRARIES) $(SITES) $@
 
 paper/tex/%.tex: $(LIBRARIES) $(CLASSPATH)
 	mkdir -p paper/tex
@@ -59,6 +67,6 @@ paper/main.pdf: paper/main.tex paper/main.bib paper/lipics-v2021.cls $(TEX)
 
 clean:
 	latexmk -cd -C paper/main.tex
-	rm -rf paper/tex paper/main.vtc
+	rm -rf paper/tex paper/main.vtc $(SITES)
 	mvn -f cost-of-oop/pom.xml -B -q clean
 	mvn -f $(FILTER)/pom.xml -B -q clean

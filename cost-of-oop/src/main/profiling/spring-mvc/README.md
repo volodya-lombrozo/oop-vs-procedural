@@ -25,7 +25,7 @@ cd gs-rest-service/complete
 And run the following command:
 
 ```shell
-./mvnw clean package
+mvn clean package
 ```
 
 in the `complete/target` directory you will find

@@ -1,13 +1,14 @@
 package filter.tex;
 
 /**
- * Shares of executed calls by library, looked up by the name of the library.
+ * Shares of one CSV by library, looked up by the name of the library, so that a row of
+ * declarations meets the rows of executed calls and of call sites of the same library.
  */
-final class Executed {
+final class Shares {
 
     private final Iterable<Library> libraries;
 
-    Executed(final Iterable<Library> libraries) {
+    Shares(final Iterable<Library> libraries) {
         this.libraries = libraries;
     }
 
@@ -18,7 +19,7 @@ final class Executed {
             }
         }
         throw new IllegalStateException(
-            String.format("The library '%s' has declarations but no executed calls", name)
+            String.format("There is no row for the library '%s'", name)
         );
     }
 }
