@@ -5,22 +5,32 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
 
 public class AppGitHub implements Application {
 
-    private static final int TIMEOUT = 30;
     private final String url;
     private final String tag;
+    private final Duration timeout;
 
     public AppGitHub(
         final String http,
         final String tag
     ) {
+        this(http, tag, Duration.ofMinutes(10));
+    }
+
+    public AppGitHub(
+        final String http,
+        final String tag,
+        final Duration timeout
+    ) {
         this.url = http;
         this.tag = tag;
+        this.timeout = timeout;
     }
 
     @Override
@@ -39,7 +49,17 @@ public class AppGitHub implements Application {
                 );
             Runtime runtime = Runtime.getRuntime();
             final Process process = runtime.exec(this.command(destination));
-            process.waitFor(AppGitHub.TIMEOUT, TimeUnit.SECONDS);
+            if (!process.waitFor(this.timeout.toMillis(), TimeUnit.MILLISECONDS)) {
+                process.destroyForcibly();
+                throw new IllegalStateException(
+                    String.format(
+                        "Cloning of %s at %s did not finish in %s",
+                        this.url,
+                        this.tag,
+                        this.timeout
+                    )
+                );
+            }
             final int exitValue = process.exitValue();
             if (exitValue != 0) {
                 throw new IllegalStateException(
@@ -96,6 +116,7 @@ public class AppGitHub implements Application {
         return new String[]{
             "git",
             "clone",
+            "--quiet",
             "--depth=1",
             String.format("--branch=%s", this.tag),
             this.url,

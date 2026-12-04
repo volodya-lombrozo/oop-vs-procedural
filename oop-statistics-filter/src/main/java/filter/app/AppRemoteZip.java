@@ -8,6 +8,7 @@ import java.io.InputStreamReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -15,7 +16,6 @@ import java.util.stream.Stream;
 
 public class AppRemoteZip implements Application {
 
-    private static final int TIMEOUT = 30;
     private static final String DEFAULT_FILENAME = "sources.zip";
 
     private final String url;
@@ -23,6 +23,8 @@ public class AppRemoteZip implements Application {
     private final String githubUrl;
 
     private final String version;
+
+    private final Duration timeout;
 
     public AppRemoteZip(final String url) {
         this(url, "undefined");
@@ -37,9 +39,19 @@ public class AppRemoteZip implements Application {
         final String githubUrl,
         final String version
     ) {
+        this(url, githubUrl, version, Duration.ofMinutes(10));
+    }
+
+    public AppRemoteZip(
+        final String url,
+        final String githubUrl,
+        final String version,
+        final Duration timeout
+    ) {
         this.url = url;
         this.githubUrl = githubUrl;
         this.version = version;
+        this.timeout = timeout;
     }
 
     @Override
@@ -60,7 +72,16 @@ public class AppRemoteZip implements Application {
                 );
             Runtime runtime = Runtime.getRuntime();
             final Process download = runtime.exec(this.download(destination));
-            download.waitFor(AppRemoteZip.TIMEOUT, TimeUnit.SECONDS);
+            if (!download.waitFor(this.timeout.toMillis(), TimeUnit.MILLISECONDS)) {
+                download.destroyForcibly();
+                throw new IllegalStateException(
+                    String.format(
+                        "Download of %s did not finish in %s",
+                        this.url,
+                        this.timeout
+                    )
+                );
+            }
             final int exitValue = download.exitValue();
             if (exitValue != 0 && exitValue != 1) {
                 throw new IllegalStateException(
@@ -75,7 +96,8 @@ public class AppRemoteZip implements Application {
                 );
             }
             final Process unzip = runtime.exec(this.unzip(destination));
-            if (!unzip.waitFor(AppRemoteZip.TIMEOUT, TimeUnit.SECONDS)) {
+            if (!unzip.waitFor(this.timeout.toMillis(), TimeUnit.MILLISECONDS)) {
+                unzip.destroyForcibly();
                 throw new IllegalStateException(
                     String.format(
                         "Timeout during unzipping, command is '%s', log is '%s'",
@@ -143,6 +165,7 @@ public class AppRemoteZip implements Application {
     private String[] download(final Path destination) {
         return new String[]{
             "wget",
+            "-q",
             "-O",
             AppRemoteZip.path(destination),
             this.url

@@ -47,3 +47,11 @@ oop-statistics-filter/.DS_Store
 
 # paper
 paper/main.pdf
+paper/tex/
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.ffcode
+paper/*.fls
+paper/*.out

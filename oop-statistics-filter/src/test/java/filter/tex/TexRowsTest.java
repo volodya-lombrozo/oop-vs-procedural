@@ -1,0 +1,43 @@
+package filter.tex;
+
+import java.io.StringReader;
+import org.hamcrest.MatcherAssert;
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Test;
+
+final class TexRowsTest {
+
+    @Test
+    void printsOneRowPerLibrary() {
+        MatcherAssert.assertThat(
+            "does not print static, instance, constructor and other shares of a library",
+            new TexRows(
+                new Libraries(
+                    () -> new StringReader(
+                        String.join(
+                            "\n",
+                            "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Instance Public Methods, %\",\"Constructors, %\",\"Not Found Methods, %\"",
+                            "Qwe 0.7.1,1.25,2.5,90.125,4,2.125"
+                        )
+                    )
+                )
+            ).text(),
+            Matchers.containsString("Qwe 0.7.1 & 3.75 & 90.13 & 4.00 & 2.13 \\\\")
+        );
+    }
+
+    @Test
+    void wrapsRowsIntoMacro() {
+        MatcherAssert.assertThat(
+            "does not wrap the rows into a macro that a table can use",
+            new TexRows(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nЁж 2,10,90\n"
+                    )
+                )
+            ).text(),
+            Matchers.startsWith("\\newcommand{\\libraryRows}{%\n")
+        );
+    }
+}

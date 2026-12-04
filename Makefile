@@ -1,0 +1,55 @@
+.ONESHELL:
+.SHELLFLAGS := -e -o pipefail -c
+SHELL := bash
+.DELETE_ON_ERROR:
+.DEFAULT_GOAL := all
+
+PROFILING := cost-of-oop/src/main/profiling
+FILTER := oop-statistics-filter
+CLASSPATH := $(FILTER)/target/classpath.txt
+LIBRARIES := $(FILTER)/libraries-new.csv
+VERIFICATION := $(FILTER)/verification.csv
+TEX := paper/tex/macros.tex paper/tex/rows.tex paper/tex/histogram.tex
+
+.PHONY: all profiling profile aggregation paper clean
+
+all: profiling aggregation paper
+
+profiling: cost-of-oop/target/verification-half.jar
+
+cost-of-oop/target/verification-half.jar: cost-of-oop/pom.xml $(shell find cost-of-oop/src/main/java cost-of-oop/src/test -name '*.java')
+	mvn -f cost-of-oop/pom.xml -B -Pverification package
+
+profile:
+	test -n "$${PROFILER}" || { echo "PROFILER must point to the YourKit Resources directory to profile" >&2; exit 1; }
+	test -n "$${JMETER_PATH}" || { echo "JMETER_PATH must point to the JMeter bin directory to profile" >&2; exit 1; }
+	for script in $(PROFILING)/*/*-profiling.sh; do
+	  (cd "$$(dirname "$${script}")" && "./$$(basename "$${script}")")
+	done
+
+aggregation: $(LIBRARIES) $(VERIFICATION)
+
+$(CLASSPATH): $(FILTER)/pom.xml $(shell find $(FILTER)/src -name '*.java')
+	mvn -f $(FILTER)/pom.xml -B test dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
+
+$(LIBRARIES): $(wildcard $(PROFILING)/*/method-list-cpu.csv) $(CLASSPATH)
+	test -n "$${GITHUB_TOKEN}" || { echo "GITHUB_TOKEN must be set, since the aggregation reads repository statistics from GitHub" >&2; exit 1; }
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterLibraries $(PROFILING) $@
+
+$(VERIFICATION): $(wildcard $(PROFILING)/verification-*/method-list-cpu.csv) $(CLASSPATH)
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterVerificationApplications $(PROFILING) $@
+
+paper: paper/main.pdf
+
+paper/tex/%.tex: $(LIBRARIES) $(CLASSPATH)
+	mkdir -p paper/tex
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.Paper $* $< $@
+
+paper/main.pdf: paper/main.tex paper/main.bib $(TEX)
+	latexmk -cd -pdf -interaction=nonstopmode -halt-on-error paper/main.tex
+
+clean:
+	latexmk -cd -C paper/main.tex
+	rm -rf paper/tex
+	mvn -f cost-of-oop/pom.xml -B -q clean
+	mvn -f $(FILTER)/pom.xml -B -q clean

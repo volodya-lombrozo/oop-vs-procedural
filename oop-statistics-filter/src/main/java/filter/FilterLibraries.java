@@ -3,9 +3,10 @@ package filter;
 import filter.app.AppGitHub;
 import filter.app.AppRemoteZip;
 import filter.app.CachedApp;
-import filter.csv.CSVRemote;
+import filter.csv.CSVLocal;
 import filter.statistics.StatisticsCaseLibrary;
 import java.io.IOException;
+import java.nio.file.Paths;
 
 /**
  * Filter libraries and classify them by modifiers.
@@ -15,13 +16,13 @@ public class FilterLibraries {
 
     public static void main(final String[] args) throws IOException {
         new Report(
-            "libraries-new.csv",
+            args[1],
             new StatisticsCaseLibrary(
                 "Apache Derby 10.16.1.1",
-                new CSVRemote("derby/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "derby/method-list-cpu.csv"),
                 new CachedApp(
                     new AppRemoteZip(
-                        "https://dlcdn.apache.org//db/derby/db-derby-10.16.1.1/db-derby-10.16.1.1-src.zip",
+                        "https://archive.apache.org/dist/db/derby/db-derby-10.16.1.1/db-derby-10.16.1.1-src.zip",
                         "https://github.com/apache/derby.git"
                     )
                 ),
@@ -29,7 +30,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Apache Kafka 3.4.0",
-                new CSVRemote("kafka/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "kafka/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/apache/kafka.git",
@@ -40,7 +41,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Apache Tomcat 10.1.8",
-                new CSVRemote("tomcat/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "tomcat/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/apache/tomcat.git",
@@ -51,7 +52,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Apache Catalina 10.1.8",
-                new CSVRemote("tomcat/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "tomcat/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/apache/tomcat.git",
@@ -62,7 +63,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Apache Coyote 10.1.8",
-                new CSVRemote("tomcat/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "tomcat/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/apache/tomcat.git",
@@ -73,7 +74,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Spring Framework 5.3.27",
-                new CSVRemote("spring-mvc/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "spring-mvc/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/spring-projects/spring-framework.git",
@@ -84,7 +85,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Jackson Databind 2.13.5",
-                new CSVRemote("spring-mvc/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "spring-mvc/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/FasterXML/jackson-databind.git",
@@ -95,7 +96,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Jackson Core 2.13.5",
-                new CSVRemote("spring-mvc/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "spring-mvc/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/FasterXML/jackson-core.git",
@@ -106,7 +107,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Apache Tomcat 9.0.75",
-                new CSVRemote("spring-mvc/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "spring-mvc/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/apache/tomcat.git",
@@ -117,7 +118,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Apache Catalina 9.0.75",
-                new CSVRemote("spring-mvc/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "spring-mvc/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/apache/tomcat.git",
@@ -128,7 +129,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Apache Coyote 9.0.75",
-                new CSVRemote("spring-mvc/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "spring-mvc/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/apache/tomcat.git",
@@ -139,7 +140,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Takes 1.24.4",
-                new CSVRemote("takes/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "takes/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/yegor256/takes.git",
@@ -150,7 +151,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Cactoos 0.54.0",
-                new CSVRemote("takes/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "takes/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/yegor256/cactoos.git",
@@ -161,7 +162,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Opensymphony 2.4.2",
-                new CSVRemote("struts/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "struts/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/apache/struts.git",
@@ -172,7 +173,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Jetty 10.0.15",
-                new CSVRemote("struts/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "struts/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/eclipse/jetty.project.git",
@@ -183,7 +184,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Struts 6.1.2",
-                new CSVRemote("struts/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "struts/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/apache/struts.git",
@@ -194,7 +195,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "OGNL 3.3.4",
-                new CSVRemote("struts/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "struts/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/orphan-oss/ognl.git",
@@ -205,7 +206,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Project Reactor 3.5.0",
-                new CSVRemote("micronaut/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "micronaut/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/reactor/reactor-core.git",
@@ -216,7 +217,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Netty 4.1.92.Final",
-                new CSVRemote("micronaut/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "micronaut/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/netty/netty.git",
@@ -227,7 +228,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Micronaut 3.9.3",
-                new CSVRemote("micronaut/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "micronaut/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/micronaut-projects/micronaut-core.git",
@@ -238,7 +239,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Vert.X 4.4.4",
-                new CSVRemote("vertx/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "vertx/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/eclipse-vertx/vert.x.git",
@@ -249,7 +250,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Netty 4.1.94.Final",
-                new CSVRemote("vertx/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "vertx/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/netty/netty.git",
@@ -260,7 +261,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Jackson Core 2.15.0",
-                new CSVRemote("vertx/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "vertx/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/FasterXML/jackson-core.git",
@@ -272,7 +273,7 @@ public class FilterLibraries {
 //            new StatisticsCaseLibrary(
 //TODO: HIGH PERCENT OF NOT FOUND METHODS ~69. Some problems with that library.
 //                "Dropwizard 4.0.1",
-//                new CSVRemote("dropwizard/method-list-cpu.csv"),
+//                new CSVLocal(Paths.get(args[0]), "dropwizard/method-list-cpu.csv"),
 //                new CachedApp(
 //                    new AppGitHub(
 //                        "https://github.com/dropwizard/dropwizard.git",
@@ -283,7 +284,7 @@ public class FilterLibraries {
 //            ),
             new StatisticsCaseLibrary(
                 "Jetty 11.0.15",
-                new CSVRemote("dropwizard/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "dropwizard/method-list-cpu.csv"),
                 new CachedApp(
                     new CachedApp(
                         new AppGitHub(
@@ -296,7 +297,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Jackson Core 2.15.2",
-                new CSVRemote("dropwizard/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "dropwizard/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/FasterXML/jackson-core.git",
@@ -307,7 +308,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Jackson Databind 2.15.2",
-                new CSVRemote("dropwizard/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "dropwizard/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/FasterXML/jackson-databind.git",
@@ -318,7 +319,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Logback 1.4.8",
-                new CSVRemote("dropwizard/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "dropwizard/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/qos-ch/logback.git",
@@ -329,7 +330,7 @@ public class FilterLibraries {
             ),
             new StatisticsCaseLibrary(
                 "Dropwizard Metrics 4.2.19",
-                new CSVRemote("dropwizard/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "dropwizard/method-list-cpu.csv"),
                 new CachedApp(
                     new AppGitHub(
                         "https://github.com/dropwizard/metrics.git",
@@ -341,7 +342,7 @@ public class FilterLibraries {
 //            ,
 //            new StatisticsCaseLibrary(
 //                "Jakarta Servlet 5.0.0",
-//                new CSVRemote("dropwizard/method-list-cpu.csv"),
+//                new CSVLocal(Paths.get(args[0]), "dropwizard/method-list-cpu.csv"),
 //                new CachedApp(
 //                    new AppGitHub(
 //                        "https://github.com/jakartaee/servlet.git",

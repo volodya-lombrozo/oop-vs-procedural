@@ -27,6 +27,45 @@ This mono-repository contains the following modules:
   [cost-of-oop](cost-of-oop/README.md) module. This module creates final CSV
   files that might be used for further analysis.
 
+## How to Build
+
+You need Java 11+, Maven, Git, `wget`, `unzip`, GNU Make 4+, and a LaTeX
+distribution with `latexmk` and `pgfplots`. Then run:
+
+```bash
+export GITHUB_TOKEN=...
+make
+```
+
+This builds [cost-of-oop](cost-of-oop/README.md), aggregates its
+profiling results with
+[oop-statistics-filter](oop-statistics-filter/README.md) into
+`libraries-new.csv` and `verification.csv`, generates the tables, the
+histogram, and the numbers of the paper as LaTeX files in `paper/tex/`, and
+compiles `paper/main.pdf`. The aggregation downloads the sources of all
+analyzed frameworks into `~/.cache/oop-filter-cache` and reads their
+statistics from the GitHub API, which is why it needs the token.
+
+To build only the paper from the committed `libraries-new.csv`, without a
+token, tell Make to consider that file up to date:
+
+```bash
+make -o oop-statistics-filter/libraries-new.csv paper
+```
+
+Profiling itself is not part of `make`, since it needs
+[YourKit](https://www.yourkit.com) and
+[JMeter](https://jmeter.apache.org) installed locally, as explained in
+[cost-of-oop](cost-of-oop/src/main/profiling/README.md). Each script also
+expects its example program to be built or downloaded by hand, and some
+scripts still hold paths of the original author's machine, so read and adjust
+them first. Then `make profile` runs all of them and overwrites the
+`method-list-cpu.csv` files:
+
+```bash
+PROFILER=/path/to/YourKit/Resources JMETER_PATH=/path/to/jmeter/bin make profile
+```
+
 ## Citation
 
 If you use this software in your research, please cite it using the following

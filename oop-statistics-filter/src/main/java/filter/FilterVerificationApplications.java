@@ -1,9 +1,10 @@
 package filter;
 
 import filter.app.AppGitHub;
-import filter.csv.CSVRemote;
+import filter.csv.CSVLocal;
 import filter.statistics.StatisticsCaseWithModifiers;
 import java.io.IOException;
+import java.nio.file.Paths;
 
 /**
  * CSV profiling filter.
@@ -14,10 +15,10 @@ import java.io.IOException;
 public class FilterVerificationApplications {
     public static void main(final String[] args) throws IOException {
         new Report(
-            "verification.csv",
+            args[1],
             new StatisticsCaseWithModifiers(
                 "Verification Half",
-                new CSVRemote("verification-half/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "verification-half/method-list-cpu.csv"),
                 new AppGitHub(
                     "https://github.com/volodya-lombrozo/cost-of-oop.git",
                     "main"
@@ -26,7 +27,7 @@ public class FilterVerificationApplications {
             ),
             new StatisticsCaseWithModifiers(
                 "Verification Instance",
-                new CSVRemote("verification-instance/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "verification-instance/method-list-cpu.csv"),
                 new AppGitHub(
                     "https://github.com/volodya-lombrozo/cost-of-oop.git",
                     "main"
@@ -35,7 +36,7 @@ public class FilterVerificationApplications {
             ),
             new StatisticsCaseWithModifiers(
                 "Verification Statics",
-                new CSVRemote("verification-static/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "verification-static/method-list-cpu.csv"),
                 new AppGitHub(
                     "https://github.com/volodya-lombrozo/cost-of-oop.git",
                     "main"

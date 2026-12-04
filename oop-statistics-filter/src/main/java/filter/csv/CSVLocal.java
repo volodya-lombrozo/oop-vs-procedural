@@ -1,9 +1,10 @@
 package filter.csv;
 
 import filter.CSV;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
+import java.io.IOException;
 import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -15,6 +16,10 @@ public class CSVLocal implements CSV {
         this(Paths.get(path));
     }
 
+    public CSVLocal(final Path dir, final String sub) {
+        this(dir.resolve(sub));
+    }
+
     private CSVLocal(final Path path) {
         this.csv = path;
     }
@@ -22,8 +27,8 @@ public class CSVLocal implements CSV {
     @Override
     public Reader reader() {
         try {
-            return new FileReader(this.csv.toFile());
-        } catch (final FileNotFoundException ex) {
+            return Files.newBufferedReader(this.csv, StandardCharsets.UTF_8);
+        } catch (final IOException ex) {
             throw new IllegalStateException(
                 String.format("Problem with reading CSV file %s", this.csv),
                 ex
