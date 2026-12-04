@@ -9,7 +9,6 @@ import com.github.javaparser.ast.body.MethodDeclaration;
 import filter.Statistics;
 import filter.csv.CSVCell;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -70,19 +69,10 @@ public final class StatisticsDeclarations implements Statistics {
         final JavaParser parser = new JavaParser(
             new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.RAW)
         );
-        try (Stream<Path> files = Files.walk(this.sources)) {
-            return files
-                .filter(Files::isRegularFile)
-                .filter(path -> path.toString().endsWith(".java"))
-                .filter(this::production)
-                .flatMap(path -> this.kinds(parser, path))
-                .collect(Collectors.toList())
-                .stream();
-        } catch (final IOException ex) {
-            throw new IllegalStateException(
-                String.format("Cannot walk the sources in '%s'", this.sources), ex
-            );
-        }
+        return StreamSupport.stream(new ProductionFiles(this.sources).spliterator(), false)
+            .flatMap(path -> this.kinds(parser, path))
+            .collect(Collectors.toList())
+            .stream();
     }
 
     private Stream<String> kinds(final JavaParser parser, final Path path) {
@@ -130,12 +120,5 @@ public final class StatisticsDeclarations implements Statistics {
             kind = "Instance Other Methods";
         }
         return kind;
-    }
-
-    private boolean production(final Path file) {
-        final Path dirs = this.sources.relativize(file).getParent();
-        return dirs == null || StreamSupport.stream(dirs.spliterator(), false)
-            .map(dir -> dir.toString().toLowerCase(Locale.ROOT))
-            .noneMatch(dir -> dir.matches(".*(test|bench|jmh|demo|example).*"));
     }
 }

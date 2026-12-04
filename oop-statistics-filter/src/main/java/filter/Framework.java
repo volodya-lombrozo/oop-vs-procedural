@@ -1,6 +1,7 @@
 package filter;
 
 import filter.csv.CSVLocal;
+import filter.statistics.StatisticsCaseCallSites;
 import filter.statistics.StatisticsCaseDeclarations;
 import filter.statistics.StatisticsCaseLibrary;
 import java.nio.file.Path;
@@ -42,5 +43,9 @@ final class Framework {
 
     StatisticsCase declarations() {
         return new StatisticsCaseDeclarations(this.title, this.project, this.filters);
+    }
+
+    StatisticsCase sites() {
+        return new StatisticsCaseCallSites(this.title, this.project, this.filters);
     }
 }
