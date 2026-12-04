@@ -1,0 +1,26 @@
+---
+# yamllint disable rule:line-length
+name: yamllint
+'on':
+  push:
+    branches:
+      - main
+    paths:
+      - '**.yml'
+      - '**.yaml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '**.yml'
+      - '**.yaml'
+concurrency:
+  group: yamllint-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  yamllint:
+    timeout-minutes: 15
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ibiqlik/action-yamllint@v3

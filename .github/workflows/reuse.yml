@@ -1,0 +1,20 @@
+---
+# yamllint disable rule:line-length
+name: reuse
+'on':
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+concurrency:
+  group: reuse-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  reuse:
+    timeout-minutes: 15
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: fsfe/reuse-action@v6
