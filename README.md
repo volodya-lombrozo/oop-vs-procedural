@@ -7,11 +7,13 @@ utilize object-oriented programming paradigms remains a subject of interest.
 Given that some studies highlight the significant overhead of OOP, it is crucial
 to examine how modern applications address this issue and determine if they tend
 to shift towards procedural approach for enhanced performance. This study
-evaluates the runtime behavior of 28 open source Java frameworks, with the help
-of [YourKit](https://www.yourkit.com) profiler. We observed a dominant
-percentage of instance methods and constructors compared to static methods. That
-signifies a developer’s preference for the object-oriented approach much more
-frequently than the procedural approach, despite its associated drawbacks.
+counts the methods declared in the sources of 28 open source Java frameworks
+and evaluates their runtime behavior with the help of
+[YourKit](https://www.yourkit.com) profiler. Developers declared far fewer
+static methods than instance methods and constructors in every framework,
+which shows their choice of the object-oriented approach. The few static
+methods they wrote, however, take a larger share of executed calls than of
+declarations in most frameworks.
 
 ## Structure of the Repository
 
@@ -40,17 +42,20 @@ make
 This builds [cost-of-oop](cost-of-oop/README.md), aggregates its
 profiling results with
 [oop-statistics-filter](oop-statistics-filter/README.md) into
-`libraries-new.csv` and `verification.csv`, generates the tables, the
+`libraries-new.csv` and `verification.csv`, counts the methods declared in the
+sources of all frameworks into `declarations.csv`, generates the tables, the
 histogram, and the numbers of the paper as LaTeX files in `paper/tex/`, and
 compiles `paper/main.pdf`. The aggregation downloads the sources of all
 analyzed frameworks into `~/.cache/oop-filter-cache` and reads their
 statistics from the GitHub API, which is why it needs the token.
 
-To build only the paper from the committed `libraries-new.csv`, without a
-token, tell Make to consider that file up to date:
+To build only the paper from the committed `libraries-new.csv` and
+`declarations.csv`, without a token and without downloading the sources, tell
+Make to consider both files up to date:
 
 ```bash
-make -o oop-statistics-filter/libraries-new.csv paper
+make -o oop-statistics-filter/libraries-new.csv \
+  -o oop-statistics-filter/declarations.csv paper
 ```
 
 Profiling itself is not part of `make`, since it needs
