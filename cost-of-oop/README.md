@@ -135,14 +135,6 @@ time spent in the methods:
   We recommend using a different profiler for this application or try to solve
   the issue with the current profiler.
 
-- **Old Data**.
-  The [results](results/.) folder contains **outdated** profiling
-  results.
-  This folder is kept for historical purposes and should not be used
-  for analysis.
-  The most recent results are stored in
-  the [profiling](src/main/profiling) folder.
-
 - **Aggregated Results**.
   The purpose of this submodule is to collect all possible data from profiling
   different applications.

@@ -13,12 +13,6 @@ SPDX-FileCopyrightText = "Copyright (c) The Apache Software Foundation"
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
-path = "cost-of-oop/src/main/java/async/**/res.html"
-precedence = "override"
-SPDX-FileCopyrightText = "Copyright 2020 Andrei Pangin"
-SPDX-License-Identifier = "Apache-2.0"
-
-[[annotations]]
 path = ["paper/lipics-v2021.cls", "paper/lipics-logo-bw.pdf", "paper/cc-by.pdf", "paper/orcid.pdf"]
 precedence = "override"
 SPDX-FileCopyrightText = "Copyright (C) 2021 Schloss Dagstuhl"

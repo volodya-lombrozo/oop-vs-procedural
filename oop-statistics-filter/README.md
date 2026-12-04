@@ -4,10 +4,8 @@ This repository contains the code that aggregates the profiling results received
 during the profiling of different applications (see
 [cost-of-oop](../cost-of-oop/README.md) for profiling
 scripts and applications). The final results of method usage are presented in
-the following histogram:
-
-![image](statistics.data.histogram.jpg)
-
+the histogram of the [paper](../paper/main.tex), which `make` generates from
+[libraries-new.csv](libraries-new.csv).
 On the X axis you can see the list of libraries that were analysed.
 On the Y axis, you can see the percentage of methods that were used in the
 application in the corresponding library.
@@ -111,18 +109,9 @@ find [here](../cost-of-oop/src/main/profiling).
   that aggregates the profiling results obtained during the profiling of various
   applications.
 
-- [libraries.csv](libraries.csv) - the initial data from the profiling results.
-  This data is retained for historical purposes only. **DO NOT USE THEM FOR
-  ANALYSIS**.
-
 - [libraries-new.csv](libraries-new.csv) - the final aggregated data of the
   profiling results by libraries. The columns of the CSV file are described
   [above](#statistics-of-application-methods-profiling).
-  Other files with similar names, such
-  as [libraries-news.for.paper.numbers](libraries-news.for.paper.numbers),
-  [libraries-new.numbers](libraries-new.numbers), [libraries-new-chart.jpg](libraries-new-chart.jpg),
-  [statistics.data.histogram.jpg](statistics.data.histogram.jpg) are just
-  different visual representations of the same data.
 - [libraries-new-with-applications.csv](libraries-new-with-applications.csv) -
   the same data as in [libraries-new.csv](libraries-new.csv) but with the
   additional column "Application" that shows the name of the application that

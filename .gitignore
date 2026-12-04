@@ -33,6 +33,7 @@ replay_pid*
 # cost-of-oop folder
 cost-of-oop/oop
 cost-of-oop/target
+cost-of-oop/src/main/profiling/*/*-example/dependency-reduced-pom.xml
 cost-of-oop/.DS_Store
 cost-of-oop/jmeter
 cost-of-oop/src/main/profiling/derby/jmeter
