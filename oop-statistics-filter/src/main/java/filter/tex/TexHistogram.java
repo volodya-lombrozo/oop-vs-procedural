@@ -22,11 +22,11 @@ public final class TexHistogram implements Tex {
             .collect(Collectors.toList());
         final StringBuilder tex = new StringBuilder(0)
             .append("\\begin{tikzpicture}\n\\begin{axis}[\n")
-            .append("  ybar stacked, bar width=7pt, width=\\textwidth, height=7cm,\n")
+            .append("  ybar stacked, bar width=7pt, width=0.9\\textwidth, height=7cm,\n")
             .append("  ymin=0, ymax=100, ylabel={Share of calls, \\%}, enlarge x limits=0.02,\n")
             .append("  xtick=data, x tick label style={rotate=60, anchor=east, font=\\scriptsize},\n")
             .append("  legend style={font=\\scriptsize, at={(0.5,1.03)}, anchor=south, draw=none},\n")
-            .append("  legend columns=4, legend cell align=left,\n")
+            .append("  legend columns=3, legend cell align=left,\n")
             .append("  symbolic x coords={")
             .append(all.stream().map(Library::name).collect(Collectors.joining(",")))
             .append("},\n]\n");

@@ -1,47 +1,43 @@
-\documentclass[sigplan,nonacm]{acmart}
-% \documentclass[runningheads]{llncs}
-\usepackage[utf8]{inputenc}
+\documentclass[a4paper,USenglish,cleveref,anonymous]{lipics-v2021}
 \usepackage{href-ul}
-\usepackage{natbib}
 \usepackage{debate}
 \usepackage[noframes,nobars,nonumbers]{ffcode}
-\usepackage{tabularx}
 \usepackage{booktabs}
-\usepackage{href-ul}
 \usepackage{to-be-determined}
 \usepackage{float}
 \usepackage[toc,page]{appendix}
-\usepackage[capitalize]{cleveref}
-\usepackage{paralist}
 \usepackage{colortbl}
+\usepackage{comment}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \input{tex/rows.tex}
+\newcounter{inparaitem}
+\newcommand{\inparalabel}{}
+\newenvironment{inparaenum}[1][1)]{%
+  \setcounter{inparaitem}{0}%
+  \def\inparastyle{#1}\def\inparaalpha{a)}%
+  \ifx\inparastyle\inparaalpha
+    \renewcommand{\inparalabel}{\alph{inparaitem})}%
+  \else
+    \renewcommand{\inparalabel}{\arabic{inparaitem})}%
+  \fi
+  \renewcommand{\item}{\unskip\ \stepcounter{inparaitem}\inparalabel~}%
+}{\unskip}
 \newcommand{\deprecated}[1]{\textcolor{gray!50}{#1}} % Gray text for deprecation
 \newcommand{\update}[1]{\textcolor{blue!50}{#1}} % Blue text for updates
 
+\bibliographystyle{plainurl}
+
 \title{Embracing Objects Over Statics: An Analysis of Method Preferences in Open Source Java Frameworks}
+\titlerunning{Embracing Objects Over Statics}
 
-\begin{comment}
-\author{
-  Vladimir Zakharov\inst{1}\orcidID{0009-0007-2420-5675} \email{volodya.lombrozo@gmail.com}
-  \and
-  Yegor Bugayenko\inst{1}\orcidID{0009-0007-2420-5675}\email{yegor256@gmail.com}
-}
-\institute{
-  Huawei Technologies Co., Ltd.
-}
-\end{comment}
+\author{Vladimir Zakharov}{Huawei, Moscow, Russia}{volodya.lombrozo@gmail.com}{https://orcid.org/0009-0007-2420-5675}{}
+\author{Yegor Bugayenko}{Huawei, Moscow, Russia}{yegor256@gmail.com}{https://orcid.org/0000-0001-6370-0678}{}
+\authorrunning{V. Zakharov and Y. Bugayenko}
+\Copyright{Vladimir Zakharov and Yegor Bugayenko}
 
-\author{Vladimir Zakharov}
-\orcid{0009-0007-2420-5675}
-\email{volodya.lombrozo@gmail.com}
-\affiliation{\institution{Huawei}\country{Russia}\city{Moscow}}
-
-\author{Yegor Bugayenko}
-\orcid{0000-0001-6370-0678}
-\email{yegor256@gmail.com}
-\affiliation{\institution{Huawei}\country{Russia}\city{Moscow}}
+\ccsdesc[500]{Software and its engineering~Object oriented languages}
+\ccsdesc[300]{General and reference~Empirical studies}
 
 \keywords{object-oriented programming, application runtime behaviour}
 
@@ -49,20 +45,20 @@
 
 \begin{document}
 
+\maketitle
+
 \begin{abstract}
 In today's software development landscape, the extent to which Java applications utilize object-oriented programming paradigm remains a subject of interest. Although some researches point to the considerable overhead associated with object orientation, one might logically assume that modern Java applications would lean towards a procedural style to boost performance, favoring static over instance method calls. In order to validate this assumption, this study scrutinizes the runtime behavior of \input{tex/libraries-count.tex} open-source Java frameworks using the YourKit profiler. Contrary to expectations, our findings reveal a predominant use of instance methods and constructors over static methods. This suggests that developers still favor an object-oriented approach, despite its potential drawbacks.
 \end{abstract}
 
-\maketitle
-
 \section{Introduction}\label{sec:introduction}
 
-Java programs, as well as those in some other object-oriented programming languages, must be composed of classes~\citep{rentsch1982object}. These classes, on one hand, serve as template definitions for the methods and variables in objects~\citep{stroustrup1988object}. On the other hand, classes may be used as namespaces for globally accessible procedures known as static methods. Because of this duality, Java may be considered as a hybrid programming language that mixes objects and procedures.
+Java programs, as well as those in some other object-oriented programming languages, must be composed of classes~\cite{rentsch1982object}. These classes, on one hand, serve as template definitions for the methods and variables in objects~\cite{stroustrup1988object}. On the other hand, classes may be used as namespaces for globally accessible procedures known as static methods. Because of this duality, Java may be considered as a hybrid programming language that mixes objects and procedures.
 
-The object-oriented design paradigm, as it was originally proposed in Simula~\citep{dahl1970simula} and Smalltalk~\citep{kay1996early}, implies that objects communicate through dynamically dispatched method calls, enabling declarative programming with abstraction and polymorphism~\citep{bacon1996fast,pande1996data}. Thus, even though static methods are used in some object-oriented design patterns, such as Singleton~\citep{gamma1995elements} and Static Factory Method~\citep{bloch2008effective}, they must be attributed to imperative programming features.
+The object-oriented design paradigm, as it was originally proposed in Simula~\cite{dahl1970simula} and Smalltalk~\cite{kay1996early}, implies that objects communicate through dynamically dispatched method calls, enabling declarative programming with abstraction and polymorphism~\cite{bacon1996fast,pande1996data}. Thus, even though static methods are used in some object-oriented design patterns, such as Singleton~\cite{gamma1995elements} and Static Factory Method~\cite{bloch2008effective}, they must be attributed to imperative programming features.
 
-One of the key differences between imperative and declarative programs is that the former are faster to run but more difficult to maintain than the latter~\citep{chambers1991making}.
-Dynamic dispatch along with object allocations are the two primary sources of performance inefficiencies~\citep{driesen1996direct,budimlic1999cost}.
+One of the key differences between imperative and declarative programs is that the former are faster to run but more difficult to maintain than the latter~\cite{chambers1991making}.
+Dynamic dispatch along with object allocations are the two primary sources of performance inefficiencies~\cite{driesen1996direct,budimlic1999cost}.
 Because of this, it is expected that programmers tend to use fast static methods over slow polymorphic objects, especially in open source frameworks and libraries. However, this intuition has not been confirmed by any systematic study as of yet.
 
 In order to fill this gap, we created and then, with the help of YourKit profiler, analyzed the runtime behavior of nine Java programs. We discovered that \input{tex/libraries-count.tex} open source frameworks that were used by our programs tend to favor the object-oriented approach over the object-less procedural one, despite the associated challenges: static methods comprise merely \input{tex/mean-static.tex}\% of all method invocations, \input{tex/mean-instance.tex}\% are instance methods, and the rest are constructors.
@@ -74,7 +70,7 @@ The rest of the paper has the following structure:
 
 \section{Motivating Example}\label{sec:example}
 
-A Java program in \cref{fig:procedural-simple-sample} uses only static methods and instantiates no objects. It runs eight times faster than its functionality equivalent counterpart in \cref{fig:oop-simple-sample}, which uses Decorator Pattern~\citep{gamma1995design}. The experiment was done with Java OpenJDK Zulu17.38+21-CA (build 17.0.5+8-LTS) compiler, with JIT enabled. In every program, there is a loop of 40 million iterations, which is a large enough number to let JIT ``warm up'' and compile Bytecode into machine code. We tested both snippets with and without garbage collection (by disabling it): the execution time remained approximately the same.
+A Java program in \cref{fig:procedural-simple-sample} uses only static methods and instantiates no objects. It runs eight times faster than its functionality equivalent counterpart in \cref{fig:oop-simple-sample}, which uses Decorator Pattern~\cite{gamma1995design}. The experiment was done with Java OpenJDK Zulu17.38+21-CA (build 17.0.5+8-LTS) compiler, with JIT enabled. In every program, there is a loop of 40 million iterations, which is a large enough number to let JIT ``warm up'' and compile Bytecode into machine code. We tested both snippets with and without garbage collection (by disabling it): the execution time remained approximately the same.
 
 \begin{figure}
 \begin{ffcode}
@@ -110,7 +106,7 @@ class ObjectOriented {
 \label{fig:oop-simple-sample}
 \end{figure}
 
-\Cref{fig:procedural-bytecode} shows Bytecode of the procedural program of \cref{fig:procedural-simple-sample}, while \cref{fig:oop-bytecode} shows Bytecode of the object-oriented program of \cref{fig:oop-simple-sample}. Obviously, the cumulative performance cost of five |invokespecial|, one |invokevirtual|, and one |invokeinterface| together is higher than the cost of two |invokestatic|~\citep{ishizaki2000study, virtual-calls-lee2000reducing, virtual-calls-sundaresan2000practical}.
+\Cref{fig:procedural-bytecode} shows Bytecode of the procedural program of \cref{fig:procedural-simple-sample}, while \cref{fig:oop-bytecode} shows Bytecode of the object-oriented program of \cref{fig:oop-simple-sample}. Obviously, the cumulative performance cost of five |invokespecial|, one |invokevirtual|, and one |invokeinterface| together is higher than the cost of two |invokestatic|~\cite{ishizaki2000study, virtual-calls-lee2000reducing, virtual-calls-sundaresan2000practical}.
 
 \begin{figure}
 \begin{ffcode}
@@ -164,30 +160,30 @@ class Bar implements Type {
 \label{fig:oop-bytecode}
 \end{figure}
 
-There are two sources of performance degradation in object-oriented programs: virtual calls (polymorphism) and object allocations. Virtual methods calls are implemented in Java through |invokevirtual|, |invokeinterface|, and |invokedynamic| opcodes, which are more expensive than |invokestatic| that is used for static method calls (without the use of virtual tables)~\citep{ishizaki2000study}. Object allocations are implemented in Java by the |new| opcode, which is not required in case of a procedural approach and the use of static methods: no objects are allocated at all. Even without polymorphism and dynamic dispatching, object and static method calls  would have different performance, because object allocations would still be required.
+There are two sources of performance degradation in object-oriented programs: virtual calls (polymorphism) and object allocations. Virtual methods calls are implemented in Java through |invokevirtual|, |invokeinterface|, and |invokedynamic| opcodes, which are more expensive than |invokestatic| that is used for static method calls (without the use of virtual tables)~\cite{ishizaki2000study}. Object allocations are implemented in Java by the |new| opcode, which is not required in case of a procedural approach and the use of static methods: no objects are allocated at all. Even without polymorphism and dynamic dispatching, object and static method calls  would have different performance, because object allocations would still be required.
 
-The intent of this example was to demonstrate that the usage of objects in Java, especially with polymorphism and dynamic dispatch, has certain performance costs associated with it~\citep{virtual-calls-lee2000reducing}. Despite available mechanisms of optimization, such as object inlining~\citep{object-inlining-lhotak2002run}, both Java compiler and Java Virtual Machine can't make polymorphic objects as fast as static methods~\citep{virtual-calls-sundaresan2000practical}. This fact may lead to a conclusion that programmers should avoid object-oriented programming (especially polymorphic objects) and design their code in procedural way. The aim of the research was to find out whether programmers indeed use static methods more often than object methods.
+The intent of this example was to demonstrate that the usage of objects in Java, especially with polymorphism and dynamic dispatch, has certain performance costs associated with it~\cite{virtual-calls-lee2000reducing}. Despite available mechanisms of optimization, such as object inlining~\cite{object-inlining-lhotak2002run}, both Java compiler and Java Virtual Machine can't make polymorphic objects as fast as static methods~\cite{virtual-calls-sundaresan2000practical}. This fact may lead to a conclusion that programmers should avoid object-oriented programming (especially polymorphic objects) and design their code in procedural way. The aim of the research was to find out whether programmers indeed use static methods more often than object methods.
 
 \section{Related Work}\label{sec:related}
 
-Since the very birth of object-oriented programming, it was obvious that abstraction~\citep{bacon1996fast} and polymorphism~\citep{pande1996data} would lead to performance degradation~\citep{chambers1991making}. A number of studies validated this intuition, demonstrating that there is a substantial cost associated with a full object-oriented design~\citep{budimlic1999cost,chatzigeorgiou2002evaluating,chantarasathaporn2007object}, which is ``easier to write but slower to run''~\citep{chambers1991making}.
+Since the very birth of object-oriented programming, it was obvious that abstraction~\cite{bacon1996fast} and polymorphism~\cite{pande1996data} would lead to performance degradation~\cite{chambers1991making}. A number of studies validated this intuition, demonstrating that there is a substantial cost associated with a full object-oriented design~\cite{budimlic1999cost,chatzigeorgiou2002evaluating,chantarasathaporn2007object}, which is ``easier to write but slower to run''~\cite{chambers1991making}.
 
-Since then, multiple optimization methods were introduced, attempting to reduce the negative performance effect of object-orientation, including inline caching~\citep{deutsch1984efficient},
-object specialization~\citep{andersen2004declarative,vasileva2023object},
-object inlining~\citep{dolby1997automatic,budimlic1997optimizing,dolby2000automatic,wimmer2007automatic},
-devirtualization~\citep{ishizaki2000study},
-semantic inlining~\citep{wu1998improving},
-method specialization~\citep{schultz2003automatic},
-object combining~\citep{veldema2002object},
-object fusing~\citep{wimmer2010automatic},
-elimination of lambdas~\citep{moller2020eliminating},
+Since then, multiple optimization methods were introduced, attempting to reduce the negative performance effect of object-orientation, including inline caching~\cite{deutsch1984efficient},
+object specialization~\cite{andersen2004declarative,vasileva2023object},
+object inlining~\cite{dolby1997automatic,budimlic1997optimizing,dolby2000automatic,wimmer2007automatic},
+devirtualization~\cite{ishizaki2000study},
+semantic inlining~\cite{wu1998improving},
+method specialization~\cite{schultz2003automatic},
+object combining~\cite{veldema2002object},
+object fusing~\cite{wimmer2010automatic},
+elimination of lambdas~\cite{moller2020eliminating},
 and
-value fields inlining~\citep{bruno2021compiler}.
-However, even though some of these optimizations were implemented in HotSpot~\citep{hotspot-optimizations-paleczny2001java}, Java object methods are still slower than static methods, as it was demonstrated in \cref{sec:example}. It is possible that they will never be equally fast due to fundamental differences between object-oriented and procedural programming paradigms~\citep{holzle1991optimizing}.
+value fields inlining~\cite{bruno2021compiler}.
+However, even though some of these optimizations were implemented in HotSpot~\cite{hotspot-optimizations-paleczny2001java}, Java object methods are still slower than static methods, as it was demonstrated in \cref{sec:example}. It is possible that they will never be equally fast due to fundamental differences between object-oriented and procedural programming paradigms~\cite{holzle1991optimizing}.
 
-There is a substantial amount of research into object-oriented software performance~\citep{maplesden2015performance}, in particular related to studying of runtime bloat~\citep{xu2010software}, memory leaks~\citep{xu2013precise}, and object churn~\citep{dufour2007blended}. All of these studies confirm from different angles that object-oriented programming techniques are performance wise more expensive than their procedural counterparts.
+There is a substantial amount of research into object-oriented software performance~\cite{maplesden2015performance}, in particular related to studying of runtime bloat~\cite{xu2010software}, memory leaks~\cite{xu2013precise}, and object churn~\cite{dufour2007blended}. All of these studies confirm from different angles that object-oriented programming techniques are performance wise more expensive than their procedural counterparts.
 
-However, the question of whether Java programmers prefer the procedural programming style with static methods because of its better performance, despite the object-oriented style with polymorphic objects promising better maintainability~\citep{west2004object,eo1}, remains unanswered. To the best of our knowledge, no systematic study has been conducted so far that analyzes how often object methods and constructors are called in Java programs compared to static methods.
+However, the question of whether Java programmers prefer the procedural programming style with static methods because of its better performance, despite the object-oriented style with polymorphic objects promising better maintainability~\cite{west2004object,eo1}, remains unanswered. To the best of our knowledge, no systematic study has been conducted so far that analyzes how often object methods and constructors are called in Java programs compared to static methods.
 
 \section{Method}\label{sec:method}
 
@@ -201,13 +197,13 @@ Step~1: We selected a few open-source Java frameworks that satisfied all of the 
 and
 \item created earlier than five years ago.
 \end{inparaenum}
-Obviously, the selection criteria was not ideal, for example because, as it was demonstrated by \citet{munaiah2017curating}, the number of stars may not always be a proxy for project quality or relevance. That's why we added one more criteria to the list: each framework must be mentioned by the curated list of ``awesome'' Java frameworks, maintained in GitHub by the community: \href{https://github.com/akullpp/awesome-java}{akullpp/awesome-java}.
+Obviously, the selection criteria was not ideal, for example because, as it was demonstrated by Munaiah et al.~\cite{munaiah2017curating}, the number of stars may not always be a proxy for project quality or relevance. That's why we added one more criteria to the list: each framework must be mentioned by the curated list of ``awesome'' Java frameworks, maintained in GitHub by the community: \href{https://github.com/akullpp/awesome-java}{akullpp/awesome-java}.
 
 Step~2: We created a few Java programs that utilized selected frameworks. Some frameworks provided executable demo programs as examples---we opted to use them instead of writing our own programs. We opted not to use automated tests, which were available for some frameworks, primarily due to the following two reasons:
 \begin{inparaenum}[1)]
 \item it is hard to install a complete testing environment from the original project, especially for large projects with multiple layers of testing
 and
-\item the results may be biased, as certain tests might be intentionally repeated multiple times with varying values, thus leading to specific behavior patterns, with the same program paths being tested disproportionately more than others---a scenario we aimed to avoid, as suggested by \citet{horky2015and}.
+\item the results may be biased, as certain tests might be intentionally repeated multiple times with varying values, thus leading to specific behavior patterns, with the same program paths being tested disproportionately more than others---a scenario we aimed to avoid, as suggested by Hork\`{y} et al.~\cite{horky2015and}.
 \end{inparaenum}
 We did not intent to maintain one-to-one relationship between programs and frameworks: some programs used more than one frameworks.
 
@@ -239,7 +235,7 @@ Step~4: With the help of Apache JMeter\footnote{\url{https://jmeter.apache.org/}
 and
 \item it has extensive documentation and widespread industry adoption, simplifying its use.
 \end{inparaenum}
-Furthermore, there are some studies that also underscore better results provided by JMeter than by any other testing tools~\citep{ jmeter-abbas2017comparative}.
+Furthermore, there are some studies that also underscore better results provided by JMeter than by any other testing tools~\cite{ jmeter-abbas2017comparative}.
 
 Step~5: We analyzed the list of all method calls provided by YourKit and extracted from it the list of all mentioned Java packages. Then, we analyzed the list of dependencies (JAR libraries) of all programs and matched package names with dependencies and their versions. Thus, we discovered which particular methods from which frameworks were invoked during the profiling session of the previous step.
 
@@ -402,7 +398,7 @@ We did not count memory consumption of the programs, even though there was a pos
 \end{comment}
 
 \textbf{How trustworthy are the data collected by YourKit?}
-Indeed, benchmarking Java applications is a complicated process, where a number of factor must be taken into account, as suggested by \citet{georges2007java-performance-evaluation, horky2015and}. In our experiment, we addressed most of them:
+Indeed, benchmarking Java applications is a complicated process, where a number of factor must be taken into account, as suggested by Georges et al.~\cite{georges2007java-performance-evaluation} and Hork\`{y} et al.~\cite{horky2015and}. In our experiment, we addressed most of them:
 \begin{inparaenum}[1)]
 \item \emph{Realistic Load}: We subjected the programs to realistic loads. For web programs, this process included:
 handling raw HTTP requests and parsing JSON in request bodies, calling business-level classes, and generating accurate HTTP responses with corresponding JSON-formatted bodies. For some programs, the load involved generating HTML files for responses. In the case of database (Apache Derby) and queue (Apache Kafka) profiling, we assessed performance by executing different operations such as addition, creation, and deletion different database rows or messages.
@@ -430,11 +426,7 @@ In this study, we explored the adoption of object-oriented paradigms across \inp
 
 All scripts that we created for the research, tool configurations, and results in CSV files, are consolidated in a single Zenodo artifact: \url{https://zenodo.org/records/11060930}.
 
-% \bibliographystyle{ACM-Reference-Format}
-% \bibliography{main.bib}
 
-\small
-\bibliographystyle{plainnat}
 \bibliography{main}
 
 \end{document}

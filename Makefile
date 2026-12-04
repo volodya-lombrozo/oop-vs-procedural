@@ -31,6 +31,7 @@ aggregation: $(LIBRARIES) $(VERIFICATION)
 
 $(CLASSPATH): $(FILTER)/pom.xml $(shell find $(FILTER)/src -name '*.java')
 	mvn -f $(FILTER)/pom.xml -B test dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
+	touch $@
 
 $(LIBRARIES): $(wildcard $(PROFILING)/*/method-list-cpu.csv) $(CLASSPATH)
 	test -n "$${GITHUB_TOKEN}" || { echo "GITHUB_TOKEN must be set, since the aggregation reads repository statistics from GitHub" >&2; exit 1; }
@@ -45,11 +46,11 @@ paper/tex/%.tex: $(LIBRARIES) $(CLASSPATH)
 	mkdir -p paper/tex
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.Paper $* $< $@
 
-paper/main.pdf: paper/main.tex paper/main.bib $(TEX)
+paper/main.pdf: paper/main.tex paper/main.bib paper/lipics-v2021.cls $(TEX)
 	latexmk -cd -pdf -interaction=nonstopmode -halt-on-error paper/main.tex
 
 clean:
 	latexmk -cd -C paper/main.tex
-	rm -rf paper/tex
+	rm -rf paper/tex paper/main.vtc
 	mvn -f cost-of-oop/pom.xml -B -q clean
 	mvn -f $(FILTER)/pom.xml -B -q clean
