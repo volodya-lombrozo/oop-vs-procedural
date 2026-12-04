@@ -30,7 +30,7 @@ public final class Fragment {
                     / this.score(String.format("procedural%s", ratios.get(this.name)))
             );
         } else {
-            value = this.value(this.name);
+            value = this.value(this.name).replaceAll("([_#&$%])", "\\\\$1");
         }
         return String.format("%s%%%n", value);
     }

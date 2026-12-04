@@ -47,6 +47,17 @@ final class FragmentTest {
     }
 
     @Test
+    void escapesUnderscoreOfArchitecture() {
+        final Properties timings = new Properties();
+        timings.setProperty("jvm", "Zulu 19.0.8 (build 19, x86_64)");
+        MatcherAssert.assertThat(
+            "does not escape the underscore that LaTeX rejects outside of math",
+            new Fragment(timings, "jvm").text(),
+            Matchers.equalTo("Zulu 19.0.8 (build 19, x86\\_64)%\n")
+        );
+    }
+
+    @Test
     void rejectsUnknownName() {
         Assertions.assertThrows(
             IllegalArgumentException.class,
