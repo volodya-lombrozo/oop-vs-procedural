@@ -43,7 +43,7 @@ make
 This builds [cost-of-oop](cost-of-oop/README.md), aggregates its
 profiling results with
 [oop-statistics-filter](oop-statistics-filter/README.md) into
-`libraries-new.csv` and `verification.csv`, counts the methods declared in the
+`libraries.csv` and `verification.csv`, counts the methods declared in the
 sources of all libraries into `declarations.csv` and the calls written in them
 into `call-sites.csv`, generates the tables, the
 histogram, and the numbers of the paper as LaTeX files in `paper/tex/`, and
@@ -51,12 +51,12 @@ compiles `paper/main.pdf`. The aggregation downloads the sources of all
 analyzed libraries into `~/.cache/oop-filter-cache` and reads their
 statistics from the GitHub API, which is why it needs the token.
 
-To build only the paper from the committed `libraries-new.csv` and
+To build only the paper from the committed `libraries.csv` and
 `declarations.csv`, without a token, tell Make to consider both files up to
 date:
 
 ```bash
-make -o oop-statistics-filter/libraries-new.csv \
+make -o oop-statistics-filter/libraries.csv \
   -o oop-statistics-filter/declarations.csv paper
 ```
 
