@@ -7,7 +7,7 @@ import filter.statistics.StatisticsCaseLibrary;
 import java.nio.file.Path;
 
 /**
- * One framework of the study: its title, the profile that holds its executed calls,
+ * One library observed in the profiles: its title, the profile that holds its executed calls,
  * its sources, and the packages that belong to it.
  */
 final class Framework {

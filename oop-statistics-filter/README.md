@@ -5,13 +5,13 @@ during the profiling of different applications (see
 [cost-of-oop](../cost-of-oop/README.md) for profiling
 scripts and applications). The final results of method usage are presented in
 the histogram of the [paper](../paper/main.tex), which `make` generates from
-[libraries-new.csv](libraries-new.csv).
+[libraries.csv](libraries.csv).
 On the X axis you can see the list of libraries that were analysed.
 On the Y axis, you can see the percentage of methods that were used in the
 application in the corresponding library.
 
 If you need aggregated data for the future analysis, you can download the raw
-CSV file [here](libraries-new.csv). The columns of the CSV file are:
+CSV file [here](libraries.csv). The columns of the CSV file are:
 
 - **Application** - the name of the tested application
 - **Total** - total number of methods that were counted during
@@ -98,7 +98,7 @@ find [here](../cost-of-oop/src/main/profiling).
    then matched this data with the modifiers of all methods collected during the
    Java parsing. This process provided us with data on the number of method
    calls with corresponding modifiers, which are presented in the
-   [libraries-new.csv](libraries-new.csv) file.
+   [libraries.csv](libraries.csv) file.
 5. Additionally, since all the mentioned frameworks are available on GitHub, we
    collected GitHub statistics and correlated them with the profiling results.
    The results are available in the [correlation.csv](correlation.csv) file.
@@ -109,11 +109,11 @@ find [here](../cost-of-oop/src/main/profiling).
   that aggregates the profiling results obtained during the profiling of various
   applications.
 
-- [libraries-new.csv](libraries-new.csv) - the final aggregated data of the
+- [libraries.csv](libraries.csv) - the final aggregated data of the
   profiling results by libraries. The columns of the CSV file are described
   [above](#statistics-of-application-methods-profiling).
 - [libraries-new-with-applications.csv](libraries-new-with-applications.csv) -
-  the same data as in [libraries-new.csv](libraries-new.csv) but with the
+  the same data as in [libraries.csv](libraries.csv) but with the
   additional column "Application" that shows the name of the application that
   was profiled.
 

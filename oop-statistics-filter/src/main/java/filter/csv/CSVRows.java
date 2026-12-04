@@ -2,6 +2,7 @@ package filter.csv;
 
 import filter.CSV;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.apache.commons.csv.CSVFormat;
@@ -45,13 +46,8 @@ public final class CSVRows {
     }
 
     private boolean isFiltered(final ParsedCSVRow row) {
-        boolean result;
-        if (this.filters.length == 0) {
-            result = true;
-        } else {
-            result = row.withinPackage(this.filters[0]);
-        }
-        return result;
+        return this.filters.length == 0
+            || Arrays.stream(this.filters).anyMatch(row::withinPackage);
     }
 
     private boolean isNotExcluded(final ParsedCSVRow row) {
