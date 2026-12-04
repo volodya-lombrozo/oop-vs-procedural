@@ -179,6 +179,30 @@ final class TexSitesNumberTest {
     }
 
     @Test
+    void countsWellResolvedBusyLibrariesWhereCallSitesLieBetween() {
+        MatcherAssert.assertThat(
+            "does not count the well resolved busy libraries whose static share of call sites lies between those of declarations and executed calls",
+            new TexSitesNumber(
+                new Libraries(
+                    () -> new StringReader("Application,\"Static Methods, %\"\nЁж 1,4\nB 2,9\nC 3,2\nD 4,5\nE 5,3\n")
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\"\nЁж 1,15\nB 2,25\nC 3,6\nD 4,9\nE 5,1\n"
+                    )
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nЁж 1,12,1\nB 2,11,40\nC 3,7,0\nD 4,3,2\nE 5,2,1\n"
+                    )
+                ),
+                "sites-covered-between"
+            ).text(),
+            Matchers.equalTo("1%\n")
+        );
+    }
+
+    @Test
     void rejectsUnknownName() {
         Assertions.assertThrows(
             IllegalArgumentException.class,

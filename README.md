@@ -7,20 +7,21 @@ utilize object-oriented programming paradigms remains a subject of interest.
 Given that some studies highlight the significant overhead of OOP, it is crucial
 to examine how modern applications address this issue and determine if they tend
 to shift towards procedural approach for enhanced performance. This study
-counts the methods declared in the sources of 28 open source Java frameworks
-and evaluates their runtime behavior with the help of
-[YourKit](https://www.yourkit.com) profiler. Developers declared far fewer
-static methods than instance methods and constructors in every framework,
-which shows their choice of the object-oriented approach. The few static
-methods they wrote, however, take a larger share of executed calls than of
-declarations in most frameworks.
+selects nine open source Java frameworks, profiles nine programs built on them
+with the help of [YourKit](https://www.yourkit.com) profiler, and observes 17
+libraries in the profiles, one per source repository. It counts the methods
+declared in the sources of these libraries and the calls to them. Developers
+declared far fewer static methods than instance methods and constructors in
+every library, which shows their choice of the object-oriented approach. The
+few static methods they wrote, however, take a larger share of executed calls
+than of declarations in most libraries.
 
 ## Structure of the Repository
 
 This mono-repository contains the following modules:
 
 - [cost-of-oop](cost-of-oop/README.md) - the main module with the profiling
-  results of 28 Java frameworks. This module contains all scripts used for
+  results of nine Java programs. This module contains all scripts used for
   profiling each program. This includes the program startup procedures, the
   initialization of the profiler, result exports, and testing scripts such as
   those for Apache JMeter projects.
@@ -43,11 +44,11 @@ This builds [cost-of-oop](cost-of-oop/README.md), aggregates its
 profiling results with
 [oop-statistics-filter](oop-statistics-filter/README.md) into
 `libraries-new.csv` and `verification.csv`, counts the methods declared in the
-sources of all frameworks into `declarations.csv` and the calls written in them
+sources of all libraries into `declarations.csv` and the calls written in them
 into `call-sites.csv`, generates the tables, the
 histogram, and the numbers of the paper as LaTeX files in `paper/tex/`, and
 compiles `paper/main.pdf`. The aggregation downloads the sources of all
-analyzed frameworks into `~/.cache/oop-filter-cache` and reads their
+analyzed libraries into `~/.cache/oop-filter-cache` and reads their
 statistics from the GitHub API, which is why it needs the token.
 
 To build only the paper from the committed `libraries-new.csv` and
@@ -60,7 +61,7 @@ make -o oop-statistics-filter/libraries-new.csv \
 ```
 
 Git ignores `call-sites.csv`, so Make still generates it, which downloads the
-sources of all frameworks into `~/.cache/oop-filter-cache` and takes a few
+sources of all libraries into `~/.cache/oop-filter-cache` and takes a few
 minutes.
 
 Profiling itself is not part of `make`, since it needs

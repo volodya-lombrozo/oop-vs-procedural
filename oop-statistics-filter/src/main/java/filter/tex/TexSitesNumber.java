@@ -14,8 +14,9 @@ import java.util.stream.StreamSupport;
  * above that of declarations, the count of libraries where fewer than five percent of call
  * sites stay unresolved, how many of them have a static share of call sites above that of
  * declarations, a static share of executed calls above that of declarations, and also a
- * static share of call sites at least as high as that of executed calls, or the static share
- * of call sites of one library.
+ * static share of call sites at least as high as that of executed calls or lying between
+ * that of declarations and that of executed calls, or the static share of call sites of
+ * one library.
  */
 public final class TexSitesNumber implements Tex {
 
@@ -110,6 +111,16 @@ public final class TexSitesNumber implements Tex {
                             > declarations.share(lib.name(), "Static")
                     )
                     .filter(lib -> lib.share("Static") >= runs.share(lib.name(), "Static"))
+                    .count()
+            )
+        );
+        numbers.put(
+            "sites-covered-between",
+            String.valueOf(
+                all.stream()
+                    .filter(lib -> lib.share("Unresolved") < 5)
+                    .filter(lib -> lib.share("Static") > declarations.share(lib.name(), "Static"))
+                    .filter(lib -> lib.share("Static") < runs.share(lib.name(), "Static"))
                     .count()
             )
         );

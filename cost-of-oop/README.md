@@ -1,6 +1,6 @@
 # Method profiling results
 
-Profiling results for 28 Java frameworks used across 10 applications. This
+Profiling results for 17 Java libraries used across 10 applications. This
 module includes all scripts utilized for profiling each application,
 encompassing program startup procedures, profiler initialization, result
 exports, and testing scripts, such as those used for
