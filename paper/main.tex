@@ -112,54 +112,14 @@ class ObjectOriented {
 \Cref{fig:procedural-bytecode} shows Bytecode of the procedural program of \cref{fig:procedural-simple-sample}, while \cref{fig:oop-bytecode} shows Bytecode of the object-oriented program of \cref{fig:oop-simple-sample}. In every iteration, the procedural program executes two |invokestatic|. The object-oriented one executes two |new|, two |invokespecial| of the constructors, each of which runs one more |invokespecial| of the constructor of |Object|, one |invokevirtual|, and one |invokeinterface|. Bytecode, however, is not what runs: the JIT compiler of HotSpot inlines all these calls and, since neither object escapes the iteration that creates it, replaces both objects with their fields~\cite{choi1999escape}. This is why the two programs run at almost the same speed with the default flags, and why the gap reappears once escape analysis is off and the allocations stay.
 
 \begin{figure}
-\begin{ffcode}
-public class Procedural
- static int foo(int);
-  0: iload_0
-  1: ireturn
- static int bar(int);
-  0: iload_0
-  1: iconst_2
-  2: idiv
-  3: ireturn
- static int sum();
-  12: invokestatic  #8  // Method foo:(I)I
-  15: invokestatic  #14 // Method bar:(I)I
-\end{ffcode}
-\caption{Bytecode for the ``procedural'' Java program of \cref{fig:procedural-simple-sample}, where some less relevant lines were removed for the sake of brevity.}
+\input{tex/bytecode-procedural.tex}
+\caption{Bytecode for the ``procedural'' Java program of \cref{fig:procedural-simple-sample}, from the output of \texttt{javap} without package names, showing only the body of the loop of \texttt{sum}.}
 \label{fig:procedural-bytecode}
 \end{figure}
 
 \begin{figure}
-\begin{ffcode}
-class ObjectOriented
- static int sum();
-  10: iload_1
-  11: new #8 // class Bar
-  14: dup
-  15: new #10 // class Foo
-  18: dup
-  19: iload_2
-  20: invokespecial #12 // Foo."<init>":(I)V
-  23: invokespecial #15 // Bar."<init>":(LType;)V
-  26: invokevirtual #18 // Bar.total:()I
-class Foo implements Type
- private int i;
- public int total();
-  0: aload_0
-  1: getfield #7 // Field i:I
-  4: ireturn
-class Bar implements Type {
- private Type t;
- public int total();
-  0: aload_0
-  1: getfield #7 // Field t:LType;
-  4: invokeinterface #13, 1 // Type.total:()I
-  9: iconst_2
-  10: idiv
-  11: ireturn
-\end{ffcode}
-\caption{Bytecode for the object-oriented Java program of \cref{fig:oop-simple-sample}, where some less relevant lines and constructors were removed for the sake of brevity.}
+\input{tex/bytecode-object-oriented.tex}
+\caption{Bytecode for the object-oriented Java program of \cref{fig:oop-simple-sample}, from the output of \texttt{javap} without package names, showing only the body of the loop of \texttt{sum} and leaving out constructors.}
 \label{fig:oop-bytecode}
 \end{figure}
 

@@ -67,6 +67,14 @@ paper/tex/sites-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(CLASSPATH)
 	mkdir -p paper/tex
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperDeclarations sites-$* $(DECLARATIONS) $(LIBRARIES) $(SITES) $@
 
+paper/tex/bytecode-procedural.tex: $(EXAMPLE)
+	mkdir -p paper/tex
+	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Bytecode cost-of-oop/target/classes $@ example.Procedural
+
+paper/tex/bytecode-object-oriented.tex: $(EXAMPLE)
+	mkdir -p paper/tex
+	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Bytecode cost-of-oop/target/classes $@ example.ObjectOriented 'example.ObjectOriented$$Foo' 'example.ObjectOriented$$Bar'
+
 paper/tex/example-%.tex: $(TIMINGS) $(EXAMPLE)
 	mkdir -p paper/tex
 	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Paper $* $< $@
