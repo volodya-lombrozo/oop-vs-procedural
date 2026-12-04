@@ -9,7 +9,7 @@ FILTER := oop-statistics-filter
 CLASSPATH := $(FILTER)/target/classpath.txt
 LIBRARIES := $(FILTER)/libraries-new.csv
 VERIFICATION := $(FILTER)/verification.csv
-TEX := paper/tex/macros.tex paper/tex/rows.tex paper/tex/histogram.tex
+TEX := $(addprefix paper/,$(sort $(shell grep -oE 'tex/[a-z0-9.-]+\.tex' paper/main.tex)))
 
 .PHONY: all profiling profile aggregation paper clean
 
