@@ -11,6 +11,8 @@ LIBRARIES := $(FILTER)/libraries-new.csv
 VERIFICATION := $(FILTER)/verification.csv
 DECLARATIONS := $(FILTER)/declarations.csv
 SITES := $(FILTER)/call-sites.csv
+EXAMPLE := cost-of-oop/target/classpath.txt
+TIMINGS := cost-of-oop/target/example.properties
 TEX := $(addprefix paper/,$(sort $(shell grep -oE 'tex/[a-z0-9.-]+\.tex' paper/main.tex)))
 
 .PHONY: all profiling profile aggregation paper clean
@@ -21,6 +23,13 @@ profiling: cost-of-oop/target/verification-half.jar
 
 cost-of-oop/target/verification-half.jar: cost-of-oop/pom.xml $(shell find cost-of-oop/src/main/java cost-of-oop/src/test -name '*.java')
 	mvn -f cost-of-oop/pom.xml -B -Pverification package
+
+$(EXAMPLE): cost-of-oop/pom.xml $(shell find cost-of-oop/src/main/java cost-of-oop/src/test -name '*.java')
+	mvn -f cost-of-oop/pom.xml -B test dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
+	touch $@
+
+$(TIMINGS): $(EXAMPLE)
+	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Measure $@
 
 profile:
 	test -n "$${PROFILER}" || { echo "PROFILER must point to the YourKit Resources directory to profile" >&2; exit 1; }
@@ -57,6 +66,18 @@ paper/tex/declared-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(CLASSPATH)
 paper/tex/sites-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(CLASSPATH)
 	mkdir -p paper/tex
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperDeclarations sites-$* $(DECLARATIONS) $(LIBRARIES) $(SITES) $@
+
+paper/tex/bytecode-procedural.tex: $(EXAMPLE)
+	mkdir -p paper/tex
+	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Bytecode cost-of-oop/target/classes $@ example.Procedural
+
+paper/tex/bytecode-object-oriented.tex: $(EXAMPLE)
+	mkdir -p paper/tex
+	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Bytecode cost-of-oop/target/classes $@ example.ObjectOriented 'example.ObjectOriented$$Foo' 'example.ObjectOriented$$Bar'
+
+paper/tex/example-%.tex: $(TIMINGS) $(EXAMPLE)
+	mkdir -p paper/tex
+	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Paper $* $< $@
 
 paper/tex/%.tex: $(LIBRARIES) $(CLASSPATH)
 	mkdir -p paper/tex

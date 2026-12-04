@@ -71,17 +71,18 @@ The rest of the paper has the following structure:
 
 \section{Motivating Example}\label{sec:example}
 
-A Java program in \cref{fig:procedural-simple-sample} uses only static methods and instantiates no objects. It runs eight times faster than its functionally equivalent counterpart in \cref{fig:oop-simple-sample}, which uses the Decorator Pattern~\cite{gamma1995design}. The experiment was done with Java OpenJDK Zulu17.38+21-CA (build 17.0.5+8-LTS) compiler, with JIT enabled. In every program, there is a loop of 40 million iterations, which is a large enough number to let JIT ``warm up'' and compile Bytecode into machine code. We tested both snippets with and without garbage collection (by disabling it): the execution time remained approximately the same.
+A Java program in \cref{fig:procedural-simple-sample} uses only static methods and instantiates no objects. Its functionally equivalent counterpart in \cref{fig:oop-simple-sample} uses the Decorator Pattern~\cite{gamma1995design} and allocates two objects in every iteration of its loop. Both loops run 40 million iterations and return their sum, so that the compiler cannot remove them. We timed the |sum| method of each program with JMH on \input{tex/example-jvm.tex}, in \input{tex/example-forks.tex} fresh JVMs, each running \input{tex/example-warmups.tex} warmup and \input{tex/example-iterations.tex} measured iterations of \input{tex/example-seconds.tex}~s, since a single JVM run can mislead~\cite{georges2007java-performance-evaluation}. With the default flags of the JVM, the object-oriented program takes \input{tex/example-ratio.tex} times as long as the procedural one. With escape analysis turned off by the |-XX:-DoEscapeAnalysis| flag, it takes \input{tex/example-ratio-noescape.tex} times as long.
 
 \begin{figure}
 \begin{ffcode}
 public class Procedural {
   static int foo(int u) { return u; }
   static int bar(int u) { return u / 2; }
-  public static void main(String... args) {
+  static int sum() {
     int sum = 0;
-    for (int i = 0; i < 40_000_000L; ++i)
-      { sum += bar(foo(i)); } } }
+    for (int i = 0; i < 40_000_000; ++i)
+      { sum += bar(foo(i)); }
+    return sum; } }
 \end{ffcode}
 \caption{Java program that uses the procedural approach, focusing on simple computations with static methods and without any objects.}
 \label{fig:procedural-simple-sample}
@@ -90,7 +91,7 @@ public class Procedural {
 \begin{figure}
 \begin{ffcode}
 class ObjectOriented {
-  interface Type { int total();}
+  interface Type { int total(); }
   static class Foo implements Type {
     private int i; Foo(int i) { this.i = i; }
     @Override public int total() { return i; } }
@@ -98,72 +99,33 @@ class ObjectOriented {
     private Type t; Bar(Type t) { this.t = t; }
     @Override public int total()
       { return t.total() / 2; } }
-  public static void main(String... args) {
+  static int sum() {
     int sum = 0;
-    for (int i = 0; i < 40_000_000; ++i) {
-      sum += new Bar(new Foo(i)).total(); } } }
+    for (int i = 0; i < 40_000_000; ++i)
+      { sum += new Bar(new Foo(i)).total(); }
+    return sum; } }
 \end{ffcode}
 \caption{Java program that uses the object-oriented approach, performing the same computations as the program of \cref{fig:procedural-simple-sample}, but emphasizing heavy use of objects through the Decorator Pattern.}
 \label{fig:oop-simple-sample}
 \end{figure}
 
-\Cref{fig:procedural-bytecode} shows Bytecode of the procedural program of \cref{fig:procedural-simple-sample}, while \cref{fig:oop-bytecode} shows Bytecode of the object-oriented program of \cref{fig:oop-simple-sample}. Obviously, the cumulative performance cost of five |invokespecial|, one |invokevirtual|, and one |invokeinterface| together is higher than the cost of two |invokestatic|~\cite{ishizaki2000study, virtual-calls-lee2000reducing, virtual-calls-sundaresan2000practical}.
+\Cref{fig:procedural-bytecode} shows Bytecode of the procedural program of \cref{fig:procedural-simple-sample}, while \cref{fig:oop-bytecode} shows Bytecode of the object-oriented program of \cref{fig:oop-simple-sample}. In every iteration, the procedural program executes two |invokestatic|. The object-oriented one executes two |new|, two |invokespecial| of the constructors, each of which runs one more |invokespecial| of the constructor of |Object|, one |invokevirtual|, and one |invokeinterface|. Bytecode, however, is not what runs: the JIT compiler of HotSpot inlines all these calls and, since neither object escapes the iteration that creates it, replaces both objects with their fields~\cite{choi1999escape}. This is why the two programs run at almost the same speed with the default flags, and why the gap reappears once escape analysis is off and the allocations stay.
 
 \begin{figure}
-\begin{ffcode}
-public class Procedural
- static int foo(int);
-  0: iload_0
-  1: ireturn
- static int bar(int);
-  0: iload_0
-  1: iconst_2
-  2: idiv
-  3: ireturn
- public static void main(java.lang.String...);
-  15: invokestatic  #9  // Method foo:(I)I
-  18: invokestatic  #15 // Method bar:(I)I
-\end{ffcode}
-\caption{Bytecode for the ``procedural'' Java program of \cref{fig:procedural-simple-sample}, where some less relevant lines were removed for the sake of brevity.}
+\input{tex/bytecode-procedural.tex}
+\caption{Bytecode for the ``procedural'' Java program of \cref{fig:procedural-simple-sample}, from the output of \texttt{javap} without package names, showing only the body of the loop of \texttt{sum}.}
 \label{fig:procedural-bytecode}
 \end{figure}
 
 \begin{figure}
-\begin{ffcode}
-class ObjectOriented
- public static void main(java.lang.String...);
-  10: iload_1
-  11: new #8 // class Bar
-  14: dup
-  15: new #10 // class Foo
-  18: dup
-  19: iload_2
-  20: invokespecial #12 // Foo."<init>":(I)V
-  23: invokespecial #15 // Bar."<init>":(LType;)V
-  26: invokevirtual #18 // Bar.total:()I
-class Foo implements Type
- private int i;
- public int total();
-  0: aload_0
-  1: getfield #7 // Field i:I
-  4: ireturn
-class Bar implements Type {
- private Type t;
- public int total();
-  0: aload_0
-  1: getfield #7 // Field t:LType;
-  4: invokeinterface #13, 1 // Type.total:()I
-  9: iconst_2
-  10: idiv
-  11: ireturn
-\end{ffcode}
-\caption{Bytecode for the object-oriented Java program of \cref{fig:oop-simple-sample}, where some less relevant lines and constructors were removed for the sake of brevity.}
+\input{tex/bytecode-object-oriented.tex}
+\caption{Bytecode for the object-oriented Java program of \cref{fig:oop-simple-sample}, from the output of \texttt{javap} without package names, showing only the body of the loop of \texttt{sum} and leaving out constructors.}
 \label{fig:oop-bytecode}
 \end{figure}
 
-There are two sources of performance degradation in object-oriented programs: virtual calls (polymorphism) and object allocations. Virtual method calls are implemented in Java through |invokevirtual|, |invokeinterface|, and |invokedynamic| opcodes, which are more expensive than |invokestatic| that is used for static method calls (without the use of virtual tables)~\cite{ishizaki2000study}. Object allocations are implemented in Java by the |new| opcode, which is not required in case of a procedural approach and the use of static methods: no objects are allocated at all. Even without polymorphism and dynamic dispatching, object and static method calls would have different performance, because object allocations would still be required.
+There are two sources of performance degradation in object-oriented programs: virtual calls (polymorphism) and object allocations. Virtual method calls are implemented in Java through |invokevirtual|, |invokeinterface|, and |invokedynamic| opcodes, which are more expensive than |invokestatic| that is used for static method calls (without the use of virtual tables)~\cite{ishizaki2000study}. Object allocations are implemented in Java by the |new| opcode, which is not required in case of a procedural approach and the use of static methods: no objects are allocated at all. Even without polymorphism and dynamic dispatch, objects cost more than static methods whenever the JVM cannot remove their allocations.
 
-The intent of this example was to demonstrate that the usage of objects in Java, especially with polymorphism and dynamic dispatch, has certain performance costs associated with it~\cite{virtual-calls-lee2000reducing}. Despite available mechanisms of optimization, such as object inlining~\cite{object-inlining-lhotak2002run}, both Java compiler and Java Virtual Machine cannot make polymorphic objects as fast as static methods~\cite{virtual-calls-sundaresan2000practical}. This fact may lead to a conclusion that programmers should avoid object-oriented programming (especially polymorphic objects) and design their code in a procedural way. The aim of the research was to find out whether programmers indeed write static methods more often than object methods, and how often these methods run.
+The intent of this example is to show that the cost of objects in Java, especially with polymorphism and dynamic dispatch, depends on how well the JVM optimizes them~\cite{virtual-calls-lee2000reducing}. Optimizations such as object inlining~\cite{object-inlining-lhotak2002run} and escape analysis~\cite{choi1999escape} can remove this cost, and in this example HotSpot removes it; when escape analysis does not apply, the same objects take several times as long. A programmer who cannot predict which of the two happens may conclude that static methods are the safer choice and design their code in a procedural way. The aim of the research was to find out whether programmers indeed write static methods more often than object methods, and how often these methods run.
 
 \section{Related Work}\label{sec:related}
 
@@ -180,7 +142,7 @@ object fusing~\cite{wimmer2010automatic},
 elimination of lambdas~\cite{moller2020eliminating},
 and
 value fields inlining~\cite{bruno2021compiler}.
-However, even though some of these optimizations were implemented in HotSpot~\cite{hotspot-optimizations-paleczny2001java}, Java object methods are still slower than static methods, as it was demonstrated in \cref{sec:example}. It is possible that they will never be equally fast due to fundamental differences between object-oriented and procedural programming paradigms~\cite{holzle1991optimizing}.
+Some of these optimizations are implemented in HotSpot~\cite{hotspot-optimizations-paleczny2001java}, and \cref{sec:example} shows that they can make objects as fast as static methods, but only as long as escape analysis applies. Whether objects can match static methods in general, given the fundamental differences between the object-oriented and procedural paradigms, remains an open question~\cite{holzle1991optimizing}.
 
 There is a substantial amount of research into object-oriented software performance~\cite{maplesden2015performance}, in particular related to the study of runtime bloat~\cite{xu2010software}, memory leaks~\cite{xu2013precise}, and object churn~\cite{dufour2007blended}. All of these studies confirm from different angles that object-oriented programming techniques are performance-wise more expensive than their procedural counterparts.
 
