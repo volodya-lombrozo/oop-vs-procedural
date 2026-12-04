@@ -13,7 +13,7 @@ and evaluates their runtime behavior with the help of
 static methods than instance methods and constructors in every framework,
 which shows their choice of the object-oriented approach. The few static
 methods they wrote, however, take a larger share of executed calls than of
-declarations in most frameworks, so they sit on busy paths.
+declarations in most frameworks.
 
 ## Structure of the Repository
 
@@ -49,11 +49,13 @@ compiles `paper/main.pdf`. The aggregation downloads the sources of all
 analyzed frameworks into `~/.cache/oop-filter-cache` and reads their
 statistics from the GitHub API, which is why it needs the token.
 
-To build only the paper from the committed `libraries-new.csv`, without a
-token, tell Make to consider that file up to date:
+To build only the paper from the committed `libraries-new.csv` and
+`declarations.csv`, without a token and without downloading the sources, tell
+Make to consider both files up to date:
 
 ```bash
-make -o oop-statistics-filter/libraries-new.csv paper
+make -o oop-statistics-filter/libraries-new.csv \
+  -o oop-statistics-filter/declarations.csv paper
 ```
 
 Profiling itself is not part of `make`, since it needs
