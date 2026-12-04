@@ -9,6 +9,7 @@ FILTER := oop-statistics-filter
 CLASSPATH := $(FILTER)/target/classpath.txt
 LIBRARIES := $(FILTER)/libraries-new.csv
 VERIFICATION := $(FILTER)/verification.csv
+DECLARATIONS := $(FILTER)/declarations.csv
 TEX := $(addprefix paper/,$(sort $(shell grep -oE 'tex/[a-z0-9.-]+\.tex' paper/main.tex)))
 
 .PHONY: all profiling profile aggregation paper clean
@@ -27,7 +28,7 @@ profile:
 	  (cd "$$(dirname "$${script}")" && "./$$(basename "$${script}")")
 	done
 
-aggregation: $(LIBRARIES) $(VERIFICATION)
+aggregation: $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS)
 
 $(CLASSPATH): $(FILTER)/pom.xml $(shell find $(FILTER)/src -name '*.java')
 	mvn -f $(FILTER)/pom.xml -B test dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
@@ -40,7 +41,14 @@ $(LIBRARIES): $(wildcard $(PROFILING)/*/method-list-cpu.csv) $(CLASSPATH)
 $(VERIFICATION): $(wildcard $(PROFILING)/verification-*/method-list-cpu.csv) $(CLASSPATH)
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterVerificationApplications $(PROFILING) $@
 
+$(DECLARATIONS): $(CLASSPATH)
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterDeclarations $@
+
 paper: paper/main.pdf
+
+paper/tex/declared-%.tex: $(DECLARATIONS) $(LIBRARIES) $(CLASSPATH)
+	mkdir -p paper/tex
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperDeclarations declared-$* $(DECLARATIONS) $(LIBRARIES) $@
 
 paper/tex/%.tex: $(LIBRARIES) $(CLASSPATH)
 	mkdir -p paper/tex

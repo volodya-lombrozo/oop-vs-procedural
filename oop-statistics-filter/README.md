@@ -117,6 +117,16 @@ find [here](../cost-of-oop/src/main/profiling).
   additional column "Application" that shows the name of the application that
   was profiled.
 
+- [declarations.csv](declarations.csv) - the number of methods and
+  constructors that the developers of each library declared in its production
+  sources, independently of any workload: **Static Methods**, **Instance
+  Private Methods**, **Instance Other Methods** (abstract and interface methods
+  included), and explicitly declared **Constructors**, followed by the share of
+  each kind among all four. Only the packages of the library count, and every
+  directory whose name mentions tests, benchmarks, demos, or examples is
+  skipped. **Unparsed Files** counts the source files that the parser
+  rejected, whatever their package.
+
 - [verification.csv](verification.csv) is file contains the technical
   verification data produced to check the correctness of the aggregation and
   profiling processes. Specifically, profiling was applied to handwritten

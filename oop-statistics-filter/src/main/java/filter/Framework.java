@@ -1,0 +1,46 @@
+package filter;
+
+import filter.csv.CSVLocal;
+import filter.statistics.StatisticsCaseDeclarations;
+import filter.statistics.StatisticsCaseLibrary;
+import java.nio.file.Path;
+
+/**
+ * One framework of the study: its title, the profile that holds its executed calls,
+ * its sources, and the packages that belong to it.
+ */
+final class Framework {
+
+    private final String title;
+
+    private final String profile;
+
+    private final Application project;
+
+    private final String[] filters;
+
+    Framework(
+        final String title,
+        final String profile,
+        final Application project,
+        final String... filters
+    ) {
+        this.title = title;
+        this.profile = profile;
+        this.project = project;
+        this.filters = filters;
+    }
+
+    StatisticsCase calls(final Path profiles) {
+        return new StatisticsCaseLibrary(
+            this.title,
+            new CSVLocal(profiles, this.profile),
+            this.project,
+            this.filters
+        );
+    }
+
+    StatisticsCase declarations() {
+        return new StatisticsCaseDeclarations(this.title, this.project, this.filters);
+    }
+}
