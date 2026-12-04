@@ -41,7 +41,7 @@ public class StatisticsWithModifiers implements Statistics {
             new CSVCell("Instance Package-Private Methods, %",
                 this.instancePackagePrivatePercent()
             ),
-            new CSVCell("Instance Protected Methods, %", this.instanceProctectedPercent()),
+            new CSVCell("Instance Protected Methods, %", this.instanceProtectedPercent()),
             new CSVCell("Instance Protected Overridden, %", this.instanceProtectedOverriddenPercent()),
             new CSVCell("Instance Public Methods, %", this.instancePublicPercent()),
             new CSVCell("Instance Public Overridden Methods, %",
@@ -84,7 +84,7 @@ public class StatisticsWithModifiers implements Statistics {
             .sum();
     }
 
-    private String instanceProctectedPercent() {
+    private String instanceProtectedPercent() {
         return StatisticsWithModifiers.percent(this.instanceProtected() / (double) this.total());
     }
 

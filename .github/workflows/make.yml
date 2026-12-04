@@ -1,0 +1,39 @@
+---
+# yamllint disable rule:line-length
+name: make
+'on':
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+concurrency:
+  group: make-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  make:
+    timeout-minutes: 60
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-jdk-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: ${{ runner.os }}-jdk-maven-
+      - uses: sdkman/sdkman-action@main
+        with:
+          candidate: java
+          version: 24.0.2-zulu
+      - uses: zauguin/install-texlive@v4.5.1
+        with:
+          packages: scheme-basic latexmk aliascnt amscls amsfonts amsmath appendix babel-english booktabs caption cleveref cm-super colorprofiles colortbl comment debate ec environ epstopdf-pkg etoolbox everyshi fancyvrb ffcode float fontawesome5 href-ul hyperref hyperxmp ifmtarg lineno listings listingsutf8 lm microtype mnsymbol multirow pdfcol pgf pgfopts pgfplots refcount rotating soul tcolorbox thmtools threeparttable tikzfill to-be-determined tools totpages trimspaces ulem uniquecounter url urlbst xcolor xkeyval xstring
+          texlive_version: 2026
+      - run: make
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: paper
+          path: paper/main.pdf

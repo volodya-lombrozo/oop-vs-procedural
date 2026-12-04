@@ -1,0 +1,15 @@
+[files]
+extend-exclude = [
+    "*.csv",
+    "*.jmx",
+    "paper/lipics-v2021.cls"
+]
+
+# Names that their owners spell this way: the Vert.x framework and
+# its verticles, the ArgsCompatbilityReport class of OGNL, and the
+# hyphenation hint in "Construc\-tor" inside paper/main.tex:
+[default.extend-words]
+vertx = "vertx"
+verticle = "verticle"
+compatbility = "compatbility"
+construc = "construc"
