@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 ## H2
 ## This script is used to profile the H2 database.
 ## The application is started with the YourKit Java Profiler agent.

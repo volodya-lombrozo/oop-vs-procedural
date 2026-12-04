@@ -1,0 +1,19 @@
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "Copyright (c) 2023-2024 Volodya Lombrozo"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["**/mvnw", "**/mvnw.cmd", "**/mvnw.bat", "**/.mvn/wrapper/maven-wrapper.properties"]
+precedence = "override"
+SPDX-FileCopyrightText = "Copyright (c) The Apache Software Foundation"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "cost-of-oop/src/main/java/async/**/res.html"
+precedence = "override"
+SPDX-FileCopyrightText = "Copyright 2020 Andrei Pangin"
+SPDX-License-Identifier = "Apache-2.0"

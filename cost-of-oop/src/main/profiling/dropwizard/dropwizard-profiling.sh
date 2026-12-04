@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 ## Dropwizard
 ## This script is used to profile the Dropwizard application using JMeter and YourKit.
 ## The application is started with the YourKit Java Profiler agent.

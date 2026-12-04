@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 ## Spring-MVC
 ## This script is used to profile the Spring-MVC application using JMeter and YourKit
 ## The application is started with the YourKit Java Profiler agent.

@@ -44,3 +44,6 @@ oop-statistics-filter/.idea
 oop-statistics-filter/target
 oop-statistics-filter/*.DS_Store
 oop-statistics-filter/.DS_Store
+
+# paper
+paper/main.pdf

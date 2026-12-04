@@ -1,0 +1,340 @@
+\begin{thebibliography}{43}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Abbas et~al.(2017)Abbas, Sultan, and
+  Bhatti]{jmeter-abbas2017comparative}
+Rabiya Abbas, Zainab Sultan, and Shahid~Nazir Bhatti.
+\newblock Comparative analysis of automated load testing tools: Apache jmeter,
+  microsoft visual studio (tfs), loadrunner, siege.
+\newblock In \emph{2017 International Conference on Communication Technologies
+  (ComTech)}, pages 39--44, 2017.
+\newblock \doi{10.1109/COMTECH.2017.8065747}.
+
+\bibitem[Andersen and Schultz(2004)]{andersen2004declarative}
+Helle~Markmann Andersen and Ulrik~Pagh Schultz.
+\newblock {Declarative Specialization for Object-Oriented Program
+  Specialization}.
+\newblock In \emph{{Proceedings of the Symposium on Partial Evaluation and
+  Semantics-Based Program Manipulation}}, pages 27--38, 2004.
+\newblock \doi{10.1145/1014007.1014011}.
+
+\bibitem[Bacon and Sweeney(1996)]{bacon1996fast}
+David~F. Bacon and Peter~F. Sweeney.
+\newblock {Fast Static Analysis of C++ Virtual Function Calls}.
+\newblock In \emph{{Proceedings of the Conference on Object-Oriented
+  Programming, Systems, Languages, and Applications (OOPSLA)}}, pages 324--341,
+  1996.
+\newblock \doi{10.1145/236337.236371}.
+
+\bibitem[Bloch(2008)]{bloch2008effective}
+Joshua Bloch.
+\newblock \emph{{Effective Java}}.
+\newblock Addison-Wesley Professional, 2008.
+\newblock ISBN 978-0-321-35668-0.
+
+\bibitem[Bruno et~al.(2021)Bruno, Jovanovic, Wimmer, and
+  Alonso]{bruno2021compiler}
+Rodrigo Bruno, Vojin Jovanovic, Christian Wimmer, and Gustavo Alonso.
+\newblock {Compiler-Assisted Object Inlining With Value Fields}.
+\newblock In \emph{{Proceedings of the International Conference on Programming
+  Language Design and Implementation (PLDI)}}, pages 128--141, 2021.
+\newblock \doi{10.1145/3453483.3454034}.
+
+\bibitem[Budimlic and Kennedy(1997)]{budimlic1997optimizing}
+Zoran Budimlic and Ken Kennedy.
+\newblock {Optimizing Java: Theory and Practice}.
+\newblock \emph{{Concurrency: Practice and Experience}}, 9\penalty0
+  (6):\penalty0 445--463, 1997.
+\newblock \doi{10.1002/(SICI)1096-9128(199706)9:6<445::AID-CPE301>3.0.CO;2-L}.
+
+\bibitem[Budimli{\'c} et~al.(1999)Budimli{\'c}, Kennedy, and
+  Piper]{budimlic1999cost}
+Zoran Budimli{\'c}, Ken Kennedy, and Jeff Piper.
+\newblock {The Cost of Being Object-Oriented: A Preliminary Study}.
+\newblock \emph{{Scientific Programming}}, 7\penalty0 (2):\penalty0 87--95,
+  1999.
+
+\bibitem[Bugayenko(2016)]{eo1}
+Yegor Bugayenko.
+\newblock \emph{{Elegant Objects}}.
+\newblock Amazon, 2016.
+
+\bibitem[Chambers and Ungar(1991)]{chambers1991making}
+Craig Chambers and David Ungar.
+\newblock {Making Pure Object-Oriented Languages Practical}.
+\newblock In \emph{{Proceedings of the Conference on Object-Oriented
+  Programming, Systems, Languages, and Applications (OOPSLA)}}, pages 1--15,
+  1991.
+\newblock \doi{10.1145/117954.117955}.
+
+\bibitem[Chantarasathaporn and Srisa-an(2007)]{chantarasathaporn2007object}
+Kayun Chantarasathaporn and Chonawat Srisa-an.
+\newblock {Object-Oriented Programming Strategies in C\# for Power Conscious
+  System}.
+\newblock \emph{{International Journal of Computer and Information
+  Engineering}}, 1\penalty0 (10):\penalty0 3198--3203, 2007.
+\newblock \doi{10.5281/zenodo.1080436}.
+
+\bibitem[Chatzigeorgiou and Stephanides(2002)]{chatzigeorgiou2002evaluating}
+Alexander Chatzigeorgiou and George Stephanides.
+\newblock {Evaluating Performance and Power of Object-Oriented vs. Procedural
+  Programming in Embedded Processors}.
+\newblock In \emph{{Proceedings of the International Conference on Reliable
+  Software Technologies}}, pages 65--75. Springer, 2002.
+\newblock \doi{10.1007/3-540-48046-3_5}.
+
+\bibitem[Dahl et~al.(1970)Dahl, Myhrhaug, and Nygaard]{dahl1970simula}
+Ole-Johan Dahl, Bj\o{}rn Myhrhaug, and Kristen Nygaard.
+\newblock {Simula-67: Common Base Language}, 1970.
+
+\bibitem[Deutsch and Schiffman(1984)]{deutsch1984efficient}
+L.~Peter Deutsch and Allan~M. Schiffman.
+\newblock {Efficient Implementation of the Smalltalk-80 System}.
+\newblock In \emph{{Proceedings of the Symposium on Principles of Programming
+  Languages (POPL)}}, pages 297--302, 1984.
+\newblock \doi{10.1145/800017.800542}.
+
+\bibitem[Dolby(1997)]{dolby1997automatic}
+Julian Dolby.
+\newblock Automatic inline allocation of objects.
+\newblock In \emph{Proceedings of the ACM SIGPLAN 1997 Conference on
+  Programming Language Design and Implementation}, PLDI '97, page 7–17, New
+  York, NY, USA, 1997. Association for Computing Machinery.
+\newblock ISBN 0897919076.
+\newblock \doi{10.1145/258915.258918}.
+\newblock URL \url{https://doi.org/10.1145/258915.258918}.
+
+\bibitem[Dolby and Chien(2000)]{dolby2000automatic}
+Julian Dolby and Andrew Chien.
+\newblock An automatic object inlining optimization and its evaluation.
+\newblock \emph{SIGPLAN Not.}, 35\penalty0 (5):\penalty0 345–357, may 2000.
+\newblock ISSN 0362-1340.
+\newblock \doi{10.1145/358438.349344}.
+\newblock URL \url{https://doi.org/10.1145/358438.349344}.
+
+\bibitem[Driesen and H{\"o}lzle(1996)]{driesen1996direct}
+Karel Driesen and Urs H{\"o}lzle.
+\newblock {The Direct Cost of Virtual Function Calls in C++}.
+\newblock In \emph{{Proceedings of the Conference on Object-Oriented
+  Programming, Systems, Languages, and Applications (OOPSLA)}}, pages 306--323,
+  1996.
+\newblock \doi{10.1145/236337.236369}.
+
+\bibitem[Dufour et~al.(2007)Dufour, Ryder, and Sevitsky]{dufour2007blended}
+Bruno Dufour, Barbara~G. Ryder, and Gary Sevitsky.
+\newblock {Blended Analysis for Performance Understanding of Framework-Based
+  Applications}.
+\newblock In \emph{{Proceedings of the International Symposium on Software
+  Testing and Analysis}}, pages 118--128, 2007.
+\newblock \doi{10.1145/1273463.1273480}.
+
+\bibitem[Gamma et~al.(1995{\natexlab{a}})Gamma, Helm, Johnson, Johnson,
+  Vlissides, et~al.]{gamma1995design}
+Erich Gamma, Richard Helm, Ralph Johnson, Ralph~E. Johnson, John Vlissides,
+  et~al.
+\newblock \emph{{Design Patterns: Elements of Reusable Object-Oriented
+  Software}}.
+\newblock Addison-Wesley, 1995{\natexlab{a}}.
+\newblock \doi{10.5555/186897}.
+
+\bibitem[Gamma et~al.(1995{\natexlab{b}})Gamma, Helm, Johnson, Vlissides, and
+  Patterns]{gamma1995elements}
+Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides, and Design Patterns.
+\newblock \emph{{Elements of Reusable Object-Oriented Software}}.
+\newblock Addison-Wesley Professional, 1995{\natexlab{b}}.
+\newblock \doi{10.5555/186897}.
+
+\bibitem[Georges et~al.(2007)Georges, Buytaert, and
+  Eeckhout]{georges2007java-performance-evaluation}
+Andy Georges, Dries Buytaert, and Lieven Eeckhout.
+\newblock {Statistically Rigorous Java Performance Evaluation}.
+\newblock In \emph{{Proceedings of the 22nd Annual SIGPLAN Conference on
+  Object-Oriented Programming Systems, Languages and Applications}}, pages
+  57--76, 2007.
+\newblock \doi{10.1145/1297027.1297033}.
+
+\bibitem[H{\"o}lzle et~al.(1991)H{\"o}lzle, Chambers, and
+  Ungar]{holzle1991optimizing}
+Urs H{\"o}lzle, Craig Chambers, and David Ungar.
+\newblock {Optimizing Dynamically-Typed Object-Oriented Languages With
+  Polymorphic Inline Caches}.
+\newblock In \emph{{Proceedings of the European Conference on Object-Oriented
+  Programming (ECOOP)}}, pages 21--38. Springer, 1991.
+\newblock \doi{10.5555/646149.679193}.
+
+\bibitem[Hork{\`y} et~al.(2015)Hork{\`y}, Libi{\v{c}}, Steinhauser, and
+  Tuma]{horky2015and}
+Vojt{\v{e}}ch Hork{\`y}, Peter Libi{\v{c}}, Antonin Steinhauser, and Petr Tuma.
+\newblock {Dos and Don'ts of Conducting Performance Measurements in Java}.
+\newblock In \emph{{Proceedings of the 6th ACM/SPEC International Conference on
+  Performance Engineering}}, pages 337--340, 2015.
+\newblock \doi{10.1145/2668930.2688820}.
+
+\bibitem[Ishizaki et~al.(2000)Ishizaki, Kawahito, Yasue, Komatsu, and
+  Nakatani]{ishizaki2000study}
+Kazuaki Ishizaki, Motohiro Kawahito, Toshiaki Yasue, Hideaki Komatsu, and
+  Toshio Nakatani.
+\newblock {A Study of Devirtualization Techniques for a Java Just-in-Time
+  Compiler}.
+\newblock \emph{{SIGPLAN Notices}}, 35\penalty0 (10):\penalty0 294--310, oct
+  2000.
+\newblock \doi{10.1145/354222.353191}.
+
+\bibitem[Kay(1996)]{kay1996early}
+Alan~C. Kay.
+\newblock {The Early History of Smalltalk}.
+\newblock In \emph{{Proceedings of the History of Programming Languages}},
+  pages 511--598, 1996.
+\newblock \doi{10.1145/234286.1057828}.
+
+\bibitem[Lee et~al.(2000)Lee, Yang, Kim, Ebcio{\u{g}}lu, Altman, Lee, Chung,
+  Lee, Lee, and Moon]{virtual-calls-lee2000reducing}
+Junpyo Lee, Byung-Sun Yang, Suhyun Kim, Kemal Ebcio{\u{g}}lu, Erik Altman,
+  Seungil Lee, Yoo~C. Chung, Heungbok Lee, Je~Hyung Lee, and Soo-Mook Moon.
+\newblock {Reducing Virtual Call Overheads in a Java VM Just-in-Time Compiler}.
+\newblock \emph{{ACM SIGARCH Computer Architecture News}}, 28\penalty0
+  (1):\penalty0 21--33, 2000.
+\newblock \doi{10.1145/346023.346037}.
+
+\bibitem[Lhot{\'a}k and Hendren(2002)]{object-inlining-lhotak2002run}
+Ondrej Lhot{\'a}k and Laurie Hendren.
+\newblock {Run-Time Evaluation of Opportunities for Object Inlining in Java}.
+\newblock In \emph{{Proceedings of the Joint ISCOPE Conference on Java
+  Grande}}, pages 175--184, 2002.
+\newblock \doi{10.1145/583810.583830}.
+
+\bibitem[Maplesden et~al.(2015)Maplesden, Tempero, Hosking, and
+  Grundy]{maplesden2015performance}
+David Maplesden, Ewan Tempero, John Hosking, and John~C. Grundy.
+\newblock {Performance Analysis for Object-Oriented Software: A Systematic
+  Mapping}.
+\newblock \emph{{IEEE Transactions on Software Engineering}}, 41\penalty0
+  (7):\penalty0 691--710, 2015.
+\newblock \doi{10.1109/TSE.2015.2396514}.
+
+\bibitem[M{\o}ller and Veileborg(2020)]{moller2020eliminating}
+Anders M{\o}ller and Oskar~Haarklou Veileborg.
+\newblock {Eliminating Abstraction Overhead of Java Stream Pipelines Using
+  Ahead-of-Time Program Optimization}.
+\newblock In \emph{{Proceedings of the Conference on Object-Oriented
+  Programming, Systems, Languages, and Applications (OOPSLA)}}, pages 1--29,
+  2020.
+\newblock \doi{10.1145/3428236}.
+
+\bibitem[Munaiah et~al.(2017)Munaiah, Kroh, Cabrey, and
+  Nagappan]{munaiah2017curating}
+Nuthan Munaiah, Steven Kroh, Craig Cabrey, and Meiyappan Nagappan.
+\newblock {Curating GitHub for Engineered Software Projects}.
+\newblock \emph{{Empirical Software Engineering}}, 22\penalty0 (1):\penalty0
+  3219--3253, 2017.
+\newblock \doi{10.1007/s10664-017-9512-6}.
+
+\bibitem[Paleczny et~al.(2001)Paleczny, Vick, and
+  Click]{hotspot-optimizations-paleczny2001java}
+Michael Paleczny, Christopher Vick, and Cliff Click.
+\newblock The java $\{$HotSpot™$\}$ server compiler.
+\newblock In \emph{Java (TM) Virtual Machine Research and Technology Symposium
+  (JVM 01)}, Monterey, CA, 2001. USENIX Association.
+\newblock URL
+  \url{https://www.usenix.org/conference/jvm-01/java-hotspot™-server-compiler}.
+
+\bibitem[Pande and Ryder(1996)]{pande1996data}
+Hemant~D. Pande and Barbara~G. Ryder.
+\newblock {Data-Flow-Based Virtual Function Resolution}.
+\newblock In \emph{{Proceedings of the International Static Analysis
+  Symposium}}, pages 238--254. Springer, 1996.
+\newblock \doi{10.1007/3-540-61739-6_45}.
+
+\bibitem[Rentsch(1982)]{rentsch1982object}
+Tim Rentsch.
+\newblock {Object Oriented Programming}.
+\newblock \emph{{ACM SIGPLAN Notices}}, 17\penalty0 (9):\penalty0 51--57, 1982.
+\newblock \doi{10.1145/947955.947961}.
+
+\bibitem[Schultz et~al.(2003)Schultz, Lawall, and Consel]{schultz2003automatic}
+Ulrik~P. Schultz, Julia~L. Lawall, and Charles Consel.
+\newblock {Automatic Program Specialization for Java}.
+\newblock \emph{{ACM Transactions on Programming Languages and Systems
+  (TOPLAS)}}, 25\penalty0 (4):\penalty0 452--499, 2003.
+\newblock \doi{10.1145/778559.778561}.
+
+\bibitem[Stroustrup(1988)]{stroustrup1988object}
+Bjarne Stroustrup.
+\newblock {What Is Object-Oriented Programming?}
+\newblock \emph{{IEEE Software}}, 5\penalty0 (3):\penalty0 10--20, 1988.
+\newblock \doi{10.1109/52.2020}.
+
+\bibitem[Sundaresan et~al.(2000)Sundaresan, Hendren, Razafimahefa,
+  Vall{\'e}e-Rai, Lam, Gagnon, and
+  Godin]{virtual-calls-sundaresan2000practical}
+Vijay Sundaresan, Laurie Hendren, Chrislain Razafimahefa, Raja Vall{\'e}e-Rai,
+  Patrick Lam, Etienne Gagnon, and Charles Godin.
+\newblock {Practical Virtual Method Call Resolution for Java}.
+\newblock \emph{{ACM SIGPLAN Notices}}, 35\penalty0 (10):\penalty0 264--280,
+  2000.
+\newblock \doi{10.1145/354222.353189}.
+
+\bibitem[Vasileva and Bugayenko(2023)]{vasileva2023object}
+Alena Vasileva and Yegor Bugayenko.
+\newblock {Object Specialization to Partially Reduce Polymorphism of
+  Attributes}.
+\newblock In \emph{{Proceedings of the 7th International Conference on Computer
+  Science and Artificial Intelligence}}, pages 106--115, 2023.
+\newblock \doi{10.1145/3638584.3638674}.
+
+\bibitem[Veldema et~al.(2002)Veldema, Ceriel, Rutger, and
+  Henri]{veldema2002object}
+Ronald Veldema, J.~H. Ceriel, F.~H. Rutger, and E.~Henri.
+\newblock {Object Combining: A New Aggressive Optimization for Object Intensive
+  Programs}.
+\newblock In \emph{{Proceedings of the Joint ACM-ISCOPE Conference on Java
+  Grande}}, pages 165--174, 2002.
+\newblock \doi{10.1002/cpe.836}.
+
+\bibitem[West(2004)]{west2004object}
+David West.
+\newblock \emph{{Object Thinking}}.
+\newblock Pearson Education, 2004.
+
+\bibitem[Wimmer and M{\"o}ssenb{\"o}ck(2007)]{wimmer2007automatic}
+Christian Wimmer and Hanspeter M{\"o}ssenb{\"o}ck.
+\newblock {Automatic Feedback-Directed Object Inlining in the Java
+  HotSpot\(^\text{TM}\) Virtual Machine}.
+\newblock In \emph{{Proceedings of the International Conference on Virtual
+  Execution Environments}}, pages 12--21, 2007.
+\newblock \doi{10.1145/1254810.1254813}.
+
+\bibitem[Wimmer and M{\"o}ssenb{\"o}sck(2010)]{wimmer2010automatic}
+Christian Wimmer and Hanspeter M{\"o}ssenb{\"o}sck.
+\newblock {Automatic Feedback-Directed Object Fusing}.
+\newblock \emph{{ACM Transactions on Architecture and Code Optimization
+  (TACO)}}, 7\penalty0 (2):\penalty0 1--35, 2010.
+\newblock \doi{10.1145/1839667.1839669}.
+
+\bibitem[Wu et~al.(1998)Wu, Midkiff, Moreira, and Gupta]{wu1998improving}
+Peng Wu, Sam Midkiff, Jos{\'e}~E. Moreira, and Manish Gupta.
+\newblock \emph{{Improving Java Performance Through Semantic Inlining}}.
+\newblock IBM Thomas J. Watson Research Division, 1998.
+
+\bibitem[Xu and Rountev(2013)]{xu2013precise}
+Guoqing Xu and Atanas Rountev.
+\newblock {Precise Memory Leak Detection for Java Software Using Container
+  Profiling}.
+\newblock \emph{{ACM Transactions on Software Engineering and Methodology
+  (TOSEM)}}, 22\penalty0 (3):\penalty0 1--28, 2013.
+\newblock \doi{10.1145/2491509.2491511}.
+
+\bibitem[Xu et~al.(2010)Xu, Mitchell, Arnold, Rountev, and
+  Sevitsky]{xu2010software}
+Guoqing Xu, Nick Mitchell, Matthew Arnold, Atanas Rountev, and Gary Sevitsky.
+\newblock {Software Bloat Analysis: Finding, Removing, and Preventing
+  Performance Problems in Modern Large-Scale Object-Oriented Applications}.
+\newblock In \emph{{Proceedings of the FSE/SDP Workshop on Future of Software
+  Engineering Research}}, pages 421--426, 2010.
+\newblock \doi{10.1145/1882362.1882448}.
+
+\end{thebibliography}

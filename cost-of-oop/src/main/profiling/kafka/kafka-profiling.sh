@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 ## Kafka
 ## This script is used to profile Apache Kafka using YourKit Java Profiler.
 ## Before running this script, you need to prepare environment as follows:

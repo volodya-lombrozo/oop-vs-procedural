@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 ## This script is used to profile a Java application with JMeter and YourKit Java Profiler
 ## All the applications are started with the YourKit Java Profiler agent.
 ## Before running all scripts in this folder, you need to prepare this script as follows:
@@ -43,27 +44,26 @@ sleep 10
 # Add load through JMeter
 # The full documentation about JMeter cli you can find right here:
 # https://jmeter.apache.org/usermanual/get-started.html#non_gui
-if [[ -z "${JMETER_PLAN}" ]];
-  then
+if [[ -z "${JMETER_PLAN}" ]]; then
     echo "JMeter plan is not set"
-  else
-    $JMETER_PATH/jmeter -n -t "$JMETER_PLAN" &
+else
+    "$JMETER_PATH"/jmeter -n -t "$JMETER_PLAN" &
     JMETER_PID=$!
     echo "JMeter pid=$JMETER_PID"
 fi
 # Warmup
 sleep 5
 #Profile an application
-java -jar $PROFILER_API status
-java -jar $PROFILER_API clear-cpu-data
-java -jar $PROFILER_API clear-alloc-data
-java -jar $PROFILER_API clear-monitor-data
-java -jar $PROFILER_API clear-charts
-java -jar $PROFILER_API start-tracing
+java -jar "$PROFILER_API" status
+java -jar "$PROFILER_API" clear-cpu-data
+java -jar "$PROFILER_API" clear-alloc-data
+java -jar "$PROFILER_API" clear-monitor-data
+java -jar "$PROFILER_API" clear-charts
+java -jar "$PROFILER_API" start-tracing
 echo "Profiling is started successfully"
 sleep 60
-java -jar $PROFILER_API capture-performance-snapshot
-java -jar $PROFILER_API stop-cpu-profiling
+java -jar "$PROFILER_API" capture-performance-snapshot
+java -jar "$PROFILER_API" stop-cpu-profiling
 echo  "Profiling is stopped successfully"
 #Convert results
 #Find latest snapshot
@@ -71,13 +71,11 @@ SNAPSHOT_FILE=$(find "$PROFILER_SNAPSHOTS" -type f -exec stat -f '%m %R' {} + | 
 #Convert snapshot to csv
 java -jar -Dexport.method.list.cpu -Dexport.csv "$PROFILER_CONVERTER" -export "$SNAPSHOT_FILE" .
 #Stop load testing
-$JMETER_PATH/stoptest.sh
-if [[ -z "${JMETER_PID}" ]];
-  then
+"$JMETER_PATH"/stoptest.sh
+if [[ -z "${JMETER_PID}" ]]; then
     echo "JMeter is not running"
-  else
-    if ps -p $JMETER_PID > /dev/null
-    then
+else
+    if ps -p "$JMETER_PID" > /dev/null; then
        echo "$JMETER_PID is running"
        kill "$JMETER_PID"
     else
@@ -85,10 +83,9 @@ if [[ -z "${JMETER_PID}" ]];
     fi
 fi
 #Stop application
-if [[ -z "${APP_PID}" ]];
-  then
+if [[ -z "${APP_PID}" ]]; then
     echo "Application is not running"
-  else
+else
     kill "$APP_PID"
 fi
 mv "Method-list--CPU.csv" "method-list-cpu.csv"

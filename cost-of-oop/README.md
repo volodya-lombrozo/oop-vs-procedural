@@ -42,11 +42,11 @@ the [profiling](src/main/profiling) folder for each
 application. For example, the Micronaut profiling script is located in the
 [main/profiling/micronaut](src/main/profiling/micronaut) folder:
 
-[micronaut-profiling.sh](src%2Fmain%2Fprofiling%2Fmicronaut%2Fmicronaut-profiling.sh) -
+[micronaut-profiling.sh](src/main/profiling/micronaut/micronaut-profiling.sh) -
 script for starting the entire profiling pipeline.
-[Micronaut.jmx](src%2Fmain%2Fprofiling%2Fmicronaut%2FMicronaut.jmx) - JMeter
+[Micronaut.jmx](src/main/profiling/micronaut/Micronaut.jmx) - JMeter
 test case for the Micronaut application.
-[method-list-cpu.csv](src%2Fmain%2Fprofiling%2Fmicronaut%2Fmethod-list-cpu.csv) -
+[method-list-cpu.csv](src/main/profiling/micronaut/method-list-cpu.csv) -
 profiling results. List of methods with the number of invocations and the CPU
 time spent in each method.
 
@@ -76,13 +76,14 @@ comments on how to run the application:
 
 We also have three additional scripts to check our verification process:
 
-- [verification-static.sh](src/main/profiling/verification-static/verification-static-profiling.sh) -
-  run a profiling pipeline of an application that contains only static methods.
-- [verification-instance.sh](src/main/profiling/verification-instance/verification-instance-profiling.sh) -
-  run a profiling pipeline of an application that contains only instance method
+- [verification-static.sh](src/main/profiling/verification-static/verification-static-profiling.sh)
+  runs a profiling pipeline of an application that contains only static
+  methods.
+- [verification-instance.sh](src/main/profiling/verification-instance/verification-instance-profiling.sh)
+  runs a profiling pipeline of an application that contains only instance method
   invocations.
-- [verification-half.sh](src/main/profiling/verification-half/verification-half-profiling.sh) -
-  run a profiling pipeline of an application that contains 50% static and 50%
+- [verification-half.sh](src/main/profiling/verification-half/verification-half-profiling.sh)
+  runs a profiling pipeline of an application that contains 50% static and 50%
   instance method invocations.
 
 **Note:** before starting the profiling pipeline you need:

@@ -7,8 +7,8 @@ future reference. All tools were wrapped in Docker containers for easy usage.
 
 ## Tools
 
-- [cccc](./cccc) - https://github.com/sarnold/cccc
-- [jdepend](./jdepend) - https://github.com/clarkware/jdepend
-- [sourcemeter](./sourcemeter) - https://www.sourcemeter.com
+- [cccc](./cccc) - <https://github.com/sarnold/cccc>
+- [jdepend](./jdepend) - <https://github.com/clarkware/jdepend>
+- [sourcemeter](./sourcemeter) - <https://www.sourcemeter.com>
 
 More details about problems with tools you can find in the original paper.

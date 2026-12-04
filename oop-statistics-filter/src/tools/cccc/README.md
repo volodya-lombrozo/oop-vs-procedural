@@ -1,7 +1,7 @@
-# How to run cccc:
+# How to run cccc
 
 ```shell
-docker run -v "$(pwd):/workdir" cccc-app 
+docker run -v "$(pwd):/workdir" cccc-app
 ```
 
 or the full path of the deployed docker image:

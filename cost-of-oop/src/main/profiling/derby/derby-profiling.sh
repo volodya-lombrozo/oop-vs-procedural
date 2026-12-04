@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 ## Apache Derby
 ## This script is used to profile Apache Derby using YourKit Java Profiler.
 ## The application is started with the YourKit Java Profiler agent.

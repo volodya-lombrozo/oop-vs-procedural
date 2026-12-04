@@ -1,7 +1,7 @@
-# How to run jdepend:
+# How to run jdepend
 
 ```shell
-docker run -v "$(pwd):/workdir" jdepend-app 
+docker run -v "$(pwd):/workdir" jdepend-app
 ```
 
 or the full path of the deployed docker image:

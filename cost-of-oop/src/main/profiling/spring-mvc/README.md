@@ -1,4 +1,4 @@
-## Spring REST Service Profiling
+# Spring REST Service Profiling
 
 To profile a Spring-based application, we used the official Spring guide
 [Building a RESTful Web Service](https://spring.io/guides/gs/rest-service).

@@ -1,6 +1,7 @@
-# How to run sourcemeter:
+# How to run sourcemeter
+
 ```shell
-docker run -v "$(pwd):/workdir" sourcemeter-app 
+docker run -v "$(pwd):/workdir" sourcemeter-app
 ```
 
 or the full path of the deployed docker image:

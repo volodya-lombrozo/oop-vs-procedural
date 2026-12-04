@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 ## Micronaut
 ## This script is used to profile the Micronaut application using JMeter and YourKit.
 ## The application is started with the YourKit Java Profiler agent.

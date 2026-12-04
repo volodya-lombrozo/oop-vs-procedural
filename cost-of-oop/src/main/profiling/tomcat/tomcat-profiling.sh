@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 ## To profile Tomcat, you need to perform the following steps:
 ## 1. Install Apache Tomcat 10.1.8 https://tomcat.apache.org/download-10.cgi
 ## 2. Set profiling agent to catalina.sh: PROFILER_AGENT="/Applications/YourKit-Java-Profiler-2022.9.app/Contents/Resources/bin/mac/libyjpagent.dylib"

@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 ## This script is used to profile the Struts application using JMeter and YourKit
 ## The application is started with the YourKit Java Profiler agent.
 ## Before running this script, you need to prepare environment as follows:

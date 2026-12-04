@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 ## This script is used to profile the Takes example application.
 ## The application is started with the YourKit Java Profiler agent.
 ## Specify the path to the profiler agent in the PROFILER_AGENT variable.
