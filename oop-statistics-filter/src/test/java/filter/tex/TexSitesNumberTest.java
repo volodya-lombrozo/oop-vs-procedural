@@ -67,30 +67,6 @@ final class TexSitesNumberTest {
     }
 
     @Test
-    void countsLibrariesWhereExecutionExceedsCallSites() {
-        MatcherAssert.assertThat(
-            "does not count the libraries whose static share of executed calls exceeds that of call sites",
-            new TexSitesNumber(
-                new Libraries(
-                    () -> new StringReader("Application,\"Static Methods, %\"\nA 1,4\nB 2,9\nC 3,20\n")
-                ),
-                new Libraries(
-                    () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nA 1,50\nB 2,5\nC 3,30\n"
-                    )
-                ),
-                new Libraries(
-                    () -> new StringReader(
-                        "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nA 1,12,1\nB 2,10,1\nC 3,19,1\n"
-                    )
-                ),
-                "sites-below-executed"
-            ).text(),
-            Matchers.equalTo("2%\n")
-        );
-    }
-
-    @Test
     void printsStaticShareOfCallSitesOfOneLibrary() {
         MatcherAssert.assertThat(
             "does not print the static share of call sites of a library found by its name",
@@ -107,30 +83,6 @@ final class TexSitesNumberTest {
                 "sites-vert.x-4.4.4-static"
             ).text(),
             Matchers.equalTo("14.8%\n")
-        );
-    }
-
-    @Test
-    void countsBusyLibrariesWhereCallSitesCoverExecution() {
-        MatcherAssert.assertThat(
-            "does not count the libraries whose call sites reach static methods as often as their executed calls",
-            new TexSitesNumber(
-                new Libraries(
-                    () -> new StringReader("Application,\"Static Methods, %\"\nA 1,4\nB 2,9\nC 3,20\nD 4,6\n")
-                ),
-                new Libraries(
-                    () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nA 1,11\nB 2,30\nC 3,10\nD 4,7\n"
-                    )
-                ),
-                new Libraries(
-                    () -> new StringReader(
-                        "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nA 1,12,1\nB 2,10,1\nC 3,25,1\nD 4,8,1\n"
-                    )
-                ),
-                "sites-cover-busy"
-            ).text(),
-            Matchers.equalTo("2%\n")
         );
     }
 
@@ -175,6 +127,54 @@ final class TexSitesNumberTest {
                 "sites-covered-above"
             ).text(),
             Matchers.equalTo("2%\n")
+        );
+    }
+
+    @Test
+    void countsWellResolvedBusyLibraries() {
+        MatcherAssert.assertThat(
+            "does not count the well resolved libraries whose static share of executed calls exceeds that of declarations",
+            new TexSitesNumber(
+                new Libraries(
+                    () -> new StringReader("Application,\"Static Methods, %\"\nA 1,4\nB 2,9\nC 3,2\nD 4,3\n")
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\"\nA 1,15\nB 2,25\nC 3,1\nD 4,8\n"
+                    )
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nA 1,12,1\nB 2,10,40\nC 3,1,0\nD 4,7,2\n"
+                    )
+                ),
+                "sites-covered-busy"
+            ).text(),
+            Matchers.equalTo("2%\n")
+        );
+    }
+
+    @Test
+    void countsWellResolvedBusyLibrariesWhereCallSitesCoverExecution() {
+        MatcherAssert.assertThat(
+            "does not count the well resolved busy libraries whose call sites reach static methods as often as their executed calls",
+            new TexSitesNumber(
+                new Libraries(
+                    () -> new StringReader("Application,\"Static Methods, %\"\nA 1,4\nB 2,9\nC 3,2\nD 4,3\n")
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\"\nA 1,15\nB 2,25\nC 3,1\nD 4,6\n"
+                    )
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nA 1,12,1\nB 2,30,40\nC 3,1,0\nD 4,7,2\n"
+                    )
+                ),
+                "sites-covered-cover"
+            ).text(),
+            Matchers.equalTo("1%\n")
         );
     }
 

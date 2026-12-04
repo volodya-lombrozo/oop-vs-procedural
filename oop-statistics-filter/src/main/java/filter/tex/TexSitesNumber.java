@@ -11,11 +11,11 @@ import java.util.stream.StreamSupport;
  * One number about the call sites that libraries contain, found by its name, that the
  * paper inputs in its text: a summary of the static shares of call sites or of the shares
  * of unresolved call sites, a count of libraries where the static share of call sites lies
- * above that of declarations, below that of executed calls, or at least as high as that of
- * executed calls in the libraries whose executed calls reach static methods more often than
- * their declarations would suggest, the same counts among the libraries where fewer than
- * five percent of call sites stay unresolved, or the static share of call sites of one
- * library.
+ * above that of declarations, the count of libraries where fewer than five percent of call
+ * sites stay unresolved, how many of them have a static share of call sites above that of
+ * declarations, a static share of executed calls above that of declarations, and also a
+ * static share of call sites at least as high as that of executed calls, or the static share
+ * of call sites of one library.
  */
 public final class TexSitesNumber implements Tex {
 
@@ -76,26 +76,6 @@ public final class TexSitesNumber implements Tex {
             )
         );
         numbers.put(
-            "sites-below-executed",
-            String.valueOf(
-                all.stream()
-                    .filter(lib -> runs.share(lib.name(), "Static") > lib.share("Static"))
-                    .count()
-            )
-        );
-        numbers.put(
-            "sites-cover-busy",
-            String.valueOf(
-                all.stream()
-                    .filter(
-                        lib -> runs.share(lib.name(), "Static")
-                            > declarations.share(lib.name(), "Static")
-                    )
-                    .filter(lib -> lib.share("Static") >= runs.share(lib.name(), "Static"))
-                    .count()
-            )
-        );
-        numbers.put(
             "sites-covered",
             String.valueOf(all.stream().filter(lib -> lib.share("Unresolved") < 5).count())
         );
@@ -105,6 +85,31 @@ public final class TexSitesNumber implements Tex {
                 all.stream()
                     .filter(lib -> lib.share("Unresolved") < 5)
                     .filter(lib -> lib.share("Static") > declarations.share(lib.name(), "Static"))
+                    .count()
+            )
+        );
+        numbers.put(
+            "sites-covered-busy",
+            String.valueOf(
+                all.stream()
+                    .filter(lib -> lib.share("Unresolved") < 5)
+                    .filter(
+                        lib -> runs.share(lib.name(), "Static")
+                            > declarations.share(lib.name(), "Static")
+                    )
+                    .count()
+            )
+        );
+        numbers.put(
+            "sites-covered-cover",
+            String.valueOf(
+                all.stream()
+                    .filter(lib -> lib.share("Unresolved") < 5)
+                    .filter(
+                        lib -> runs.share(lib.name(), "Static")
+                            > declarations.share(lib.name(), "Static")
+                    )
+                    .filter(lib -> lib.share("Static") >= runs.share(lib.name(), "Static"))
                     .count()
             )
         );
