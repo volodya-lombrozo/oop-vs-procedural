@@ -50,15 +50,18 @@ compiles `paper/main.pdf`. The aggregation downloads the sources of all
 analyzed frameworks into `~/.cache/oop-filter-cache` and reads their
 statistics from the GitHub API, which is why it needs the token.
 
-To build only the paper from the committed `libraries-new.csv`,
-`declarations.csv`, and `call-sites.csv`, without a token and without
-downloading the sources, tell Make to consider these files up to date:
+To build only the paper from the committed `libraries-new.csv` and
+`declarations.csv`, without a token, tell Make to consider both files up to
+date:
 
 ```bash
 make -o oop-statistics-filter/libraries-new.csv \
-  -o oop-statistics-filter/declarations.csv \
-  -o oop-statistics-filter/call-sites.csv paper
+  -o oop-statistics-filter/declarations.csv paper
 ```
+
+Git ignores `call-sites.csv`, so Make still generates it, which downloads the
+sources of all frameworks into `~/.cache/oop-filter-cache` and takes a few
+minutes.
 
 Profiling itself is not part of `make`, since it needs
 [YourKit](https://www.yourkit.com) and

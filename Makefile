@@ -67,6 +67,6 @@ paper/main.pdf: paper/main.tex paper/main.bib paper/lipics-v2021.cls $(TEX)
 
 clean:
 	latexmk -cd -C paper/main.tex
-	rm -rf paper/tex paper/main.vtc
+	rm -rf paper/tex paper/main.vtc $(SITES)
 	mvn -f cost-of-oop/pom.xml -B -q clean
 	mvn -f $(FILTER)/pom.xml -B -q clean
