@@ -6,9 +6,11 @@ extend-exclude = [
 ]
 
 # Names that their owners spell this way: the Vert.x framework and
-# its verticles, the ArgsCompatbilityReport class of OGNL, and the
-# hyphenation hint in "Construc\-tor" inside paper/main.tex:
+# its verticles, the ArgsCompatbilityReport class of OGNL, the
+# org.apache.juli logging package of Tomcat, and the hyphenation
+# hint in "Construc\-tor" inside paper/main.tex:
 [default.extend-words]
+juli = "juli"
 vertx = "vertx"
 verticle = "verticle"
 compatbility = "compatbility"
