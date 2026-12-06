@@ -32,6 +32,10 @@ final class Framework {
         this.filters = filters;
     }
 
+    String title() {
+        return this.title;
+    }
+
     StatisticsCase calls(final Path profiles) {
         return new StatisticsCaseWithModifiers(
             this.title,

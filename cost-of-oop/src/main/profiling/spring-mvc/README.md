@@ -16,10 +16,14 @@ First of all, to download the project, run the following command:
 git clone git@github.com:spring-guides/gs-rest-service.git
 ```
 
-then go to the project directory:
+then check out the commit that we profiled, which builds the guide
+on Spring Boot 3.0.0 with Spring Framework 6.0.2,
+and go to the project directory:
 
 ```shell
-cd gs-rest-service/complete
+cd gs-rest-service
+git checkout d24a69c4302373dc14d131ad43714bb9e97ddefd
+cd complete
 ```
 
 And run the following command:

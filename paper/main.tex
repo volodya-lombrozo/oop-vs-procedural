@@ -13,6 +13,7 @@
 \input{tex/rows.tex}
 \input{tex/declared-rows.tex}
 \input{tex/workload-rows.tex}
+\input{tex/programs.tex}
 \definecolor{embedded}{rgb}{0,0.545,0.545}
 \DeclareRobustCommand\embed[1]{\textcolor{embedded}{\input{#1}}}
 \newcounter{inparaitem}
@@ -619,15 +620,7 @@ A library that appeared in several programs is analyzed only in the program that
 \toprule
 Program Code & Description & Libraries Used \\
 \midrule
-azure-deer & The raw binary for `Derby DB 10.16.1.1' was downloaded from \href{https://db.apache.org/derby/derby_downloads.html}{derby} without any user code and changes. & Apache Derby 10.16.1.1 \\
-yellow-koala & The raw binary for `Apache Kafka 3.4.0' was downloaded from \href{https://kafka.apache.org/downloads}{kafka} without any user code and changes. & Apache Kafka 3.4.0 \\
-crimson-tortoise & The raw binary for `Apache Tomcat 10.1.8' was downloaded from \href{https://tomcat.apache.org/download-10.cgi}{tomcat}. This version is unchanged and does not include any user code; it served a servlet from the examples bundled with it. & Apache Tomcat 10.1.8 \\
-emerald-squirrel & The official Spring guide ``Building a RESTful Web Service'', without changes. & Spring Framework 5.3.27 \\
-tawny-tapir & Manually written application based on the Takes Framework, Version 1.24.4. & Takes 1.24.4, Cactoos 0.54.0 \\
-sapphire-sheep & Manually written application based on the Struts 2 Framework, Version 6.3.0.2. & Struts 6.1.2, OGNL 3.3.4 \\
-mint-manatee & Manually written application based on the Micronaut Framework, Version 3.10.4. & Project Reactor 3.5.0, Micronaut 3.9.3 \\
-vanilla-vole & Manually written application based on the VertX Framework, Version 4.4.4. & Vert.X 4.4.4, Netty 4.1.94.Final \\
-black-donkey & Manually written application based on the Dropwizard Framework, Version 4.0.7, with no resource of its own, so its plan requested the health check. & Jetty 11.0.15, Jackson Core 2.15.2, Jackson Databind 2.15.2, Logback 1.4.8, Dropwizard Metrics 4.2.19 \\
+\programRows
 \bottomrule
 \end{tabularx}
 \end{table*}
