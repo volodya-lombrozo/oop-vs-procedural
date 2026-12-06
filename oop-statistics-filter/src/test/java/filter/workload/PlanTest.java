@@ -113,6 +113,21 @@ final class PlanTest {
     }
 
     @Test
+    void describesStatementsOfPreProcessor(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not describe the statement that a pre-processor runs before each request",
+            new Plan(
+                Files.write(
+                    dir.resolve("pre.jmx"),
+                    "<jmeterTestPlan><hashTree><JDBCPreProcessor testclass=\"JDBCPreProcessor\" enabled=\"true\"><stringProp name=\"query\">create table Ж (A INT)</stringProp></JDBCPreProcessor><hashTree/><JDBCSampler testclass=\"JDBCSampler\" enabled=\"true\"><stringProp name=\"query\">SELECT * FROM Ж</stringProp></JDBCSampler><hashTree/></hashTree></jmeterTestPlan>"
+                        .getBytes(StandardCharsets.UTF_8)
+                )
+            ).request(),
+            Matchers.equalTo("JDBC \\texttt{SELECT}, each after \\texttt{CREATE}")
+        );
+    }
+
+    @Test
     void skipsSamplersUnderDisabledGroup(@TempDir final Path dir) throws IOException {
         MatcherAssert.assertThat(
             "does not skip a sampler whose thread group is disabled",

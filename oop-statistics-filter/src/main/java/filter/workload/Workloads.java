@@ -7,8 +7,8 @@ import java.util.Iterator;
 
 /**
  * The workloads of all nine profiled programs, in the order in which the paper lists the
- * programs, each with the directory of its plan and profile and the method that handles
- * one of its requests.
+ * programs, each with the directory of its plan and profile and the methods that handle
+ * its requests, one call per request.
  */
 public final class Workloads implements Iterable<Workload> {
 
@@ -25,7 +25,8 @@ public final class Workloads implements Iterable<Workload> {
                 "azure-deer",
                 "derby/Apache-Derby.jmx",
                 "derby",
-                "org.apache.derby.impl.drda.DRDAConnThread.parsePRPSQLSTT()"
+                "org.apache.derby.impl.sql.execute.InsertResultSet.open()",
+                "org.apache.derby.impl.drda.DRDAConnThread.parseOPNQRY()"
             ),
             this.workload(
                 "yellow-koala",
@@ -82,13 +83,13 @@ public final class Workloads implements Iterable<Workload> {
         final String program,
         final String plan,
         final String profile,
-        final String handler
+        final String... handlers
     ) {
         return new ProfiledWorkload(
             program,
             new Plan(this.dir.resolve(plan)),
             new Profile(new CSVLocal(this.dir, String.format("%s/method-list-cpu.csv", profile))),
-            handler
+            handlers
         );
     }
 }

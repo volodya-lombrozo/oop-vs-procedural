@@ -503,11 +503,11 @@ and
 \item Vert.x\footnote{\url{https://vertx.io/}}.
 \end{inparaenum}
 
-Step~2: We prepared one program per framework, as \cref{table:programs_libraries} shows.
+Step~2: We prepared the programs that \cref{table:programs_libraries} lists.
 Derby, Kafka, and Tomcat ran as their maintainers distribute them,
   and Tomcat served a servlet from the examples bundled with it.
 The Spring program is the official guide ``Building a RESTful Web Service'', without changes.
-We wrote the other five programs ourselves, and each of them is a minimal HTTP handler:
+We wrote the remaining programs ourselves, and each of them is a minimal HTTP handler:
   the Takes, Micronaut, and Vert.x programs answer with a short text that they compose,
   the Struts program renders one page through one action,
   and the Dropwizard program registers no resource at all,
@@ -521,17 +521,18 @@ Additionally, we incorporated the |_instrument_all_methods| option to the agent 
   methods were instrumented without exclusions.
 
 Step~4: We loaded each program with one Apache JMeter plan, as \cref{tab:workloads} shows.
-A plan repeats the same requests in a loop, and each of its threads pauses for a fixed time
-  after every request.
+A plan repeats the same requests in a loop, and each of its threads waits for a fixed time
+  before every request.
 Each HTTP plan sends one \texttt{GET} request without a body,
   the Derby plan inserts a row and then selects all rows of the table,
+    trying to create the table before each of the two statements,
   and the Kafka plan sends one message.
 Plans run one thread in \embed{tex/workload-single.tex} of the \embed{tex/workload-programs.tex}
   programs.
-We counted the requests that a program served as the calls of the method that handles one
-  request, and the programs served between \embed{tex/workload-served-min.tex}
+We counted the requests that a program served as the calls of the methods that handle them,
+  one call per request, and the programs served between \embed{tex/workload-served-min.tex}
   and \embed{tex/workload-served-max.tex} of them while we profiled.
-Since every request is the same, a profile shows one path through its program,
+Since a plan repeats the same kind of request, a profile shows one path through its program,
   repeated as many times as the program served requests.
 
 Step~5: We exported all profiling results to CSV files,
@@ -634,10 +635,10 @@ black-donkey & Manually written application based on the Dropwizard Framework, V
 \begin{table*}
 \caption{The load of each program:
   the requests that its JMeter plan repeated, the threads that sent them,
-  the pause of a thread after each request in milliseconds,
+  the pause of a thread before each request in milliseconds,
   the methods listed in its profile,
   and the requests that the program served while we profiled it,
-  counted as the calls of the method that handles one request.}
+  counted as the calls of the methods that handle them, one call per request.}
 \label{tab:workloads}
 \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}Xrrrr}
 \toprule
@@ -831,9 +832,10 @@ Indeed, benchmarking Java applications is a complicated process,
 In our experiment, we addressed some of them and left others open:
 \begin{inparaenum}[1)]
 \item \emph{Load}: Our loads were not realistic.
-  Each plan repeated the same requests,
+  Each plan repeated the same kind of request,
     the web programs answered them without reading a body or calling classes of business logic,
-    and the Derby and Kafka plans only inserted and selected rows or sent messages.
+    and the Derby and Kafka plans only created a table, inserted and selected rows, or sent
+    messages.
   A profile therefore shows one path through its program,
     repeated as many times as \cref{tab:workloads} reports,
     and an application that serves varied requests may call its libraries differently.

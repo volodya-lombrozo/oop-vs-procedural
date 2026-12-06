@@ -1,8 +1,10 @@
 package filter.workload;
 
+import java.util.Arrays;
+
 /**
  * The workload of one program, read from its JMeter plan and its profile, where the
- * requests it served are the calls of the method that handles one request.
+ * requests it served are the calls of the methods that handle one request each.
  */
 public final class ProfiledWorkload implements Workload {
 
@@ -12,18 +14,18 @@ public final class ProfiledWorkload implements Workload {
 
     private final Profile profile;
 
-    private final String handler;
+    private final String[] handlers;
 
     public ProfiledWorkload(
         final String program,
         final Plan plan,
         final Profile profile,
-        final String handler
+        final String... handlers
     ) {
         this.program = program;
         this.plan = plan;
         this.profile = profile;
-        this.handler = handler;
+        this.handlers = handlers.clone();
     }
 
     @Override
@@ -53,6 +55,6 @@ public final class ProfiledWorkload implements Workload {
 
     @Override
     public long served() {
-        return this.profile.calls(this.handler);
+        return Arrays.stream(this.handlers).mapToLong(this.profile::calls).sum();
     }
 }

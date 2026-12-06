@@ -67,13 +67,8 @@ public final class Plan {
                             )
                         );
                     } else if ("JDBCSampler".equals(kind)) {
-                        protocols.computeIfAbsent("JDBC", key -> new ArrayList<>(1)).add(
-                            String.format(
-                                "\\texttt{%s}",
-                                this.property(sampler, "query").trim().split("\\s+")[0]
-                                    .toUpperCase(Locale.ROOT)
-                            )
-                        );
+                        protocols.computeIfAbsent("JDBC", key -> new ArrayList<>(1))
+                            .add(this.statement(sampler));
                     } else if ("JavaSampler".equals(kind)
                         && this.property(sampler, "classname").endsWith(".PepperBoxKafkaSampler")) {
                         protocols.computeIfAbsent("Kafka", key -> new ArrayList<>(1))
@@ -85,6 +80,12 @@ public final class Plan {
                     }
                 }
             );
+        final List<String> before = this.elements("JDBCPreProcessor").stream()
+            .map(this::statement)
+            .collect(Collectors.toList());
+        if (!before.isEmpty()) {
+            protocols.computeIfAbsent("JDBC", key -> new ArrayList<>(1)).add(String.format("each after %s", String.join(", ", before)));
+        }
         if (protocols.isEmpty()) {
             throw new IllegalStateException(String.format("The plan %s sends no requests", this.path));
         }
@@ -130,6 +131,13 @@ public final class Plan {
             return "";
         }
         return attribute.getNodeValue();
+    }
+
+    private String statement(final Node node) {
+        return String.format(
+            "\\texttt{%s}",
+            this.property(node, "query").trim().split("\\s+")[0].toUpperCase(Locale.ROOT)
+        );
     }
 
     private String property(final Node node, final String name) {
