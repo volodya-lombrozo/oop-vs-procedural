@@ -7,9 +7,10 @@ utilize object-oriented programming paradigms remains a subject of interest.
 Given that some studies highlight the significant overhead of OOP, it is crucial
 to examine how modern applications address this issue and determine if they tend
 to shift towards procedural approach for enhanced performance. This study
-selects nine open source Java frameworks, profiles nine programs built on them
-with the help of [YourKit](https://www.yourkit.com) profiler, and observes 17
-libraries in the profiles, one per source repository. It counts the methods
+picks nine open source Java frameworks by hand, profiles nine programs built on
+them with the help of [YourKit](https://www.yourkit.com) profiler, leaves out
+the profile of H2, and observes every library above 20,000 calls in the other
+eight profiles, one per source repository. It counts the methods
 declared in the sources of these libraries and the calls to them. Developers
 declared far fewer static methods than instance methods and constructors in
 every library, which shows their choice of the object-oriented approach. The
@@ -44,12 +45,16 @@ profiling results with
 [oop-statistics-filter](oop-statistics-filter/README.md) into
 `libraries.csv` and `verification.csv`, counts the methods declared in the
 sources of all libraries into `declarations.csv` and the calls written in them
-into `call-sites.csv`, generates the tables, the
+into `call-sites.csv`, measures the picked frameworks against the criteria of
+the paper into `selection.csv`, classifies the calls of the left-out Dropwizard
+library into `dropped.csv`, generates the tables, the
 histogram, and the numbers of the paper as LaTeX files in `paper/tex/`, and
 compiles `paper/main.pdf`. The aggregation downloads the sources of all
 analyzed libraries into `~/.cache/oop-filter-cache`, which takes a few
-minutes the first time. Git ignores all four CSV files, since Make
-generates them from the committed profiles and the downloaded sources.
+minutes the first time, and reads the stars and forks of the frameworks from
+the GitHub API, with the token in `GITHUB_TOKEN` if one is set. Git ignores all
+these CSV files, since Make generates them from the committed profiles, the
+downloaded sources, and GitHub.
 
 Profiling itself is not part of `make`, since it needs
 [YourKit](https://www.yourkit.com) and

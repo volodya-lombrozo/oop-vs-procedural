@@ -4,6 +4,7 @@ import filter.CSV;
 import java.io.IOException;
 import java.io.Reader;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
@@ -35,6 +36,16 @@ public final class Profile {
             );
         }
         return Long.parseLong(found.get(0).get("Count"));
+    }
+
+    public Map<String, Long> counts() {
+        return this.records().stream().collect(
+            Collectors.toMap(
+                record -> record.get("Method"),
+                record -> Long.parseLong(record.get("Count")),
+                Long::sum
+            )
+        );
     }
 
     private List<CSVRecord> records() {

@@ -14,6 +14,7 @@
 \input{tex/declared-rows.tex}
 \input{tex/workload-rows.tex}
 \input{tex/programs.tex}
+\input{tex/selection-rows.tex}
 \definecolor{embedded}{rgb}{0,0.545,0.545}
 \DeclareRobustCommand\embed[1]{\textcolor{embedded}{\input{#1}}}
 \newcounter{inparaitem}
@@ -59,9 +60,11 @@ In today's software development landscape,
 Although some research points to the considerable overhead associated with object orientation,
   one might logically assume that modern Java applications would lean towards a procedural style to
   boost performance, favoring static over instance method calls.
-In order to validate this assumption, this study selects nine open-source Java frameworks,
-  profiles nine programs built on them with YourKit,
-  and observes \embed{tex/libraries-count.tex} libraries in the profiles, one per source repository.
+In order to validate this assumption, this study picks \embed{tex/selection-count.tex}
+  open-source Java frameworks by hand,
+  profiles programs built on them with YourKit,
+  and observes \embed{tex/libraries-count.tex} libraries in \embed{tex/workload-programs.tex} of the
+  profiles, one per source repository.
 It counts the methods that developers declared in the sources of these libraries
   and the calls to them that the profiler observed.
 Each declaration is a choice between a static method and an object,
@@ -115,10 +118,11 @@ To make it testable, we take its threshold from its own wording:
   methods and constructors combined.
 To the best of our knowledge, no systematic study has tested this hypothesis as of yet.
 
-In order to fill this gap, we selected nine open source Java frameworks,
-  profiled nine programs built on them with the help of the YourKit profiler,
-  and observed \embed{tex/libraries-count.tex} libraries in the profiles,
-  counting each source repository once.
+In order to fill this gap, we picked \embed{tex/selection-count.tex} open source Java frameworks
+  by hand,
+  profiled programs built on them with the help of the YourKit profiler,
+  and observed \embed{tex/libraries-count.tex} libraries in \embed{tex/workload-programs.tex} of the
+  profiles, counting each source repository once.
 We counted the methods that developers declared in the sources of these libraries
   and the calls to these methods that the programs executed.
 A declaration shows what a developer chose,
@@ -319,21 +323,24 @@ The intent of this research was to compare the frequency of object instantiation
 Our research methodology, detailed in this Section, was designed in several steps.
 The specific results obtained in each step are summarized in \cref{sec:results}.
 
-Step~1: We selected a few open-source Java frameworks that satisfied all of the following criteria:
+Step~1: We picked a few well-known open-source Java frameworks by hand,
+  with the following criteria in mind:
 \begin{inparaenum}[a)]
 \item more than 300 GitHub stars,
 \item more than 150 GitHub forks,
 \item more than 20K non-commenting lines of code,
+\item a repository created more than five years before we picked them,
 and
-\item created earlier than five years ago.
+\item an entry in the curated list of ``awesome'' Java frameworks,
+    maintained on GitHub by the community:
+    \href{https://github.com/akullpp/awesome-java}{akullpp/awesome-java}.
 \end{inparaenum}
-Obviously, the selection criteria were not ideal, for example because,
+We added the last criterion because,
   as it was demonstrated by Munaiah et al.~\cite{munaiah2017curating},
   the number of stars may not always be a proxy for project quality or relevance.
-That is why we added one more criterion to the list:
-  each framework must be mentioned in the curated list of ``awesome'' Java frameworks,
-  maintained on GitHub by the community:
-  \href{https://github.com/akullpp/awesome-java}{akullpp/awesome-java}.
+The criteria did not decide the selection, however:
+  we did not apply them to any list of candidates,
+  and some of the frameworks that we picked fail them, as \cref{sec:results} shows.
 
 Step~2: We created a few Java programs that utilized selected frameworks.
 Some frameworks provided executable demo programs as examples---we opted to use them instead of
@@ -430,6 +437,8 @@ We grouped the packages by the source repository that holds them,
 When a library appeared in several programs,
   we kept it only in the program that used its newest version, so that the same code,
   executed by similar workloads, does not count as several observations.
+We kept every library that made more calls than a threshold in a profile,
+  and left out every other part of the profile above the threshold for a stated reason.
 
 Step~6: However, the data provided by YourKit did not include metadata about the methods being
   called: whether they were instance methods, static methods, or constructors.
@@ -490,26 +499,53 @@ The profiling tool employed was YourKit Java Profiler 2022.9-b183.
 Apache JMeter 5.5 was utilized to add artificial load to the profiling applications.
 All components were executed on the same machine.
 
-Step~1: We selected nine Java frameworks that met our criteria:
+Step~1: We picked \embed{tex/selection-count.tex} Java frameworks:
 \begin{inparaenum}[1)]
 \item Spring MVC\footnote{\url{https://www.spring.io/}},
 \item Struts\footnote{\url{https://struts.apache.org/}},
-\item Takes\footnote{\url{https://www.takes.org/}},
 \item Derby Database\footnote{\url{https://db.apache.org/derby/}},
 \item Dropwizard\footnote{\url{https://www.dropwizard.io/}},
 \item Kafka Message Broker\footnote{\url{https://kafka.apache.org/}},
 \item Micronaut\footnote{\url{https://micronaut.io/}},
 \item Tomcat\footnote{\url{https://tomcat.apache.org/}},
+\item Vert.x\footnote{\url{https://vertx.io/}},
 and
-\item Vert.x\footnote{\url{https://vertx.io/}}.
+\item H2 Database\footnote{\url{https://h2database.com/}}.
 \end{inparaenum}
+\Cref{tab:selection} measures them against the criteria of Step~1.
+GitHub reports only the current numbers of stars and forks,
+  so we took them on \embed{tex/selection-fetched.tex}.
+We counted the lines in the production Java sources of each framework
+  at the version that we profiled,
+  and checked the list at its commit of \embed{tex/selection-pinned.tex},
+  the last one before the first profile that we recorded.
+The list held no entry for \embed{tex/selection-fails-listed.tex},
+  the repository of \embed{tex/selection-fails-age.tex} was younger than five years on that day,
+  and \embed{tex/selection-fails-forks.tex} had no more than 150 forks when we counted them.
+
+\begin{table}
+\caption{The frameworks that we picked by hand, measured against the criteria of Step~1:
+  GitHub stars and forks on \embed{tex/selection-fetched.tex},
+  non-commenting lines of the production Java sources at the version that we profiled,
+  the day when the repository was created,
+  and whether awesome-java listed the framework at its commit of \embed{tex/selection-pinned.tex}.
+Bold marks every value that fails its criterion.}
+\label{tab:selection}
+\begin{tabular}{lrrrll}
+\toprule
+Framework & Stars & Forks & Lines & Created & Listed \\
+\midrule
+\selectionRows
+\bottomrule
+\end{tabular}
+\end{table}
 
 Step~2: We prepared the programs that \cref{table:programs_libraries} lists.
 Derby, Kafka, and Tomcat ran as their maintainers distribute them,
   and Tomcat served a servlet from the examples bundled with it.
 The Spring program is the official guide ``Building a RESTful Web Service'', without changes.
 We wrote the remaining programs ourselves, and each of them is a minimal HTTP handler:
-  the Takes, Micronaut, and Vert.x programs answer with a short text that they compose,
+  the Micronaut and Vert.x programs answer with a short text that they compose,
   the Struts program renders one page through one action,
   and the Dropwizard program registers no resource at all,
   so its plan requests the health check that Dropwizard serves on its administrative port.
@@ -540,14 +576,36 @@ Step~5: We exported all profiling results to CSV files,
   listing methods with their respective invocation counts and time spent on each.
 Each CSV file listed between \embed{tex/workload-methods-min.tex}
   and \embed{tex/workload-methods-max.tex} methods.
-Leveraging the names of Java packages, we identified the libraries with more than 20,000 invocations
+Leveraging the names of Java packages, we kept every library that made more than
+  \embed{tex/excluded-threshold.tex} calls in a profile
   (as represented on the horizontal axis of \cref{fig:libraries-statistics}).
-It is an empirically chosen number that indicates the considered library has a high usage rate.
-Additionally, we verified that these invocations were approximately uniformly distributed among
-  methods.
-This was done to exclude libraries where only a few methods were invoked frequently.
+We chose this threshold by hand, as a sign that a program used a library heavily;
+  the smallest library that we kept made \embed{tex/excluded-smallest-library.tex} calls.
 We observed \embed{tex/libraries-count.tex} libraries, each from its own source repository;
   \cref{table:programs_libraries} lists the program in which we analyzed each of them.
+We left out every other part of a profile above the threshold, for one of six reasons:
+\begin{inparaenum}[1)]
+\item the classes of the JDK, which take between \embed{tex/excluded-jdk-min.tex}\%
+    and \embed{tex/excluded-jdk-max.tex}\% of the calls of a profile,
+    belong to none of the frameworks;
+\item the agent of YourKit, which takes up to \embed{tex/excluded-agent-max.tex}\% of the calls of
+    a profile, belongs to the profiler;
+\item the broker of Kafka is written in Scala, which our parser does not read,
+    so its classes and the Scala library, which take \embed{tex/excluded-scala-kafka.tex}\% of the
+    calls of the Kafka profile, stay out, and the Kafka library covers only its Java packages;
+\item older copies of libraries that another program used at a newer version
+    take up to \embed{tex/excluded-older-max.tex}\% of the calls of a profile;
+\item Dropwizard itself made \embed{tex/excluded-unresolved-dropwizard-calls.tex} calls,
+    but the parser found no declaration for \embed{tex/dropped-dropwizard-4.0.1-other.tex}\% of
+    them in its sources, so we could not tell their kinds;
+and
+\item the profile of H2 holds \embed{tex/excluded-calls-h2.tex} calls,
+    of which only \embed{tex/excluded-dropped-h2-calls.tex} reach the packages of H2,
+    so YourKit most likely missed the calls of that program, and we left H2 out altogether.
+\end{inparaenum}
+The build of the paper fails if any group of packages, named by its first three components,
+  makes more calls than the threshold in a profile without falling under a library or a reason;
+  the largest such group makes \embed{tex/excluded-residual-max.tex} calls.
 
 Step~6: We downloaded the source code for each and merged the data from the CSV files with the
   source code by pinpointing methods' meta-information and modifiers.
@@ -757,9 +815,6 @@ Note also that an instance method is not always dynamically dispatched:
 Our claim concerns the style that developers chose, not the cost of each call.
 Constructors take \embed{tex/mean-constructors.tex}\% of the executed calls of a library on average,
   further solidifying the dominance of the object-oriented paradigm.
-Libraries like Cactoos and the Takes Framework show even higher constructor usage at
-  \embed{tex/cactoos-0.54.0-constructors.tex}\% and \embed{tex/takes-1.24.4-constructors.tex}\%,
-  indicating varying adoption levels of object-oriented principles among libraries.
 
 \textbf{How often do the few static methods that developers write run?}
 More often than their number suggests.
@@ -793,8 +848,10 @@ Whether developers placed these calls on hot paths for speed, no count can tell.
 Why developers make either choice cannot be answered by counting methods at all;
   it requires asking the developers.
 
-\textbf{How representative is the data collected from just nine programs?}
-Our study's scope, limited to nine programs, poses a limitation.
+\textbf{How representative is the data collected from so few programs?}
+Our study's scope, limited to \embed{tex/workload-programs.tex} programs, poses a limitation.
+We picked their frameworks by hand, and some of them fail our own criteria
+  (see \cref{tab:selection}), so they form a convenience sample, not a systematic one.
 Despite analyzing \embed{tex/libraries-count.tex} libraries,
   a larger dataset is essential to derive comprehensive results and more definitive conclusions.
 It would also be interesting, in future research,
@@ -854,7 +911,8 @@ We profiled each program only once, so this study cannot tell how much the share
 A larger set of frameworks would definitely make our results more representative,
   but we do not expect the balance between numbers to be changed significantly.
 The libraries that we studied do not belong to a particular open source community: they are made,
-  for example, by Apache, Google, FasterXML, VMWare, and individual developers.
+  for example, by the Apache and Eclipse foundations, VMware, FasterXML, QOS.ch,
+  and the communities of Netty and Micronaut.
 We do not expect a significantly different programming style to exist in some other programming
   groups.
 
@@ -879,7 +937,8 @@ Only the counts together revealed that static methods are rare among declaration
 
 In this study, we explored the adoption of object-oriented paradigms across
   \embed{tex/libraries-count.tex} Java libraries,
-  observed in nine synthetic Java programs built on nine frameworks,
+  observed in \embed{tex/workload-programs.tex} synthetic Java programs
+  built on frameworks that we picked by hand,
   by counting the methods declared in their sources and examining their runtime behavior.
 Our findings reveal a distinct preference for the object-oriented approach:
   static methods make up only \embed{tex/declared-static-mean.tex}\% of declarations on average,

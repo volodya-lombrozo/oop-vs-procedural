@@ -11,6 +11,8 @@ LIBRARIES := $(FILTER)/libraries.csv
 VERIFICATION := $(FILTER)/verification.csv
 DECLARATIONS := $(FILTER)/declarations.csv
 SITES := $(FILTER)/call-sites.csv
+SELECTION := $(FILTER)/selection.csv
+DROPPED := $(FILTER)/dropped.csv
 EXAMPLE := cost-of-oop/target/classpath.txt
 TIMINGS := cost-of-oop/target/example.properties
 TEX := $(addprefix paper/,$(sort $(shell grep -oE 'tex/[a-z0-9.-]+\.tex' paper/main.tex)))
@@ -38,7 +40,7 @@ profile:
 	  (cd "$$(dirname "$${script}")" && "./$$(basename "$${script}")")
 	done
 
-aggregation: $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES)
+aggregation: $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION) $(DROPPED)
 
 $(CLASSPATH): $(FILTER)/pom.xml $(shell find $(FILTER)/src -name '*.java')
 	mvn -f $(FILTER)/pom.xml -B test dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
@@ -46,6 +48,12 @@ $(CLASSPATH): $(FILTER)/pom.xml $(shell find $(FILTER)/src -name '*.java')
 
 $(LIBRARIES): $(wildcard $(PROFILING)/*/method-list-cpu.csv) $(CLASSPATH)
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterLibraries $(PROFILING) $@
+
+$(DROPPED): $(PROFILING)/dropwizard/method-list-cpu.csv $(CLASSPATH)
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterDropped $(PROFILING) $@
+
+$(SELECTION): $(CLASSPATH)
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterSelection $@
 
 $(VERIFICATION): $(wildcard $(PROFILING)/verification-*/method-list-cpu.csv) $(CLASSPATH)
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterVerificationApplications $(PROFILING) $@
@@ -69,6 +77,18 @@ paper/tex/sites-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(CLASSPATH)
 paper/tex/workload-%.tex: $(wildcard $(PROFILING)/*/*.jmx) $(wildcard $(PROFILING)/*/method-list-cpu.csv) $(CLASSPATH)
 	mkdir -p paper/tex
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperWorkloads $* $(PROFILING) $@
+
+paper/tex/selection-%.tex: $(SELECTION) $(CLASSPATH)
+	mkdir -p paper/tex
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperSelection $* $(SELECTION) $@
+
+paper/tex/excluded-%.tex: $(wildcard $(PROFILING)/*/method-list-cpu.csv) $(CLASSPATH)
+	mkdir -p paper/tex
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperExclusions $* $(PROFILING) $@
+
+paper/tex/dropped-%.tex: $(DROPPED) $(CLASSPATH)
+	mkdir -p paper/tex
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.Paper $* $(DROPPED) $@
 
 paper/tex/programs.tex: $(CLASSPATH)
 	mkdir -p paper/tex
@@ -95,6 +115,6 @@ paper/main.pdf: paper/main.tex paper/main.bib paper/lipics-v2021.cls $(TEX)
 
 clean:
 	latexmk -cd -C paper/main.tex
-	rm -rf paper/tex paper/main.vtc $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES)
+	rm -rf paper/tex paper/main.vtc $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION) $(DROPPED)
 	mvn -f cost-of-oop/pom.xml -B -q clean
 	mvn -f $(FILTER)/pom.xml -B -q clean

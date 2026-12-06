@@ -6,7 +6,7 @@ import java.util.Arrays;
 import java.util.Iterator;
 
 /**
- * The workloads of all nine profiled programs, in the order in which the paper lists the
+ * The workloads of all profiled programs, in the order in which the paper lists the
  * programs, each with the directory of its plan and profile and the methods that handle
  * its requests, one call per request.
  */
@@ -45,12 +45,6 @@ public final class Workloads implements Iterable<Workload> {
                 "spring-mvc/Spring-MVC.jmx",
                 "spring-mvc",
                 "com.example.restservice.GreetingController.greeting(String)"
-            ),
-            this.workload(
-                "tawny-tapir",
-                "takes/Takes.jmx",
-                "takes",
-                "org.example.takes_example.TakesExampleApp$JsonResponse.act(Request)"
             ),
             this.workload(
                 "sapphire-sheep",
