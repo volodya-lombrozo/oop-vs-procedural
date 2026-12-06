@@ -45,7 +45,6 @@ $(CLASSPATH): $(FILTER)/pom.xml $(shell find $(FILTER)/src -name '*.java')
 	touch $@
 
 $(LIBRARIES): $(wildcard $(PROFILING)/*/method-list-cpu.csv) $(CLASSPATH)
-	test -n "$${GITHUB_TOKEN}" || { echo "GITHUB_TOKEN must be set, since the aggregation reads repository statistics from GitHub" >&2; exit 1; }
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterLibraries $(PROFILING) $@
 
 $(VERIFICATION): $(wildcard $(PROFILING)/verification-*/method-list-cpu.csv) $(CLASSPATH)
@@ -88,6 +87,6 @@ paper/main.pdf: paper/main.tex paper/main.bib paper/lipics-v2021.cls $(TEX)
 
 clean:
 	latexmk -cd -C paper/main.tex
-	rm -rf paper/tex paper/main.vtc $(SITES)
+	rm -rf paper/tex paper/main.vtc $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES)
 	mvn -f cost-of-oop/pom.xml -B -q clean
 	mvn -f $(FILTER)/pom.xml -B -q clean

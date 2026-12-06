@@ -45,6 +45,9 @@ oop-statistics-filter/.idea
 oop-statistics-filter/target
 oop-statistics-filter/*.DS_Store
 oop-statistics-filter/.DS_Store
+oop-statistics-filter/libraries.csv
+oop-statistics-filter/verification.csv
+oop-statistics-filter/declarations.csv
 oop-statistics-filter/call-sites.csv
 
 # paper
