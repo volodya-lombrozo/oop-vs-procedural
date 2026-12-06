@@ -14,7 +14,7 @@ final class TexSelectionRowsTest {
             "does not mark in bold the values that fail their criteria",
             new TexSelectionRows(
                 () -> new StringReader(
-                    "Framework,Stars,Forks,Lines,Created,Listed,Fetched,Pinned\nĐerby,379,143,352660,2011-06-19,false,2026-12-06,2023-02-26\n"
+                    "Framework,Stars,Forks,Lines,Created,Listed,Fetched,Pinned,Profiled\nĐerby,379,143,352660,2011-06-19,false,2026-12-06,2023-02-26,2023-05-03\n"
                 ),
                 new Criteria(300, 150, 20_000, 5)
             ).text(),
@@ -28,7 +28,7 @@ final class TexSelectionRowsTest {
             "does not wrap the rows into the selection macro",
             new TexSelectionRows(
                 () -> new StringReader(
-                    "Framework,Stars,Forks,Lines,Created,Listed,Fetched,Pinned\nŴox,9001,700,40000,2009-01-02,true,2026-12-06,2023-02-26\n"
+                    "Framework,Stars,Forks,Lines,Created,Listed,Fetched,Pinned,Profiled\nŴox,9001,700,40000,2009-01-02,true,2026-12-06,2023-02-26,2023-05-03\n"
                 ),
                 new Criteria(300, 150, 20_000, 5)
             ).text(),

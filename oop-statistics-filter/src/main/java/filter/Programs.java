@@ -89,7 +89,54 @@ final class Programs implements Iterable<ProfiledProgram> {
                             "v6.0.2"
                         )
                     ),
-                    "org.springframework"
+                    "org.springframework.aop",
+                    "org.springframework.aot",
+                    "org.springframework.asm",
+                    "org.springframework.beans",
+                    "org.springframework.cache",
+                    "org.springframework.cglib",
+                    "org.springframework.context",
+                    "org.springframework.core",
+                    "org.springframework.dao",
+                    "org.springframework.ejb",
+                    "org.springframework.expression",
+                    "org.springframework.format",
+                    "org.springframework.http",
+                    "org.springframework.instrument",
+                    "org.springframework.javapoet",
+                    "org.springframework.jca",
+                    "org.springframework.jdbc",
+                    "org.springframework.jms",
+                    "org.springframework.jmx",
+                    "org.springframework.jndi",
+                    "org.springframework.lang",
+                    "org.springframework.mail",
+                    "org.springframework.messaging",
+                    "org.springframework.mock",
+                    "org.springframework.objenesis",
+                    "org.springframework.orm",
+                    "org.springframework.oxm",
+                    "org.springframework.r2dbc",
+                    "org.springframework.scheduling",
+                    "org.springframework.scripting",
+                    "org.springframework.stereotype",
+                    "org.springframework.test",
+                    "org.springframework.transaction",
+                    "org.springframework.ui",
+                    "org.springframework.util",
+                    "org.springframework.validation",
+                    "org.springframework.web"
+                ),
+                new Framework(
+                    "Spring Boot 3.0.0",
+                    "spring-mvc/method-list-cpu.csv",
+                    new CachedApp(
+                        new AppGitHub(
+                            "https://github.com/spring-projects/spring-boot.git",
+                            "v3.0.0"
+                        )
+                    ),
+                    "org.springframework.boot"
                 )
             ),
             new ProfiledProgram(

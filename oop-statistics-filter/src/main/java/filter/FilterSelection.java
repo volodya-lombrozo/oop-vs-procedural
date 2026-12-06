@@ -19,13 +19,15 @@ import org.json.JSONObject;
 
 /**
  * Command line entry that measures every picked framework against the criteria of the
- * paper, taking its stars and forks from GitHub today and its listing from the curated
- * list at a pinned commit, and writes one row per framework into a CSV file.
+ * paper, taking its stars and forks from GitHub today, its listing from the curated
+ * list at a pinned commit, and its age on the day of the first profile that we recorded,
+ * and writes one row per framework into a CSV file.
  */
 public final class FilterSelection {
 
     public static void main(final String[] args) throws IOException {
         final String commit = "8b98acd63ae33e0d8ae8bc413284ef38795aee0d";
+        final LocalDate profiled = LocalDate.of(2023, 5, 3);
         final String token = System.getenv().getOrDefault("GITHUB_TOKEN", "");
         final Listing listing = new Listing(
             new Page(
@@ -46,13 +48,14 @@ public final class FilterSelection {
             CSVPrinter printer = new CSVPrinter(
                 writer,
                 CSVFormat.RFC4180.withHeader(
-                    "Framework", "Stars", "Forks", "Lines", "Created", "Listed", "Fetched", "Pinned"
+                    "Framework", "Stars", "Forks", "Lines", "Created", "Listed", "Fetched", "Pinned", "Profiled"
                 )
             )) {
             for (final Pick pick : new Picks()) {
                 final List<String> cells = new ArrayList<>(pick.cells(listing, token));
                 cells.add(LocalDate.now().toString());
                 cells.add(pinned.toString());
+                cells.add(profiled.toString());
                 printer.printRecord(cells);
             }
         }

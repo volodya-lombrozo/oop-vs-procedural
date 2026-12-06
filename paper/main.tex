@@ -517,17 +517,19 @@ GitHub reports only the current numbers of stars and forks,
   so we took them on \embed{tex/selection-fetched.tex}.
 We counted the lines in the production Java sources of each framework
   at the version that we profiled,
+  measured the age of each repository on \embed{tex/selection-profiled.tex},
+  the day of the first profile that we recorded,
   and checked the list at its commit of \embed{tex/selection-pinned.tex},
-  the last one before the first profile that we recorded.
+  the last one before that day.
 The list held no entry for \embed{tex/selection-fails-listed.tex},
-  the repository of \embed{tex/selection-fails-age.tex} was younger than five years on that day,
-  and \embed{tex/selection-fails-forks.tex} had no more than 150 forks when we counted them.
+  and bold in \cref{tab:selection} marks every other value that fails its criterion.
 
 \begin{table}
 \caption{The frameworks that we picked by hand, measured against the criteria of Step~1:
   GitHub stars and forks on \embed{tex/selection-fetched.tex},
   non-commenting lines of the production Java sources at the version that we profiled,
-  the day when the repository was created,
+  the day when the repository was created, which must precede \embed{tex/selection-profiled.tex}
+  by more than five years,
   and whether awesome-java listed the framework at its commit of \embed{tex/selection-pinned.tex}.
 Bold marks every value that fails its criterion.}
 \label{tab:selection}

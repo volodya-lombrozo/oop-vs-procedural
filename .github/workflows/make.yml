@@ -31,6 +31,8 @@ jobs:
           packages: scheme-basic latexmk aliascnt amscls amsfonts amsmath appendix babel-english booktabs caption cleveref cm-super colorprofiles colortbl comment debate ec environ epstopdf-pkg etoolbox everyshi fancyvrb ffcode float fontawesome5 fontname href-ul hyperref hyperxmp ifmtarg lineno listings listingsutf8 lm mathtools microtype mnsymbol multirow pdfcol pgf pgfopts pgfplots refcount soul tcolorbox thmtools threeparttable tikzfill to-be-determined tools totpages trimspaces ulem uniquecounter url urlbst xcolor xkeyval xstring
           texlive_version: 2026
       - run: make
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/upload-artifact@v7
         with:
           name: paper

@@ -19,8 +19,9 @@ import org.apache.commons.csv.CSVRecord;
 
 /**
  * One fact about the picked frameworks, found by its name, that the paper inputs in its
- * text: how many there are, the day of the pinned curated list, the day when GitHub gave
- * their stars and forks, or the frameworks that fail one criterion.
+ * text: how many there are, the day of the pinned curated list, the day of the first
+ * profile that we recorded, the day when GitHub gave their stars and forks, or the
+ * frameworks that fail one criterion.
  */
 public final class TexSelectionNumber implements Tex {
 
@@ -50,6 +51,7 @@ public final class TexSelectionNumber implements Tex {
         numbers.put("count", () -> String.valueOf(all.size()));
         numbers.put("pinned", () -> LocalDate.parse(all.get(0).get("Pinned")).format(day));
         numbers.put("fetched", () -> LocalDate.parse(all.get(0).get("Fetched")).format(day));
+        numbers.put("profiled", () -> LocalDate.parse(all.get(0).get("Profiled")).format(day));
         Arrays.asList("stars", "forks", "lines", "age", "listed").forEach(
             criterion -> numbers.put(
                 String.format("fails-%s", criterion),

@@ -6,7 +6,7 @@ import org.apache.commons.csv.CSVRecord;
 /**
  * Criteria that the paper states for the frameworks: more stars, more forks, and more lines
  * of code than the given minimums, a repository older than the given years on the day of the
- * pinned curated list, and an entry in that list.
+ * first profile that we recorded, and an entry in the pinned curated list.
  */
 public final class Criteria {
 
@@ -35,7 +35,7 @@ public final class Criteria {
             result = Long.parseLong(record.get("Lines")) <= this.lines;
         } else if ("age".equals(criterion)) {
             result = !LocalDate.parse(record.get("Created"))
-                .isBefore(LocalDate.parse(record.get("Pinned")).minusYears(this.years));
+                .isBefore(LocalDate.parse(record.get("Profiled")).minusYears(this.years));
         } else if ("listed".equals(criterion)) {
             result = !Boolean.parseBoolean(record.get("Listed"));
         } else {
