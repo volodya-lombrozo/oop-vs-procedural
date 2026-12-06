@@ -36,7 +36,6 @@ You need Java 11+, Maven, Git, `wget`, `unzip`, GNU Make 4+, and a LaTeX
 distribution with `latexmk` and `pgfplots`. Then run:
 
 ```bash
-export GITHUB_TOKEN=...
 make
 ```
 
@@ -48,21 +47,9 @@ sources of all libraries into `declarations.csv` and the calls written in them
 into `call-sites.csv`, generates the tables, the
 histogram, and the numbers of the paper as LaTeX files in `paper/tex/`, and
 compiles `paper/main.pdf`. The aggregation downloads the sources of all
-analyzed libraries into `~/.cache/oop-filter-cache` and reads their
-statistics from the GitHub API, which is why it needs the token.
-
-To build only the paper from the committed `libraries.csv` and
-`declarations.csv`, without a token, tell Make to consider both files up to
-date:
-
-```bash
-make -o oop-statistics-filter/libraries.csv \
-  -o oop-statistics-filter/declarations.csv paper
-```
-
-Git ignores `call-sites.csv`, so Make still generates it, which downloads the
-sources of all libraries into `~/.cache/oop-filter-cache` and takes a few
-minutes.
+analyzed libraries into `~/.cache/oop-filter-cache`, which takes a few
+minutes the first time. Git ignores all four CSV files, since Make
+generates them from the committed profiles and the downloaded sources.
 
 Profiling itself is not part of `make`, since it needs
 [YourKit](https://www.yourkit.com) and

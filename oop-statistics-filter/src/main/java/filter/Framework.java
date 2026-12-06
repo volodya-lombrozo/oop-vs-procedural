@@ -3,7 +3,7 @@ package filter;
 import filter.csv.CSVLocal;
 import filter.statistics.StatisticsCaseCallSites;
 import filter.statistics.StatisticsCaseDeclarations;
-import filter.statistics.StatisticsCaseLibrary;
+import filter.statistics.StatisticsCaseWithModifiers;
 import java.nio.file.Path;
 
 /**
@@ -33,7 +33,7 @@ final class Framework {
     }
 
     StatisticsCase calls(final Path profiles) {
-        return new StatisticsCaseLibrary(
+        return new StatisticsCaseWithModifiers(
             this.title,
             new CSVLocal(profiles, this.profile),
             this.project,
