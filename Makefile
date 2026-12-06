@@ -66,6 +66,10 @@ paper/tex/sites-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(CLASSPATH)
 	mkdir -p paper/tex
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperDeclarations sites-$* $(DECLARATIONS) $(LIBRARIES) $(SITES) $@
 
+paper/tex/workload-%.tex: $(wildcard $(PROFILING)/*/*.jmx) $(wildcard $(PROFILING)/*/method-list-cpu.csv) $(CLASSPATH)
+	mkdir -p paper/tex
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperWorkloads $* $(PROFILING) $@
+
 paper/tex/bytecode-procedural.tex: $(EXAMPLE)
 	mkdir -p paper/tex
 	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Bytecode cost-of-oop/target/classes $@ example.Procedural

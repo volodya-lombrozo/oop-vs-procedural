@@ -8,6 +8,6 @@
 ##    Usually it is the folder where you extracted Apache Derby: ".db-derby-10.16.1.1-bin/lib/derbyrun.jar"
 ## 3. Then, just run this script.
 
-export JMETER_PLAN="Apache Derby.jmx"
+export JMETER_PLAN="Apache-Derby.jmx"
 export APPLICATION_JAR="./db-derby-10.16.1.1-bin/lib/derbyrun.jar server start"
 ../jar-profiling.sh
