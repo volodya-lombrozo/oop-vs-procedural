@@ -12,6 +12,9 @@
 \pgfplotsset{compat=1.18}
 \input{tex/rows.tex}
 \input{tex/declared-rows.tex}
+\input{tex/workload-rows.tex}
+\definecolor{embedded}{rgb}{0,0.545,0.545}
+\DeclareRobustCommand\embed[1]{\textcolor{embedded}{\input{#1}}}
 \newcounter{inparaitem}
 \newcommand{\inparalabel}{}
 \newenvironment{inparaenum}[1][1)]{%
@@ -57,25 +60,25 @@ Although some research points to the considerable overhead associated with objec
   boost performance, favoring static over instance method calls.
 In order to validate this assumption, this study selects nine open-source Java frameworks,
   profiles nine programs built on them with YourKit,
-  and observes \input{tex/libraries-count.tex} libraries in the profiles, one per source repository.
+  and observes \embed{tex/libraries-count.tex} libraries in the profiles, one per source repository.
 It counts the methods that developers declared in the sources of these libraries
   and the calls to them that the profiler observed.
 Each declaration is a choice between a static method and an object,
   so the assumption would hold for a library that declares more static methods than instance methods
   and constructors combined.
-It holds for \input{tex/declared-static-majority.tex} of them:
-  static methods make up between \input{tex/declared-static-min.tex}\%
-  and \input{tex/declared-static-max.tex}\% of declarations,
-  \input{tex/declared-static-mean.tex}\% on average.
+It holds for \embed{tex/declared-static-majority.tex} of them:
+  static methods make up between \embed{tex/declared-static-min.tex}\%
+  and \embed{tex/declared-static-max.tex}\% of declarations,
+  \embed{tex/declared-static-mean.tex}\% on average.
 Developers chose objects.
 Yet the few static methods they wrote run more often than their number suggests:
-  in \input{tex/declared-busier.tex} of the \input{tex/libraries-count.tex} libraries,
+  in \embed{tex/declared-busier.tex} of the \embed{tex/libraries-count.tex} libraries,
   static methods take a larger share of executed calls than of declarations.
 A count of call sites, each resolved to its declaration, explains part of this:
-  in \input{tex/sites-above-declared.tex} of the \input{tex/libraries-count.tex} libraries,
+  in \embed{tex/sites-above-declared.tex} of the \embed{tex/libraries-count.tex} libraries,
   developers call static methods from more places than other methods,
-  yet among the \input{tex/sites-covered-busy.tex} well resolved libraries whose static methods run
-  more often than their number suggests, \input{tex/sites-covered-between.tex} give them a share of
+  yet among the \embed{tex/sites-covered-busy.tex} well resolved libraries whose static methods run
+  more often than their number suggests, \embed{tex/sites-covered-between.tex} give them a share of
   call sites that lies between their shares of declarations and of executed calls.
 Hot paths of the workloads add the rest.
 \end{abstract}
@@ -113,24 +116,24 @@ To the best of our knowledge, no systematic study has tested this hypothesis as 
 
 In order to fill this gap, we selected nine open source Java frameworks,
   profiled nine programs built on them with the help of the YourKit profiler,
-  and observed \input{tex/libraries-count.tex} libraries in the profiles,
+  and observed \embed{tex/libraries-count.tex} libraries in the profiles,
   counting each source repository once.
 We counted the methods that developers declared in the sources of these libraries
   and the calls to these methods that the programs executed.
 A declaration shows what a developer chose,
   while a call count shows how often a workload ran that choice.
-We discovered that the procedural hypothesis holds for \input{tex/declared-static-majority.tex} of
-  the \input{tex/libraries-count.tex} libraries:
-  static methods make up only \input{tex/declared-static-mean.tex}\% of declarations on average,
-  and \input{tex/declared-static-max.tex}\% at most.
-At runtime, static methods take \input{tex/mean-static.tex}\% of the calls executed in a library,
-  on average across the libraries, instance methods take \input{tex/mean-instance.tex}\%,
+We discovered that the procedural hypothesis holds for \embed{tex/declared-static-majority.tex} of
+  the \embed{tex/libraries-count.tex} libraries:
+  static methods make up only \embed{tex/declared-static-mean.tex}\% of declarations on average,
+  and \embed{tex/declared-static-max.tex}\% at most.
+At runtime, static methods take \embed{tex/mean-static.tex}\% of the calls executed in a library,
+  on average across the libraries, instance methods take \embed{tex/mean-instance.tex}\%,
   and constructors and calls of unknown type take the rest.
-The two counts disagree in one telling way: in \input{tex/declared-busier.tex} libraries,
+The two counts disagree in one telling way: in \embed{tex/declared-busier.tex} libraries,
   the share of static methods among executed calls exceeds their share among declarations.
 Developers write few static methods, but these methods run more often than their number suggests.
 A count of call sites explains part of this:
-  in \input{tex/sites-above-declared.tex} of the \input{tex/libraries-count.tex} libraries,
+  in \embed{tex/sites-above-declared.tex} of the \embed{tex/libraries-count.tex} libraries,
   static methods take a larger share of the calls written in the sources than of declarations,
   so developers call each static method from more places than other methods.
 Hot paths of the workloads add the rest.
@@ -160,15 +163,15 @@ A Java program in \cref{fig:procedural-simple-sample} uses only static methods
 Its functionally equivalent counterpart in \cref{fig:oop-simple-sample} uses the Decorator
   Pattern~\cite{gamma1995design} and allocates two objects in every iteration of its loop.
 Both loops run 40 million iterations and return their sum, so that the compiler cannot remove them.
-We timed the |sum| method of each program with JMH on \input{tex/example-jvm.tex},
-  in \input{tex/example-forks.tex} fresh JVMs,
-  each running \input{tex/example-warmups.tex} warmup and \input{tex/example-iterations.tex}
-  measured iterations of \input{tex/example-seconds.tex}~s,
+We timed the |sum| method of each program with JMH on \embed{tex/example-jvm.tex},
+  in \embed{tex/example-forks.tex} fresh JVMs,
+  each running \embed{tex/example-warmups.tex} warmup and \embed{tex/example-iterations.tex}
+  measured iterations of \embed{tex/example-seconds.tex}~s,
   since a single JVM run can mislead~\cite{georges2007java-performance-evaluation}.
-With the default flags of the JVM, the object-oriented program takes \input{tex/example-ratio.tex}
+With the default flags of the JVM, the object-oriented program takes \embed{tex/example-ratio.tex}
   times as long as the procedural one.
 With escape analysis turned off by the |-XX:-DoEscapeAnalysis| flag,
-  it takes \input{tex/example-ratio-noescape.tex} times as long.
+  it takes \embed{tex/example-ratio-noescape.tex} times as long.
 
 \begin{figure}
 \begin{ffcode}
@@ -345,6 +348,9 @@ and
     with the same program paths being tested disproportionately more than others---a scenario we
     aimed to avoid, as suggested by Hork\'{y} et al.~\cite{horky2015and}.
 \end{inparaenum}
+Our own loads, described in \cref{sec:results}, did not escape the second weakness:
+  each of them repeated the same requests, so it ran one path of its program over and over
+  (see \cref{sec:discussion}).
 We did not intend to maintain a one-to-one relationship between programs and frameworks:
   some programs used more than one framework,
   and some contributed more than one library to the analysis.
@@ -352,8 +358,8 @@ We did not intend to maintain a one-to-one relationship between programs and fra
 \label{text:application-types}
 All programs were Java applications, packaged as JAR files and executable from the command line.
 These programs ran indefinitely in foreground mode and interacted through their APIs.
-For web applications, HTTP was used; for the Derby database, the JDBC API was employed;
-  and for Apache Kafka, the communication was facilitated via the raw TCP protocol.
+We reached the web programs over HTTP, the Derby database over JDBC,
+  and the Kafka broker over its own binary protocol, through a Kafka producer.
 We intentionally selected these types of programs for several reasons:
 \begin{inparaenum}[a)]
 \item they are capable of running continuously for extended periods,
@@ -392,17 +398,17 @@ In contrast, other tools such as VisualVM, JProfiler, Eclipse MAT, and async-pro
   which restricts their use in our research context.
 
 Step~4: With the help of Apache JMeter\footnote{\url{https://jmeter.apache.org/}},
-  we imposed heavy traffic on each program for one minute (long enough to ``warm up'' JIT
-  and run garbage collector a few times).
+  we sent a steady stream of requests to each program for one minute (long enough to ``warm up''
+  JIT and run garbage collector a few times).
 We collected the counts of all invoked methods,
   including the methods of programs and of all utilized libraries.
-Our main goal was to evaluate the application under conditions resembling typical real-world loads.
+We needed a tool that kept sending requests to a program while the profiler counted its calls.
 We considered several alternatives, including ApacheBench, WAPT Pro, HP LoadRunner, Siege,
   and Locust, but ultimately selected JMeter for several reasons:
 \begin{inparaenum}[a)]
 \item its open-source nature allows for cost-free usage in our research;
 \item it offers a variety of settings and plugins,
-    enabling precise load configuration for different APIs, such as HTTP, TCP, and JDBC;
+    enabling precise load configuration for different APIs, such as HTTP, JDBC, and Kafka;
 \item it features a robust command-line interface that facilitates integration into our profiling
     scripts;
 and
@@ -497,12 +503,16 @@ and
 \item Vert.x\footnote{\url{https://vertx.io/}}.
 \end{inparaenum}
 
-Step~2: We created nine simple programs (web applications) using the mentioned frameworks.
-In three frameworks (Derby Database, Kafka Message Broker, and Tomcat),
-  we found web apps already prepared for execution.
-The six programs we designed implemented a basic web controller that accepted HTTP requests with a
-  body containing a JSON object, parsed the request,
-  and constructed an HTTP response with another JSON object in the body.
+Step~2: We prepared the programs that \cref{table:programs_libraries} lists.
+Derby, Kafka, and Tomcat ran as their maintainers distribute them,
+  and Tomcat served a servlet from the examples bundled with it.
+The Spring program is the official guide ``Building a RESTful Web Service'', without changes.
+We wrote the remaining programs ourselves, and each of them is a minimal HTTP handler:
+  the Takes, Micronaut, and Vert.x programs answer with a short text that they compose,
+  the Struts program renders one page through one action,
+  and the Dropwizard program registers no resource at all,
+  so its plan requests the health check that Dropwizard serves on its administrative port.
+None of these programs reads a request body or calls classes of business logic.
 
 Step~3: We compiled all programs using the OpenJDK Java compiler
   and executed them with the YourKit profiler agent,
@@ -510,21 +520,32 @@ Step~3: We compiled all programs using the OpenJDK Java compiler
 Additionally, we incorporated the |_instrument_all_methods| option to the agent to ensure all
   methods were instrumented without exclusions.
 
-Step~4: We subjected the applications to intensive loads using Apache JMeter test cases.
-Each test case consisted of consistently repeated HTTP, JDBC, or TCP requests.
-The request frequency ranged between 20--50 requests/sec.
-Through this method, JMeter simulated an application's runtime in basic scenarios.
+Step~4: We loaded each program with one Apache JMeter plan, as \cref{tab:workloads} shows.
+A plan repeats the same requests in a loop, and each of its threads waits for a fixed time
+  before every request.
+Each HTTP plan sends one \texttt{GET} request without a body,
+  the Derby plan inserts a row and then selects all rows of the table,
+    trying to create the table before each of the two statements,
+  and the Kafka plan sends one message.
+Plans run one thread in \embed{tex/workload-single.tex} of the \embed{tex/workload-programs.tex}
+  programs.
+We counted the requests that a program served as the calls of the methods that handle them,
+  one call per request, and the programs served between \embed{tex/workload-served-min.tex}
+  and \embed{tex/workload-served-max.tex} of them while we profiled.
+Since a plan repeats the same kind of request, a profile shows one path through its program,
+  repeated as many times as the program served requests.
 
 Step~5: We exported all profiling results to CSV files,
   listing methods with their respective invocation counts and time spent on each.
-Typically, each CSV file cataloged 2,000--4,000 methods.
+Each CSV file listed between \embed{tex/workload-methods-min.tex}
+  and \embed{tex/workload-methods-max.tex} methods.
 Leveraging the names of Java packages, we identified the libraries with more than 20,000 invocations
   (as represented on the horizontal axis of \cref{fig:libraries-statistics}).
 It is an empirically chosen number that indicates the considered library has a high usage rate.
 Additionally, we verified that these invocations were approximately uniformly distributed among
   methods.
 This was done to exclude libraries where only a few methods were invoked frequently.
-We observed \input{tex/libraries-count.tex} libraries, each from its own source repository;
+We observed \embed{tex/libraries-count.tex} libraries, each from its own source repository;
   \cref{table:programs_libraries} lists the program in which we analyzed each of them.
 
 Step~6: We downloaded the source code for each and merged the data from the CSV files with the
@@ -539,48 +560,48 @@ Step~7: We generated the resultant CSV file,
   (we grouped all types of static methods and all types of instance methods into corresponding
   columns).
 Each library weighs the same in the averages we report, whatever the number of its calls.
-On average across the libraries, static methods take \input{tex/mean-static.tex}\% of the executed
-  calls of a library, with a median of \input{tex/median-static.tex}\%
-  and a range from \input{tex/min-static.tex}\% to \input{tex/max-static.tex}\%.
+On average across the libraries, static methods take \embed{tex/mean-static.tex}\% of the executed
+  calls of a library, with a median of \embed{tex/median-static.tex}\%
+  and a range from \embed{tex/min-static.tex}\% to \embed{tex/max-static.tex}\%.
 
 Step~8: \Cref{tab:declarations} lists the shares of declarations of each kind in each library,
   next to the share of executed calls that reached static methods.
-Static methods make up between \input{tex/declared-static-min.tex}\%
-  and \input{tex/declared-static-max.tex}\% of declarations,
-  \input{tex/declared-static-mean.tex}\% on average,
-  so the procedural hypothesis holds for \input{tex/declared-static-majority.tex} of the
-  \input{tex/declared-count.tex} libraries.
+Static methods make up between \embed{tex/declared-static-min.tex}\%
+  and \embed{tex/declared-static-max.tex}\% of declarations,
+  \embed{tex/declared-static-mean.tex}\% on average,
+  so the procedural hypothesis holds for \embed{tex/declared-static-majority.tex} of the
+  \embed{tex/declared-count.tex} libraries.
 Even if private instance methods are counted as procedures, since their calls are bound statically,
-  the largest share of such declarations in one library is \input{tex/declared-bound-max.tex}\%.
-In \input{tex/declared-busier.tex} libraries, however,
+  the largest share of such declarations in one library is \embed{tex/declared-bound-max.tex}\%.
+In \embed{tex/declared-busier.tex} libraries, however,
   static methods take a larger share of the executed calls than of the declarations.
-In Vert.X~4.4.4, for example, \input{tex/declared-vert.x-4.4.4-static.tex}\% of declared methods are
-  static, while \input{tex/vert.x-4.4.4-static.tex}\% of executed calls reach them.
+In Vert.X~4.4.4, for example, \embed{tex/declared-vert.x-4.4.4-static.tex}\% of declared methods are
+  static, while \embed{tex/vert.x-4.4.4-static.tex}\% of executed calls reach them.
 
 Step~9: \Cref{tab:declarations} also lists the share of call sites that reach static methods
   and the share of call sites that the solver could not resolve.
-In \input{tex/sites-above-declared.tex} of the \input{tex/libraries-count.tex} libraries,
+In \embed{tex/sites-above-declared.tex} of the \embed{tex/libraries-count.tex} libraries,
   static methods take a larger share of call sites than of declarations:
-  \input{tex/sites-static-mean.tex}\% against \input{tex/declared-static-mean.tex}\% on average.
-Unresolved call sites make up \input{tex/sites-unresolved-mean.tex}\% of all call sites on average
-  and \input{tex/sites-unresolved-max.tex}\% at most.
+  \embed{tex/sites-static-mean.tex}\% against \embed{tex/declared-static-mean.tex}\% on average.
+Unresolved call sites make up \embed{tex/sites-unresolved-mean.tex}\% of all call sites on average
+  and \embed{tex/sites-unresolved-max.tex}\% at most.
 They likely lean towards instance calls, since a static call names its type,
   while an instance call needs the type of its receiver,
   so a poor resolution overstates the static share of call sites.
-We therefore draw conclusions from the \input{tex/sites-covered.tex} libraries
+We therefore draw conclusions from the \embed{tex/sites-covered.tex} libraries
   where fewer than 5\% of call sites stay unresolved;
   static methods take a larger share of call sites than of declarations in
-  \input{tex/sites-covered-above.tex} of them.
-Of these libraries, \input{tex/sites-covered-busy.tex} give static methods a larger share of
+  \embed{tex/sites-covered-above.tex} of them.
+Of these libraries, \embed{tex/sites-covered-busy.tex} give static methods a larger share of
   executed calls than of declarations.
-In \input{tex/sites-covered-between.tex} of them, the share of call sites lies between the two,
-  and in \input{tex/sites-covered-cover.tex} it reaches the share of executed calls.
+In \embed{tex/sites-covered-between.tex} of them, the share of call sites lies between the two,
+  and in \embed{tex/sites-covered-cover.tex} it reaches the share of executed calls.
 In Netty~4.1.94, for example, static methods make up
-  \input{tex/declared-netty-4.1.94.final-static.tex}\% of declarations,
-  \input{tex/sites-netty-4.1.94.final-static.tex}\% of call sites,
-  and \input{tex/netty-4.1.94.final-static.tex}\% of executed calls.
+  \embed{tex/declared-netty-4.1.94.final-static.tex}\% of declarations,
+  \embed{tex/sites-netty-4.1.94.final-static.tex}\% of call sites,
+  and \embed{tex/netty-4.1.94.final-static.tex}\% of executed calls.
 Vert.X~4.4.4, though less well resolved, lies at the far end:
-  only \input{tex/sites-vert.x-4.4.4-static.tex}\% of its call sites reach static methods.
+  only \embed{tex/sites-vert.x-4.4.4-static.tex}\% of its call sites reach static methods.
 The static share of call sites exceeds that of declarations even in the libraries
   where static methods run less often than their number suggests,
   so developers call static methods from more places than other methods whether a workload runs them
@@ -600,17 +621,33 @@ Program Code & Description & Libraries Used \\
 \midrule
 azure-deer & The raw binary for `Derby DB 10.16.1.1' was downloaded from \href{https://db.apache.org/derby/derby_downloads.html}{derby} without any user code and changes. & Apache Derby 10.16.1.1 \\
 yellow-koala & The raw binary for `Apache Kafka 3.4.0' was downloaded from \href{https://kafka.apache.org/downloads}{kafka} without any user code and changes. & Apache Kafka 3.4.0 \\
-crimson-tortoise & The raw binary for `Apache Tomcat 10.1.8' was downloaded from \href{https://tomcat.apache.org/download-10.cgi}{tomcat}. This version is unchanged and does not include any user code. & Apache Tomcat 10.1.8 \\
-emerald-squirrel & Manually written application based on the Spring MVC and Spring Boot frameworks, Version 3.2.0. & Spring Framework 5.3.27 \\
+crimson-tortoise & The raw binary for `Apache Tomcat 10.1.8' was downloaded from \href{https://tomcat.apache.org/download-10.cgi}{tomcat}. This version is unchanged and does not include any user code; it served a servlet from the examples bundled with it. & Apache Tomcat 10.1.8 \\
+emerald-squirrel & The official Spring guide ``Building a RESTful Web Service'', without changes. & Spring Framework 5.3.27 \\
 tawny-tapir & Manually written application based on the Takes Framework, Version 1.24.4. & Takes 1.24.4, Cactoos 0.54.0 \\
 sapphire-sheep & Manually written application based on the Struts 2 Framework, Version 6.3.0.2. & Struts 6.1.2, OGNL 3.3.4 \\
 mint-manatee & Manually written application based on the Micronaut Framework, Version 3.10.4. & Project Reactor 3.5.0, Micronaut 3.9.3 \\
 vanilla-vole & Manually written application based on the VertX Framework, Version 4.4.4. & Vert.X 4.4.4, Netty 4.1.94.Final \\
-black-donkey & Manually written application based on the Dropwizard Framework, Version 4.0.7. & Jetty 11.0.15, Jackson Core 2.15.2, Jackson Databind 2.15.2, Logback 1.4.8, Dropwizard Metrics 4.2.19 \\
+black-donkey & Manually written application based on the Dropwizard Framework, Version 4.0.7, with no resource of its own, so its plan requested the health check. & Jetty 11.0.15, Jackson Core 2.15.2, Jackson Databind 2.15.2, Logback 1.4.8, Dropwizard Metrics 4.2.19 \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
+\begin{table*}
+\caption{The load of each program:
+  the requests that its JMeter plan repeated, the threads that sent them,
+  the pause of a thread before each request in milliseconds,
+  the methods listed in its profile,
+  and the requests that the program served while we profiled it,
+  counted as the calls of the methods that handle them, one call per request.}
+\label{tab:workloads}
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}Xrrrr}
+\toprule
+Program Code & Requests & Threads & Pause & Methods & Served \\
+\midrule
+\workloadRows
+\bottomrule
+\end{tabularx}
+\end{table*}
 
 \begin{table*}
 \caption{Percentage of different method types used within libraries.}
@@ -697,7 +734,7 @@ Library
 \begin{figure*}
 \input{tex/histogram.tex}
 \caption{Histogram of methods distribution: percentage of constructors, static methods,
-  and instance methods across \protect\input{tex/libraries-count.tex} analyzed libraries.
+  and instance methods across \embed{tex/libraries-count.tex} analyzed libraries.
 Blue indicates various types of instance methods, yellow and orange represent static methods,
   green denotes constructors, and black indicates methods that are generated at runtime and for
   which the type could not be determined.}
@@ -710,12 +747,12 @@ Blue indicates various types of instance methods, yellow and orange represent st
 Our results indicate that most libraries we studied lean towards the object-oriented approach,
   emphasizing object creation and instance method usage over procedural-style static methods.
 As depicted in \cref{fig:libraries-statistics},
-  instance methods of all visibility levels take \input{tex/mean-instance.tex}\% of the executed
+  instance methods of all visibility levels take \embed{tex/mean-instance.tex}\% of the executed
   calls of a library on average.
 A call count alone cannot show a choice, since it reflects the hot path of a workload.
 The declarations in \cref{tab:declarations} can:
   developers of every library declared static only
-  \input{tex/declared-static-min.tex}--\input{tex/declared-static-max.tex}\% of their declarations,
+  \embed{tex/declared-static-min.tex}--\embed{tex/declared-static-max.tex}\% of their declarations,
   far below the one half that the procedural hypothesis requires.
 One may object that instance methods are the default in Java,
   so developers may write them without thinking.
@@ -725,17 +762,17 @@ Note also that an instance method is not always dynamically dispatched:
   private methods and constructors are bound statically,
   and the JIT compiler devirtualizes many monomorphic calls.
 Our claim concerns the style that developers chose, not the cost of each call.
-Constructors take \input{tex/mean-constructors.tex}\% of the executed calls of a library on average,
+Constructors take \embed{tex/mean-constructors.tex}\% of the executed calls of a library on average,
   further solidifying the dominance of the object-oriented paradigm.
 Libraries like Cactoos and the Takes Framework show even higher constructor usage at
-  \input{tex/cactoos-0.54.0-constructors.tex}\% and \input{tex/takes-1.24.4-constructors.tex}\%,
+  \embed{tex/cactoos-0.54.0-constructors.tex}\% and \embed{tex/takes-1.24.4-constructors.tex}\%,
   indicating varying adoption levels of object-oriented principles among libraries.
 
 \textbf{How often do the few static methods that developers write run?}
 More often than their number suggests.
-On average across the libraries, static methods make up \input{tex/declared-static-mean.tex}\% of
-  the declarations of a library, but \input{tex/mean-static.tex}\% of its executed calls,
-  and in \input{tex/declared-busier.tex} of the \input{tex/libraries-count.tex} libraries their
+On average across the libraries, static methods make up \embed{tex/declared-static-mean.tex}\% of
+  the declarations of a library, but \embed{tex/mean-static.tex}\% of its executed calls,
+  and in \embed{tex/declared-busier.tex} of the \embed{tex/libraries-count.tex} libraries their
   share of executed calls exceeds their share of declarations.
 This comparison is, if anything, conservative:
   the runtime count includes every constructor call and a share of calls whose type is unknown,
@@ -748,36 +785,36 @@ Or a few static helpers, such as string and buffer utilities, may be called from
   which raises their call count without any concern for speed.
 The count of call sites supports each explanation in part.
 Developers do call static methods from more places than other methods:
-  in \input{tex/sites-above-declared.tex} of the \input{tex/libraries-count.tex} libraries,
+  in \embed{tex/sites-above-declared.tex} of the \embed{tex/libraries-count.tex} libraries,
   static methods take a larger share of call sites than of declarations,
-  \input{tex/sites-static-mean.tex}\% against \input{tex/declared-static-mean.tex}\% on average.
+  \embed{tex/sites-static-mean.tex}\% against \embed{tex/declared-static-mean.tex}\% on average.
 Call sites, however, lie between declarations and executed calls in
-  \input{tex/sites-covered-between.tex} of the \input{tex/sites-covered-busy.tex} well resolved
+  \embed{tex/sites-covered-between.tex} of the \embed{tex/sites-covered-busy.tex} well resolved
   libraries whose static methods run more often than their number suggests.
 In these libraries, the workloads run calls to static methods more often than calls to other
   methods.
 The gap is widest in Vert.X~4.4.4, though it is less well resolved,
-  with \input{tex/sites-vert.x-4.4.4-static.tex}\% of call sites against
-  \input{tex/vert.x-4.4.4-static.tex}\% of executed calls.
+  with \embed{tex/sites-vert.x-4.4.4-static.tex}\% of call sites against
+  \embed{tex/vert.x-4.4.4-static.tex}\% of executed calls.
 Whether developers placed these calls on hot paths for speed, no count can tell.
 Why developers make either choice cannot be answered by counting methods at all;
   it requires asking the developers.
 
 \textbf{How representative is the data collected from just nine programs?}
 Our study's scope, limited to nine programs, poses a limitation.
-Despite analyzing \input{tex/libraries-count.tex} libraries,
+Despite analyzing \embed{tex/libraries-count.tex} libraries,
   a larger dataset is essential to derive comprehensive results and more definitive conclusions.
 It would also be interesting, in future research,
   to analyze libraries that make much heavier use of static (or instance) methods than the average.
 
 \textbf{Would the shares differ if every call weighed the same?}
 Yes.
-Apache Derby~10.16.1.1 alone made \input{tex/apache-derby-10.16.1.1-calls.tex}\% of all the calls we
+Apache Derby~10.16.1.1 alone made \embed{tex/apache-derby-10.16.1.1-calls.tex}\% of all the calls we
   counted.
-Pooled over all calls of all libraries, static methods take \input{tex/pooled-static.tex}\% of the
-  calls, instance methods \input{tex/pooled-instance.tex}\%,
-  and constructors \input{tex/pooled-constructors.tex}\%.
-Without Derby, static methods take \input{tex/pooled-static-without-apache-derby-10.16.1.1.tex}\% of
+Pooled over all calls of all libraries, static methods take \embed{tex/pooled-static.tex}\% of the
+  calls, instance methods \embed{tex/pooled-instance.tex}\%,
+  and constructors \embed{tex/pooled-constructors.tex}\%.
+Without Derby, static methods take \embed{tex/pooled-static-without-apache-derby-10.16.1.1.tex}\% of
   the remaining calls.
 A pooled share mostly describes the workload of Derby,
   so we average the shares across libraries instead, giving each library the same weight.
@@ -792,19 +829,19 @@ Indeed, benchmarking Java applications is a complicated process,
   where a number of factors must be taken into account,
   as suggested by Georges et al.~\cite{georges2007java-performance-evaluation}
   and Hork\'{y} et al.~\cite{horky2015and}.
-In our experiment, we addressed most of them:
+In our experiment, we addressed some of them and left others open:
 \begin{inparaenum}[1)]
-\item \emph{Realistic Load}: We subjected the programs to realistic loads.
-  For web programs, this process included:
-    handling raw HTTP requests and parsing JSON in request bodies, calling business-level classes,
-    and generating accurate HTTP responses with corresponding JSON-formatted bodies.
-  For some programs, the load involved generating HTML files for responses.
-  In the case of database (Apache Derby) and queue (Apache Kafka) profiling,
-    we assessed performance by executing different operations such as addition, creation,
-    and deletion of different database rows or messages.
-\item \emph{Concurrency Simulation}: For some programs (not for all),
-    we emulated parallel loads to create a concurrent environment,
-    utilizing multiple threads to impose the load.
+\item \emph{Load}: Our loads were not realistic.
+  Each plan repeated the same kind of request,
+    the web programs answered them without reading a body or calling classes of business logic,
+    and the Derby and Kafka plans only created a table, inserted and selected rows, or sent
+    messages.
+  A profile therefore shows one path through its program,
+    repeated as many times as \cref{tab:workloads} reports,
+    and an application that serves varied requests may call its libraries differently.
+\item \emph{Concurrency}: Plans ran one thread in \embed{tex/workload-single.tex} of the
+    \embed{tex/workload-programs.tex} programs,
+    so their profiles show no requests that competed with each other.
 \item \emph{JIT Compilation and Optimization Consideration}:
     All programs were profiled for a minimum of 60 seconds to accommodate JIT compilation
     and optimizations.
@@ -848,15 +885,15 @@ Only the counts together revealed that static methods are rare among declaration
 \section{Conclusion}\label{sec:conclusion}
 
 In this study, we explored the adoption of object-oriented paradigms across
-  \input{tex/libraries-count.tex} Java libraries,
+  \embed{tex/libraries-count.tex} Java libraries,
   observed in nine synthetic Java programs built on nine frameworks,
   by counting the methods declared in their sources and examining their runtime behavior.
 Our findings reveal a distinct preference for the object-oriented approach:
-  static methods make up only \input{tex/declared-static-mean.tex}\% of declarations on average,
-  and instance methods take \input{tex/mean-instance.tex}\% of the executed calls of a library on
+  static methods make up only \embed{tex/declared-static-mean.tex}\% of declarations on average,
+  and instance methods take \embed{tex/mean-instance.tex}\% of the executed calls of a library on
   average.
 The few static methods that developers write, however,
-  take a larger share of calls than of declarations in \input{tex/declared-busier.tex} libraries.
+  take a larger share of calls than of declarations in \embed{tex/declared-busier.tex} libraries.
 Their call sites explain part of this difference,
   since developers call static methods from more places than other methods,
   while hot paths of the workloads add the rest.

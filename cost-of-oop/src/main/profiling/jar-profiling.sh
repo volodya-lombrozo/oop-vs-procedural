@@ -26,7 +26,7 @@ if [ -z "${APPLICATION_JAR}" ]; then
 fi
 
 PROFILER_SNAPSHOTS=${PROFILER_SNAPSHOTS:="$HOME/Snapshots"}
-JMETER_PLAN=${JMETER_PLAN:="Apache Derby.jmx"}
+JMETER_PLAN=${JMETER_PLAN:="Apache-Derby.jmx"}
 PROFILER_API="$PROFILER/lib/yjp-controller-api-redist.jar"
 PROFILER_AGENT="$PROFILER/bin/mac/libyjpagent.dylib"
 PROFILER_CONVERTER="$PROFILER/lib/yourkit.jar"
