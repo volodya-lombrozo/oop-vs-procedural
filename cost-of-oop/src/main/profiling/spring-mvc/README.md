@@ -22,7 +22,7 @@ and go to the project directory:
 
 ```shell
 cd gs-rest-service
-git checkout d24a69c4302373dc14d131ad43714bb9e97ddefd
+git checkout 85d0868b00165c1b717c30ddc4ae4053ae377416
 cd complete
 ```
 
