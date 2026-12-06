@@ -50,4 +50,17 @@ final class ProfileTest {
             "does not reject a handler that the profile does not list"
         );
     }
+
+    @Test
+    void sumsCallsOfRepeatedMethod() {
+        MatcherAssert.assertThat(
+            "does not sum the calls of a method that the profile lists twice",
+            new Profile(
+                () -> new StringReader(
+                    "\"Method\",\"Count\"\n\"ŕ.T.y() T.java\",\"6\"\n\"ŕ.T.y() T.java\",\"35\"\n"
+                )
+            ).counts().get("ŕ.T.y() T.java"),
+            Matchers.equalTo(41L)
+        );
+    }
 }

@@ -1,16 +1,18 @@
 package filter;
 
+import filter.claim.Claim;
 import filter.csv.CSVLocal;
 import filter.statistics.StatisticsCaseCallSites;
 import filter.statistics.StatisticsCaseDeclarations;
 import filter.statistics.StatisticsCaseWithModifiers;
 import java.nio.file.Path;
+import java.util.Arrays;
 
 /**
  * One library observed in the profiles: its title, the profile that holds its executed calls,
- * its sources, and the packages that belong to it.
+ * its sources, and the packages that belong to it, which claim its calls in that profile.
  */
-final class Framework {
+final class Framework implements Claim {
 
     private final String title;
 
@@ -34,6 +36,21 @@ final class Framework {
 
     String title() {
         return this.title;
+    }
+
+    @Override
+    public String kind() {
+        return "library";
+    }
+
+    @Override
+    public String profile() {
+        return this.profile;
+    }
+
+    @Override
+    public boolean covers(final String method) {
+        return Arrays.stream(this.filters).anyMatch(method::startsWith);
     }
 
     StatisticsCase calls(final Path profiles) {

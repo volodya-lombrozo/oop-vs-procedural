@@ -7,7 +7,7 @@ import java.util.Arrays;
 import java.util.Iterator;
 
 /**
- * All nine profiled programs, in the order in which the paper lists them, each with the
+ * All profiled programs, in the order in which the paper lists them, each with the
  * libraries analyzed in its profile at the versions that the program resolved when we
  * profiled it, so that the paper and the filter take every version from one place.
  * A library that appeared in several programs is analyzed only in the program that used
@@ -46,6 +46,17 @@ final class Programs implements Iterable<ProfiledProgram> {
                         )
                     ),
                     "org.apache.kafka"
+                ),
+                new Framework(
+                    "Reload4j 1.2.19",
+                    "kafka/method-list-cpu.csv",
+                    new CachedApp(
+                        new AppGitHub(
+                            "https://github.com/qos-ch/reload4j.git",
+                            "v_1.2.19"
+                        )
+                    ),
+                    "org.apache.log4j"
                 )
             ),
             new ProfiledProgram(
@@ -62,7 +73,8 @@ final class Programs implements Iterable<ProfiledProgram> {
                     ),
                     "org.apache.tomcat",
                     "org.apache.catalina",
-                    "org.apache.coyote"
+                    "org.apache.coyote",
+                    "org.apache.juli"
                 )
             ),
             new ProfiledProgram(
@@ -77,33 +89,54 @@ final class Programs implements Iterable<ProfiledProgram> {
                             "v6.0.2"
                         )
                     ),
-                    "org.springframework"
-                )
-            ),
-            new ProfiledProgram(
-                "tawny-tapir",
-                "Manually written application based on the Takes Framework.",
-                new Framework(
-                    "Takes 1.24.4",
-                    "takes/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/yegor256/takes.git",
-                            "1.24.4"
-                        )
-                    ),
-                    "org.takes"
+                    "org.springframework.aop",
+                    "org.springframework.aot",
+                    "org.springframework.asm",
+                    "org.springframework.beans",
+                    "org.springframework.cache",
+                    "org.springframework.cglib",
+                    "org.springframework.context",
+                    "org.springframework.core",
+                    "org.springframework.dao",
+                    "org.springframework.ejb",
+                    "org.springframework.expression",
+                    "org.springframework.format",
+                    "org.springframework.http",
+                    "org.springframework.instrument",
+                    "org.springframework.javapoet",
+                    "org.springframework.jca",
+                    "org.springframework.jdbc",
+                    "org.springframework.jms",
+                    "org.springframework.jmx",
+                    "org.springframework.jndi",
+                    "org.springframework.lang",
+                    "org.springframework.mail",
+                    "org.springframework.messaging",
+                    "org.springframework.mock",
+                    "org.springframework.objenesis",
+                    "org.springframework.orm",
+                    "org.springframework.oxm",
+                    "org.springframework.r2dbc",
+                    "org.springframework.scheduling",
+                    "org.springframework.scripting",
+                    "org.springframework.stereotype",
+                    "org.springframework.test",
+                    "org.springframework.transaction",
+                    "org.springframework.ui",
+                    "org.springframework.util",
+                    "org.springframework.validation",
+                    "org.springframework.web"
                 ),
                 new Framework(
-                    "Cactoos 0.54.0",
-                    "takes/method-list-cpu.csv",
+                    "Spring Boot 3.0.0",
+                    "spring-mvc/method-list-cpu.csv",
                     new CachedApp(
                         new AppGitHub(
-                            "https://github.com/yegor256/cactoos.git",
-                            "0.54.0"
+                            "https://github.com/spring-projects/spring-boot.git",
+                            "v3.0.0"
                         )
                     ),
-                    "org.cactoos"
+                    "org.springframework.boot"
                 )
             ),
             new ProfiledProgram(
@@ -131,6 +164,28 @@ final class Programs implements Iterable<ProfiledProgram> {
                         )
                     ),
                     "ognl"
+                ),
+                new Framework(
+                    "Log4j 2.20.0",
+                    "struts/method-list-cpu.csv",
+                    new CachedApp(
+                        new AppGitHub(
+                            "https://github.com/apache/logging-log4j2.git",
+                            "rel/2.20.0"
+                        )
+                    ),
+                    "org.apache.logging.log4j"
+                ),
+                new Framework(
+                    "Commons Text 1.10.0",
+                    "struts/method-list-cpu.csv",
+                    new CachedApp(
+                        new AppGitHub(
+                            "https://github.com/apache/commons-text.git",
+                            "rel/commons-text-1.10.0"
+                        )
+                    ),
+                    "org.apache.commons.text"
                 )
             ),
             new ProfiledProgram(
@@ -188,18 +243,6 @@ final class Programs implements Iterable<ProfiledProgram> {
             new ProfiledProgram(
                 "black-donkey",
                 "Manually written application based on the Dropwizard Framework, Version 4.0.1, with no resource of its own, so its plan requested the health check.",
-//                new Framework(
-//TODO: HIGH PERCENT OF NOT FOUND METHODS ~69. Some problems with that library.
-//                    "Dropwizard 4.0.1",
-//                    "dropwizard/method-list-cpu.csv",
-//                    new CachedApp(
-//                        new AppGitHub(
-//                            "https://github.com/dropwizard/dropwizard.git",
-//                            "v4.0.1"
-//                        )
-//                    ),
-//                    "io.dropwizard"
-//                ),
                 new Framework(
                     "Jetty 11.0.15",
                     "dropwizard/method-list-cpu.csv",

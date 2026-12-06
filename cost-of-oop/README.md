@@ -1,6 +1,7 @@
 # Method profiling results
 
-Profiling results for 17 Java libraries used across 10 applications. This
+Profiling results of nine Java applications: the eight whose libraries the
+paper analyzes, and H2, whose profile it leaves out. This
 module includes all scripts utilized for profiling each application,
 encompassing program startup procedures, profiler initialization, result
 exports, and testing scripts, such as those used for
@@ -15,7 +16,6 @@ This repository contains the profiling results for the following applications:
 - [micronaut](src/main/profiling/micronaut/method-list-cpu.csv)
 - [spring-mvc](src/main/profiling/spring-mvc/method-list-cpu.csv)
 - [struts2](src/main/profiling/struts/method-list-cpu.csv)
-- [takes](src/main/profiling/takes/method-list-cpu.csv)
 - [tomcat](src/main/profiling/tomcat/method-list-cpu.csv)
 - [vertx](src/main/profiling/vertx/method-list-cpu.csv)
 
@@ -67,8 +67,6 @@ comments on how to run the application:
   the spring-mvc profiling pipeline.
 - [struts.sh](src/main/profiling/struts/struts-profiling.sh) - run the struts2
   profiling pipeline.
-- [takes.sh](src/main/profiling/takes/takes-profiling.sh) - run the takes
-  profiling pipeline.
 - [tomcat.sh](src/main/profiling/tomcat/tomcat-profiling.sh) - run the tomcat
   profiling pipeline.
 - [vertx.sh](src/main/profiling/vertx/vertx-profiling.sh) - run the vertx
@@ -107,7 +105,6 @@ Raw results of the profiling are stored next to the scripts in the
 - [micronaut/method-list-cpu.csv](src/main/profiling/micronaut/method-list-cpu.csv)
 - [spring-mvc/method-list-cpu.csv](src/main/profiling/spring-mvc/method-list-cpu.csv)
 - [struts/method-list-cpu.csv](src/main/profiling/struts/method-list-cpu.csv)
-- [takes/method-list-cpu.csv](src/main/profiling/takes/method-list-cpu.csv)
 - [tomcat/method-list-cpu.csv](src/main/profiling/tomcat/method-list-cpu.csv)
 - [vertx/method-list-cpu.csv](src/main/profiling/vertx/method-list-cpu.csv)
 
