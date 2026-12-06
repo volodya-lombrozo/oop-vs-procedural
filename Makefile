@@ -70,6 +70,10 @@ paper/tex/workload-%.tex: $(wildcard $(PROFILING)/*/*.jmx) $(wildcard $(PROFILIN
 	mkdir -p paper/tex
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperWorkloads $* $(PROFILING) $@
 
+paper/tex/programs.tex: $(CLASSPATH)
+	mkdir -p paper/tex
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperPrograms $@
+
 paper/tex/bytecode-procedural.tex: $(EXAMPLE)
 	mkdir -p paper/tex
 	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Bytecode cost-of-oop/target/classes $@ example.Procedural
