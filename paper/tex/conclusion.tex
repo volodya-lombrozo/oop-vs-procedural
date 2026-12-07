@@ -5,15 +5,16 @@ In this study, we explored the adoption of object-oriented paradigms across
   observed in \embed{tmp/workload-programs.tex} synthetic Java programs
   built on frameworks that we picked by hand,
   by counting the methods declared in their sources and examining their runtime behavior.
-Our findings reveal a distinct preference for the object-oriented approach:
+Our findings reveal a distinct preference for the object-oriented approach,
+  and they answer the three research questions.
+Developers do not declare more static methods than other methods (RQ1):
   static methods make up only \embed{tmp/declared-static-mean.tex}\% of declarations on average,
-  and instance methods take \embed{tmp/mean-instance.tex}\% of the executed calls of a library on
-  average.
+  and the procedural hypothesis holds for \embed{tmp/declared-static-majority.tex} of the
+  libraries.
 The few static methods that developers write, however,
-  take a larger share of calls than of declarations in \embed{tmp/declared-busier.tex} libraries.
+  take a larger share of executed calls than of declarations in \embed{tmp/declared-busier.tex}
+  libraries (RQ2).
 Their call sites explain part of this difference,
   since developers call static methods from more places than other methods,
-  while hot paths of the workloads add the rest.
-These results could incentivize developers of compilers and optimizers to develop innovative
-  techniques to enhance the performance of objects and virtual method calls in Java
-  and other object-oriented languages.
+  while hot paths of the workloads add the rest (RQ3).
+Why developers make these choices remains open, and only asking them can tell.

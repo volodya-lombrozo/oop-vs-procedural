@@ -125,9 +125,26 @@ The build of the paper fails if any group of packages, named by its first three 
 We downloaded the JARs of each library from Maven Central
   and labelled every call in the CSV files with the kind of the compiled method that it reached.
 
-\step{7}{Statistics}
-We generated the resultant CSV file,
-  which displayed a list of libraries with an aggregated count of instance methods (including
+\subsection{RQ1: Declarations}\label{sec:rq1}
+
+\Cref{tab:declarations} lists the shares of declarations of each kind in each library,
+  which we counted as \cref{step:declarations} describes,
+  next to the share of executed calls that reached static methods.
+Static methods make up between \embed{tmp/declared-static-min.tex}\%
+  and \embed{tmp/declared-static-max.tex}\% of declarations,
+  \embed{tmp/declared-static-mean.tex}\% on average,
+  so the procedural hypothesis holds for \embed{tmp/declared-static-majority.tex} of the
+  \embed{tmp/declared-count.tex} libraries.
+Even if private instance methods are counted as procedures, since their calls are bound statically,
+  the largest share of such declarations in one library is \embed{tmp/declared-bound-max.tex}\%.
+The answer to RQ1 is therefore negative, and we reject its hypothesis:
+  developers of every library that we studied declared far fewer static methods than the one half
+  that the procedural hypothesis requires.
+
+\subsection{RQ2: Executed Calls}\label{sec:rq2}
+
+We aggregated the executed calls of each library as \cref{step:statistics} describes,
+  in a list of libraries with an aggregated count of instance methods (including
   private, package-private, protected, and public instance methods),
   static methods (encompassing private, package-private, protected, and public static methods),
   constructors, and synthetic methods,
@@ -138,24 +155,32 @@ Each library weighs the same in the averages we report, whatever the number of i
 On average across the libraries, static methods take \embed{tmp/mean-static.tex}\% of the executed
   calls of a library, with a median of \embed{tmp/median-static.tex}\%
   and a range from \embed{tmp/min-static.tex}\% to \embed{tmp/max-static.tex}\%.
+Instance methods take \embed{tmp/mean-instance.tex}\% of the executed calls of a library on average,
+  and constructors \embed{tmp/mean-constructors.tex}\%.
+A pooled share would describe one library:
+  Apache Derby~10.16.1.1 alone made \embed{tmp/apache-derby-10.16.1.1-calls.tex}\% of all the calls
+  we counted.
+Pooled over all calls of all libraries, static methods take \embed{tmp/pooled-static.tex}\% of the
+  calls, instance methods \embed{tmp/pooled-instance.tex}\%,
+  and constructors \embed{tmp/pooled-constructors.tex}\%;
+  without Derby, static methods take \embed{tmp/pooled-static-without-apache-derby-10.16.1.1.tex}\%
+  of the remaining calls.
 
-\step{8}{Declarations}
-\Cref{tab:declarations} lists the shares of declarations of each kind in each library,
-  next to the share of executed calls that reached static methods.
-Static methods make up between \embed{tmp/declared-static-min.tex}\%
-  and \embed{tmp/declared-static-max.tex}\% of declarations,
-  \embed{tmp/declared-static-mean.tex}\% on average,
-  so the procedural hypothesis holds for \embed{tmp/declared-static-majority.tex} of the
-  \embed{tmp/declared-count.tex} libraries.
-Even if private instance methods are counted as procedures, since their calls are bound statically,
-  the largest share of such declarations in one library is \embed{tmp/declared-bound-max.tex}\%.
-In \embed{tmp/declared-busier.tex} libraries, however,
-  static methods take a larger share of the executed calls than of the declarations.
+The executed calls disagree with the declarations.
+On average across the libraries, static methods make up \embed{tmp/declared-static-mean.tex}\% of
+  the declarations of a library, but \embed{tmp/mean-static.tex}\% of its executed calls,
+  and in \embed{tmp/declared-busier.tex} of the \embed{tmp/libraries-count.tex} libraries their
+  share of executed calls exceeds their share of declarations.
 In Vert.X~4.4.4, for example, \embed{tmp/declared-vert.x-4.4.4-static.tex}\% of declared methods are
   static, while \embed{tmp/vert.x-4.4.4-static.tex}\% of executed calls reach them.
+The answer to RQ2 is positive for \embed{tmp/declared-busier.tex} of the
+  \embed{tmp/libraries-count.tex} libraries, and its hypothesis holds for them:
+  developers write few static methods, but these methods run more often than their number suggests.
 
-\step{9}{Call sites}
-\Cref{tab:declarations} also lists the share of call sites that reach static methods
+\subsection{RQ3: Call Sites}\label{sec:rq3}
+
+\Cref{tab:declarations} also lists the share of call sites that reach static methods,
+  which we counted as \cref{step:sites} describes,
   and the share of call sites that the solver could not resolve.
 In \embed{tmp/sites-above-declared.tex} of the \embed{tmp/libraries-count.tex} libraries,
   static methods take a larger share of call sites than of declarations:
@@ -178,11 +203,18 @@ In Netty~4.1.94, for example, static methods make up
   \embed{tmp/sites-netty-4.1.94.final-static.tex}\% of call sites,
   and \embed{tmp/netty-4.1.94.final-static.tex}\% of executed calls.
 Vert.X~4.4.4, though less well resolved, lies at the far end:
-  only \embed{tmp/sites-vert.x-4.4.4-static.tex}\% of its call sites reach static methods.
+  only \embed{tmp/sites-vert.x-4.4.4-static.tex}\% of its call sites reach static methods,
+  against \embed{tmp/vert.x-4.4.4-static.tex}\% of its executed calls.
 The static share of call sites exceeds that of declarations even in the libraries
   where static methods run less often than their number suggests,
   so developers call static methods from more places than other methods whether a workload runs them
   often or not.
+The answer to RQ3 is therefore mixed, and we reject its hypothesis:
+  the sources hold part of the difference, since the share of call sites rises above the share of
+  declarations,
+  and the workloads add the rest, since they run calls to static methods more often than calls to
+  other methods.
+
 % Also, \cref{tab:library-usage-coloreful-percentages} demonstrates the percentage distribution of different types of methods in a library used in a program.
 
 \begin{table*}

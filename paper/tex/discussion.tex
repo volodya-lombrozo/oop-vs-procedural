@@ -1,149 +1,32 @@
 \section{Discussion}\label{sec:discussion}
 
-\textbf{To what extent do open source Java libraries employ the object paradigm?}
-Our results indicate that most libraries we studied lean towards the object-oriented approach,
-  emphasizing object creation and instance method usage over procedural-style static methods.
-As depicted in \cref{fig:libraries-statistics},
-  instance methods of all visibility levels take \embed{tmp/mean-instance.tex}\% of the executed
-  calls of a library on average.
-A call count alone cannot show a choice, since it reflects the hot path of a workload.
-The declarations in \cref{tab:declarations} can:
-  developers of every library declared static only
-  \embed{tmp/declared-static-min.tex}--\embed{tmp/declared-static-max.tex}\% of their declarations,
-  far below the one half that the procedural hypothesis requires.
-One may object that instance methods are the default in Java,
-  so developers may write them without thinking.
-Yet a static method costs one keyword, and the next question shows that developers do write static
-  methods, and that these methods run often.
-Note also that an instance method is not always dynamically dispatched:
-  private methods and constructors are bound statically,
-  and the JIT compiler devirtualizes many monomorphic calls.
-Our claim concerns the style that developers chose, not the cost of each call.
-Constructors take \embed{tmp/mean-constructors.tex}\% of the executed calls of a library on average,
-  further solidifying the dominance of the object-oriented paradigm.
-
-\textbf{How often do the few static methods that developers write run?}
-More often than their number suggests.
-On average across the libraries, static methods make up \embed{tmp/declared-static-mean.tex}\% of
-  the declarations of a library, but \embed{tmp/mean-static.tex}\% of its executed calls,
-  and in \embed{tmp/declared-busier.tex} of the \embed{tmp/libraries-count.tex} libraries their
-  share of executed calls exceeds their share of declarations.
-This comparison is, if anything, conservative:
-  the runtime count includes every constructor call and every call of a synthetic method,
-  such as the body of a lambda, which the compiler often makes static,
-  while the declaration count includes only explicit constructors,
-  so both differences lower the executed static share or raise the declared one.
-Two explanations fit this result.
+The answers to the three questions do not support the procedural hypothesis.
+Developers of every library that we studied declared mostly instance methods and constructors,
+  so performance, if it mattered to them, did not turn their libraries into collections of
+  procedures.
+The few static methods that they wrote, however, run more often than their number suggests,
+  and two explanations fit this result.
 Developers may write static methods where they expect speed to matter,
   which is the procedural hypothesis at a smaller scale.
 Or a few static helpers, such as string and buffer utilities, may be called from many places,
   which raises their call count without any concern for speed.
-The count of call sites supports each explanation in part.
-Developers do call static methods from more places than other methods:
-  in \embed{tmp/sites-above-declared.tex} of the \embed{tmp/libraries-count.tex} libraries,
-  static methods take a larger share of call sites than of declarations,
-  \embed{tmp/sites-static-mean.tex}\% against \embed{tmp/declared-static-mean.tex}\% on average.
-Call sites, however, lie between declarations and executed calls in
-  \embed{tmp/sites-covered-between.tex} of the \embed{tmp/sites-covered-busy.tex} well resolved
-  libraries whose static methods run more often than their number suggests.
-In these libraries, the workloads run calls to static methods more often than calls to other
-  methods.
-The gap is widest in Vert.X~4.4.4, though it is less well resolved,
-  with \embed{tmp/sites-vert.x-4.4.4-static.tex}\% of call sites against
-  \embed{tmp/vert.x-4.4.4-static.tex}\% of executed calls.
+The count of call sites supports each explanation in part:
+  developers do call static methods from more places than other methods,
+  yet in \embed{tmp/sites-covered-between.tex} of the \embed{tmp/sites-covered-busy.tex} well
+  resolved libraries whose static methods run more often than their number suggests,
+  the workloads run these calls more often still.
 Whether developers placed these calls on hot paths for speed, no count can tell.
 Why developers make either choice cannot be answered by counting methods at all;
   it requires asking the developers.
 
-\textbf{How representative is the data collected from so few programs?}
-Our study's scope, limited to \embed{tmp/workload-programs.tex} programs, poses a limitation.
-We picked their frameworks by hand, and some of them fail our own criteria
-  (see \cref{tab:selection}), so they form a convenience sample, not a systematic one.
-Despite analyzing \embed{tmp/libraries-count.tex} libraries,
-  a larger dataset is essential to derive comprehensive results and more definitive conclusions.
-It would also be interesting, in future research,
-  to analyze libraries that make much heavier use of static (or instance) methods than the average.
-
-\textbf{Would the shares differ if every call weighed the same?}
-Yes.
-Apache Derby~10.16.1.1 alone made \embed{tmp/apache-derby-10.16.1.1-calls.tex}\% of all the calls we
-  counted.
-Pooled over all calls of all libraries, static methods take \embed{tmp/pooled-static.tex}\% of the
-  calls, instance methods \embed{tmp/pooled-instance.tex}\%,
-  and constructors \embed{tmp/pooled-constructors.tex}\%.
-Without Derby, static methods take \embed{tmp/pooled-static-without-apache-derby-10.16.1.1.tex}\% of
-  the remaining calls.
-A pooled share mostly describes the workload of Derby,
-  so we average the shares across libraries instead, giving each library the same weight.
-
-\begin{comment}
-\textbf{We memory consumption of programs was not analyzed during the study?}
-We did not count memory consumption of the programs, even though there was a possibility to do so with the same profiling mechanism, because in this research we were only interested in knowing the number of invocations and their duration.
-\end{comment}
-
-\textbf{How trustworthy are the data collected by YourKit?}
-Indeed, benchmarking Java applications is a complicated process,
-  where a number of factors must be taken into account,
-  as suggested by Georges et al.~\cite{georges2007java-performance-evaluation}
-  and Hork\'{y} et al.~\cite{horky2015and}.
-In our experiment, we addressed some of them and left others open:
-\begin{inparaenum}[1)]
-\item \emph{Load}: Our loads were not realistic.
-  Each plan repeated the same kind of request,
-    the web programs answered them without reading a body or calling classes of business logic,
-    and the Derby and Kafka plans only created a table, inserted and selected rows, or sent
-    messages.
-  A profile therefore shows one path through its program,
-    repeated as many times as \cref{tab:workloads} reports,
-    and an application that serves varied requests may call its libraries differently.
-\item \emph{Concurrency}: Plans ran one thread in \embed{tmp/workload-single.tex} of the
-    \embed{tmp/workload-programs.tex} programs,
-    so their profiles show no requests that competed with each other.
-\item \emph{JIT Compilation and Optimization Consideration}:
-    All programs were profiled for a minimum of 60 seconds to accommodate JIT compilation
-    and optimizations.
-  This duration was experimentally determined to ensure program stability after the initial warm-up
-    phase.
-\item \emph{Minimized Profiling Influence}:
-    By running the profiling application in a separate process,
-    we reduced its impact on performance measurements.
-  However, it is important to note that despite these precautions,
-    the inclusion of profiling agents introduced a certain level of overhead,
-    which was insignificant for the current research.
-\item \emph{Adaptive Tracing}:
-    The current documentation of YourKit describes adaptive tracing, which is on by default
-    and stops counting short methods that run very often;
-    such a method then has no exact invocation count.
-  We started tracing with the default settings and did not record whether this mode was on,
-    so the counts of short and frequent methods, such as getters and small static helpers,
-    may be lower than the numbers of their invocations,
-    and the shares may be biased in either direction.
-\end{inparaenum}
-We profiled each program only once, so this study cannot tell how much the shares move between runs
-  of the same workload.
-
-\textbf{Would results be significantly different if a different list of frameworks were chosen?}
-A larger set of frameworks would definitely make our results more representative,
-  but we do not expect the balance between numbers to be changed significantly.
-The libraries that we studied do not belong to a particular open source community: they are made,
-  for example, by the Apache and Eclipse foundations, VMware, FasterXML, QOS.ch,
-  and the communities of Netty and Micronaut.
-We do not expect a significantly different programming style to exist in some other programming
-  groups.
-
-\textbf{How much did the interference of YourKit instrumentation affect the experiment results?}
-Obviously, YourKit's Bytecode instrumentation influenced the overall performance of programs.
-However, since the performance was not studied but only the count of method invocations,
-  the effect of instrumentation is insignificant for the research.
-
-\textbf{Why was the profiling approach chosen, and is it the most adequate for this kind of experiment?}
-Indeed, the profiling results depend on how a library is used by a program.
-A different workload may yield different results.
-This is why we did not rely on profiling alone.
+Neither count would have shown this alone.
 The count of declarations shows what developers wrote, independently of any workload,
-  while the runtime count detects the frequency of object usage in, for example,
+  while the runtime count detects the frequency of calls in, for example,
   loops and recursive calls, which static analysis falls short of detecting.
 Only the counts together revealed that static methods are rare among declarations
   but frequent among executed calls, and the count of call sites, which is static as well,
   showed that part of this difference is already in the code,
   while the rest comes from the workload.
+It would be interesting, in future research,
+  to analyze libraries that make much heavier use of static (or instance) methods than the average,
+  and to ask their developers why they chose one or the other.

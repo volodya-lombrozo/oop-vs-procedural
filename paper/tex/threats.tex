@@ -1,0 +1,129 @@
+\section{Threats to Validity}\label{sec:threats}
+
+We group the threats to our answers into construct, internal, and external ones,
+  and assess for each of them which question it touches and in which direction it could move the
+  answer.
+The shares of declarations behind RQ1 rest on the sources alone,
+  so no threat that concerns the profiler or the workloads touches them,
+  although the profiles decided which libraries we counted.
+
+\subsection{Construct Validity}
+
+\emph{A declaration as a choice.}
+We read each declaration as a choice of a developer between a procedure and an object,
+  yet not every declaration is a free choice.
+A method that overrides another or implements an interface cannot be static,
+  and instance methods are the default in Java, so developers may write them without thinking.
+Both effects raise the share of instance methods and thus favor a negative answer to RQ1.
+Neither is likely to decide it:
+  a method that cannot be static exists because a developer chose a class hierarchy or an interface,
+  which is itself a choice of objects,
+  and a static method costs one keyword, which developers did spend,
+  since their static methods run often, as RQ2 shows.
+Even if every private instance method is counted as a procedure,
+  no library reaches the threshold of one half, as \cref{sec:rq1} shows.
+
+\emph{A call as a cost.}
+An instance method is not always dynamically dispatched:
+  private methods and constructors are bound statically,
+  and the JIT compiler devirtualizes many monomorphic calls.
+Our counts therefore do not measure what the calls cost,
+  and we make no claim about performance;
+  our questions concern the style that developers chose.
+
+\emph{Constructors and synthetic methods.}
+The runtime count includes every constructor call and every call of a synthetic method,
+  such as the body of a lambda, which the compiler often makes static,
+  while the declaration count includes only explicit constructors.
+Both differences lower the executed static share or raise the declared one,
+  so they make the answer to RQ2 conservative:
+  without them, static methods would exceed their share of declarations in as many libraries
+  or more.
+
+\emph{Unresolved call sites.}
+The symbol solver could not resolve some call sites,
+  and these likely lean towards instance calls,
+  so a poor resolution overstates the static share of call sites.
+This bias favors the hypothesis of RQ3,
+  and we limit it by drawing conclusions only from the well resolved libraries,
+  as \cref{sec:rq3} describes.
+
+\emph{Weights of libraries.}
+A share pooled over all calls mostly describes the workload of Derby,
+  which made \embed{tmp/apache-derby-10.16.1.1-calls.tex}\% of the calls that we counted.
+We therefore average the shares across libraries, giving each library the same weight.
+This choice moves only the averages that we report, not the answers for each library.
+
+\subsection{Internal Validity}
+
+\emph{Adaptive tracing.}
+The current documentation of YourKit describes adaptive tracing, which is on by default
+  and stops counting short methods that run very often;
+  such a method then has no exact invocation count.
+We started tracing with the default settings and did not record whether this mode was on,
+  so the counts of short and frequent methods, such as getters and small static helpers,
+  may be lower than the numbers of their invocations.
+This threat touches RQ2 and RQ3 and may bias the executed shares in either direction;
+  we cannot assess its size without profiling the programs again.
+
+\emph{Instrumentation.}
+YourKit instruments bytecode and runs its agent inside the profiled program,
+  which slows the program down.
+Since we compare counts of calls, not their durations, the slowdown matters only where it changes
+  which paths a program takes, which we consider unlikely for programs that serve one kind of
+  request.
+The calls of the agent itself stay out of the counts, as \cref{sec:results} describes.
+All programs were profiled for a minimum of 60 seconds,
+  so that the counts include the steady state that follows the warm-up of the JIT compiler,
+  not only the start of a program.
+
+\emph{A single run.}
+A statistically rigorous evaluation of Java programs repeats each run to see how much its results
+  vary~\cite{georges2007java-performance-evaluation},
+  and a number of other factors must be taken into account~\cite{horky2015and}.
+We profiled each program only once, so this study cannot tell how much the shares move between runs
+  of the same workload.
+This threat touches only the executed calls of RQ2 and RQ3,
+  since the declarations and the call sites do not change between runs.
+
+\emph{Matching and filtering.}
+We matched the calls of a profile with compiled methods by their names,
+  and counted apart the calls that matched no method or several methods of different kinds,
+  as \cref{sec:method} describes;
+  three programs with known code confirmed that the matching labels each call correctly.
+We chose by hand the threshold of calls above which a profile holds a library,
+  and left out H2, whose calls YourKit most likely missed.
+The build of the paper fails if any part of a profile above the threshold falls under neither a
+  library nor a stated reason, so no library disappeared without our notice.
+A different threshold would add or remove libraries that the programs used lightly,
+  and since each library weighs the same in our averages, it could move them and could even change
+  the answer to RQ1 for a library that it adds;
+  we did not measure by how much.
+
+\subsection{External Validity}
+
+\emph{Sample of frameworks.}
+Our study is limited to \embed{tmp/workload-programs.tex} programs
+  and \embed{tmp/libraries-count.tex} libraries.
+We picked their frameworks by hand, and some of them fail our own criteria
+  (see \cref{tab:selection}), so they form a convenience sample, not a systematic one,
+  and our answers do not generalize to Java libraries at large, let alone to applications or to
+  other languages.
+The libraries do not belong to a particular open source community: they are made,
+  for example, by the Apache and Eclipse foundations, VMware, FasterXML, QOS.ch,
+  and the communities of Netty and Micronaut,
+  so the answer to RQ1 does not reflect the style of one group of developers.
+A larger and systematic sample is needed to confirm it.
+
+\emph{Workloads.}
+Our loads were not realistic.
+Each plan repeated the same kind of request,
+  the web programs answered them without reading a body or calling classes of business logic,
+  and the Derby and Kafka plans only created a table, inserted and selected rows, or sent messages.
+Plans ran one thread in \embed{tmp/workload-single.tex} of the \embed{tmp/workload-programs.tex}
+  programs, so their profiles show no requests that competed with each other.
+A profile therefore shows one path through its program,
+  repeated as many times as \cref{tab:workloads} reports,
+  and an application that serves varied requests may call its libraries differently.
+This threat touches RQ2 and RQ3, whose answers hold for our workloads only,
+  but not RQ1, which no workload affects.
