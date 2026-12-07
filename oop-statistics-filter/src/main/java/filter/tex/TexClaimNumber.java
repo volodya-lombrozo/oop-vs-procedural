@@ -1,8 +1,8 @@
 package filter.tex;
 
-import filter.CSV;
 import filter.claim.Claim;
 import filter.workload.Profile;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,15 +15,19 @@ import java.util.stream.StreamSupport;
 
 /**
  * One number about the parts of the profiles that the study analyzes or leaves out,
- * found by its name, which refuses to exist while a library has no more calls than the
- * threshold, while a method falls into two claims, or while a group of packages that no
- * claim covers makes more calls than the threshold.
+ * found by its name, which refuses to exist while a library makes no more calls per request
+ * than the threshold, while a method falls into two claims, or while a group of packages that
+ * no claim covers makes more calls per request than the threshold.
+ * A call per request divides the calls of a profile by the requests that its program served,
+ * so that the threshold depends neither on the length of a run nor on the speed of a machine.
  */
 public final class TexClaimNumber implements Tex {
 
     private final Iterable<? extends Claim> claims;
 
-    private final Function<String, CSV> source;
+    private final Function<String, Profile> source;
+
+    private final Function<String, Long> requests;
 
     private final long threshold;
 
@@ -31,12 +35,14 @@ public final class TexClaimNumber implements Tex {
 
     public TexClaimNumber(
         final Iterable<? extends Claim> claims,
-        final Function<String, CSV> source,
+        final Function<String, Profile> source,
+        final Function<String, Long> requests,
         final long threshold,
         final String name
     ) {
         this.claims = claims;
         this.source = source;
+        this.requests = requests;
         this.threshold = threshold;
         this.name = name;
     }
@@ -51,7 +57,7 @@ public final class TexClaimNumber implements Tex {
             .collect(
                 Collectors.toMap(
                     profile -> profile,
-                    profile -> new Profile(this.source.apply(profile)).counts(),
+                    profile -> this.source.apply(profile).counts(),
                     (first, second) -> first,
                     LinkedHashMap::new
                 )
@@ -83,27 +89,40 @@ public final class TexClaimNumber implements Tex {
                 }
             )
         );
+        final List<Double> rates = new ArrayList<>(0);
         owned.forEach(
             (claim, calls) -> {
-                if ("library".equals(claim.kind()) && calls <= this.threshold) {
+                final double rate = calls / (double) this.requests.apply(claim.profile());
+                if ("library".equals(claim.kind()) && rate <= this.threshold) {
                     throw new IllegalStateException(
-                        String.format("A library of %s makes %d calls, not more than %d", claim.profile(), calls, this.threshold)
+                        String.format(
+                            Locale.ROOT, "A library of %s makes %.1f calls per request, not more than %d",
+                            claim.profile(), rate, this.threshold
+                        )
                     );
+                }
+                if ("library".equals(claim.kind())) {
+                    rates.add(rate);
                 }
             }
         );
+        final Map<String, Double> unclaimed = new LinkedHashMap<>(0);
         residual.forEach(
             (group, calls) -> {
-                if (calls > this.threshold) {
+                final double rate = calls / (double) this.requests.apply(group.split(" ")[0]);
+                if (rate > this.threshold) {
                     throw new IllegalStateException(
-                        String.format("The packages %s make %d calls that no claim covers", group, calls)
+                        String.format(
+                            Locale.ROOT, "The packages %s make %.1f calls per request that no claim covers",
+                            group, rate
+                        )
                     );
                 }
+                unclaimed.put(group, rate);
             }
         );
         final Function<String, Long> total = profile -> profiles.get(profile).values().stream()
             .mapToLong(Long::longValue).sum();
-        final Function<String, String> dir = profile -> profile.split("/")[0];
         final Function<Long, String> count = calls -> String.format(Locale.ROOT, "%,d", calls);
         final Map<String, Map<String, Long>> kinds = new LinkedHashMap<>(0);
         owned.forEach(
@@ -114,21 +133,15 @@ public final class TexClaimNumber implements Tex {
         numbers.put("threshold", () -> count.apply(this.threshold));
         numbers.put(
             "smallest-library",
-            () -> count.apply(
-                owned.entrySet().stream()
-                    .filter(entry -> "library".equals(entry.getKey().kind()))
-                    .mapToLong(Map.Entry::getValue)
-                    .min()
-                    .getAsLong()
-            )
+            () -> this.brief(rates.stream().mapToDouble(Double::doubleValue).min().getAsDouble())
         );
         numbers.put(
             "residual-max",
-            () -> count.apply(residual.values().stream().mapToLong(Long::longValue).max().orElse(0L))
+            () -> this.brief(unclaimed.values().stream().mapToDouble(Double::doubleValue).max().orElse(0.0))
         );
         profiles.keySet().forEach(
             profile -> numbers.put(
-                String.format("calls-%s", dir.apply(profile)),
+                String.format("calls-%s", profile),
                 () -> count.apply(total.apply(profile))
             )
         );
@@ -148,11 +161,11 @@ public final class TexClaimNumber implements Tex {
                 calls.forEach(
                     (profile, sum) -> {
                         numbers.put(
-                            String.format("%s-%s", kind, dir.apply(profile)),
+                            String.format("%s-%s", kind, profile),
                             () -> this.brief(100.0 * sum / total.apply(profile))
                         );
                         numbers.put(
-                            String.format("%s-%s-calls", kind, dir.apply(profile)),
+                            String.format("%s-%s-calls", kind, profile),
                             () -> count.apply(sum)
                         );
                     }

@@ -4,7 +4,7 @@ We group the threats to our answers into construct, internal, and external ones,
   and assess for each of them which question it touches and in which direction it could move the
   answer.
 The shares of declarations behind RQ1 rest on the sources alone,
-  so no threat that concerns the profiler or the workloads touches them,
+  so no threat that concerns the agent or the workloads touches them,
   although the profiles decided which libraries we counted.
 
 \subsection{Construct Validity}
@@ -63,32 +63,20 @@ This choice moves only the averages that we report, not the answers for each lib
 
 \subsection{Internal Validity}
 
-\emph{Adaptive tracing.}
-The current documentation of YourKit describes adaptive tracing, which is on by default
-  and stops counting short methods that run very often;
-  such a method then has no exact invocation count.
-We started tracing with the default settings and did not record whether this mode was on,
-  so the counts of short and frequent methods, such as getters and small static helpers,
-  may be lower than the numbers of their invocations.
-This threat touches RQ2 and RQ3 and may bias the executed shares in either direction;
-  we cannot assess its size without profiling the programs again.
-
 \emph{Instrumentation.}
-YourKit instruments bytecode and runs its agent inside the profiled program,
+Our agent adds a counter to every method of a program outside the JDK,
   which slows the program down.
 Since we compare counts of calls, not their durations, the slowdown matters only where it changes
   which paths a program takes, which we consider unlikely for programs that serve one kind of
   request.
-The calls of the agent itself stay out of the counts, as \cref{sec:results} describes.
-All programs were profiled for a minimum of 60 seconds,
-  so that the counts include the steady state that follows the warm-up of the JIT compiler,
-  not only the start of a program.
+The calls of the agent itself stay out of the counts, as \cref{sec:method} describes.
+Every run counted calls only after a warm-up,
+  so that the counts show the steady state of a program, not its start.
 
-\emph{A second agent.}
+\emph{Separate runs.}
 The runs behind RQ4 differ from the runs behind RQ2 and RQ3:
-  they used our own agent instead of YourKit, a newer JVM, and windows of their own,
-  and the Kafka plan sent its messages through the Kafka client of Maven Central from a Groovy script,
-  since the JMeter plugin that the original plan used is no longer published.
+  the agent counted the calls at their sites instead of at the entries into methods,
+  so the two kinds of runs served their loads at different speeds.
 The probes of the first run slow a program down and keep its receivers from escaping,
   so we took the bytes from the two runs without probes;
   the counts of calls do not depend on the speed of the program,
@@ -106,23 +94,24 @@ A warm-up that is too short therefore understates the share of bytes that escape
   which touches only the allocation half of RQ4:
   the counts of calls, receivers, and targets do not depend on the JIT compiler.
 
-\emph{A single run.}
+\emph{Repeated runs.}
 A statistically rigorous evaluation of Java programs repeats each run to see how much its results
   vary~\cite{georges2007java-performance-evaluation},
   and a number of other factors must be taken into account~\cite{horky2015and}.
-We profiled each program only once, so this study cannot tell how much the shares move between runs
-  of the same workload.
-This threat touches the executed calls of RQ2 and RQ3, since the declarations and the call sites
-  do not change between runs, and every measurement of RQ4, which comes from one run of each
-  configuration as well.
+We counted the executed calls of RQ2 and RQ3 in \embed{tmp/runs-repeats.tex} runs of each program
+  and report the average share of each kind.
+Across these runs, the share of static methods in a library moved by at most
+  \embed{tmp/spread-static.tex} percentage points,
+  and the share of instance methods by at most \embed{tmp/spread-instance.tex} points,
+  far less than the shares differ between libraries.
+Every measurement of RQ4, however, comes from one run of each configuration,
+  so this study cannot tell how much it moves between runs of the same workload.
 
 \emph{Matching and filtering.}
-We matched the calls of a profile with compiled methods by their names,
-  and counted apart the calls that matched no method or several methods of different kinds,
-  as \cref{sec:method} describes;
+We matched the calls of a profile with compiled methods by their classes, names, and descriptors,
+  and counted apart the calls that matched no method, as \cref{sec:method} describes;
   three programs with known code confirmed that the matching labels each call correctly.
-We chose by hand the threshold of calls above which a profile holds a library,
-  and left out H2, whose calls YourKit most likely missed.
+We chose by hand the threshold of calls per request above which a profile holds a library.
 The build of the paper fails if any part of a profile above the threshold falls under neither a
   library nor a stated reason, so no library disappeared without our notice.
 A different threshold would add or remove libraries that the programs used lightly,

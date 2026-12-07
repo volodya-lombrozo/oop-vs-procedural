@@ -38,7 +38,7 @@ public final class FakeWorkload implements Workload {
     }
 
     @Override
-    public int methods() {
+    public long methods() {
         return this.numbers[2];
     }
 

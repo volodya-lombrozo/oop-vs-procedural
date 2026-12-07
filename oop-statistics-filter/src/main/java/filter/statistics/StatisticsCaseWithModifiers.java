@@ -3,11 +3,9 @@ package filter.statistics;
 import filter.CSV;
 import filter.StatisticsCase;
 import filter.csv.CSVCell;
-import filter.csv.CSVRows;
-import filter.csv.ParsedCSVRow;
+import filter.workload.Profile;
 import java.nio.file.Path;
-import java.util.Collections;
-import java.util.Comparator;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
@@ -16,10 +14,8 @@ import java.util.stream.Stream;
 import lombok.ToString;
 
 /**
- * Executed calls of one library, each labelled with the kind of the method that it reached,
- * which the access flags in the JARs of the library tell.
- * Of several rows with the same text in the profile, the busiest is the method and the others
- * are its bridges.
+ * Executed calls of one library in one run, each labelled with the kind of the method that it
+ * reached, which the access flags in the JARs of the library tell.
  */
 @ToString
 public final class StatisticsCaseWithModifiers implements StatisticsCase {
@@ -53,31 +49,23 @@ public final class StatisticsCaseWithModifiers implements StatisticsCase {
     }
 
     private StatisticsWithModifiers statistics() {
-        final Map<String, List<Modifiers>> methods = new CompiledMethods(this.jars).methods();
+        final Map<String, Modifiers> methods = new CompiledMethods(this.jars).methods();
         final StatisticsWithModifiers stats = new StatisticsWithModifiers();
-        new CSVRows(this.csv, this.filters).toSet().stream()
-            .collect(Collectors.groupingBy(ParsedCSVRow::signature))
+        new Profile(this.csv).counts().entrySet().stream()
+            .filter(entry -> Arrays.stream(this.filters).anyMatch(entry.getKey()::startsWith))
             .forEach(
-                (signature, rows) -> {
-                    if (!methods.containsKey(signature)) {
+                entry -> {
+                    if (!methods.containsKey(entry.getKey())) {
                         Logger.getLogger(StatisticsCaseWithModifiers.class.getName()).warning(
-                            () -> String.format("No compiled method of %s matches %s", this.title, signature)
+                            () -> String.format("No compiled method of %s matches %s", this.title, entry.getKey())
                         );
                     }
-                    final List<Modifiers> kinds = methods.getOrDefault(
-                        signature, Collections.singletonList(new Modifiers(Modifier.NOT_FOUND))
+                    stats.add(
+                        new MethodStatistics(
+                            entry.getValue(),
+                            methods.getOrDefault(entry.getKey(), new Modifiers(Modifier.NOT_FOUND))
+                        )
                     );
-                    final List<ParsedCSVRow> busiest = rows.stream()
-                        .sorted(Comparator.comparingLong(ParsedCSVRow::getCount).reversed())
-                        .collect(Collectors.toList());
-                    for (int idx = 0; idx < busiest.size(); ++idx) {
-                        stats.add(
-                            new MethodStatistics(
-                                busiest.get(idx).getCount(),
-                                kinds.get(Math.min(idx, kinds.size() - 1))
-                            )
-                        );
-                    }
                 }
             );
         return stats;

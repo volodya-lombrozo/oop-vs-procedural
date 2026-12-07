@@ -183,4 +183,35 @@ final class TexNumberTest {
             Matchers.equalTo("31.0%\n")
         );
     }
+
+    @Test
+    void printsWidestSpreadOfShareAcrossLibraries() {
+        MatcherAssert.assertThat(
+            "does not print the widest spread of the static share over the runs of any library",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\"\nĄ 1,10\nĄ 1,12.5\nĆ 2,30\nĆ 2,36.25\nĆ 2,31\n"
+                    )
+                ),
+                "spread-static"
+            ).text(),
+            Matchers.equalTo("6.3%\n")
+        );
+    }
+
+    @Test
+    void rejectsSpreadOfSingleRun() {
+        final TexNumber number = new TexNumber(
+            new Libraries(
+                () -> new StringReader("Application,\"Static Public Methods, %\"\nĘ 1,10\nĘ 1,12\nŃ 2,30\n")
+            ),
+            "spread-static"
+        );
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            number::text,
+            "does not reject the spread of a library that ran only once"
+        );
+    }
 }

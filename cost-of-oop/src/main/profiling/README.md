@@ -1,17 +1,21 @@
-# How to Build and Run Profiling of Applications
+# How to Run the Programs
 
-To reproduce the profiling results, you need to perform the following steps:
+Each folder here holds one program: a `start.sh` that starts it with the JVM
+flags in `FLAGS` on the port in `PORT`, and the JMeter plan that loads it.
+The script [run.sh](run.sh) runs one program under its plan and marks the
+window in which the [agent](../../../../agent/README.md) measures it, while
+[solo.sh](solo.sh) runs a verification program alone, with no load.
 
-1. Configure the profiling script [jar-profiling.sh](jar-profiling.sh) - you
-   need to specify paths to JMeter and YourKit Profiler in it. Detailed
-   instructions are included in the script.
-2. Configure scripts for each application in the corresponding folder. You might
-   need to build an application or specify the path to an already compiled
-   application. Then, you will likely need to set some environment variables.
-   Detailed instructions are provided in the scripts.
-3. Run the profiling script in the corresponding folder. For example, to
-   profile the Micronaut application, you need to run the following command:
+The [Makefile](../../../../Makefile) downloads or builds every program and runs
+it.
+To run one program once, with the agent counting the entries into its methods,
+ask Make for the file of that run, for example:
 
-   ```shell
-   ./micronaut/micronaut-profiling.sh
-   ```
+```shell
+make runs/micronaut/traced-1.window.csv
+```
+
+The run leaves its files under `runs/micronaut/traced-1.*`: the window, the
+JMeter samples, the log of the program, and `traced-1.methods.csv`, which lists
+every method that the program entered in the window, by its class, its name,
+and its descriptor, with the number of its calls.

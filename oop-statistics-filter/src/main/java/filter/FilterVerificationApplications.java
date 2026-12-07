@@ -8,9 +8,9 @@ import java.util.Collections;
 
 /**
  * CSV profiling filter.
- * Application that generates a report by a CSV data which was received during profiling different
- * verification applications, whose JARs are in the directory given as the third argument.
- * Just checks that profiling tool works as expected.
+ * Application that generates a report from one traced run of each verification application,
+ * found in the directory of runs, whose JARs are in the directory given as the third argument.
+ * Just checks that the agent and the matching work as expected.
  */
 public class FilterVerificationApplications {
     public static void main(final String[] args) throws IOException {
@@ -18,19 +18,19 @@ public class FilterVerificationApplications {
             args[1],
             new StatisticsCaseWithModifiers(
                 "Verification Half",
-                new CSVLocal(Paths.get(args[0]), "verification-half/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "verification-half/traced-1.methods.csv"),
                 Collections.singletonList(Paths.get(args[2], "verification-half.jar")),
                 "verification.half"
             ),
             new StatisticsCaseWithModifiers(
                 "Verification Instance",
-                new CSVLocal(Paths.get(args[0]), "verification-instance/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "verification-instances/traced-1.methods.csv"),
                 Collections.singletonList(Paths.get(args[2], "verification-instances.jar")),
                 "verification.instances"
             ),
             new StatisticsCaseWithModifiers(
                 "Verification Statics",
-                new CSVLocal(Paths.get(args[0]), "verification-static/method-list-cpu.csv"),
+                new CSVLocal(Paths.get(args[0]), "verification-statics/traced-1.methods.csv"),
                 Collections.singletonList(Paths.get(args[2], "verification-statics.jar")),
                 "verification.statics"
             )

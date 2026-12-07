@@ -24,7 +24,7 @@ final class StatisticsCaseWithModifiersTest {
                 () -> new StringReader(
                     String.format(
                         Locale.ROOT,
-                        "\"Method\",\"Time (ms)\",\"Avg. Time (ms)\",\"Own Time (ms)\",\"Count\"%n\"bz.Pine.first(List) Pine.java\",\"1\",\"1\",\"0\",\"%d\"%n",
+                        "class,method,descriptor,calls%nbz.Pine,first,(Ljava/util/List;)Ljava/lang/Object;,%d%n",
                         count
                     )
                 ),
@@ -53,7 +53,7 @@ final class StatisticsCaseWithModifiersTest {
                 () -> new StringReader(
                     String.format(
                         Locale.ROOT,
-                        "\"Method\",\"Time (ms)\",\"Avg. Time (ms)\",\"Own Time (ms)\",\"Count\"%n\"cy.Moss$$Proxy.grow() Moss.java\",\"1\",\"1\",\"0\",\"%d\"%n",
+                        "class,method,descriptor,calls%ncy.Moss$$Proxy,grow,()V,%d%n",
                         count
                     )
                 ),
@@ -69,16 +69,16 @@ final class StatisticsCaseWithModifiersTest {
     }
 
     @Test
-    void countsQuieterOfTwoRowsWithSameTextAsBridge(@TempDir final Path dir) throws IOException {
+    void countsCallsOfBridgeAsSynthetic(@TempDir final Path dir) throws IOException {
         final int bridge = ThreadLocalRandom.current().nextInt(1, 50_000);
         MatcherAssert.assertThat(
-            "does not count the quieter of two rows with the text of a method and its bridge as synthetic",
+            "does not count the calls of a bridge as synthetic",
             new StatisticsCaseWithModifiers(
                 "Чаша 0.4",
                 () -> new StringReader(
                     String.format(
                         Locale.ROOT,
-                        "\"Method\",\"Time (ms)\",\"Avg. Time (ms)\",\"Own Time (ms)\",\"Count\"%n\"tu.Cup.get() Cup.java\",\"1\",\"1\",\"0\",\"%d\"%n\"tu.Cup.get() Cup.java\",\"1\",\"1\",\"0\",\"%d\"%n",
+                        "class,method,descriptor,calls%ntu.Cup,get,()Ljava/lang/Object;,%d%ntu.Cup,get,()Ljava/lang/String;,%d%n",
                         bridge,
                         bridge + ThreadLocalRandom.current().nextInt(1, 50_000)
                     )
@@ -95,6 +95,30 @@ final class StatisticsCaseWithModifiersTest {
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
                 .collect(Collectors.toList()),
             Matchers.hasItem(String.format("Synthetic Methods=%d", bridge))
+        );
+    }
+
+    @Test
+    void skipsCallsOutsideItsPackages(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not skip the calls of a method outside the packages of the library",
+            new StatisticsCaseWithModifiers(
+                "Ель 3.3",
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "class,method,descriptor,calls%nfr.Fir,grow,()V,7%nfx.Fox,run,()V,%d%n",
+                        ThreadLocalRandom.current().nextInt(1, 50_000)
+                    )
+                ),
+                Collections.singletonList(
+                    new CompiledJar(dir, "fr/Fir", "package fr; class Fir { void grow() {} }").path()
+                ),
+                "fr"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Total=7")
         );
     }
 }

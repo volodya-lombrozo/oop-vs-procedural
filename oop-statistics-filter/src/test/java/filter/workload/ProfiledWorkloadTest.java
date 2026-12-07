@@ -22,14 +22,14 @@ final class ProfiledWorkloadTest {
                 new Profile(
                     () -> new StringReader(
                         String.format(
-                            "\"Method\",\"Count\"\n\"d.Ins.open() Ins.java\",\"%d\"\n\"d.Conn.parseOPNQRY() Conn.java\",\"%d\"\n\"d.Conn.parseCNTQRY() Conn.java\",\"777\"\n",
+                            "class,method,descriptor,calls\nd.Ins,open,()V,%d\nd.Conn,parseOPNQRY,()V,%d\nd.Conn,parseCNTQRY,()V,777\n",
                             first,
                             second
                         )
                     )
                 ),
-                "d.Ins.open()",
-                "d.Conn.parseOPNQRY()"
+                "d.Ins.open()V",
+                "d.Conn.parseOPNQRY()V"
             ).served(),
             Matchers.equalTo((long) first + second)
         );

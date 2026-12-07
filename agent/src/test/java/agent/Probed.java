@@ -5,28 +5,41 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.LongUnaryOperator;
 import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.commons.ClassRemapper;
 import org.objectweb.asm.commons.SimpleRemapper;
 
 /**
  * A fixture program, probed and loaded under a random name of its own,
- * so that the sites of one test never mix with the sites of another.
+ * so that the sites and the methods of one test never mix with those of another.
  */
 final class Probed implements LongUnaryOperator {
 
     private final Class<? extends LongUnaryOperator> origin;
 
+    private final Function<ClassVisitor, ClassVisitor> probe;
+
     private final String name;
 
     Probed(final Class<? extends LongUnaryOperator> origin) {
-        this(origin, String.format("agent/probed/P%s", UUID.randomUUID().toString().replace("-", "")));
+        this(origin, visitor -> new ProbedClass(visitor, Tally.sites()));
     }
 
-    private Probed(final Class<? extends LongUnaryOperator> origin, final String name) {
+    Probed(final Class<? extends LongUnaryOperator> origin, final Function<ClassVisitor, ClassVisitor> probe) {
+        this(origin, probe, String.format("agent/probed/P%s", UUID.randomUUID().toString().replace("-", "")));
+    }
+
+    private Probed(
+        final Class<? extends LongUnaryOperator> origin,
+        final Function<ClassVisitor, ClassVisitor> probe,
+        final String name
+    ) {
         this.origin = origin;
+        this.probe = probe;
         this.name = name;
     }
 
@@ -50,7 +63,7 @@ final class Probed implements LongUnaryOperator {
             );
             final ClassReader reader = new ClassReader(renamed.toByteArray());
             final ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
-            reader.accept(new ProbedClass(writer, Tally.sites()), ClassReader.EXPAND_FRAMES);
+            reader.accept(this.probe.apply(writer), ClassReader.EXPAND_FRAMES);
             bytes = writer.toByteArray();
         } catch (final IOException ex) {
             throw new UncheckedIOException(ex);

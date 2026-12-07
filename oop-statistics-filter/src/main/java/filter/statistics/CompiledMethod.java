@@ -1,16 +1,12 @@
 package filter.statistics;
 
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.EnumSet;
-import java.util.stream.Collectors;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.Type;
 
 /**
- * A method compiled into a class file, which YourKit names by its class, its name, and the
- * simple names of the erased types of its parameters, and whose kind its access flags tell,
- * so that the compiler, not the source code, decides what was called.
+ * A method compiled into a class file, which the agent names by its class, its name, and its
+ * descriptor, and whose kind its access flags tell, so that the compiler, not the source code,
+ * decides what was called.
  */
 final class CompiledMethod {
 
@@ -30,31 +26,7 @@ final class CompiledMethod {
     }
 
     String signature() {
-        return String.format(
-            "%s.%s(%s)",
-            this.owner.replace('/', '.'),
-            this.name,
-            Arrays.stream(Type.getArgumentTypes(this.descriptor))
-                .map(
-                    type -> {
-                        final Type element;
-                        final int dimensions;
-                        if (type.getSort() == Type.ARRAY) {
-                            element = type.getElementType();
-                            dimensions = type.getDimensions();
-                        } else {
-                            element = type;
-                            dimensions = 0;
-                        }
-                        return String.format(
-                            "%s%s",
-                            element.getClassName().substring(element.getClassName().lastIndexOf('.') + 1),
-                            String.join("", Collections.nCopies(dimensions, "[]"))
-                        );
-                    }
-                )
-                .collect(Collectors.joining(", "))
-        );
+        return String.format("%s.%s%s", this.owner.replace('/', '.'), this.name, this.descriptor);
     }
 
     Modifiers modifiers() {
