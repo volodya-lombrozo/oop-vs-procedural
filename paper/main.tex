@@ -458,9 +458,10 @@ We counted apart the calls that matched no compiled method or several methods of
   \embed{tex/count-ambiguous.tex} calls matched methods of different kinds,
   and \embed{tex/count-unmatched.tex} calls matched none;
   all of the latter reach classes that Apache Derby generates at runtime from SQL statements.
-We checked the matching on three programs of one class each,
-  which call only static methods, only instance methods, or both,
-  and every executed call of their methods matched a method of the kind that its source declares.
+Three programs of one class each, which call only static methods, only instance methods, or both,
+  received for every executed call of their methods the kind that its source declares;
+  they show that the pipeline labels known code correctly,
+  while the counts above show how much of the libraries it matched.
 
 Step~7: We generated aggregated statistics for each library and visually analyzed the results.
 Specifically, we identified the most frequently used method types
