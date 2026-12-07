@@ -26,7 +26,7 @@ To make it testable, we take its threshold from its own wording:
   methods and constructors combined.
 To the best of our knowledge, no systematic study has tested this hypothesis as of yet.
 
-We ask three research questions, each with a hypothesis that the performance argument suggests:
+We ask three research questions, each with a hypothesis:
 \begin{description}
 \item[RQ1:] Do developers of open source Java libraries declare more static methods than instance
     methods and constructors combined?
@@ -37,7 +37,8 @@ We ask three research questions, each with a hypothesis that the performance arg
     where code runs often.
 \item[RQ3:] Is the difference of RQ2 already in the sources, where developers call static methods
     from more places than other methods, or do the workloads add it?
-  We hypothesize that the sources hold it,
+  Against the performance argument of RQ2, we hypothesize that the sources hold it,
+    since a few static helpers may be called from many places without any concern for speed,
     so that the share of static methods among call sites reaches their share among executed calls.
 \end{description}
 

@@ -3,8 +3,9 @@
 We group the threats to our answers into construct, internal, and external ones,
   and assess for each of them which question it touches and in which direction it could move the
   answer.
-The answer to RQ1 rests on declarations alone,
-  so no threat that concerns the profiler or the workloads touches it.
+The shares of declarations behind RQ1 rest on the sources alone,
+  so no threat that concerns the profiler or the workloads touches them,
+  although the profiles decided which libraries we counted.
 
 \subsection{Construct Validity}
 
@@ -43,7 +44,7 @@ Both differences lower the executed static share or raise the declared one,
 The symbol solver could not resolve some call sites,
   and these likely lean towards instance calls,
   so a poor resolution overstates the static share of call sites.
-This bias favors a positive answer to RQ3,
+This bias favors the hypothesis of RQ3,
   and we limit it by drawing conclusions only from the well resolved libraries,
   as \cref{sec:rq3} describes.
 
@@ -51,7 +52,7 @@ This bias favors a positive answer to RQ3,
 A share pooled over all calls mostly describes the workload of Derby,
   which made \embed{tmp/apache-derby-10.16.1.1-calls.tex}\% of the calls that we counted.
 We therefore average the shares across libraries, giving each library the same weight.
-This choice affects RQ2 only, since the other two questions count no executed calls.
+This choice moves only the averages that we report, not the answers for each library.
 
 \subsection{Internal Validity}
 
@@ -77,6 +78,9 @@ All programs were profiled for a minimum of 60 seconds,
   not only the start of a program.
 
 \emph{A single run.}
+A statistically rigorous evaluation of Java programs repeats each run to see how much its results
+  vary~\cite{georges2007java-performance-evaluation},
+  and a number of other factors must be taken into account~\cite{horky2015and}.
 We profiled each program only once, so this study cannot tell how much the shares move between runs
   of the same workload.
 This threat touches only the executed calls of RQ2 and RQ3,
@@ -92,7 +96,8 @@ We chose by hand the threshold of calls above which a profile holds a library,
 The build of the paper fails if any part of a profile above the threshold falls under neither a
   library nor a stated reason, so no library disappeared without our notice.
 A different threshold would add or remove libraries that the programs used lightly,
-  and since each library weighs the same in our averages, it could move them;
+  and since each library weighs the same in our averages, it could move them and could even change
+  the answer to RQ1 for a library that it adds;
   we did not measure by how much.
 
 \subsection{External Validity}
