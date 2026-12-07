@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 ## Runs one program under the load of one JMeter plan and measures it in one window.
-## It starts the program, with the JVM flags in FLAGS, inside a fresh working directory,
-## waits for its port, starts JMeter, waits for its first sample and then WARMUP seconds more,
-## marks the start of the window, waits WINDOW seconds, marks its end, waits for the agent
-## to write its files, and stops both processes.
+## It starts the program, with the JVM flags in FLAGS and the port in PORT, inside a fresh
+## working directory, waits for the port, starts JMeter with the port in its property "port",
+## waits for its first sample and then WARMUP seconds more, marks the start of the window,
+## waits WINDOW seconds, marks its end, waits for the agent to write its files, and stops
+## both processes.
 ## Usage: run.sh <start script> <plan> <port> <prefix>, all paths absolute.
 ## The environment must hold JMETER, the home of JMeter, and WARMUP, WINDOW, and FLAGS.
 set -e -o pipefail -m
@@ -17,6 +18,10 @@ for name in JMETER WARMUP WINDOW FLAGS; do
     exit 1
   fi
 done
+if [ -z "${port}" ]; then
+  echo "The port of ${start} is empty, so we cannot run it" >&2
+  exit 1
+fi
 if (echo > "/dev/tcp/127.0.0.1/${port}") 2> /dev/null; then
   echo "The port ${port} is busy before ${start} starts" >&2
   exit 1
@@ -32,7 +37,7 @@ rm -rf "${prefix}.work"
 rm -f "${prefix}".{log,jtl,jmeter.log,start,stop,window.csv,sites.csv}
 mkdir -p "${prefix}.work"
 cd "${prefix}.work"
-"${start}" > "${prefix}.log" 2>&1 &
+PORT="${port}" "${start}" > "${prefix}.log" 2>&1 &
 app=$!
 load=
 halt() {
@@ -63,6 +68,7 @@ if ! (echo > "/dev/tcp/127.0.0.1/${port}") 2> /dev/null; then
   exit 1
 fi
 "${JMETER}/bin/jmeter" -n -t "${plan}" -l "${prefix}.jtl" -j "${prefix}.jmeter.log" \
+  -Jport="${port}" -Jjmeterengine.nongui.port=0 \
   -Jjmeter.save.saveservice.autoflush=true > /dev/null 2>&1 &
 load=$!
 sampled() {

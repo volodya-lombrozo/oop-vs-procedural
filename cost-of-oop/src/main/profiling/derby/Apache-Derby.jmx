@@ -32,7 +32,7 @@
           <stringProp name="connectionAge">5000</stringProp>
           <stringProp name="connectionProperties"></stringProp>
           <stringProp name="dataSource">derby-pool</stringProp>
-          <stringProp name="dbUrl">jdbc:derby://localhost:1527/jmeter;create=true</stringProp>
+          <stringProp name="dbUrl">jdbc:derby://localhost:${__P(port,1527)}/jmeter;create=true</stringProp>
           <stringProp name="driver">org.apache.derby.jdbc.ClientDriver</stringProp>
           <stringProp name="initQuery"></stringProp>
           <boolProp name="keepAlive">true</boolProp>

@@ -27,7 +27,6 @@ CACHE := $(HOME)/.cache/oop-experiment
 JMETER := $(CACHE)/apache-jmeter-5.6.3
 GROOVY := groovy groovy-datetime groovy-dateutil groovy-jmx groovy-json groovy-jsr223 groovy-sql groovy-templates groovy-xml
 APPS := derby kafka tomcat spring-mvc struts micronaut vertx dropwizard
-PORTS := derby:1527 kafka:9092 tomcat:8080 spring-mvc:8080 struts:8080 micronaut:8080 vertx:8888 dropwizard:8081
 MODES := probed plain noescape
 MEASURES := $(foreach app,$(APPS),$(foreach mode,$(MODES),$(RUNS)/$(app)/$(mode).window.csv))
 # A change of a knob above changes the name of this file, which is then newer than every
@@ -140,8 +139,9 @@ PROGRAM_dropwizard := $(PROFILING)/dropwizard/dropwizard-example/target/dropwiza
 $(foreach app,$(APPS),$(eval $(foreach mode,$(MODES),$(RUNS)/$(app)/$(mode).window.csv): $(PROGRAM_$(app)) $(PROFILING)/$(app)/start.sh $(wildcard $(PROFILING)/$(app)/*.jmx)))
 
 # Runs the program $(1) once under the agent in the mode $(3), with the extra JVM flags
-# $(4), and writes the files of the run under the prefix $(2):
-run = mkdir -p $(RUNS)/$(1) && JMETER=$(JMETER) FLAGS="$(4) -javaagent:$(abspath $(AGENT))=$(3),$(abspath $(RUNS)/$(1)/$(2))" $(PROFILING)/run.sh $(abspath $(PROFILING)/$(1)/start.sh) $(abspath $(wildcard $(PROFILING)/$(1)/*.jmx)) $(word 2,$(subst :, ,$(filter $(1):%,$(PORTS)))) $(abspath $(RUNS)/$(1)/$(2))
+# $(4), on a port that no other program holds, and writes the files of the run under the
+# prefix $(2):
+run = mkdir -p $(RUNS)/$(1) && JMETER=$(JMETER) FLAGS="$(4) -javaagent:$(abspath $(AGENT))=$(3),$(abspath $(RUNS)/$(1)/$(2))" $(PROFILING)/run.sh $(abspath $(PROFILING)/$(1)/start.sh) $(abspath $(wildcard $(PROFILING)/$(1)/*.jmx)) "$$($(PROFILING)/port.sh)" $(abspath $(RUNS)/$(1)/$(2))
 
 $(RUNS)/%/probed.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
 	$(call run,$*,probed,sites,)
