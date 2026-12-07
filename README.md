@@ -46,10 +46,11 @@ profiling results with
 `libraries.csv` and `verification.csv`, counts the methods declared in the
 sources of all libraries into `declarations.csv` and the calls written in them
 into `call-sites.csv`, measures the picked frameworks against the criteria of
-the paper into `selection.csv`, generates the tables, the
-histogram, and the numbers of the paper as LaTeX files in `paper/tex/`, and
-compiles `paper/main.pdf`. The aggregation downloads the sources and the JARs
-of all analyzed libraries into `~/.cache/oop-filter-cache`, which takes a few
+the paper into `selection.csv`, all of them in `oop-statistics-filter/target/`,
+generates the tables, the histogram, and the numbers of the paper as LaTeX
+files in `paper/tex/`, and compiles `paper/main.pdf`.
+The aggregation downloads the sources and the JARs of all analyzed libraries
+into `~/.cache/oop-filter-cache`, which takes a few
 minutes the first time, and reads the stars and forks of the frameworks from
 the GitHub API, with the token in `GITHUB_TOKEN` if one is set. Git ignores all
 these CSV files, since Make generates them from the committed profiles, the
