@@ -12,8 +12,8 @@ them five times under a Java agent of our own that counts every entry into
 every method outside the JDK, and observes every library above 20 calls per
 request in these profiles, one per source repository. It counts the methods
 declared in the sources of these libraries and the calls to them. Developers
-declared far fewer static methods than instance methods and constructors in
-every library, which shows their choice of the object-oriented approach. The
+declared fewer static methods than instance methods and constructors combined
+in every library, which shows their choice of the object-oriented approach. The
 few static methods they wrote, however, take a larger share of executed calls
 than of declarations in most libraries.
 
