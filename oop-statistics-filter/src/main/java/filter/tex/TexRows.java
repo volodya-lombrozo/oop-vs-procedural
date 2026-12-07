@@ -5,7 +5,7 @@ import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 /**
- * Macro with rows of the table with static, instance, constructor, and other call shares per framework.
+ * Macro with rows of the table with static, instance, constructor, and synthetic call shares per framework.
  */
 public final class TexRows implements Tex {
 
@@ -26,7 +26,7 @@ public final class TexRows implements Tex {
                     lib.share("Static"),
                     lib.share("Instance"),
                     lib.share("Constructors"),
-                    lib.share("Not Found")
+                    lib.share("Synthetic")
                 )
             )
             .collect(Collectors.joining("", "\\newcommand{\\libraryRows}{%\n", "}\n"));

@@ -11,8 +11,8 @@ import java.util.stream.Stream;
 /**
  * Every part of the profiles that the study leaves out, each with the kind of its reason:
  * the classes of the JDK, the agent of the profiler, the Scala code of the Kafka broker,
- * older copies of libraries that another program analyzes at a newer version, the library
- * of Dropwizard whose methods the parser mostly cannot find, and the whole profile of H2.
+ * older copies of libraries that another program analyzes at a newer version,
+ * and the whole profile of H2.
  */
 final class Exclusions implements Iterable<Claim> {
 
@@ -54,7 +54,6 @@ final class Exclusions implements Iterable<Claim> {
                     "com.fasterxml.jackson.core",
                     "com.fasterxml.jackson.databind"
                 ),
-                new Excluded("unresolved", this.profile("dropwizard"), "io.dropwizard"),
                 new Excluded("dropped", this.profile("h2"), "org.h2")
             )
         ).collect(Collectors.<Claim>toList()).iterator();

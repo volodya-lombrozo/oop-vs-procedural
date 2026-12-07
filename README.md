@@ -46,15 +46,14 @@ profiling results with
 `libraries.csv` and `verification.csv`, counts the methods declared in the
 sources of all libraries into `declarations.csv` and the calls written in them
 into `call-sites.csv`, measures the picked frameworks against the criteria of
-the paper into `selection.csv`, classifies the calls of the left-out Dropwizard
-library into `dropped.csv`, generates the tables, the
+the paper into `selection.csv`, generates the tables, the
 histogram, and the numbers of the paper as LaTeX files in `paper/tex/`, and
-compiles `paper/main.pdf`. The aggregation downloads the sources of all
-analyzed libraries into `~/.cache/oop-filter-cache`, which takes a few
+compiles `paper/main.pdf`. The aggregation downloads the sources and the JARs
+of all analyzed libraries into `~/.cache/oop-filter-cache`, which takes a few
 minutes the first time, and reads the stars and forks of the frameworks from
 the GitHub API, with the token in `GITHUB_TOKEN` if one is set. Git ignores all
 these CSV files, since Make generates them from the committed profiles, the
-downloaded sources, and GitHub.
+downloaded sources and JARs, and GitHub.
 
 Profiling itself is not part of `make`, since it needs
 [YourKit](https://www.yourkit.com) and

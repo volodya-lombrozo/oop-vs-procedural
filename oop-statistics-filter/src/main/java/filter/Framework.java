@@ -2,15 +2,13 @@ package filter;
 
 import filter.claim.Claim;
 import filter.csv.CSVLocal;
-import filter.statistics.StatisticsCaseCallSites;
-import filter.statistics.StatisticsCaseDeclarations;
-import filter.statistics.StatisticsCaseWithModifiers;
 import java.nio.file.Path;
 import java.util.Arrays;
 
 /**
  * One library observed in the profiles: its title, the profile that holds its executed calls,
- * its sources, and the packages that belong to it, which claim its calls in that profile.
+ * the release that ran, and the packages that belong to it, which claim its calls in that
+ * profile.
  */
 final class Framework implements Claim {
 
@@ -18,19 +16,19 @@ final class Framework implements Claim {
 
     private final String profile;
 
-    private final Application project;
+    private final Release release;
 
     private final String[] filters;
 
     Framework(
         final String title,
         final String profile,
-        final Application project,
+        final Release release,
         final String... filters
     ) {
         this.title = title;
         this.profile = profile;
-        this.project = project;
+        this.release = release;
         this.filters = filters;
     }
 
@@ -54,19 +52,14 @@ final class Framework implements Claim {
     }
 
     StatisticsCase calls(final Path profiles) {
-        return new StatisticsCaseWithModifiers(
-            this.title,
-            new CSVLocal(profiles, this.profile),
-            this.project,
-            this.filters
-        );
+        return this.release.calls(this.title, new CSVLocal(profiles, this.profile), this.filters);
     }
 
     StatisticsCase declarations() {
-        return new StatisticsCaseDeclarations(this.title, this.project, this.filters);
+        return this.release.declarations(this.title, this.filters);
     }
 
     StatisticsCase sites() {
-        return new StatisticsCaseCallSites(this.title, this.project, this.filters);
+        return this.release.sites(this.title, this.filters);
     }
 }

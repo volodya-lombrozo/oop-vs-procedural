@@ -23,14 +23,8 @@ The columns of the CSV file are:
   instance methods that were counted during profiling
 - **Instance Protected Methods** - total number of protected instance methods
   that were counted during profiling
-- **Instance Protected Overridden Methods** - total number of protected
-  instance methods that were counted during profiling that were overridden in
-  the subclasses
 - **Instance Public Methods** - total number of public instance methods that
   were counted during profiling
-- **Instance Public Overridden Methods** - total number of public instance
-  methods that were counted during profiling that were overridden in the
-  subclasses
 - **Static Private Methods** - total number of private static methods that
   were counted during profiling
 - **Static Package-Private Methods** - total number of package-private static
@@ -39,24 +33,22 @@ The columns of the CSV file are:
   were counted during profiling
 - **Static Public Methods** - total number of public static methods that were
   counted during profiling
-- **Not Found Methods** - total number of methods that were not found in the
-  source code (labdas, or methods in the inner classes).
 - **Constructors** - total number of constructors that were counted during
   profiling
+- **Synthetic Methods** - total number of calls to methods that the compiler
+  generated, such as the bodies of lambdas, accessors, and bridges
+- **Ambiguous Methods** - total number of calls whose text in the profile
+  matched several compiled methods of different kinds
+- **Not Found Methods** - total number of calls whose text in the profile
+  matched no method compiled into the JARs of the library
 - **Instance Private Methods, %** - percent of private instance methods
   (Instance Private Methods / Total)
 - **Instance Package-Private Methods, %** - percent of package-private instance
   methods (Instance Package-Private Methods / Total)
 - **Instance Protected Methods, %** - percent of protected instance methods
   (Instance Protected Methods / Total)
-- **Instance Protected Overridden, %** - percent of protected instance methods
-  that were overridden in the subclasses (Instance Protected Overridden Methods
-  / Total)
 - **Instance Public Methods, %** - percent of public instance methods
   (Instance Public Methods / Total)
-- **Instance Public Overridden Methods, %** - percent of public instance
-  methods that were overridden in the subclasses (Instance Public Overridden
-  Methods / Total)
 - **Static Private Methods, %** - percent of private static methods (Static
   Private Methods / Total)
 - **Static Package-Private Methods, %** - percent of package-private static
@@ -65,10 +57,13 @@ The columns of the CSV file are:
   Protected Methods / Total)
 - **Static Public Methods, %** - percent of public static methods (Static
   Public Methods / Total)
-- **Not Found Methods, %** - percent of methods that were not found in the
-  source code (labdas, or methods in the inner classes) (Not
-  Found Methods / Total)
 - **Constructors, %** - percent of constructors (Constructors / Total)
+- **Synthetic Methods, %** - percent of calls to synthetic methods (Synthetic
+  Methods / Total)
+- **Ambiguous Methods, %** - percent of ambiguous calls (Ambiguous Methods /
+  Total)
+- **Not Found Methods, %** - percent of calls that matched no compiled method
+  (Not Found Methods / Total)
 
 The raw profiling results you can
 find [here](../cost-of-oop/src/main/profiling).
@@ -90,18 +85,20 @@ find [here](../cost-of-oop/src/main/profiling).
    library, one per source repository, that made more than 20,000 calls in a
    profile, and left out the rest for a stated reason: the JDK, the profiler
    agent, the Scala code of Kafka, older copies of libraries analyzed in
-   another program, Dropwizard, whose called methods the parser mostly cannot
-   find, and the whole profile of H2. `make` fails if a group of packages above
-   the threshold is neither analyzed nor left out for a reason.
+   another program, and the whole profile of H2. `make` fails if a group of
+   packages above the threshold is neither analyzed nor left out for a reason.
 4. However, the data provided by YourKit did not include metadata about the
    methods being called, such as whether they were instance methods, static
-   methods, or constructors. To add this information to our dataset, we parsed
-   the Java source code of all classes in the mentioned frameworks and created a
-   list of unique method names, along with their package names and modifiers. We
-   then matched this data with the modifiers of all methods collected during the
-   Java parsing. This process provided us with data on the number of method
-   calls with corresponding modifiers, which are presented in the
-   `libraries.csv` file.
+   methods, or constructors. To add this information to our dataset, we read
+   the access flags of every method from the bytecode of the JARs of each
+   library, which `make` downloads from Maven Central into
+   `~/.cache/oop-filter-cache/maven`, and named every compiled method the way
+   YourKit names it: its class, its name, and the simple names of the erased
+   types of its parameters. A bridge shares its name with the method that it
+   calls, so of several rows with the same name in a profile the busiest is the
+   method and the others are its bridges. This process provided us with data on
+   the number of method calls with corresponding modifiers, which are presented
+   in the `libraries.csv` file.
 
 ## Files
 
@@ -119,9 +116,6 @@ The CSV files below are generated by `make` and ignored by Git.
   of the first recorded profile. `make` reads the stars and forks from the
   GitHub API every time it builds this file, so it needs the network, and it
   sends the token in `GITHUB_TOKEN` if one is set.
-
-- `dropped.csv` - the executed calls of Dropwizard, classified like those in
-  `libraries.csv`, which the paper reports but leaves out of its analysis.
 
 - `libraries.csv` - the final aggregated data of the
   profiling results by libraries. The columns of the CSV file are described
