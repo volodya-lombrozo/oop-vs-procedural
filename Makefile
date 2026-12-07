@@ -14,7 +14,7 @@ SITES := $(FILTER)/target/call-sites.csv
 SELECTION := $(FILTER)/target/selection.csv
 EXAMPLE := cost-of-oop/target/classpath.txt
 TIMINGS := cost-of-oop/target/example.properties
-TEX := $(addprefix paper/,$(sort $(shell grep -ohE 'tmp/[a-z0-9.-]+\.tex' paper/main.tex paper/tex/*.tex)))
+TEX := $(addprefix paper/,$(sort $(shell grep -ohE 'tmp/[a-z0-9.-]+\.(tex|java)' paper/main.tex paper/tex/*.tex)))
 
 .PHONY: all profiling profile aggregation paper clean
 
@@ -93,6 +93,14 @@ paper/tmp/bytecode-procedural.tex: $(EXAMPLE)
 paper/tmp/bytecode-object-oriented.tex: $(EXAMPLE)
 	mkdir -p paper/tmp
 	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Bytecode cost-of-oop/target/classes $@ example.ObjectOriented 'example.ObjectOriented$$Foo' 'example.ObjectOriented$$Bar'
+
+paper/tmp/procedural.java: cost-of-oop/src/main/java/example/Procedural.java
+	mkdir -p paper/tmp
+	sed -e '/^package /d' -e '/^\/\*\*/,/^ \*\//d' -e '/./,$$!d' $< > $@
+
+paper/tmp/object-oriented.java: cost-of-oop/src/main/java/example/ObjectOriented.java
+	mkdir -p paper/tmp
+	sed -e '/^package /d' -e '/^\/\*\*/,/^ \*\//d' -e '/./,$$!d' $< > $@
 
 paper/tmp/example-%.tex: $(TIMINGS) $(EXAMPLE)
 	mkdir -p paper/tmp
