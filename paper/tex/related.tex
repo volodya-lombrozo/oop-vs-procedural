@@ -22,9 +22,17 @@ Since then, multiple optimization methods were introduced,
   elimination of lambdas~\cite{moller2020eliminating},
   and
   value fields inlining~\cite{bruno2021compiler}.
-Some of these optimizations are implemented in
-  HotSpot~\cite{hotspot-optimizations-paleczny2001java},
-  and \cref{sec:example} shows that they can make objects as fast as static methods,
+Some of these optimizations are implemented in the compilers of
+  HotSpot~\cite{hotspot-optimizations-paleczny2001java,kotzmann2008design},
+  where escape analysis lets the compiler replace the fields of an object that does not escape
+  with scalars and remove its locks~\cite{kotzmann2005escape}.
+Most escape analyses give up on an object as soon as it escapes on a single branch,
+  however unlikely that branch is at runtime;
+  partial escape analysis in Graal, a just-in-time compiler for HotSpot,
+  lifts this limit and reduces allocated memory by up to 58.5\%~\cite{stadler2014partial}.
+Graal also explores the call graph incrementally and alternates inlining with other
+  optimizations, since inlining widens their scope~\cite{prokopec2019optimization}.
+\Cref{sec:example} shows that such optimizations can make objects as fast as static methods,
   but only as long as escape analysis applies.
 Whether objects can match static methods in general,
   given the fundamental differences between the object-oriented and procedural paradigms,
@@ -34,13 +42,34 @@ There is a substantial amount of research into object-oriented software
   performance~\cite{maplesden2015performance},
   in particular related to the study of runtime bloat~\cite{xu2010software},
   memory leaks~\cite{xu2013precise}, and object churn~\cite{dufour2007blended}.
-All of these studies confirm from different angles that object-oriented programming techniques are
-  performance-wise more expensive than their procedural counterparts.
+These studies find performance problems in large object-oriented applications,
+  such as temporary objects created in excess and collections that grow without bound.
+They show what objects cost when developers misuse them,
+  but they do not compare object-oriented code with procedural code.
+
+Other studies measure how Java programs use their language.
+Dufour et al.\ define dynamic metrics, such as the polymorphism of call sites and the density of
+  allocations, in order to guide and evaluate compiler optimizations~\cite{dufour2003dynamic}.
+The DaCapo~\cite{blackburn2006dacapo} and Renaissance~\cite{prokopec2019renaissance} suites
+  characterize their workloads by such metrics in order to pick benchmarks;
+  Renaissance, for example, counts the calls made by |invokevirtual|, |invokeinterface|,
+  and |invokedynamic|, but not by |invokestatic|.
+Sewe et al.\ compare a suite of Scala benchmarks with the Java benchmarks of
+  DaCapo~\cite{sewe2011capo}.
+Collberg et al.\ count methods per class and bytecode instructions per method in 1132 JAR files
+  collected from the Internet~\cite{collberg2007empirical},
+  and Tempero et al.\ study how Java programs use inheritance~\cite{tempero2008how}.
+Gil and Maman find, in some 70,000 Java classes, micro patterns that emulate procedural
+  programming with object-oriented constructs~\cite{gil2005micro}.
+These studies serve the designers of compilers, virtual machines, and benchmark suites,
+  or describe the design of classes.
+None of them compares, library by library,
+  the share of static methods among the methods that developers declared
+  with their share among the calls that programs executed.
 
 However, the question of whether Java programmers prefer the procedural programming style with
   static methods because of its better performance,
   despite the object-oriented style with polymorphic objects promising better
   maintainability~\cite{west2004object,eo1}, remains unanswered.
-To the best of our knowledge, no systematic study has been conducted
-  so far that analyzes how often object methods and constructors are called in Java programs
-  compared to static methods.
+To the best of our knowledge, no study has asked whether the developers of Java libraries choose
+  static methods over objects for performance.
