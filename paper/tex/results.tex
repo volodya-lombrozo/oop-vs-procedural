@@ -237,14 +237,16 @@ Megamorphic calls, which neither a type check of two classes nor a single target
 \Cref{tab:allocations} shows what the programs allocated.
 Escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
   and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that a program allocated per
-  request, \embed{tmp/allocation-removed-bytes-mean.tex}\% on average,
-  so most of what the programs allocated escaped and stayed on the heap.
-The answer to RQ4 is therefore split.
-Its hypothesis holds for dynamic dispatch:
+  request, \embed{tmp/allocation-removed-bytes-mean.tex}\% on average.
+% @todo #28:60min Answer RQ4 for allocation from the numbers of "make ultimate". With a warm-up
+%  of 30 seconds, escape analysis removed 0.7% of the bytes of Spring, and with one of 300
+%  seconds it removed 12.7%, so we do not yet know whether most of the allocated bytes escape.
+%  Once the long runs are in, say whether the hypothesis of RQ4 holds for allocation, here,
+%  in the discussion, the abstract, the introduction, and the conclusion.
+The answer to RQ4 holds for dynamic dispatch:
   the libraries pay its full cost in only a few percent of their calls.
-It fails for allocation:
-  escape analysis removed a small share of the bytes,
-  so the programs pay for almost all of the memory that they allocate.
+For allocation, we report the share of bytes that escape analysis removed,
+  but leave the verdict to longer runs, for the reason that \cref{sec:threats} gives.
 
 % Also, \cref{tab:library-usage-coloreful-percentages} demonstrates the percentage distribution of different types of methods in a library used in a program.
 

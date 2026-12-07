@@ -24,10 +24,12 @@ The answer to RQ4 shows which of the two costs of objects a developer could save
 Dynamic dispatch is hardly one of them:
   the JIT compiler can bind almost every call of the libraries,
   since nearly all of them go through sites that see one or two receiver classes or one target.
-Allocation is:
-  escape analysis removed only a small share of the bytes that the programs allocated.
-If speed argued for procedures at all, it would argue through the objects that a design creates,
-  not through the calls that it dispatches.
+Allocation may be:
+  escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
+  and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that the programs allocated,
+  and the rest stayed on the heap.
+If speed argued for procedures at all, it would argue through the objects that a design creates
+  rather than through the calls that it dispatches.
 
 Neither count would have shown this alone.
 The count of declarations shows what developers wrote, independently of any workload,

@@ -20,7 +20,6 @@ Their call sites explain part of this difference,
 Of the two costs of these objects, the libraries pay little for dynamic dispatch,
   since megamorphic calls make up only \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of their
   calls on average,
-  while most of the cost of allocation remains,
-  since escape analysis removed only \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
+  while escape analysis removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
   that the programs allocated on average (RQ4).
 Why developers make these choices remains open, and only asking them can tell.

@@ -73,7 +73,10 @@ The programs run one after another, on ports 1527, 2181, 8080, 8081, 8888, and
 By default, each run warms up for 5 seconds and measures for 5 seconds,
 which is enough to check the pipeline, and Git ignores all its files.
 The numbers of the final copy of the paper come from longer runs, which take
-about an hour and which a change of `WARMUP` or `WINDOW` starts again:
+about three hours, since each program serves its load for five minutes before
+we measure it, so that the JIT compiler has compiled its request path with C2.
+A change of `WARMUP` or `WINDOW` starts these runs again, and so does a plain
+`make` after them, which measures again with the short defaults:
 
 ```bash
 make ultimate

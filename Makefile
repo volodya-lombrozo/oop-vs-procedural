@@ -42,9 +42,11 @@ export CACHE WARMUP WINDOW
 
 all: profiling experiments aggregation paper
 
-# The measurements that the final copy of the paper reports, which take about an hour:
+# The measurements that the final copy of the paper reports, which take about three hours.
+# The warm-up is long because escape analysis acts only in methods that C2 has compiled,
+# and the request path of Spring had not reached C2 after 30 seconds of its load:
 ultimate:
-	$(MAKE) all WARMUP=30 WINDOW=60
+	$(MAKE) all WARMUP=300 WINDOW=60
 
 profiling: cost-of-oop/target/verification-half.jar
 

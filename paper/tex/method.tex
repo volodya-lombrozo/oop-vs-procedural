@@ -213,6 +213,7 @@ Each run let the program serve its load for \embed{tmp/runs-warmup.tex} seconds
   and then measured it for \embed{tmp/runs-window.tex} seconds.
 In the first run, the agent rewrote with ASM every class that the JVM loaded outside the JDK:
   it added a counter to every call site and every \texttt{new} instruction,
+  except the \texttt{invokedynamic} sites that link lambdas and string concatenations,
   and before every \texttt{invokevirtual} and \texttt{invokeinterface} instruction
   it passed the receiver to the counter of the site,
   which counted the calls by the class of the receiver.

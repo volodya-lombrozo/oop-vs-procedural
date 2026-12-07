@@ -96,6 +96,16 @@ The probes of the first run slow a program down and keep its receivers from esca
 The bytes include the JDK and every library of a program, not only the libraries that we analyzed,
   so the share that escape analysis removed belongs to the program, not to one library.
 
+\emph{Warm-up.}
+Escape analysis acts only in the methods that C2, the optimizing compiler of HotSpot,
+  has compiled, and a method that runs once per request needs many requests to get there.
+In a trial with Spring, the method that dispatches each request had not reached C2
+  after 30 seconds of load,
+  and escape analysis removed many more bytes after 300 seconds than after 30.
+A warm-up that is too short therefore understates the share of bytes that escape analysis removes,
+  which touches only the allocation half of RQ4:
+  the counts of calls, receivers, and targets do not depend on the JIT compiler.
+
 \emph{A single run.}
 A statistically rigorous evaluation of Java programs repeats each run to see how much its results
   vary~\cite{georges2007java-performance-evaluation},
