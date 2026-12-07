@@ -97,7 +97,7 @@ We chose this threshold by hand, as a sign that a program used a library heavily
 We observed \embed{tmp/libraries-count.tex} libraries, each from its own source repository;
   \cref{table:programs_libraries} lists the program in which we analyzed each of them.
 The classes of the JDK need no reason, since the agent counted none of their methods.
-We left out every other part of a profile above the threshold, for one of three reasons:
+We left out every other part of a profile above the threshold, for one of four reasons:
 \begin{inparaenum}[1)]
 \item the broker of Kafka is written in Scala, which our parser does not read,
     so its classes and the Scala library, which take \embed{tmp/excluded-scala-kafka.tex}\% of the
@@ -105,10 +105,14 @@ We left out every other part of a profile above the threshold, for one of three 
 \item older copies of libraries that another program used at a newer version,
     such as the copy of the JSP engine of Tomcat that Jetty bundles,
     take up to \embed{tmp/excluded-older-max.tex}\% of the calls of a profile;
-and
 \item the Servlet API, which the servers implement and the programs call through,
     takes up to \embed{tmp/excluded-api-max.tex}\% of the calls of a profile
-    and belongs to a specification, not to a framework.
+    and belongs to a specification, not to a framework;
+and
+\item the loader of Spring Boot, which reads classes from the nested JARs of a program,
+    takes \embed{tmp/excluded-loader-spring-mvc.tex}\% of the calls of its profile,
+    yet serves no request and runs only when a class loads late,
+    while the rest of Spring Boot stays below the threshold.
 \end{inparaenum}
 The build of the paper fails if any group of packages, named by its first three components,
   makes more calls per request than the threshold in a profile without falling under a library or a

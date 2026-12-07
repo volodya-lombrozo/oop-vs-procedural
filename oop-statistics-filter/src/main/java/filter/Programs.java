@@ -188,26 +188,6 @@ final class Programs implements Iterable<ProfiledProgram> {
                     "org.springframework.util",
                     "org.springframework.validation",
                     "org.springframework.web"
-                ),
-                new Framework(
-                    "Spring Boot 3.0.0",
-                    "spring-mvc",
-                    new Release(
-                        new CachedApp(
-                            new AppGitHub(
-                                "https://github.com/spring-projects/spring-boot.git",
-                                "v3.0.0"
-                            )
-                        ),
-                        new MavenJars(
-                            "org.springframework.boot",
-                            "3.0.0",
-                            "spring-boot",
-                            "spring-boot-autoconfigure",
-                            "spring-boot-loader"
-                        )
-                    ),
-                    "org.springframework.boot"
                 )
             ),
             new ProfiledProgram(
