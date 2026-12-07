@@ -22,6 +22,13 @@ jobs:
           path: ~/.m2/repository
           key: ${{ runner.os }}-jdk-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: ${{ runner.os }}-jdk-maven-
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/oop-experiment
+            ~/.cache/oop-filter-cache
+          key: ${{ runner.os }}-oop-${{ hashFiles('Makefile', 'oop-statistics-filter/src/main/java/filter/Programs.java', 'oop-statistics-filter/src/main/java/filter/Picks.java') }}
+          restore-keys: ${{ runner.os }}-oop-
       - uses: sdkman/sdkman-action@main
         with:
           candidate: java
