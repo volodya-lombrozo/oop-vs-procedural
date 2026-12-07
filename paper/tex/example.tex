@@ -63,7 +63,7 @@ The object-oriented one executes two |new|, two |invokespecial| of the construct
   and one |invokeinterface|.
 Bytecode, however, is not what runs: the JIT compiler of HotSpot inlines all these calls and,
   since neither object escapes the iteration that creates it,
-  replaces both objects with their fields~\cite{choi1999escape}.
+  replaces both objects with their fields~\cite{choi1999escape,kotzmann2005escape}.
 This is why the two programs run at almost the same speed with the default flags,
   and why the gap reappears once escape analysis is off and the allocations stay.
 
@@ -96,9 +96,11 @@ Even without polymorphism and dynamic dispatch,
 
 The intent of this example is to show that the cost of objects in Java,
   especially with polymorphism and dynamic dispatch,
-  depends on how well the JVM optimizes them~\cite{virtual-calls-lee2000reducing}.
+  depends on how well the JVM optimizes
+  them~\cite{virtual-calls-lee2000reducing,prokopec2019optimization}.
 Optimizations such as object inlining~\cite{object-inlining-lhotak2002run}
-  and escape analysis~\cite{choi1999escape} can remove this cost,
+  and escape analysis~\cite{choi1999escape,kotzmann2005escape,stadler2014partial}
+  can remove this cost,
   and in this example HotSpot removes it; when escape analysis does not apply,
   the same objects take several times as long.
 A programmer who cannot predict which of the two happens may conclude that static methods are the
