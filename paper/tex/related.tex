@@ -1,12 +1,13 @@
 \section{Related Work}\label{sec:related}
 
-Since the very birth of object-oriented programming,
-  it was obvious that abstraction~\cite{bacon1996fast} and polymorphism~\cite{pande1996data} would
-  lead to performance degradation~\cite{chambers1991making}.
-A number of studies validated this intuition,
+Dynamic dispatch has long been known as a cost of object-oriented programs.
+Chambers and Ungar built an optimizing compiler for Self to make pure object-oriented languages
+  practical~\cite{chambers1991making},
+  and static analyses resolve virtual function calls in C++ to remove the
+  dispatch~\cite{bacon1996fast,pande1996data}.
+A number of studies measured this cost,
   demonstrating that there is a substantial cost associated with a full object-oriented
-  design~\cite{budimlic1999cost,chatzigeorgiou2002evaluating,chantarasathaporn2007object},
-  which is ``easier to write but slower to run''~\cite{chambers1991making}.
+  design~\cite{budimlic1999cost,chatzigeorgiou2002evaluating,chantarasathaporn2007object}.
 
 Since then, multiple optimization methods were introduced,
   attempting to reduce the negative performance effect of object-orientation,

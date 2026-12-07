@@ -4,7 +4,7 @@ The intent of this research was to compare the frequency of object instantiation
   and their method calls with the frequency of static method calls,
   at runtime within open-source Java software.
 Our research methodology, detailed in this Section, was designed in several steps.
-The specific results obtained in each step are summarized in \cref{sec:results}.
+\Cref{sec:results} reports the outcome of each step and answers the research questions.
 
 \step{1}{Frameworks}
 \label{step:frameworks}
@@ -44,7 +44,7 @@ and
 \end{inparaenum}
 Our own loads, described in \cref{sec:results}, did not escape the second weakness:
   each of them repeated the same requests, so it ran one path of its program over and over
-  (see \cref{sec:discussion}).
+  (see \cref{sec:threats}).
 We did not intend to maintain a one-to-one relationship between programs and frameworks:
   some programs used more than one framework,
   and some contributed more than one library to the analysis.
@@ -155,11 +155,13 @@ Three programs of one class each, which call only static methods, only instance 
   while the counts above show how much of the libraries it matched.
 
 \step{7}{Statistics}
+\label{step:statistics}
 We generated aggregated statistics for each library and visually analyzed the results.
 Specifically, we identified the most frequently used method types
   and visualized these using histograms and tables.
 
 \step{8}{Declarations}
+\label{step:declarations}
 A call count depends on the workload: a method inside a loop counts a million times,
   and a method on a cold path counts zero.
 To measure what developers chose, independently of any workload,
@@ -181,6 +183,7 @@ We then compared the share of static methods among declarations with the thresho
   and with the share of static methods among the calls of \cref{step:libraries}.
 
 \step{9}{Call sites}
+\label{step:sites}
 A larger share of static methods among executed calls than among declarations has two
   explanations: developers may call a few static methods from many places,
   or a few calls to static methods may sit on hot paths of the workload.
