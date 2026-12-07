@@ -57,7 +57,7 @@ We reached the web programs over HTTP, the Derby database over JDBC,
 We intentionally selected these types of programs for several reasons:
 \begin{inparaenum}[a)]
 \item they are capable of running continuously for extended periods,
-    allowing YourKit to collect comprehensive performance statistics,
+    allowing our agent to count their calls once they have warmed up,
 \item it is relatively easy to generate test traffic with the help of Apache JMeter,
     as it supports all the aforementioned protocols,
 and
@@ -66,40 +66,38 @@ and
 \end{inparaenum}
 
 \step{3}{Profiling}
+\label{step:profiling}
 We compiled the programs developed with the frameworks
   and obtained pre-compiled binaries for the remaining programs directly from official sources.
-Then, we executed each program alongside YourKit Java
-  Profiler\footnote{\url{https://www.yourkit.com/}},
-  a commercial Java profiling agent that instruments Bytecode and, at runtime,
-  counts the number and duration of method invocations.
-We selected YourKit over other tools for several reasons:
+Then, we ran each program \embed{tmp/runs-repeats.tex} times
+  on \embed*{tmp/runs-java.tex}, under a Java agent of our own,
+  which rewrote with ASM every class that the JVM loaded outside the JDK,
+  so that every method with code counted every entry into it,
+  whoever called it: another method of the program, the JDK, reflection, or the JVM itself.
+The agent left alone the classes of the bootstrap and the platform class loaders,
+  so it counted no method of the JDK, and its own classes, which it loaded on the bootstrap class
+  path, stayed out of the counts as well.
+Each run let the program serve its load for \embed{tmp/runs-warmup.tex} seconds
+  after JMeter had recorded its first request,
+  and then counted its calls for \embed{tmp/runs-window.tex} seconds.
+We wrote an agent instead of using a profiler for two reasons:
 \begin{inparaenum}[a)]
-\item it employs Bytecode instrumentation,
-    which counts method invocations instead of estimating them
-    (this contrasts with sampling techniques,
-    like those used by the async-profiler, which only offer approximate results
-    and lack the capability to profile the precise number of invocations);
-\item it supports extensive features and various profiling modes,
-    which were vital during our experiments as we sought to gather as much data as possible;
-\item it offers the capability to export profiling results in CSV format,
-    which was instrumental for our subsequent analyses;
-\item it includes an API that enables integration with the scripts,
-    thereby allowing the construction of profiling pipelines as code;
+\item sampling profilers, such as async-profiler and Java Flight Recorder,
+    estimate how often a method runs instead of counting its invocations;
 and
-\item it is accessible for free, which is beneficial for research purposes,
-    given its open-source support.
+\item the instrumenting profilers that count invocations, such as YourKit and JProfiler,
+    are commercial, and YourKit by default stops counting short methods that run very often,
+    which are exactly the small static helpers whose calls we wanted to count.
 \end{inparaenum}
-In contrast, other tools such as VisualVM, JProfiler, Eclipse MAT, and async-profiler,
-  to the best of our knowledge, either lack some of these key features or are commercially licensed,
-  which restricts their use in our research context.
+The agent and the scripts that run every program under it are part of our replication package,
+  so that anyone can repeat every run on a machine of their own.
 
 \step{4}{Workloads}
 With the help of Apache JMeter\footnote{\url{https://jmeter.apache.org/}},
-  we sent a steady stream of requests to each program for one minute (long enough to ``warm up''
-  JIT and run garbage collector a few times).
+  we sent a steady stream of requests to each program while the agent counted its calls.
 We collected the counts of all invoked methods,
   including the methods of programs and of all utilized libraries.
-We needed a tool that kept sending requests to a program while the profiler counted its calls.
+We needed a tool that kept sending requests to a program while the agent counted its calls.
 We considered several alternatives, including ApacheBench, WAPT Pro, HP LoadRunner, Siege,
   and Locust, but ultimately selected JMeter for several reasons:
 \begin{inparaenum}[a)]
@@ -116,39 +114,38 @@ Furthermore, there are some studies that also underscore better results provided
 
 \step{5}{Libraries}
 \label{step:libraries}
-We analyzed the list of all method calls provided by YourKit
+We analyzed the list of all methods that the agent counted
   and extracted from it the list of all mentioned Java packages.
 Then, we analyzed the list of dependencies (JAR libraries) of all programs
   and matched package names with dependencies and their versions.
-Thus, we discovered which particular methods from which libraries were invoked during the profiling
-  session of the previous step.
+Thus, we discovered which particular methods from which libraries were invoked during the runs
+  of the previous step.
 We grouped the packages by the source repository that holds them,
   so that one library is one repository: the packages of Tomcat, Catalina, and Coyote, for example,
   form one library.
 When a library appeared in several programs,
   we kept it only in the program that used its newest version, so that the same code,
   executed by similar workloads, does not count as several observations.
-We kept every library that made more calls than a threshold in a profile,
+We kept every library that made more calls per request than a threshold in a profile,
+  averaged over the runs of its program,
   and left out every other part of the profile above the threshold for a stated reason.
+A threshold of calls per request depends neither on the length of a run nor on the speed of the
+  machine.
 
 \step{6}{Method kinds}
-The data provided by YourKit did not include metadata about the methods being
-  called: whether they were instance methods, static methods, or constructors.
+The agent names a method by its class, its name, and its descriptor,
+  but it does not record whether the method is an instance method, a static method,
+  or a constructor.
 To add this information to the dataset, we read the access flags of every method
   from the bytecode of the JARs of each library,
-  downloaded from Maven Central at the version that the program ran, with the ASM library.
-YourKit names a method by its class, its name, and the simple names of the erased types of its
-  parameters, so we named every compiled method the same way and matched the two lists.
+  downloaded from Maven Central at the version that the program ran, with the ASM library,
+  and matched the two lists by the same three names, which identify one method of a class.
 A method that the compiler generated, such as the body of a lambda, an accessor, or a bridge,
   carries the synthetic flag, and we counted the calls to such methods apart,
   since no developer wrote them as methods.
-A bridge has the same name as the method that it calls, so YourKit lists both under one name;
-  since every call to a bridge also calls its method, we took the busiest of these rows as the
-  method and the others as its bridges.
-We counted apart the calls that matched no compiled method or several methods of different kinds:
-  \embed{tmp/count-ambiguous.tex} calls matched methods of different kinds,
-  and \embed{tmp/count-unmatched.tex} calls matched none;
-  all of the latter reach classes that Apache Derby generates at runtime from SQL statements.
+We counted apart the calls that matched no compiled method:
+  \embed{tmp/count-unmatched.tex} calls in a run, on average,
+  all of which reach classes that Apache Derby generates at runtime from SQL statements.
 Three programs of one class each, which call only static methods, only instance methods, or both,
   received for every executed call of their methods the kind that its source declares;
   they show that the pipeline labels known code correctly,
@@ -157,6 +154,9 @@ Three programs of one class each, which call only static methods, only instance 
 \step{7}{Statistics}
 \label{step:statistics}
 We generated aggregated statistics for each library and visually analyzed the results.
+For each library, we took the share of each kind of method among its calls in every run
+  and averaged it over the runs of its program,
+  keeping the smallest and the largest share to see how far the runs disagree.
 Specifically, we identified the most frequently used method types
   and visualized these using histograms and tables.
 
@@ -208,11 +208,9 @@ A call to an instance method costs a dynamic dispatch only where the JIT compile
   and an object costs an allocation only where escape analysis cannot remove it,
   so the counts of the previous steps do not tell how much of these two costs the libraries pay.
 To measure it, we ran every program three more times under the same JMeter plan,
-  on \embed*{tmp/runs-java.tex}, with a Java agent of our own instead of YourKit.
-Each run let the program serve its load for \embed{tmp/runs-warmup.tex} seconds
-  after JMeter had recorded its first request
-  and then measured it for \embed{tmp/runs-window.tex} seconds.
-In the first run, the agent rewrote with ASM every class that the JVM loaded outside the JDK:
+  with the same agent in other modes, the same warm-up, and the same window.
+In the first run, the agent rewrote every class that the JVM loaded outside the JDK
+  so that it counted calls at their sites instead of at the entries into methods:
   it added a counter to every call site and every \texttt{new} instruction,
   except the \texttt{invokedynamic} sites that link lambdas and string concatenations,
   and before every \texttt{invokevirtual} and \texttt{invokeinterface} instruction
@@ -229,7 +227,8 @@ Only the calls at sites with more than two receiver classes and more than one ta
 We gave each site to a library by the package of the class that holds it, as in
   \cref{step:libraries}.
 These counts take the side of the caller: they count the calls that the code of a library makes,
-  wherever they go, while YourKit counted the calls that reach the methods of a library.
+  wherever they go, while the runs of \cref{step:profiling} counted the calls that reach the methods
+  of a library.
 The counter of a \texttt{new} instruction counts every object that the bytecode allocates,
   including those that the JIT compiler later removes,
   so the other two runs measured what the JVM really allocated.

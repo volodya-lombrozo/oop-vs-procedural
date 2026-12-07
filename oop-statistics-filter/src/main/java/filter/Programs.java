@@ -24,7 +24,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 "The raw binary of Apache Derby was downloaded from \\href{https://db.apache.org/derby/derby_downloads.html}{derby} without any user code and changes.",
                 new Framework(
                     "Apache Derby 10.16.1.1",
-                    "derby/method-list-cpu.csv",
+                    "derby",
                     new Release(
                         new CachedApp(
                             new AppRemoteZip(
@@ -49,7 +49,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 "The raw binary of Apache Kafka was downloaded from \\href{https://kafka.apache.org/downloads}{kafka} without any user code and changes.",
                 new Framework(
                     "Apache Kafka 3.4.0",
-                    "kafka/method-list-cpu.csv",
+                    "kafka",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -73,7 +73,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 ),
                 new Framework(
                     "Reload4j 1.2.19",
-                    "kafka/method-list-cpu.csv",
+                    "kafka",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -95,7 +95,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 "The raw binary of Apache Tomcat was downloaded from \\href{https://tomcat.apache.org/download-10.cgi}{tomcat}. This version is unchanged and does not include any user code; it served a servlet from the examples bundled with it.",
                 new Framework(
                     "Apache Tomcat 10.1.8",
-                    "tomcat/method-list-cpu.csv",
+                    "tomcat",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -131,7 +131,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 "The official Spring guide ``Building a RESTful Web Service'' on Spring Boot 3.0.0, without changes.",
                 new Framework(
                     "Spring Framework 6.0.2",
-                    "spring-mvc/method-list-cpu.csv",
+                    "spring-mvc",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -191,7 +191,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 ),
                 new Framework(
                     "Spring Boot 3.0.0",
-                    "spring-mvc/method-list-cpu.csv",
+                    "spring-mvc",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -215,7 +215,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 "Manually written application based on the Struts 2 Framework.",
                 new Framework(
                     "Struts 6.1.2",
-                    "struts/method-list-cpu.csv",
+                    "struts",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -234,7 +234,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 ),
                 new Framework(
                     "OGNL 3.3.4",
-                    "struts/method-list-cpu.csv",
+                    "struts",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -252,7 +252,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 ),
                 new Framework(
                     "Log4j 2.20.0",
-                    "struts/method-list-cpu.csv",
+                    "struts",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -271,7 +271,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 ),
                 new Framework(
                     "Commons Text 1.10.0",
-                    "struts/method-list-cpu.csv",
+                    "struts",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -286,6 +286,24 @@ final class Programs implements Iterable<ProfiledProgram> {
                         )
                     ),
                     "org.apache.commons.text"
+                ),
+                new Framework(
+                    "Commons Lang 3.10",
+                    "struts",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/apache/commons-lang.git",
+                                "rel/commons-lang-3.10"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.apache.commons",
+                            "3.10",
+                            "commons-lang3"
+                        )
+                    ),
+                    "org.apache.commons.lang3"
                 )
             ),
             new ProfiledProgram(
@@ -293,7 +311,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 "Manually written application based on the Micronaut Framework.",
                 new Framework(
                     "Project Reactor 3.5.0",
-                    "micronaut/method-list-cpu.csv",
+                    "micronaut",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -311,7 +329,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 ),
                 new Framework(
                     "Micronaut 3.9.3",
-                    "micronaut/method-list-cpu.csv",
+                    "micronaut",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -350,7 +368,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 "Manually written application based on the VertX Framework.",
                 new Framework(
                     "Vert.X 4.4.4",
-                    "vertx/method-list-cpu.csv",
+                    "vertx",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -372,7 +390,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 ),
                 new Framework(
                     "Netty 4.1.94.Final",
-                    "vertx/method-list-cpu.csv",
+                    "vertx",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -406,7 +424,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 "Manually written application based on the Dropwizard Framework, Version 4.0.1, with no resource of its own, so its plan requested the health check.",
                 new Framework(
                     "Jetty 11.0.15",
-                    "dropwizard/method-list-cpu.csv",
+                    "dropwizard",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -430,7 +448,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 ),
                 new Framework(
                     "Jackson Core 2.15.2",
-                    "dropwizard/method-list-cpu.csv",
+                    "dropwizard",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -448,7 +466,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 ),
                 new Framework(
                     "Jackson Databind 2.15.2",
-                    "dropwizard/method-list-cpu.csv",
+                    "dropwizard",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -466,7 +484,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 ),
                 new Framework(
                     "Logback 1.4.8",
-                    "dropwizard/method-list-cpu.csv",
+                    "dropwizard",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -486,7 +504,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                 ),
                 new Framework(
                     "Dropwizard Metrics 4.2.19",
-                    "dropwizard/method-list-cpu.csv",
+                    "dropwizard",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
@@ -515,7 +533,7 @@ final class Programs implements Iterable<ProfiledProgram> {
 //                ,
 //                new Framework(
 //                    "Jakarta Servlet 5.0.0",
-//                    "dropwizard/method-list-cpu.csv",
+//                    "dropwizard",
 //                    new CachedApp(
 //                        new AppGitHub(
 //                            "https://github.com/jakartaee/servlet.git",

@@ -14,7 +14,7 @@ public interface Workload {
 
     int pause();
 
-    int methods();
+    long methods();
 
     long served();
 }

@@ -57,10 +57,6 @@ class MethodStatistics {
         return this.modifiers.isSynthetic();
     }
 
-    boolean isAmbiguous() {
-        return this.modifiers.isAmbiguous();
-    }
-
     public boolean isNotFound() {
         return this.modifiers.isNotFound();
     }

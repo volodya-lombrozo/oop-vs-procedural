@@ -66,4 +66,87 @@ final class LibraryTest {
             Matchers.equalTo(total)
         );
     }
+
+    @Test
+    void averagesSharesOverRuns() {
+        final double first = ThreadLocalRandom.current().nextDouble(0, 50);
+        final double second = ThreadLocalRandom.current().nextDouble(0, 50);
+        MatcherAssert.assertThat(
+            "does not average the static share over the runs of a library",
+            new Libraries(
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "Application,\"Static Public Methods, %%\"%nŁoś 4.1,%.4f%nŁoś 4.1,%.4f%n",
+                        first,
+                        second
+                    )
+                )
+            ).iterator().next().share("Static"),
+            Matchers.closeTo((first + second) / 2, 0.001)
+        );
+    }
+
+    @Test
+    void findsLowestShareOverRuns() {
+        MatcherAssert.assertThat(
+            "does not find the lowest static share over the runs of a library",
+            new Libraries(
+                () -> new StringReader(
+                    "Application,\"Static Public Methods, %\",\"Static Private Methods, %\"\nŁoś 4.1,12.5,1.5\nŁoś 4.1,3.25,7\nŁoś 4.1,20,0\n"
+                )
+            ).iterator().next().low("Static"),
+            Matchers.closeTo(10.25, 0.001)
+        );
+    }
+
+    @Test
+    void findsHighestShareOverRuns() {
+        MatcherAssert.assertThat(
+            "does not find the highest instance share over the runs of a library",
+            new Libraries(
+                () -> new StringReader(
+                    "Application,\"Instance Public Methods, %\"\nŻubr 0.9,61.5\nŻubr 0.9,77.25\nŻubr 0.9,70\n"
+                )
+            ).iterator().next().high("Instance"),
+            Matchers.closeTo(77.25, 0.001)
+        );
+    }
+
+    @Test
+    void averagesCallsOverRuns() {
+        final long first = 2 * ThreadLocalRandom.current().nextLong(1, 500_000_000L);
+        final long second = 2 * ThreadLocalRandom.current().nextLong(1, 500_000_000L);
+        MatcherAssert.assertThat(
+            "does not average the total number of calls over the runs",
+            new Libraries(
+                () -> new StringReader(
+                    String.format(Locale.ROOT, "Application,Total%nĘ 1,%d%nĘ 1,%d%n", first, second)
+                )
+            ).iterator().next().calls(),
+            Matchers.equalTo((first + second) / 2)
+        );
+    }
+
+    @Test
+    void groupsRunsOfEachLibrary() {
+        MatcherAssert.assertThat(
+            "does not group the rows of each library into one library",
+            new Libraries(
+                () -> new StringReader("Application,Total\nŚ 1,5\nŚ 1,7\nŹ 2,9\nŹ 2,3\nŹ 2,1\n")
+            ),
+            Matchers.iterableWithSize(2)
+        );
+    }
+
+    @Test
+    void countsRunsOfLibrary() {
+        MatcherAssert.assertThat(
+            "does not count the runs of a library",
+            new Libraries(
+                () -> new StringReader("Application,Total\nŃ 3,5\nŃ 3,7\nŃ 3,9\n")
+            ).iterator().next().runs(),
+            Matchers.equalTo(3)
+        );
+    }
 }

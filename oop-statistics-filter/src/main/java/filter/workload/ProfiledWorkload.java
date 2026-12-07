@@ -49,7 +49,7 @@ public final class ProfiledWorkload implements Workload {
     }
 
     @Override
-    public int methods() {
+    public long methods() {
         return this.profile.methods();
     }
 

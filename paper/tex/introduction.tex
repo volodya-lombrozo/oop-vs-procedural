@@ -48,7 +48,8 @@ We ask four research questions, each with a hypothesis:
 
 In order to answer them, we picked \embed{tmp/selection-count.tex} open source Java frameworks
   by hand,
-  profiled programs built on them with the help of the YourKit profiler,
+  ran programs built on them \embed{tmp/runs-repeats.tex} times each under a Java agent of our own,
+  which counted every entry into every method outside the JDK,
   and observed \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
   profiles, counting each source repository once.
 We counted the methods that developers declared in the sources of these libraries,
@@ -71,7 +72,7 @@ A count of call sites explains part of this:
   static methods take a larger share of the calls written in the sources than of declarations,
   so developers call each static method from more places than other methods.
 Hot paths of the workloads add the rest.
-Running the programs again under a Java agent of our own,
+Running the programs again under the same agent, with probes at every call site,
   we found that the libraries pay little for dynamic dispatch:
   megamorphic calls, made at sites with more than two receiver classes and more than one target,
   make up \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of their calls on average.

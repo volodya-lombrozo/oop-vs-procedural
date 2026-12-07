@@ -15,7 +15,7 @@ final class WatchTest {
     @Test
     void writesAllocatedBytesOfWindow(@TempDir final Path dir) throws IOException, InterruptedException {
         final Path prefix = dir.resolve("run");
-        final Thread thread = new Thread(new Watch(prefix, new Sites()));
+        final Thread thread = new Thread(new Watch(prefix, new Sites(), new Entries()));
         thread.setDaemon(true);
         thread.start();
         Files.createFile(dir.resolve("run.start"));
@@ -32,7 +32,7 @@ final class WatchTest {
     @Test
     void writesHeaderOfSites(@TempDir final Path dir) throws IOException {
         final Path prefix = dir.resolve("empty");
-        final Thread thread = new Thread(new Watch(prefix, new Sites()));
+        final Thread thread = new Thread(new Watch(prefix, new Sites(), new Entries()));
         thread.setDaemon(true);
         thread.start();
         Files.createFile(dir.resolve("empty.start"));
@@ -42,6 +42,22 @@ final class WatchTest {
             "does not write the header of the sites",
             Files.readAllLines(dir.resolve("empty.sites.csv")),
             Matchers.contains("site,kind,caller,method,owner,name,descriptor,receiver,target,calls")
+        );
+    }
+
+    @Test
+    void writesHeaderOfMethods(@TempDir final Path dir) throws IOException {
+        final Path prefix = dir.resolve("quiet");
+        final Thread thread = new Thread(new Watch(prefix, new Sites(), new Entries()));
+        thread.setDaemon(true);
+        thread.start();
+        Files.createFile(dir.resolve("quiet.start"));
+        Files.createFile(dir.resolve("quiet.stop"));
+        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(10L), () -> thread.join());
+        MatcherAssert.assertThat(
+            "does not write the header of the methods",
+            Files.readAllLines(dir.resolve("quiet.methods.csv")),
+            Matchers.contains("class,method,descriptor,calls")
         );
     }
 }

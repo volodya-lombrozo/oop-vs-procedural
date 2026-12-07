@@ -69,10 +69,6 @@ public final class Modifiers {
         return this.modifiers.contains(Modifier.SYNTHETIC);
     }
 
-    boolean isAmbiguous() {
-        return this.modifiers.contains(Modifier.AMBIGUOUS);
-    }
-
     boolean isNotFound() {
         return this.modifiers.contains(Modifier.NOT_FOUND);
     }

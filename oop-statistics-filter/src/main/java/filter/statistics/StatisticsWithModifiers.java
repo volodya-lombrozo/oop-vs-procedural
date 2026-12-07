@@ -33,7 +33,6 @@ public class StatisticsWithModifiers implements Statistics {
             new CSVCell("Static Public Methods", this.staticPublic()),
             new CSVCell("Constructors", this.constructors()),
             new CSVCell("Synthetic Methods", this.synthetic()),
-            new CSVCell("Ambiguous Methods", this.ambiguous()),
             new CSVCell("Not Found Methods", this.notFound()),
             new CSVCell("Instance Private Methods, %", this.instancePrivatePercent()),
             new CSVCell("Instance Package-Private Methods, %",
@@ -47,7 +46,6 @@ public class StatisticsWithModifiers implements Statistics {
             new CSVCell("Static Public Methods, %", this.staticPublicPercent()),
             new CSVCell("Constructors, %", this.constructorsPercent()),
             new CSVCell("Synthetic Methods, %", this.percent(this.synthetic())),
-            new CSVCell("Ambiguous Methods, %", this.percent(this.ambiguous())),
             new CSVCell("Not Found Methods, %", this.notFoundPercent())
         );
     }
@@ -129,13 +127,6 @@ public class StatisticsWithModifiers implements Statistics {
     private long synthetic() {
         return this.rows.stream()
             .filter(MethodStatistics::isSynthetic)
-            .mapToLong(MethodStatistics::count)
-            .sum();
-    }
-
-    private long ambiguous() {
-        return this.rows.stream()
-            .filter(MethodStatistics::isAmbiguous)
             .mapToLong(MethodStatistics::count)
             .sum();
     }

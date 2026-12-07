@@ -7,11 +7,11 @@ Although some research points to the considerable overhead associated with objec
   boost performance, favoring static over instance method calls.
 In order to validate this assumption, this study picks \embed{tmp/selection-count.tex}
   open-source Java frameworks by hand,
-  profiles programs built on them with YourKit,
+  runs programs built on them \embed{tmp/runs-repeats.tex} times each under a Java agent of our own,
   and observes \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
   profiles, one per source repository.
 It counts the methods that developers declared in the sources of these libraries
-  and the calls to them that the profiler observed.
+  and the calls to them that the agent counted.
 Each declaration is a choice between a static method and an object,
   so the assumption would hold for a library that declares more static methods than instance methods
   and constructors combined.
@@ -30,7 +30,7 @@ A count of call sites, each resolved to its declaration, explains part of this:
   more often than their number suggests, \embed{tmp/sites-covered-between.tex} give them a share of
   call sites that lies between their shares of declarations and of executed calls.
 Hot paths of the workloads add the rest.
-Our own Java agent then measured what these objects cost at runtime:
+The same agent then measured what these objects cost at runtime:
   megamorphic calls, which the JIT compiler cannot bind, make up only
   \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the calls of a library on average,
   so the libraries hardly pay for dispatch,

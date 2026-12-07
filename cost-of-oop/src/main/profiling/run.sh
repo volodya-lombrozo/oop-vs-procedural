@@ -34,7 +34,7 @@ case "${prefix}" in
     ;;
 esac
 rm -rf "${prefix}.work"
-rm -f "${prefix}".{log,jtl,jmeter.log,start,stop,window.csv,sites.csv}
+rm -f "${prefix}".{log,jtl,jmeter.log,start,stop,window.csv,sites.csv,methods.csv}
 mkdir -p "${prefix}.work"
 cd "${prefix}.work"
 PORT="${port}" "${start}" > "${prefix}.log" 2>&1 &

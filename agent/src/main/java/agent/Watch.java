@@ -15,7 +15,8 @@ import java.util.List;
  * The window in which the agent measures a program: it waits for the file that marks the
  * start of the window, forgets every call counted before it, waits for the file that marks
  * its end, and then writes the start, the end, and the bytes that the program allocated in
- * between into one CSV file, and the counts of all sites into another.
+ * between into one CSV file, the counts of all sites into another, and the entries into all
+ * methods into a third.
  */
 final class Watch implements Runnable {
 
@@ -23,9 +24,12 @@ final class Watch implements Runnable {
 
     private final Sites sites;
 
-    Watch(final Path prefix, final Sites sites) {
+    private final Entries entries;
+
+    Watch(final Path prefix, final Sites sites, final Entries entries) {
         this.prefix = prefix;
         this.sites = sites;
+        this.entries = entries;
     }
 
     @Override
@@ -37,12 +41,16 @@ final class Watch implements Runnable {
         final long start = System.currentTimeMillis();
         final long before = threads.getTotalThreadAllocatedBytes();
         this.sites.reset();
+        this.entries.reset();
         this.await("stop");
         final long stop = System.currentTimeMillis();
         final long after = threads.getTotalThreadAllocatedBytes();
         final List<String> rows = new ArrayList<>(this.sites.rows());
         rows.add(0, "site,kind,caller,method,owner,name,descriptor,receiver,target,calls");
         this.write("sites.csv", rows);
+        final List<String> methods = new ArrayList<>(this.entries.rows());
+        methods.add(0, "class,method,descriptor,calls");
+        this.write("methods.csv", methods);
         this.write(
             "window.csv",
             Arrays.asList("start,stop,bytes", String.format("%d,%d,%d", start, stop, after - before))

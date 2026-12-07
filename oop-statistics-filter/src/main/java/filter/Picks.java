@@ -9,8 +9,7 @@ import java.util.Iterator;
 
 /**
  * All frameworks that we picked by hand for the study, in the order in which the paper
- * lists them, each at the version that we profiled: the eight that the programs run on
- * and H2, whose profile we left out.
+ * lists them, each at the version that we profiled: the eight that the programs run on.
  */
 final class Picks implements Iterable<Pick> {
 
@@ -73,14 +72,6 @@ final class Picks implements Iterable<Pick> {
                 "dropwizard/dropwizard",
                 "dropwizard.io",
                 new CachedApp(new AppGitHub("https://github.com/dropwizard/dropwizard.git", "v4.0.1"))
-            ),
-            new Pick(
-                "H2",
-                "h2database/h2database",
-                "h2database.com",
-                new CachedApp(
-                    new AppGitHub("https://github.com/h2database/h2database.git", "version-2.1.214")
-                )
             )
         ).iterator();
     }

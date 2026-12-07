@@ -7,8 +7,9 @@ import java.nio.file.Paths;
  * The entry of the Java agent, which the JVM calls before the main method of a program.
  * Its argument holds a mode and the prefix of the files that the agent watches and writes,
  * separated by a comma: the mode "sites" probes every call site and every allocation in
- * the classes that the JVM loads outside the JDK, while the mode "bytes" leaves the
- * program as it is and measures only the bytes that it allocates.
+ * the classes that the JVM loads outside the JDK, the mode "methods" counts every entry into
+ * the methods of these classes, while the mode "bytes" leaves the program as it is and
+ * measures only the bytes that it allocates.
  */
 public final class Premain {
 
@@ -23,13 +24,17 @@ public final class Premain {
             );
         }
         if ("sites".equals(parts[0])) {
-            instrumentation.addTransformer(new Transformation(Tally.sites()));
+            instrumentation.addTransformer(new Transformation(visitor -> new ProbedClass(visitor, Tally.sites())));
+        } else if ("methods".equals(parts[0])) {
+            instrumentation.addTransformer(new Transformation(visitor -> new CountedClass(visitor, Tally.entries())));
         } else if (!"bytes".equals(parts[0])) {
             throw new IllegalArgumentException(
-                String.format("The agent knows the modes 'sites' and 'bytes', but got '%s'", parts[0])
+                String.format("The agent knows the modes 'sites', 'methods', and 'bytes', but got '%s'", parts[0])
             );
         }
-        final Thread thread = new Thread(new Watch(Paths.get(parts[1]), Tally.sites()), "agent-watch");
+        final Thread thread = new Thread(
+            new Watch(Paths.get(parts[1]), Tally.sites(), Tally.entries()), "agent-watch"
+        );
         thread.setDaemon(true);
         thread.start();
     }

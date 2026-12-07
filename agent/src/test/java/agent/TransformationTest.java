@@ -10,7 +10,7 @@ final class TransformationTest {
     void leavesClassesOfBootstrapLoaderAlone() {
         MatcherAssert.assertThat(
             "does not leave a class of the bootstrap loader alone",
-            new Transformation(new Sites()).transform(null, "java/lang/Thing", null, null, new byte[] {1, 2, 3}),
+            new Transformation(visitor -> new ProbedClass(visitor, new Sites())).transform(null, "java/lang/Thing", null, null, new byte[] {1, 2, 3}),
             Matchers.nullValue()
         );
     }

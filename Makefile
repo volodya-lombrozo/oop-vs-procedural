@@ -18,8 +18,10 @@ TEX := $(addprefix paper/,$(sort $(shell grep -ohE 'tmp/[a-z0-9.-]+\.(tex|java)'
 
 # How many seconds each program serves its load before we start to measure it:
 WARMUP := 5
-# How many seconds we measure each program, in each of its three runs:
+# How many seconds we measure each program, in each of its runs:
 WINDOW := 5
+# How many times we run each program to count the entries into its methods:
+REPEATS := 5
 
 AGENT := agent/target/agent.jar
 RUNS := runs
@@ -29,19 +31,22 @@ GROOVY := groovy groovy-datetime groovy-dateutil groovy-jmx groovy-json groovy-j
 APPS := derby kafka tomcat spring-mvc struts micronaut vertx dropwizard
 MODES := probed plain noescape
 MEASURES := $(foreach app,$(APPS),$(foreach mode,$(MODES),$(RUNS)/$(app)/$(mode).window.csv))
+TRACES := $(addprefix traced-,$(shell seq 1 $(REPEATS)))
+TRACED := $(foreach app,$(APPS),$(foreach trace,$(TRACES),$(RUNS)/$(app)/$(trace).window.csv))
+VERIFIED := $(foreach kind,half instances statics,$(RUNS)/verification-$(kind)/traced-1.window.csv)
 # A change of a knob above changes the name of this file, which is then newer than every
 # measurement, so that Make measures all programs again with the new knobs:
-KNOBS := $(RUNS)/knobs-$(WARMUP)-$(WINDOW)
+KNOBS := $(RUNS)/knobs-$(WARMUP)-$(WINDOW)-$(REPEATS)
 DISPATCH := $(FILTER)/target/dispatch.csv
 ALLOCATIONS := $(FILTER)/target/allocations.csv
 
 export CACHE WARMUP WINDOW
 
-.PHONY: all profiling profile experiments ultimate aggregation paper clean
+.PHONY: all profiling experiments ultimate aggregation paper clean
 
 all: profiling experiments aggregation paper
 
-# The measurements that the final copy of the paper reports, which take about three hours.
+# The measurements that the final copy of the paper reports, which take about seven hours.
 # The warm-up is long because escape analysis acts only in methods that C2 has compiled,
 # and the request path of Spring had not reached C2 after 30 seconds of its load:
 ultimate:
@@ -59,14 +64,7 @@ $(EXAMPLE): cost-of-oop/pom.xml $(shell find cost-of-oop/src/main/java cost-of-o
 $(TIMINGS): $(EXAMPLE)
 	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Measure $@
 
-profile:
-	test -n "$${PROFILER}" || { echo "PROFILER must point to the YourKit Resources directory to profile" >&2; exit 1; }
-	test -n "$${JMETER_PATH}" || { echo "JMETER_PATH must point to the JMeter bin directory to profile" >&2; exit 1; }
-	for script in $(PROFILING)/*/*-profiling.sh; do
-	  (cd "$$(dirname "$${script}")" && "./$$(basename "$${script}")")
-	done
-
-experiments: $(MEASURES)
+experiments: $(MEASURES) $(TRACED) $(VERIFIED)
 
 $(AGENT): agent/pom.xml $(shell find agent/src -name '*.java')
 	mvn -f agent/pom.xml -B package
@@ -136,7 +134,7 @@ PROGRAM_micronaut := $(PROFILING)/micronaut/micronaut-example/target/demo-0.1.ja
 PROGRAM_vertx := $(PROFILING)/vertx/vert-x-example/target/vertx-starter-1.0.0-SNAPSHOT-fat.jar
 PROGRAM_dropwizard := $(PROFILING)/dropwizard/dropwizard-example/target/dropwizard-1.0-SNAPSHOT.jar
 
-$(foreach app,$(APPS),$(eval $(foreach mode,$(MODES),$(RUNS)/$(app)/$(mode).window.csv): $(PROGRAM_$(app)) $(PROFILING)/$(app)/start.sh $(wildcard $(PROFILING)/$(app)/*.jmx)))
+$(foreach app,$(APPS),$(eval $(foreach mode,$(MODES) $(TRACES),$(RUNS)/$(app)/$(mode).window.csv): $(PROGRAM_$(app)) $(PROFILING)/$(app)/start.sh $(wildcard $(PROFILING)/$(app)/*.jmx)))
 
 # Runs the program $(1) once under the agent in the mode $(3), with the extra JVM flags
 # $(4), on a port that no other program holds, and writes the files of the run under the
@@ -152,20 +150,28 @@ $(RUNS)/%/plain.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)
 $(RUNS)/%/noescape.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
 	$(call run,$*,noescape,bytes,-XX:-DoEscapeAnalysis)
 
+$(TRACED): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
+	$(call run,$(*D),$(*F),methods,)
+
+# The verification programs need no load, so they run once each, alone, under the agent:
+$(RUNS)/verification-%/traced-1.window.csv: cost-of-oop/target/verification-half.jar $(AGENT) $(PROFILING)/solo.sh $(KNOBS)
+	mkdir -p $(RUNS)/verification-$*
+	FLAGS="-javaagent:$(abspath $(AGENT))=methods,$(abspath $(RUNS)/verification-$*/traced-1)" $(PROFILING)/solo.sh $(abspath cost-of-oop/target/verification-$*.jar) $(abspath $(RUNS)/verification-$*/traced-1)
+
 aggregation: $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION) $(DISPATCH) $(ALLOCATIONS)
 
 $(CLASSPATH): $(FILTER)/pom.xml $(shell find $(FILTER)/src -name '*.java')
 	mvn -f $(FILTER)/pom.xml -B test dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
 	touch $@
 
-$(LIBRARIES): $(wildcard $(PROFILING)/*/method-list-cpu.csv) $(CLASSPATH)
-	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterLibraries $(PROFILING) $@
+$(LIBRARIES): $(TRACED) $(CLASSPATH)
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterLibraries $(RUNS) $(REPEATS) $@
 
 $(SELECTION): $(CLASSPATH)
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterSelection $@
 
-$(VERIFICATION): $(wildcard $(PROFILING)/verification-*/method-list-cpu.csv) cost-of-oop/target/verification-half.jar $(CLASSPATH)
-	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterVerificationApplications $(PROFILING) $@ cost-of-oop/target
+$(VERIFICATION): $(VERIFIED) cost-of-oop/target/verification-half.jar $(CLASSPATH)
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterVerificationApplications $(RUNS) $@ cost-of-oop/target
 
 $(DECLARATIONS): $(CLASSPATH)
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterDeclarations $@
@@ -189,9 +195,9 @@ paper/tmp/sites-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(CLASSPATH)
 	mkdir -p paper/tmp
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperDeclarations sites-$* $(DECLARATIONS) $(LIBRARIES) $(SITES) $@
 
-paper/tmp/workload-%.tex: $(wildcard $(PROFILING)/*/*.jmx) $(wildcard $(PROFILING)/*/method-list-cpu.csv) $(CLASSPATH)
+paper/tmp/workload-%.tex: $(wildcard $(PROFILING)/*/*.jmx) $(TRACED) $(CLASSPATH)
 	mkdir -p paper/tmp
-	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperWorkloads $* $(PROFILING) $@
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperWorkloads $* $(PROFILING) $(RUNS) $(REPEATS) $@
 
 paper/tmp/dispatch-%.tex: $(DISPATCH) $(ALLOCATIONS) $(CLASSPATH)
 	mkdir -p paper/tmp
@@ -209,17 +215,25 @@ paper/tmp/runs-window.tex: $(KNOBS)
 	mkdir -p paper/tmp
 	printf '%s%%\n' $(WINDOW) > $@
 
-paper/tmp/runs-java.tex: $(MEASURES)
+paper/tmp/runs-repeats.tex: $(KNOBS)
+	mkdir -p paper/tmp
+	printf '%s%%\n' $(REPEATS) > $@
+
+paper/tmp/runs-java.tex: $(MEASURES) $(TRACED)
 	mkdir -p paper/tmp
 	java -XshowSettings:properties -version 2>&1 | sed -n -e 's/^ *java.vm.name = //p' -e 's/^ *java.vm.version = //p' | paste -sd ' ' - | sed 's/$$/%/' > $@
+
+paper/tmp/runs-os.tex: $(MEASURES) $(TRACED)
+	mkdir -p paper/tmp
+	printf '%s %s (%s)%%\n' "$$(uname -s)" "$$(uname -r)" "$$(uname -m)" | sed 's/_/\\_/g' > $@
 
 paper/tmp/selection-%.tex: $(SELECTION) $(CLASSPATH)
 	mkdir -p paper/tmp
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperSelection $* $(SELECTION) $@
 
-paper/tmp/excluded-%.tex: $(wildcard $(PROFILING)/*/method-list-cpu.csv) $(CLASSPATH)
+paper/tmp/excluded-%.tex: $(TRACED) $(CLASSPATH)
 	mkdir -p paper/tmp
-	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperExclusions $* $(PROFILING) $@
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperExclusions $* $(RUNS) $(REPEATS) $@
 
 paper/tmp/programs.tex: $(CLASSPATH)
 	mkdir -p paper/tmp

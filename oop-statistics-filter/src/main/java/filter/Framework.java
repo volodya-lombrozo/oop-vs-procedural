@@ -1,22 +1,24 @@
 package filter;
 
 import filter.claim.Claim;
-import filter.csv.CSVLocal;
 import filter.runs.Dispatch;
 import filter.runs.Run;
+import filter.runs.Traces;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 /**
- * One library observed in the profiles: its title, the profile that holds its executed calls,
- * the release that ran, and the packages that belong to it, which claim its calls in that
- * profile.
+ * One library observed in the profiles: its title, the program in whose runs it executed its
+ * calls, the release that ran, and the packages that belong to it, which claim its calls in
+ * the profile of that program.
  */
 final class Framework implements Claim {
 
     private final String title;
 
-    private final String profile;
+    private final String program;
 
     private final Release release;
 
@@ -24,12 +26,12 @@ final class Framework implements Claim {
 
     Framework(
         final String title,
-        final String profile,
+        final String program,
         final Release release,
         final String... filters
     ) {
         this.title = title;
-        this.profile = profile;
+        this.program = program;
         this.release = release;
         this.filters = filters;
     }
@@ -45,7 +47,7 @@ final class Framework implements Claim {
 
     @Override
     public String profile() {
-        return this.profile;
+        return this.program;
     }
 
     @Override
@@ -53,8 +55,9 @@ final class Framework implements Claim {
         return Arrays.stream(this.filters).anyMatch(method::startsWith);
     }
 
-    StatisticsCase calls(final Path profiles) {
-        return this.release.calls(this.title, new CSVLocal(profiles, this.profile), this.filters);
+    Stream<StatisticsCase> calls(final Path runs, final int count) {
+        return StreamSupport.stream(new Traces(runs.resolve(this.program), count).spliterator(), false)
+            .map(run -> this.release.calls(this.title, run, this.filters));
     }
 
     StatisticsCase declarations() {
@@ -70,6 +73,6 @@ final class Framework implements Claim {
     }
 
     String program() {
-        return this.profile.substring(0, this.profile.indexOf('/'));
+        return this.program;
     }
 }

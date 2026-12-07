@@ -12,8 +12,8 @@ import java.util.stream.StreamSupport;
 
 /**
  * One number from the libraries CSV, found by its name, that the paper inputs in its text:
- * a share of one library, a summary of the shares across libraries, or a share of all
- * calls pooled across libraries.
+ * a share of one library, a summary of the shares across libraries, a share of all
+ * calls pooled across libraries, or the widest spread of a share over the runs of a library.
  */
 public final class TexNumber implements Tex {
 
@@ -43,7 +43,6 @@ public final class TexNumber implements Tex {
         kinds.put("instance", "Instance");
         kinds.put("constructors", "Constructors");
         kinds.put("synthetic", "Synthetic");
-        kinds.put("ambiguous", "Ambiguous");
         kinds.put("unmatched", "Not Found");
         final Map<String, Supplier<String>> numbers = new LinkedHashMap<>(0);
         numbers.put("libraries-count", () -> String.valueOf(all.size()));
@@ -86,6 +85,21 @@ public final class TexNumber implements Tex {
                     () -> brief.apply(
                         all.stream().mapToDouble(lib -> lib.share(prefix)).max().getAsDouble()
                     )
+                );
+                numbers.put(
+                    String.format("spread-%s", kind),
+                    () -> {
+                        all.stream().filter(lib -> lib.runs() < 2).findFirst().ifPresent(
+                            lib -> {
+                                throw new IllegalStateException(
+                                    String.format("The library %s ran %d times, too few to show a spread", lib.name(), lib.runs())
+                                );
+                            }
+                        );
+                        return brief.apply(
+                            all.stream().mapToDouble(lib -> lib.high(prefix) - lib.low(prefix)).max().getAsDouble()
+                        );
+                    }
                 );
                 numbers.put(
                     String.format("count-%s", kind),

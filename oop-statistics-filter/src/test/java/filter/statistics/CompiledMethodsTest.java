@@ -8,6 +8,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -29,15 +30,15 @@ final class CompiledMethodsTest {
                         )
                     ).path()
                 )
-            ).methods().get(String.format("ёж.Колючка.%s(int)", name)).get(0).isStaticPublic(),
+            ).methods().get(String.format("ёж.Колючка.%s(I)I", name)).isStaticPublic(),
             Matchers.is(true)
         );
     }
 
     @Test
-    void namesGenericParametersByTheirErasure(@TempDir final Path dir) throws IOException {
+    void namesMethodsByTheirDescriptors(@TempDir final Path dir) throws IOException {
         MatcherAssert.assertThat(
-            "does not name generic parameters by their erasure, as YourKit does",
+            "does not name a method by its class, its name, and its descriptor, as the agent does",
             new CompiledMethods(
                 Collections.singletonList(
                     new CompiledJar(
@@ -47,14 +48,14 @@ final class CompiledMethodsTest {
                     ).path()
                 )
             ).methods(),
-            Matchers.hasKey("qz.Box.put(Object, Number, List)")
+            Matchers.hasKey("qz.Box.put(Ljava/lang/Object;Ljava/lang/Number;Ljava/util/List;)V")
         );
     }
 
     @Test
     void namesNestedClassesWithTheirOuterClass(@TempDir final Path dir) throws IOException {
         MatcherAssert.assertThat(
-            "does not name nested classes and arrays as YourKit does",
+            "does not name nested classes and arrays as the agent does",
             new CompiledMethods(
                 Collections.singletonList(
                     new CompiledJar(
@@ -64,7 +65,7 @@ final class CompiledMethodsTest {
                     ).path()
                 )
             ).methods(),
-            Matchers.hasKey("lv.Ring$Gem.set(Ring$Gem, long[][], String[])")
+            Matchers.hasKey("lv.Ring$Gem.set(Llv/Ring$Gem;[[J[Ljava/lang/String;)V")
         );
     }
 
@@ -82,7 +83,7 @@ final class CompiledMethodsTest {
                 )
             ).methods().entrySet().stream()
                 .filter(entry -> entry.getKey().contains("lambda$"))
-                .map(entry -> entry.getValue().get(0).isSynthetic())
+                .map(entry -> entry.getValue().isSynthetic())
                 .collect(Collectors.toList()),
             Matchers.contains(true)
         );
@@ -100,7 +101,7 @@ final class CompiledMethodsTest {
                         "package mn; final class Pear implements Comparable<Pear> { public int compareTo(Pear p) { return 0; } }"
                     ).path()
                 )
-            ).methods().get("mn.Pear.compareTo(Object)").get(0).isSynthetic(),
+            ).methods().get("mn.Pear.compareTo(Ljava/lang/Object;)I").isSynthetic(),
             Matchers.is(true)
         );
     }
@@ -117,7 +118,7 @@ final class CompiledMethodsTest {
                         "package op; interface Gate { default int size() { return 1; } }"
                     ).path()
                 )
-            ).methods().get("op.Gate.size()").get(0).isInstancePublic(),
+            ).methods().get("op.Gate.size()I").isInstancePublic(),
             Matchers.is(true)
         );
     }
@@ -131,15 +132,15 @@ final class CompiledMethodsTest {
                     new CompiledJar(dir, "rs/One", "package rs; class One { void a() {} }").path(),
                     new CompiledJar(dir, "rs/Two", "package rs; class Two { private void b() {} }").path()
                 )
-            ).methods().get("rs.Two.b()").get(0).isInstancePrivate(),
+            ).methods().get("rs.Two.b()V").isInstancePrivate(),
             Matchers.is(true)
         );
     }
 
     @Test
-    void ranksMethodBeforeItsBridge(@TempDir final Path dir) throws IOException {
+    void tellsMethodFromItsBridge(@TempDir final Path dir) throws IOException {
         MatcherAssert.assertThat(
-            "does not rank the method before the bridge that has the same text",
+            "does not tell a method from its bridge with the same name and parameters",
             new CompiledMethods(
                 Collections.singletonList(
                     new CompiledJar(
@@ -148,29 +149,23 @@ final class CompiledMethodsTest {
                         "package tu; final class Cup implements java.util.function.Supplier<String> { public String get() { return \"\"; } }"
                     ).path()
                 )
-            ).methods().get("tu.Cup.get()").stream()
-                .map(kind -> kind.isSynthetic())
-                .collect(Collectors.toList()),
-            Matchers.contains(false, true)
+            ).methods().get("tu.Cup.get()Ljava/lang/String;").isSynthetic(),
+            Matchers.is(false)
         );
     }
 
     @Test
-    void labelsDifferentMethodsWithSameTextAsAmbiguous(@TempDir final Path dir) throws IOException {
-        MatcherAssert.assertThat(
-            "does not label two different methods that YourKit names alike as ambiguous",
-            new CompiledMethods(
-                Collections.singletonList(
-                    new CompiledJar(
-                        dir,
-                        "gh/Day",
-                        "package gh; class Day { void at(java.util.Date d) {} static void at(java.sql.Date d) {} }"
-                    ).path()
-                )
-            ).methods().get("gh.Day.at(Date)").stream()
-                .map(kind -> kind.isAmbiguous())
-                .collect(Collectors.toList()),
-            Matchers.contains(true)
+    void rejectsMethodThatTwoJarsCompileDifferently(@TempDir final Path dir) throws IOException {
+        final CompiledMethods methods = new CompiledMethods(
+            Arrays.asList(
+                new CompiledJar(dir, "gh/Day", "package gh; class Day { void at(int d) {} }").path(),
+                new CompiledJar(dir, "gh/Day", "package gh; class Day { static void at(int d) {} }").path()
+            )
+        );
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            methods::methods,
+            "does not reject a method that two JARs compile with different kinds"
         );
     }
 
@@ -189,7 +184,7 @@ final class CompiledMethodsTest {
                 ),
                 17
             ).methods(),
-            Matchers.allOf(Matchers.hasKey("kl.Walk.fresh()"), Matchers.not(Matchers.hasKey("kl.Walk.old()")))
+            Matchers.allOf(Matchers.hasKey("kl.Walk.fresh()V"), Matchers.not(Matchers.hasKey("kl.Walk.old()V")))
         );
     }
 
@@ -208,7 +203,7 @@ final class CompiledMethodsTest {
                 ),
                 17
             ).methods(),
-            Matchers.not(Matchers.hasKey("yz.Step.later()"))
+            Matchers.not(Matchers.hasKey("yz.Step.later()V"))
         );
     }
 }
