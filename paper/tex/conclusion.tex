@@ -1,0 +1,19 @@
+\section{Conclusion}\label{sec:conclusion}
+
+In this study, we explored the adoption of object-oriented paradigms across
+  \embed{tmp/libraries-count.tex} Java libraries,
+  observed in \embed{tmp/workload-programs.tex} synthetic Java programs
+  built on frameworks that we picked by hand,
+  by counting the methods declared in their sources and examining their runtime behavior.
+Our findings reveal a distinct preference for the object-oriented approach:
+  static methods make up only \embed{tmp/declared-static-mean.tex}\% of declarations on average,
+  and instance methods take \embed{tmp/mean-instance.tex}\% of the executed calls of a library on
+  average.
+The few static methods that developers write, however,
+  take a larger share of calls than of declarations in \embed{tmp/declared-busier.tex} libraries.
+Their call sites explain part of this difference,
+  since developers call static methods from more places than other methods,
+  while hot paths of the workloads add the rest.
+These results could incentivize developers of compilers and optimizers to develop innovative
+  techniques to enhance the performance of objects and virtual method calls in Java
+  and other object-oriented languages.

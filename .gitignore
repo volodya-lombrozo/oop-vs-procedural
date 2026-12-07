@@ -48,7 +48,7 @@ oop-statistics-filter/.DS_Store
 
 # paper
 paper/main.pdf
-paper/tex/
+paper/tmp/
 paper/*.aux
 paper/*.bbl
 paper/*.blg

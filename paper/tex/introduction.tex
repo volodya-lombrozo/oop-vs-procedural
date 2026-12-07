@@ -1,0 +1,73 @@
+\section{Introduction}\label{sec:introduction}
+
+Java programs, as well as those in some other object-oriented programming languages,
+  must be composed of classes~\cite{rentsch1982object}.
+These classes, on one hand, serve as template definitions for the methods
+  and variables in objects~\cite{stroustrup1988object}.
+On the other hand, classes may be used as namespaces for globally accessible procedures known as
+  static methods.
+Because of this duality, Java may be considered as a hybrid programming language that mixes objects
+  and procedures.
+
+The object-oriented design paradigm, as it was originally proposed in Simula~\cite{dahl1970simula}
+  and Smalltalk~\cite{kay1996early}, implies that objects communicate through dynamically dispatched
+  method calls, enabling declarative programming with abstraction
+  and polymorphism~\cite{bacon1996fast,pande1996data}.
+Thus, even though static methods are used in some object-oriented design patterns,
+  such as Singleton~\cite{gamma1995elements} and Static Factory Method~\cite{bloch2008effective},
+  they must be attributed to imperative programming features.
+
+One of the key differences between imperative and declarative programs is that the former are faster
+  to run but more difficult to maintain than the latter~\cite{chambers1991making}.
+Dynamic dispatch along with object allocations are the two primary sources of performance
+  inefficiencies~\cite{driesen1996direct,budimlic1999cost}.
+If performance drove the design of open source frameworks and libraries,
+  their developers would write fast static methods rather than slow polymorphic objects.
+We call this the procedural hypothesis.
+To make it testable, we take its threshold from its own wording:
+  the hypothesis holds for a library whose developers declared more static methods than instance
+  methods and constructors combined.
+To the best of our knowledge, no systematic study has tested this hypothesis as of yet.
+
+In order to fill this gap, we picked \embed{tmp/selection-count.tex} open source Java frameworks
+  by hand,
+  profiled programs built on them with the help of the YourKit profiler,
+  and observed \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
+  profiles, counting each source repository once.
+We counted the methods that developers declared in the sources of these libraries
+  and the calls to these methods that the programs executed.
+A declaration shows what a developer chose,
+  while a call count shows how often a workload ran that choice.
+We discovered that the procedural hypothesis holds for \embed{tmp/declared-static-majority.tex} of
+  the \embed{tmp/libraries-count.tex} libraries:
+  static methods make up only \embed{tmp/declared-static-mean.tex}\% of declarations on average,
+  and \embed{tmp/declared-static-max.tex}\% at most.
+At runtime, static methods take \embed{tmp/mean-static.tex}\% of the calls executed in a library,
+  on average across the libraries, instance methods take \embed{tmp/mean-instance.tex}\%,
+  and constructors and calls of unknown type take the rest.
+The two counts disagree in one telling way: in \embed{tmp/declared-busier.tex} libraries,
+  the share of static methods among executed calls exceeds their share among declarations.
+Developers write few static methods, but these methods run more often than their number suggests.
+A count of call sites explains part of this:
+  in \embed{tmp/sites-above-declared.tex} of the \embed{tmp/libraries-count.tex} libraries,
+  static methods take a larger share of the calls written in the sources than of declarations,
+  so developers call each static method from more places than other methods.
+Hot paths of the workloads add the rest.
+
+We believe these findings underscore the continued significance of the object-oriented paradigm for
+  most applications and libraries.
+Our data show what developers chose, but not why;
+  whether they value maintainability over computational efficiency is a question for a survey of
+  developers, not for a count of methods.
+The findings also underline the need for future research to mitigate potential downsides of the
+  object-oriented paradigm and to introduce more efficient optimizations in this area.
+
+The rest of the paper has the following structure:
+\Cref{sec:example} presents a motivating example to demonstrate the performance effect of
+  object-orientation in Java.
+\Cref{sec:related} offers a review of existing studies that assess the impact of the object-oriented
+  approach.
+In \cref{sec:method}, we detail the method used to collect statistics from Java applications.
+\Cref{sec:results} presents the outcomes derived from the method described in \cref{sec:method}.
+\Cref{sec:discussion} provides an overview of these results and sheds light on future research.
+Lastly, \cref{sec:conclusion} summarizes the findings of this study.

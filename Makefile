@@ -14,7 +14,7 @@ SITES := $(FILTER)/target/call-sites.csv
 SELECTION := $(FILTER)/target/selection.csv
 EXAMPLE := cost-of-oop/target/classpath.txt
 TIMINGS := cost-of-oop/target/example.properties
-TEX := $(addprefix paper/,$(sort $(shell grep -oE 'tex/[a-z0-9.-]+\.tex' paper/main.tex)))
+TEX := $(addprefix paper/,$(sort $(shell grep -ohE 'tmp/[a-z0-9.-]+\.tex' paper/main.tex paper/tex/*.tex)))
 
 .PHONY: all profiling profile aggregation paper clean
 
@@ -62,51 +62,51 @@ $(SITES): $(CLASSPATH)
 
 paper: paper/main.pdf
 
-paper/tex/declared-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(CLASSPATH)
-	mkdir -p paper/tex
+paper/tmp/declared-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(CLASSPATH)
+	mkdir -p paper/tmp
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperDeclarations declared-$* $(DECLARATIONS) $(LIBRARIES) $(SITES) $@
 
-paper/tex/sites-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(CLASSPATH)
-	mkdir -p paper/tex
+paper/tmp/sites-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(CLASSPATH)
+	mkdir -p paper/tmp
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperDeclarations sites-$* $(DECLARATIONS) $(LIBRARIES) $(SITES) $@
 
-paper/tex/workload-%.tex: $(wildcard $(PROFILING)/*/*.jmx) $(wildcard $(PROFILING)/*/method-list-cpu.csv) $(CLASSPATH)
-	mkdir -p paper/tex
+paper/tmp/workload-%.tex: $(wildcard $(PROFILING)/*/*.jmx) $(wildcard $(PROFILING)/*/method-list-cpu.csv) $(CLASSPATH)
+	mkdir -p paper/tmp
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperWorkloads $* $(PROFILING) $@
 
-paper/tex/selection-%.tex: $(SELECTION) $(CLASSPATH)
-	mkdir -p paper/tex
+paper/tmp/selection-%.tex: $(SELECTION) $(CLASSPATH)
+	mkdir -p paper/tmp
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperSelection $* $(SELECTION) $@
 
-paper/tex/excluded-%.tex: $(wildcard $(PROFILING)/*/method-list-cpu.csv) $(CLASSPATH)
-	mkdir -p paper/tex
+paper/tmp/excluded-%.tex: $(wildcard $(PROFILING)/*/method-list-cpu.csv) $(CLASSPATH)
+	mkdir -p paper/tmp
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperExclusions $* $(PROFILING) $@
 
-paper/tex/programs.tex: $(CLASSPATH)
-	mkdir -p paper/tex
+paper/tmp/programs.tex: $(CLASSPATH)
+	mkdir -p paper/tmp
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperPrograms $@
 
-paper/tex/bytecode-procedural.tex: $(EXAMPLE)
-	mkdir -p paper/tex
+paper/tmp/bytecode-procedural.tex: $(EXAMPLE)
+	mkdir -p paper/tmp
 	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Bytecode cost-of-oop/target/classes $@ example.Procedural
 
-paper/tex/bytecode-object-oriented.tex: $(EXAMPLE)
-	mkdir -p paper/tex
+paper/tmp/bytecode-object-oriented.tex: $(EXAMPLE)
+	mkdir -p paper/tmp
 	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Bytecode cost-of-oop/target/classes $@ example.ObjectOriented 'example.ObjectOriented$$Foo' 'example.ObjectOriented$$Bar'
 
-paper/tex/example-%.tex: $(TIMINGS) $(EXAMPLE)
-	mkdir -p paper/tex
+paper/tmp/example-%.tex: $(TIMINGS) $(EXAMPLE)
+	mkdir -p paper/tmp
 	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Paper $* $< $@
 
-paper/tex/%.tex: $(LIBRARIES) $(CLASSPATH)
-	mkdir -p paper/tex
+paper/tmp/%.tex: $(LIBRARIES) $(CLASSPATH)
+	mkdir -p paper/tmp
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.Paper $* $< $@
 
-paper/main.pdf: paper/main.tex paper/main.bib paper/lipics-v2021.cls $(TEX)
+paper/main.pdf: paper/main.tex $(wildcard paper/tex/*.tex) paper/main.bib paper/lipics-v2021.cls $(TEX)
 	latexmk -cd -pdf -interaction=nonstopmode -halt-on-error paper/main.tex
 
 clean:
 	latexmk -cd -C paper/main.tex
-	rm -rf paper/tex paper/main.vtc $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION)
+	rm -rf paper/tmp paper/main.vtc $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION)
 	mvn -f cost-of-oop/pom.xml -B -q clean
 	mvn -f $(FILTER)/pom.xml -B -q clean

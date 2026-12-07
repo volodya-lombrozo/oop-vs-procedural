@@ -1,0 +1,33 @@
+\begin{abstract}
+In today's software development landscape,
+  the extent to which Java applications utilize the object-oriented programming paradigm remains a
+  subject of interest.
+Although some research points to the considerable overhead associated with object orientation,
+  one might logically assume that modern Java applications would lean towards a procedural style to
+  boost performance, favoring static over instance method calls.
+In order to validate this assumption, this study picks \embed{tmp/selection-count.tex}
+  open-source Java frameworks by hand,
+  profiles programs built on them with YourKit,
+  and observes \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
+  profiles, one per source repository.
+It counts the methods that developers declared in the sources of these libraries
+  and the calls to them that the profiler observed.
+Each declaration is a choice between a static method and an object,
+  so the assumption would hold for a library that declares more static methods than instance methods
+  and constructors combined.
+It holds for \embed{tmp/declared-static-majority.tex} of them:
+  static methods make up between \embed{tmp/declared-static-min.tex}\%
+  and \embed{tmp/declared-static-max.tex}\% of declarations,
+  \embed{tmp/declared-static-mean.tex}\% on average.
+Developers chose objects.
+Yet the few static methods they wrote run more often than their number suggests:
+  in \embed{tmp/declared-busier.tex} of the \embed{tmp/libraries-count.tex} libraries,
+  static methods take a larger share of executed calls than of declarations.
+A count of call sites, each resolved to its declaration, explains part of this:
+  in \embed{tmp/sites-above-declared.tex} of the \embed{tmp/libraries-count.tex} libraries,
+  developers call static methods from more places than other methods,
+  yet among the \embed{tmp/sites-covered-busy.tex} well resolved libraries whose static methods run
+  more often than their number suggests, \embed{tmp/sites-covered-between.tex} give them a share of
+  call sites that lies between their shares of declarations and of executed calls.
+Hot paths of the workloads add the rest.
+\end{abstract}

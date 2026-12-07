@@ -9,8 +9,11 @@ Keep reviewing double-blind: hold the `anonymous` class option,
   cite our own work in the third person,
   and add no links that reveal the authors.
 
-Never type numbers or tables from the experiments into `main.tex`.
-`make` generates each of them as a file in `paper/tex/`,
+Keep each section of the paper in its own file in `paper/tex/`,
+  and let `main.tex` read them with `\input`.
+
+Never type numbers or tables from the experiments into the paper.
+`make` generates each of them as a file in `paper/tmp/`,
   and the paper reads it with `\input`.
 
 # Data
