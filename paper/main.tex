@@ -16,7 +16,23 @@
 \input{tmp/programs.tex}
 \input{tmp/selection-rows.tex}
 \definecolor{embedded}{rgb}{0,0.545,0.545}
-\DeclareRobustCommand\embed[1]{\textcolor{embedded}{\input{#1}}}
+\usepackage{catchfile}
+\makeatletter
+\@tempcnta\z@
+\@for\embed@word:=zero,one,two,three,four,five,six,seven,eight,nine,ten,eleven,twelve\do{%
+  \expandafter\xdef\csname embed@number@\the\@tempcnta\endcsname{\embed@word}%
+  \advance\@tempcnta\@ne}
+\DeclareRobustCommand\embed{\@ifstar\embed@digits\embed@words}
+\newcommand\embed@digits[1]{\textcolor{embedded}{\input{#1}}}
+\newcommand\embed@words[1]{%
+  \CatchFileDef\embed@text{#1}{}%
+  \textcolor{embedded}{%
+    \ifcsname embed@number@\detokenize\expandafter{\embed@text}\endcsname
+      \csname embed@number@\detokenize\expandafter{\embed@text}\endcsname
+    \else
+      \embed@text
+    \fi}}
+\makeatother
 \newcounter{inparaitem}
 \newcommand{\inparalabel}{}
 \newenvironment{inparaenum}[1][1)]{%

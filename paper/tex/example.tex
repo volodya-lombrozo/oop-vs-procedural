@@ -8,7 +8,7 @@ Both loops run 40 million iterations and return their sum, so that the compiler 
 We timed the |sum| method of each program with JMH on \embed{tmp/example-jvm.tex},
   in \embed{tmp/example-forks.tex} fresh JVMs,
   each running \embed{tmp/example-warmups.tex} warmup and \embed{tmp/example-iterations.tex}
-  measured iterations of \embed{tmp/example-seconds.tex}~s,
+  measured iterations of \embed*{tmp/example-seconds.tex}~s,
   since a single JVM run can mislead~\cite{georges2007java-performance-evaluation}.
 With the default flags of the JVM, the object-oriented program takes \embed{tmp/example-ratio.tex}
   times as long as the procedural one.
