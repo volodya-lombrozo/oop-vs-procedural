@@ -2,8 +2,14 @@ package filter.statistics;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.EnumSet;
+import lombok.EqualsAndHashCode;
 
-public class Modifiers {
+/**
+ * The kind of an executed method, as the set of its modifiers.
+ */
+@EqualsAndHashCode
+public final class Modifiers {
 
     private final Collection<Modifier> modifiers;
 
@@ -12,7 +18,7 @@ public class Modifiers {
     }
 
     Modifiers(final Collection<Modifier> modifiers) {
-        this.modifiers = modifiers;
+        this.modifiers = EnumSet.copyOf(modifiers);
     }
 
     boolean isInstancePrivate() {
@@ -27,26 +33,12 @@ public class Modifiers {
 
     boolean isInstanceProtected() {
         return this.modifiers.contains(Modifier.PROTECTED)
-            && this.modifiers.contains(Modifier.INSTANCE)
-            && !this.modifiers.contains(Modifier.OVERRIDDEN);
+            && this.modifiers.contains(Modifier.INSTANCE);
     }
 
     boolean isInstancePublic() {
         return this.modifiers.contains(Modifier.PUBLIC)
-            && this.modifiers.contains(Modifier.INSTANCE)
-            && !this.modifiers.contains(Modifier.OVERRIDDEN);
-    }
-
-    boolean isInstancePublicOverridden() {
-        return this.modifiers.contains(Modifier.PUBLIC)
-            && this.modifiers.contains(Modifier.INSTANCE)
-            && this.modifiers.contains(Modifier.OVERRIDDEN);
-    }
-
-    boolean isInstanceProtectedOverridden() {
-        return this.modifiers.contains(Modifier.PROTECTED)
-            && this.modifiers.contains(Modifier.INSTANCE)
-            && this.modifiers.contains(Modifier.OVERRIDDEN);
+            && this.modifiers.contains(Modifier.INSTANCE);
     }
 
     boolean isStaticPrivate() {
@@ -71,6 +63,14 @@ public class Modifiers {
 
     boolean isConstructor() {
         return this.modifiers.contains(Modifier.CONSTRUCTOR);
+    }
+
+    boolean isSynthetic() {
+        return this.modifiers.contains(Modifier.SYNTHETIC);
+    }
+
+    boolean isAmbiguous() {
+        return this.modifiers.contains(Modifier.AMBIGUOUS);
     }
 
     boolean isNotFound() {

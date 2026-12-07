@@ -42,7 +42,9 @@ public final class TexNumber implements Tex {
         kinds.put("static", "Static");
         kinds.put("instance", "Instance");
         kinds.put("constructors", "Constructors");
-        kinds.put("other", "Not Found");
+        kinds.put("synthetic", "Synthetic");
+        kinds.put("ambiguous", "Ambiguous");
+        kinds.put("unmatched", "Not Found");
         final Map<String, Supplier<String>> numbers = new LinkedHashMap<>(0);
         numbers.put("libraries-count", () -> String.valueOf(all.size()));
         all.forEach(
@@ -83,6 +85,12 @@ public final class TexNumber implements Tex {
                     String.format("max-%s", kind),
                     () -> brief.apply(
                         all.stream().mapToDouble(lib -> lib.share(prefix)).max().getAsDouble()
+                    )
+                );
+                numbers.put(
+                    String.format("count-%s", kind),
+                    () -> String.format(
+                        Locale.ROOT, "%,d", all.stream().mapToLong(lib -> lib.count(prefix)).sum()
                     )
                 );
                 numbers.put(

@@ -41,6 +41,22 @@ final class TexNumberTest {
     }
 
     @Test
+    void countsUnmatchedCallsAcrossLibraries() {
+        MatcherAssert.assertThat(
+            "does not count the calls that no compiled method matched across libraries",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Not Found Methods,\"Not Found Methods, %\"\nЛуг 1,400000,3000,0.75\nПоле 2,50,4,8\n"
+                    )
+                ),
+                "count-unmatched"
+            ).text(),
+            Matchers.equalTo("3,004%\n")
+        );
+    }
+
+    @Test
     void countsLibraries() {
         MatcherAssert.assertThat(
             "does not print the number of libraries",

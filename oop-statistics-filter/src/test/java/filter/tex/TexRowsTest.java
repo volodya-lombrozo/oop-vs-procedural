@@ -10,14 +10,14 @@ final class TexRowsTest {
     @Test
     void printsOneRowPerLibrary() {
         MatcherAssert.assertThat(
-            "does not print static, instance, constructor and other shares of a library",
+            "does not print static, instance, constructor and synthetic shares of a library",
             new TexRows(
                 new Libraries(
                     () -> new StringReader(
                         String.join(
                             "\n",
-                            "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Instance Public Methods, %\",\"Constructors, %\",\"Not Found Methods, %\"",
-                            "Qwe 0.7.1,1.25,2.5,90.125,4,2.125"
+                            "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Instance Public Methods, %\",\"Constructors, %\",\"Synthetic Methods, %\",\"Not Found Methods, %\"",
+                            "Qwe 0.7.1,1.25,2.5,90.125,4,2.125,0"
                         )
                     )
                 )

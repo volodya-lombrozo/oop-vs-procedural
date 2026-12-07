@@ -388,7 +388,8 @@ Then, we executed each program alongside YourKit Java
 We selected YourKit over other tools for several reasons:
 \begin{inparaenum}[a)]
 \item it employs Bytecode instrumentation,
-    which provides exact method invocation counts (this contrasts with sampling techniques,
+    which counts method invocations instead of estimating them
+    (this contrasts with sampling techniques,
     like those used by the async-profiler, which only offer approximate results
     and lack the capability to profile the precise number of invocations);
 \item it supports extensive features and various profiling modes,
@@ -442,10 +443,24 @@ We kept every library that made more calls than a threshold in a profile,
 
 Step~6: However, the data provided by YourKit did not include metadata about the methods being
   called: whether they were instance methods, static methods, or constructors.
-To add this information to the dataset, we parsed the Java source code of all classes in all
-  libraries and created a list of unique method names, along with their package names and modifiers.
-Then, we matched the data provided by YourKit with the modifiers of all methods collected during the
-  Java parsing.
+To add this information to the dataset, we read the access flags of every method
+  from the bytecode of the JARs of each library,
+  downloaded from Maven Central at the version that the program ran, with the ASM library.
+YourKit names a method by its class, its name, and the simple names of the erased types of its
+  parameters, so we named every compiled method the same way and matched the two lists.
+A method that the compiler generated, such as the body of a lambda, an accessor, or a bridge,
+  carries the synthetic flag, and we counted the calls to such methods apart,
+  since no developer wrote them as methods.
+A bridge has the same name as the method that it calls, so YourKit lists both under one name;
+  since every call to a bridge also calls its method, we took the busiest of these rows as the
+  method and the others as its bridges.
+We counted apart the calls that matched no compiled method or several methods of different kinds:
+  \embed{tex/count-ambiguous.tex} calls matched methods of different kinds,
+  and \embed{tex/count-unmatched.tex} calls matched none;
+  all of the latter reach classes that Apache Derby generates at runtime from SQL statements.
+We checked the matching on three programs of one class each,
+  which call only static methods, only instance methods, or both,
+  and every executed call of their methods matched a method of the kind that its source declares.
 
 Step~7: We generated aggregated statistics for each library and visually analyzed the results.
 Specifically, we identified the most frequently used method types
@@ -455,7 +470,7 @@ Step~8: A call count depends on the workload: a method inside a loop counts a mi
   and a method on a cold path counts zero.
 To measure what developers chose, independently of any workload,
   we counted the declarations in the production sources of each library,
-  which were parsed in Step~6: methods declared static, private instance methods,
+  which we parsed with JavaParser: methods declared static, private instance methods,
   all other instance methods (abstract and interface methods included),
   and explicitly declared constructors.
 Each declaration is a decision of a developer between a procedure and an object.
@@ -585,7 +600,7 @@ We chose this threshold by hand, as a sign that a program used a library heavily
   the smallest library that we kept made \embed{tex/excluded-smallest-library.tex} calls.
 We observed \embed{tex/libraries-count.tex} libraries, each from its own source repository;
   \cref{table:programs_libraries} lists the program in which we analyzed each of them.
-We left out every other part of a profile above the threshold, for one of six reasons:
+We left out every other part of a profile above the threshold, for one of five reasons:
 \begin{inparaenum}[1)]
 \item the classes of the JDK, which take between \embed{tex/excluded-jdk-min.tex}\%
     and \embed{tex/excluded-jdk-max.tex}\% of the calls of a profile,
@@ -597,9 +612,6 @@ We left out every other part of a profile above the threshold, for one of six re
     calls of the Kafka profile, stay out, and the Kafka library covers only its Java packages;
 \item older copies of libraries that another program used at a newer version
     take up to \embed{tex/excluded-older-max.tex}\% of the calls of a profile;
-\item Dropwizard itself made \embed{tex/excluded-unresolved-dropwizard-calls.tex} calls,
-    but the parser found no declaration for \embed{tex/dropped-dropwizard-4.0.1-other.tex}\% of
-    them in its sources, so we could not tell their kinds;
 and
 \item the profile of H2 holds \embed{tex/excluded-calls-h2.tex} calls,
     of which only \embed{tex/excluded-dropped-h2-calls.tex} reach the packages of H2,
@@ -609,14 +621,14 @@ The build of the paper fails if any group of packages, named by its first three 
   makes more calls than the threshold in a profile without falling under a library or a reason;
   the largest such group makes \embed{tex/excluded-residual-max.tex} calls.
 
-Step~6: We downloaded the source code for each and merged the data from the CSV files with the
-  source code by pinpointing methods' meta-information and modifiers.
+Step~6: We downloaded the JARs of each library from Maven Central
+  and labelled every call in the CSV files with the kind of the compiled method that it reached.
 
 Step~7: We generated the resultant CSV file,
   which displayed a list of libraries with an aggregated count of instance methods (including
-  private, package-private, protected, protected overridden, public,
-  and public overridden instance methods), static methods (encompassing private, package-private,
-  protected, and public static methods), and constructors,
+  private, package-private, protected, and public instance methods),
+  static methods (encompassing private, package-private, protected, and public static methods),
+  constructors, and synthetic methods,
   as illustrated by \cref{fig:libraries-statistics} and in \cref{tab:method-usages-per-libraries}
   (we grouped all types of static methods and all types of instance methods into corresponding
   columns).
@@ -711,7 +723,7 @@ Library
     & {\rmfamily Static method calls (\%)}
     & {\rmfamily Instance method calls (\%)}
     & {\rmfamily Constructor calls (\%)}
-    & {\rmfamily Other calls (\%)} \\
+    & {\rmfamily Synthetic calls (\%)} \\
 \midrule
 \libraryRows
 \bottomrule
@@ -789,8 +801,9 @@ Library
 \caption{Histogram of methods distribution: percentage of constructors, static methods,
   and instance methods across \embed{tex/libraries-count.tex} analyzed libraries.
 Blue indicates various types of instance methods, yellow and orange represent static methods,
-  green denotes constructors, and black indicates methods that are generated at runtime and for
-  which the type could not be determined.}
+  green denotes constructors, gray indicates synthetic methods that the compiler generated,
+  such as the bodies of lambdas and bridges, and black indicates calls that matched no compiled
+  method or several methods of different kinds.}
 \label{fig:libraries-statistics}
 \end{figure*}
 
@@ -825,7 +838,8 @@ On average across the libraries, static methods make up \embed{tex/declared-stat
   and in \embed{tex/declared-busier.tex} of the \embed{tex/libraries-count.tex} libraries their
   share of executed calls exceeds their share of declarations.
 This comparison is, if anything, conservative:
-  the runtime count includes every constructor call and a share of calls whose type is unknown,
+  the runtime count includes every constructor call and every call of a synthetic method,
+  such as the body of a lambda, which the compiler often makes static,
   while the declaration count includes only explicit constructors,
   so both differences lower the executed static share or raise the declared one.
 Two explanations fit this result.
@@ -905,6 +919,14 @@ In our experiment, we addressed some of them and left others open:
   However, it is important to note that despite these precautions,
     the inclusion of profiling agents introduced a certain level of overhead,
     which was insignificant for the current research.
+\item \emph{Adaptive Tracing}:
+    The current documentation of YourKit describes adaptive tracing, which is on by default
+    and stops counting short methods that run very often;
+    such a method then has no exact invocation count.
+  We started tracing with the default settings and did not record whether this mode was on,
+    so the counts of short and frequent methods, such as getters and small static helpers,
+    may be lower than the numbers of their invocations,
+    and the shares may be biased in either direction.
 \end{inparaenum}
 We profiled each program only once, so this study cannot tell how much the shares move between runs
   of the same workload.

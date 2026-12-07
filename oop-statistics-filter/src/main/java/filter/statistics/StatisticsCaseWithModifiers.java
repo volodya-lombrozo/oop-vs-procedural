@@ -1,40 +1,46 @@
 package filter.statistics;
 
-import filter.Application;
 import filter.CSV;
 import filter.StatisticsCase;
 import filter.csv.CSVCell;
 import filter.csv.CSVRows;
 import filter.csv.ParsedCSVRow;
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.ToString;
 
+/**
+ * Executed calls of one library, each labelled with the kind of the method that it reached,
+ * which the access flags in the JARs of the library tell.
+ * Of several rows with the same text in the profile, the busiest is the method and the others
+ * are its bridges.
+ */
 @ToString
 public final class StatisticsCaseWithModifiers implements StatisticsCase {
 
-        private final String title;
-        private final CSV csv;
-        private final Application project;
-        private final String[] filters;
+    private final String title;
+
+    private final CSV csv;
+
+    private final Iterable<Path> jars;
+
+    private final String[] filters;
 
     public StatisticsCaseWithModifiers(
         final String title,
         final CSV csv,
-        final Application project,
+        final Iterable<Path> jars,
         final String... filters
     ) {
         this.title = title;
         this.csv = csv;
-        this.project = project;
+        this.jars = jars;
         this.filters = filters;
     }
 
@@ -46,60 +52,34 @@ public final class StatisticsCaseWithModifiers implements StatisticsCase {
         ).collect(Collectors.toList());
     }
 
-    StatisticsWithModifiers statistics() {
-        final Set<ParsedCSVRow> csvRows = new CSVRows(this.csv, this.filters).toSet();
-        final Map<String, Modifiers> methods = this.methods();
-        StatisticsWithModifiers stats = new StatisticsWithModifiers();
-        for (final ParsedCSVRow row : csvRows) {
-            final long count = row.getCount();
-            if (row.isConstructor()) {
-                stats.add(new MethodStatistics(count, Modifier.CONSTRUCTOR));
-            } else if (!methods.containsKey(row.shortMethodName())) {
-                final String alternative = row.shortMethodNameWithoutFQNForParameters();
-                if (methods.containsKey(alternative)) {
-                    stats.add(new MethodStatistics(count, methods.get(alternative)));
-                } else {
-                    Logger.getLogger("PARSER")
-                        .warning(
-                            () -> String.format("Method not found: %s", row.fullMethodName())
+    private StatisticsWithModifiers statistics() {
+        final Map<String, List<Modifiers>> methods = new CompiledMethods(this.jars).methods();
+        final StatisticsWithModifiers stats = new StatisticsWithModifiers();
+        new CSVRows(this.csv, this.filters).toSet().stream()
+            .collect(Collectors.groupingBy(ParsedCSVRow::signature))
+            .forEach(
+                (signature, rows) -> {
+                    if (!methods.containsKey(signature)) {
+                        Logger.getLogger(StatisticsCaseWithModifiers.class.getName()).warning(
+                            () -> String.format("No compiled method of %s matches %s", this.title, signature)
                         );
-                    stats.add(new MethodStatistics(count, Modifier.NOT_FOUND));
+                    }
+                    final List<Modifiers> kinds = methods.getOrDefault(
+                        signature, Collections.singletonList(new Modifiers(Modifier.NOT_FOUND))
+                    );
+                    final List<ParsedCSVRow> busiest = rows.stream()
+                        .sorted(Comparator.comparingLong(ParsedCSVRow::getCount).reversed())
+                        .collect(Collectors.toList());
+                    for (int idx = 0; idx < busiest.size(); ++idx) {
+                        stats.add(
+                            new MethodStatistics(
+                                busiest.get(idx).getCount(),
+                                kinds.get(Math.min(idx, kinds.size() - 1))
+                            )
+                        );
+                    }
                 }
-            } else if (methods.containsKey(row.shortMethodName())) {
-                stats.add(new MethodStatistics(count, methods.get(row.shortMethodName())));
-            }
-        }
+            );
         return stats;
-    }
-
-    /**
-     * Parses methods from entire project.
-     * @return Map of methods.
-     */
-    private Map<String, Modifiers> methods() {
-        return this.parseClasses().values()
-            .stream()
-            .flatMap(parsed -> parsed.methods().stream())
-            .collect(Collectors.toMap(ParsedMethod::name, ParsedMethod::modifiers, (a, b) -> a));
-    }
-
-    private Map<String, ParsedClass> parseClasses() {
-        try (final Stream<Path> files = Files.walk(this.project.path())) {
-            return files
-                .filter(Files::exists)
-                .filter(Files::isRegularFile)
-                .parallel()
-                .filter(path -> path.toString().endsWith(".java"))
-                .flatMap(ParsedClass::parse)
-                .collect(
-                    Collectors.toMap(
-                        ParsedClass::name,
-                        parsed -> parsed,
-                        ParsedClass::add
-                    )
-                );
-        } catch (final IOException exception) {
-            throw new IllegalStateException(exception);
-        }
     }
 }

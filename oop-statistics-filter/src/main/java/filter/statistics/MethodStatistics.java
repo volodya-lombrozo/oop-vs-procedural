@@ -33,10 +33,6 @@ class MethodStatistics {
         return this.modifiers.isInstancePackage();
     }
 
-    boolean isInstancePublicOverridden() {
-        return this.modifiers.isInstancePublicOverridden();
-    }
-
     boolean isInstancePublic() {
         return this.modifiers.isInstancePublic();
     }
@@ -57,6 +53,14 @@ class MethodStatistics {
         return this.modifiers.isConstructor();
     }
 
+    boolean isSynthetic() {
+        return this.modifiers.isSynthetic();
+    }
+
+    boolean isAmbiguous() {
+        return this.modifiers.isAmbiguous();
+    }
+
     public boolean isNotFound() {
         return this.modifiers.isNotFound();
     }
@@ -67,9 +71,5 @@ class MethodStatistics {
 
     public boolean isStaticProtected() {
         return this.modifiers.isStaticProtected();
-    }
-
-    public boolean isInstanceProtectedOverridden() {
-        return this.modifiers.isInstanceProtectedOverridden();
     }
 }

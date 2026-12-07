@@ -3,6 +3,7 @@ package filter;
 import filter.app.AppGitHub;
 import filter.app.AppRemoteZip;
 import filter.app.CachedApp;
+import filter.maven.MavenJars;
 import java.util.Arrays;
 import java.util.Iterator;
 
@@ -24,10 +25,20 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Apache Derby 10.16.1.1",
                     "derby/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppRemoteZip(
-                            "https://archive.apache.org/dist/db/derby/db-derby-10.16.1.1/db-derby-10.16.1.1-src.zip",
-                            "https://github.com/apache/derby.git"
+                    new Release(
+                        new CachedApp(
+                            new AppRemoteZip(
+                                "https://archive.apache.org/dist/db/derby/db-derby-10.16.1.1/db-derby-10.16.1.1-src.zip",
+                                "https://github.com/apache/derby.git"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.apache.derby",
+                            "10.16.1.1",
+                            "derby",
+                            "derbynet",
+                            "derbyshared",
+                            "derbytools"
                         )
                     ),
                     "org.apache.derby"
@@ -39,10 +50,23 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Apache Kafka 3.4.0",
                     "kafka/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/apache/kafka.git",
-                            "3.4.0"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/apache/kafka.git",
+                                "3.4.0"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.apache.kafka",
+                            "3.4.0",
+                            "kafka-clients",
+                            "kafka-server-common",
+                            "kafka-raft",
+                            "kafka-metadata",
+                            "kafka-storage",
+                            "kafka-storage-api",
+                            "kafka-group-coordinator"
                         )
                     ),
                     "org.apache.kafka"
@@ -50,10 +74,17 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Reload4j 1.2.19",
                     "kafka/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/qos-ch/reload4j.git",
-                            "v_1.2.19"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/qos-ch/reload4j.git",
+                                "v_1.2.19"
+                            )
+                        ),
+                        new MavenJars(
+                            "ch.qos.reload4j",
+                            "1.2.19",
+                            "reload4j"
                         )
                     ),
                     "org.apache.log4j"
@@ -65,10 +96,28 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Apache Tomcat 10.1.8",
                     "tomcat/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/apache/tomcat.git",
-                            "10.1.8"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/apache/tomcat.git",
+                                "10.1.8"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.apache.tomcat",
+                            "10.1.8",
+                            "tomcat-api",
+                            "tomcat-catalina",
+                            "tomcat-coyote",
+                            "tomcat-el-api",
+                            "tomcat-jasper",
+                            "tomcat-jasper-el",
+                            "tomcat-jni",
+                            "tomcat-juli",
+                            "tomcat-servlet-api",
+                            "tomcat-util",
+                            "tomcat-util-scan",
+                            "tomcat-websocket"
                         )
                     ),
                     "org.apache.tomcat",
@@ -83,10 +132,23 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Spring Framework 6.0.2",
                     "spring-mvc/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/spring-projects/spring-framework.git",
-                            "v6.0.2"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/spring-projects/spring-framework.git",
+                                "v6.0.2"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.springframework",
+                            "6.0.2",
+                            "spring-aop",
+                            "spring-beans",
+                            "spring-context",
+                            "spring-core",
+                            "spring-expression",
+                            "spring-web",
+                            "spring-webmvc"
                         )
                     ),
                     "org.springframework.aop",
@@ -130,10 +192,19 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Spring Boot 3.0.0",
                     "spring-mvc/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/spring-projects/spring-boot.git",
-                            "v3.0.0"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/spring-projects/spring-boot.git",
+                                "v3.0.0"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.springframework.boot",
+                            "3.0.0",
+                            "spring-boot",
+                            "spring-boot-autoconfigure",
+                            "spring-boot-loader"
                         )
                     ),
                     "org.springframework.boot"
@@ -145,10 +216,17 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Struts 6.1.2",
                     "struts/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/apache/struts.git",
-                            "STRUTS_6_1_2"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/apache/struts.git",
+                                "STRUTS_6_1_2"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.apache.struts",
+                            "6.1.2",
+                            "struts2-core"
                         )
                     ),
                     "org.apache.struts2",
@@ -157,10 +235,17 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "OGNL 3.3.4",
                     "struts/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/orphan-oss/ognl.git",
-                            "OGNL_3_3_4"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/orphan-oss/ognl.git",
+                                "OGNL_3_3_4"
+                            )
+                        ),
+                        new MavenJars(
+                            "ognl",
+                            "3.3.4",
+                            "ognl"
                         )
                     ),
                     "ognl"
@@ -168,10 +253,18 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Log4j 2.20.0",
                     "struts/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/apache/logging-log4j2.git",
-                            "rel/2.20.0"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/apache/logging-log4j2.git",
+                                "rel/2.20.0"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.apache.logging.log4j",
+                            "2.20.0",
+                            "log4j-api",
+                            "log4j-core"
                         )
                     ),
                     "org.apache.logging.log4j"
@@ -179,10 +272,17 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Commons Text 1.10.0",
                     "struts/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/apache/commons-text.git",
-                            "rel/commons-text-1.10.0"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/apache/commons-text.git",
+                                "rel/commons-text-1.10.0"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.apache.commons",
+                            "1.10.0",
+                            "commons-text"
                         )
                     ),
                     "org.apache.commons.text"
@@ -194,10 +294,17 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Project Reactor 3.5.0",
                     "micronaut/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/reactor/reactor-core.git",
-                            "v3.5.0"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/reactor/reactor-core.git",
+                                "v3.5.0"
+                            )
+                        ),
+                        new MavenJars(
+                            "io.projectreactor",
+                            "3.5.0",
+                            "reactor-core"
                         )
                     ),
                     "reactor.core"
@@ -205,10 +312,34 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Micronaut 3.9.3",
                     "micronaut/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/micronaut-projects/micronaut-core.git",
-                            "v3.9.3"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/micronaut-projects/micronaut-core.git",
+                                "v3.9.3"
+                            )
+                        ),
+                        new MavenJars(
+                            "io.micronaut",
+                            "3.9.3",
+                            "micronaut-aop",
+                            "micronaut-buffer-netty",
+                            "micronaut-context",
+                            "micronaut-core",
+                            "micronaut-core-reactive",
+                            "micronaut-http",
+                            "micronaut-http-client",
+                            "micronaut-http-client-core",
+                            "micronaut-http-netty",
+                            "micronaut-http-server",
+                            "micronaut-http-server-netty",
+                            "micronaut-inject",
+                            "micronaut-jackson-core",
+                            "micronaut-jackson-databind",
+                            "micronaut-json-core",
+                            "micronaut-router",
+                            "micronaut-runtime",
+                            "micronaut-websocket"
                         )
                     ),
                     "io.micronaut"
@@ -220,10 +351,21 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Vert.X 4.4.4",
                     "vertx/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/eclipse-vertx/vert.x.git",
-                            "4.4.4"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/eclipse-vertx/vert.x.git",
+                                "4.4.4"
+                            )
+                        ),
+                        new MavenJars(
+                            "io.vertx",
+                            "4.4.4",
+                            "vertx-auth-common",
+                            "vertx-bridge-common",
+                            "vertx-core",
+                            "vertx-web",
+                            "vertx-web-common"
                         )
                     ),
                     "io.vertx"
@@ -231,10 +373,29 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Netty 4.1.94.Final",
                     "vertx/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/netty/netty.git",
-                            "netty-4.1.94.Final"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/netty/netty.git",
+                                "netty-4.1.94.Final"
+                            )
+                        ),
+                        new MavenJars(
+                            "io.netty",
+                            "4.1.94.Final",
+                            "netty-buffer",
+                            "netty-codec",
+                            "netty-codec-dns",
+                            "netty-codec-http",
+                            "netty-codec-http2",
+                            "netty-codec-socks",
+                            "netty-common",
+                            "netty-handler",
+                            "netty-handler-proxy",
+                            "netty-resolver",
+                            "netty-resolver-dns",
+                            "netty-transport",
+                            "netty-transport-native-unix-common"
                         )
                     ),
                     "io.netty"
@@ -246,10 +407,23 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Jetty 11.0.15",
                     "dropwizard/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/eclipse/jetty.project.git",
-                            "jetty-11.0.15"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/eclipse/jetty.project.git",
+                                "jetty-11.0.15"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.eclipse.jetty",
+                            "11.0.15",
+                            "jetty-http",
+                            "jetty-io",
+                            "jetty-security",
+                            "jetty-server",
+                            "jetty-servlet",
+                            "jetty-servlets",
+                            "jetty-util"
                         )
                     ),
                     "org.eclipse.jetty"
@@ -257,10 +431,17 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Jackson Core 2.15.2",
                     "dropwizard/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/FasterXML/jackson-core.git",
-                            "jackson-core-2.15.2"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/FasterXML/jackson-core.git",
+                                "jackson-core-2.15.2"
+                            )
+                        ),
+                        new MavenJars(
+                            "com.fasterxml.jackson.core",
+                            "2.15.2",
+                            "jackson-core"
                         )
                     ),
                     "com.fasterxml.jackson.core"
@@ -268,10 +449,17 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Jackson Databind 2.15.2",
                     "dropwizard/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/FasterXML/jackson-databind.git",
-                            "jackson-databind-2.15.2"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/FasterXML/jackson-databind.git",
+                                "jackson-databind-2.15.2"
+                            )
+                        ),
+                        new MavenJars(
+                            "com.fasterxml.jackson.core",
+                            "2.15.2",
+                            "jackson-databind"
                         )
                     ),
                     "com.fasterxml.jackson.databind"
@@ -279,10 +467,19 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Logback 1.4.8",
                     "dropwizard/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/qos-ch/logback.git",
-                            "v_1.4.8"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/qos-ch/logback.git",
+                                "v_1.4.8"
+                            )
+                        ),
+                        new MavenJars(
+                            "ch.qos.logback",
+                            "1.4.8",
+                            "logback-access",
+                            "logback-classic",
+                            "logback-core"
                         )
                     ),
                     "ch.qos.logback"
@@ -290,13 +487,30 @@ final class Programs implements Iterable<ProfiledProgram> {
                 new Framework(
                     "Dropwizard Metrics 4.2.19",
                     "dropwizard/method-list-cpu.csv",
-                    new CachedApp(
-                        new AppGitHub(
-                            "https://github.com/dropwizard/metrics.git",
-                            "v4.2.19"
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/dropwizard/metrics.git",
+                                "v4.2.19"
+                            )
+                        ),
+                        new MavenJars(
+                            "io.dropwizard.metrics",
+                            "4.2.19",
+                            "metrics-annotation",
+                            "metrics-core",
+                            "metrics-healthchecks",
+                            "metrics-jakarta-servlets",
+                            "metrics-jersey3",
+                            "metrics-jetty11",
+                            "metrics-jmx",
+                            "metrics-json",
+                            "metrics-jvm",
+                            "metrics-logback"
                         )
                     ),
-                    "com.codahale.metrics"
+                    "com.codahale.metrics",
+                    "io.dropwizard.metrics"
                 )
 //                ,
 //                new Framework(

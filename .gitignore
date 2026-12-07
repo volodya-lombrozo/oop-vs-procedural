@@ -50,7 +50,6 @@ oop-statistics-filter/verification.csv
 oop-statistics-filter/declarations.csv
 oop-statistics-filter/call-sites.csv
 oop-statistics-filter/selection.csv
-oop-statistics-filter/dropped.csv
 
 # paper
 paper/main.pdf

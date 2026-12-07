@@ -42,6 +42,8 @@ public final class TexHistogram implements Tex {
                 color = String.format("orange!%d!yellow", 100 - 30 * (statics - 1));
             } else if (column.startsWith("Constructors")) {
                 color = "green!60!black";
+            } else if (column.startsWith("Synthetic")) {
+                color = "gray";
             } else {
                 color = "black";
             }
