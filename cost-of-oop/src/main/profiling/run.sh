@@ -18,6 +18,10 @@ for name in JMETER WARMUP WINDOW FLAGS; do
     exit 1
   fi
 done
+if [ -z "${port}" ]; then
+  echo "The port of ${start} is empty, so we cannot run it" >&2
+  exit 1
+fi
 if (echo > "/dev/tcp/127.0.0.1/${port}") 2> /dev/null; then
   echo "The port ${port} is busy before ${start} starts" >&2
   exit 1
