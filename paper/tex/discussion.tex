@@ -1,6 +1,6 @@
 \section{Discussion}\label{sec:discussion}
 
-The answers to the three questions do not support the procedural hypothesis.
+The answers to the first three questions do not support the procedural hypothesis.
 Developers of every library that we studied declared mostly instance methods and constructors,
   so performance, if it mattered to them, did not turn their libraries into collections of
   procedures.
@@ -18,6 +18,18 @@ The count of call sites supports each explanation in part:
 Whether developers placed these calls on hot paths for speed, no count can tell.
 Why developers make either choice cannot be answered by counting methods at all;
   it requires asking the developers.
+
+The answer to RQ4 shows which of the two costs of objects a developer could save with static
+  methods.
+Dynamic dispatch is hardly one of them:
+  the JIT compiler can bind almost every call of the libraries,
+  since nearly all of them go through sites that see one or two receiver classes or one target.
+Allocation may be:
+  escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
+  and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that the programs allocated,
+  and the rest stayed on the heap.
+If speed argued for procedures at all, it would argue through the objects that a design creates
+  rather than through the calls that it dispatches.
 
 Neither count would have shown this alone.
 The count of declarations shows what developers wrote, independently of any workload,

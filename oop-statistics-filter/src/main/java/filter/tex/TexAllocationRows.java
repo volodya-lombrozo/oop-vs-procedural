@@ -1,0 +1,39 @@
+package filter.tex;
+
+import java.util.Locale;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
+
+/**
+ * Macro with rows of the table that gives, for each program, the requests that it served and
+ * the bytes that it allocated per request with escape analysis and without it, the share of
+ * these bytes that escape analysis removed, and the objects that its classes outside the JDK
+ * allocated per request.
+ */
+public final class TexAllocationRows implements Tex {
+
+    private final Iterable<Library> rows;
+
+    public TexAllocationRows(final Iterable<Library> rows) {
+        this.rows = rows;
+    }
+
+    @Override
+    public String text() {
+        return StreamSupport.stream(this.rows.spliterator(), false)
+            .map(
+                program -> String.format(
+                    Locale.ROOT,
+                    "%s & %d & %d & %d & %d & %.1f & %d \\\\%n",
+                    program.name(),
+                    program.count("Requests On"),
+                    program.count("Bytes On"),
+                    program.count("Requests Off"),
+                    program.count("Bytes Off"),
+                    program.share("Removed Bytes"),
+                    program.count("Allocations per Request")
+                )
+            )
+            .collect(Collectors.joining("", "\\newcommand{\\allocationRows}{%\n", "}\n"));
+    }
+}

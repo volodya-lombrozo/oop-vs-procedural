@@ -2,6 +2,8 @@ package filter;
 
 import filter.claim.Claim;
 import filter.csv.CSVLocal;
+import filter.runs.Dispatch;
+import filter.runs.Run;
 import java.nio.file.Path;
 import java.util.Arrays;
 
@@ -61,5 +63,13 @@ final class Framework implements Claim {
 
     StatisticsCase sites() {
         return this.release.sites(this.title, this.filters);
+    }
+
+    StatisticsCase dispatch(final Path runs) {
+        return new Dispatch(this.title, new Run(runs.resolve(this.program()), "probed"), this.filters);
+    }
+
+    String program() {
+        return this.profile.substring(0, this.profile.indexOf('/'));
     }
 }

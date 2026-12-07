@@ -1,6 +1,9 @@
 package filter;
 
 import filter.program.Program;
+import filter.runs.Allocation;
+import filter.runs.Run;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -37,6 +40,11 @@ final class ProfiledProgram implements Program {
     @Override
     public List<String> libraries() {
         return this.frameworks().map(Framework::title).collect(Collectors.toList());
+    }
+
+    StatisticsCase allocation(final Path runs) {
+        final Path dir = runs.resolve(this.frameworks[0].program());
+        return new Allocation(this.code, new Run(dir, "plain"), new Run(dir, "noescape"), new Run(dir, "probed"));
     }
 
     Stream<Framework> frameworks() {

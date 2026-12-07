@@ -16,9 +16,37 @@ EXAMPLE := cost-of-oop/target/classpath.txt
 TIMINGS := cost-of-oop/target/example.properties
 TEX := $(addprefix paper/,$(sort $(shell grep -ohE 'tmp/[a-z0-9.-]+\.(tex|java)' paper/main.tex paper/tex/*.tex)))
 
-.PHONY: all profiling profile aggregation paper clean
+# How many seconds each program serves its load before we start to measure it:
+WARMUP := 5
+# How many seconds we measure each program, in each of its three runs:
+WINDOW := 5
 
-all: profiling aggregation paper
+AGENT := agent/target/agent.jar
+RUNS := runs
+CACHE := $(HOME)/.cache/oop-experiment
+JMETER := $(CACHE)/apache-jmeter-5.6.3
+GROOVY := groovy groovy-datetime groovy-dateutil groovy-jmx groovy-json groovy-jsr223 groovy-sql groovy-templates groovy-xml
+APPS := derby kafka tomcat spring-mvc struts micronaut vertx dropwizard
+PORTS := derby:1527 kafka:9092 tomcat:8080 spring-mvc:8080 struts:8080 micronaut:8080 vertx:8888 dropwizard:8081
+MODES := probed plain noescape
+MEASURES := $(foreach app,$(APPS),$(foreach mode,$(MODES),$(RUNS)/$(app)/$(mode).window.csv))
+# A change of a knob above changes the name of this file, which is then newer than every
+# measurement, so that Make measures all programs again with the new knobs:
+KNOBS := $(RUNS)/knobs-$(WARMUP)-$(WINDOW)
+DISPATCH := $(FILTER)/target/dispatch.csv
+ALLOCATIONS := $(FILTER)/target/allocations.csv
+
+export CACHE WARMUP WINDOW
+
+.PHONY: all profiling profile experiments ultimate aggregation paper clean
+
+all: profiling experiments aggregation paper
+
+# The measurements that the final copy of the paper reports, which take about three hours.
+# The warm-up is long because escape analysis acts only in methods that C2 has compiled,
+# and the request path of Spring had not reached C2 after 30 seconds of its load:
+ultimate:
+	$(MAKE) all WARMUP=300 WINDOW=60
 
 profiling: cost-of-oop/target/verification-half.jar
 
@@ -39,7 +67,92 @@ profile:
 	  (cd "$$(dirname "$${script}")" && "./$$(basename "$${script}")")
 	done
 
-aggregation: $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION)
+experiments: $(MEASURES)
+
+$(AGENT): agent/pom.xml $(shell find agent/src -name '*.java')
+	mvn -f agent/pom.xml -B package
+	touch $@
+
+$(KNOBS):
+	mkdir -p $(RUNS)
+	find $(RUNS) -maxdepth 1 -name 'knobs-*' -delete
+	touch $@
+
+$(JMETER)/bin/ApacheJMeter.jar:
+	mkdir -p $(CACHE)
+	curl -sSfL https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz | tar xz -C $(CACHE)
+	touch $@
+
+# Groovy 3.0.20, which JMeter bundles, cannot read the classes of Java 24, and the plan of
+# Kafka sends its messages from a Groovy script:
+$(JMETER)/lib/groovy-3.0.25.jar: $(JMETER)/bin/ApacheJMeter.jar
+	for name in $(GROOVY); do
+	  mvn -q -B dependency:copy -Dartifact=org.codehaus.groovy:$${name}:3.0.25 -DoutputDirectory=$(JMETER)/lib
+	done
+	find $(JMETER)/lib -maxdepth 1 -name 'groovy*-3.0.20.jar' -delete
+	touch $@
+
+$(JMETER)/lib/kafka-clients-3.4.0.jar: $(JMETER)/bin/ApacheJMeter.jar
+	mvn -q -B dependency:copy -Dartifact=org.apache.kafka:kafka-clients:3.4.0 -DoutputDirectory=$(JMETER)/lib
+	touch $@
+
+$(JMETER)/lib/derbyclient-10.16.1.1.jar: $(JMETER)/bin/ApacheJMeter.jar
+	for name in derbyclient derbyshared derbytools; do
+	  mvn -q -B dependency:copy -Dartifact=org.apache.derby:$${name}:10.16.1.1 -DoutputDirectory=$(JMETER)/lib
+	done
+	touch $@
+
+define unpack
+$(CACHE)/$(1):
+	mkdir -p $(CACHE)
+	curl -sSfL $(2) | tar xz -C $(CACHE)
+	touch $$@
+endef
+$(eval $(call unpack,db-derby-10.16.1.1-bin/lib/derbyrun.jar,https://archive.apache.org/dist/db/derby/db-derby-10.16.1.1/db-derby-10.16.1.1-bin.tar.gz))
+$(eval $(call unpack,kafka_2.13-3.4.0/bin/kafka-server-start.sh,https://archive.apache.org/dist/kafka/3.4.0/kafka_2.13-3.4.0.tgz))
+$(eval $(call unpack,apache-tomcat-10.1.8/bin/catalina.sh,https://archive.apache.org/dist/tomcat/tomcat-10/v10.1.8/bin/apache-tomcat-10.1.8.tar.gz))
+$(eval $(call unpack,jetty-home-10.0.15/start.jar,https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-home/10.0.15/jetty-home-10.0.15.tar.gz))
+
+$(CACHE)/gs-rest-service/complete/target/rest-service-complete-0.0.1-SNAPSHOT.jar:
+	test -d $(CACHE)/gs-rest-service || git clone -q https://github.com/spring-guides/gs-rest-service.git $(CACHE)/gs-rest-service
+	git -C $(CACHE)/gs-rest-service checkout -q 85d0868b00165c1b717c30ddc4ae4053ae377416
+	mvn -f $(CACHE)/gs-rest-service/complete/pom.xml -B -q -DskipTests package
+
+define example
+$(PROFILING)/$(1)/target/$(2): $(PROFILING)/$(1)/pom.xml $$(shell find $(PROFILING)/$(1)/src -type f)
+	mvn -f $(PROFILING)/$(1)/pom.xml -B -q -DskipTests package
+	touch $$@
+endef
+$(eval $(call example,struts/apache-struts-example,basic-struts.war))
+$(eval $(call example,micronaut/micronaut-example,demo-0.1.jar))
+$(eval $(call example,vertx/vert-x-example,vertx-starter-1.0.0-SNAPSHOT-fat.jar))
+$(eval $(call example,dropwizard/dropwizard-example,dropwizard-1.0-SNAPSHOT.jar))
+
+PROGRAM_derby := $(CACHE)/db-derby-10.16.1.1-bin/lib/derbyrun.jar $(JMETER)/lib/derbyclient-10.16.1.1.jar
+PROGRAM_kafka := $(CACHE)/kafka_2.13-3.4.0/bin/kafka-server-start.sh $(JMETER)/lib/kafka-clients-3.4.0.jar $(JMETER)/lib/groovy-3.0.25.jar
+PROGRAM_tomcat := $(CACHE)/apache-tomcat-10.1.8/bin/catalina.sh
+PROGRAM_spring-mvc := $(CACHE)/gs-rest-service/complete/target/rest-service-complete-0.0.1-SNAPSHOT.jar
+PROGRAM_struts := $(CACHE)/jetty-home-10.0.15/start.jar $(PROFILING)/struts/apache-struts-example/target/basic-struts.war
+PROGRAM_micronaut := $(PROFILING)/micronaut/micronaut-example/target/demo-0.1.jar
+PROGRAM_vertx := $(PROFILING)/vertx/vert-x-example/target/vertx-starter-1.0.0-SNAPSHOT-fat.jar
+PROGRAM_dropwizard := $(PROFILING)/dropwizard/dropwizard-example/target/dropwizard-1.0-SNAPSHOT.jar
+
+$(foreach app,$(APPS),$(eval $(foreach mode,$(MODES),$(RUNS)/$(app)/$(mode).window.csv): $(PROGRAM_$(app)) $(PROFILING)/$(app)/start.sh $(wildcard $(PROFILING)/$(app)/*.jmx)))
+
+# Runs the program $(1) once under the agent in the mode $(3), with the extra JVM flags
+# $(4), and writes the files of the run under the prefix $(2):
+run = mkdir -p $(RUNS)/$(1) && JMETER=$(JMETER) FLAGS="$(4) -javaagent:$(abspath $(AGENT))=$(3),$(abspath $(RUNS)/$(1)/$(2))" $(PROFILING)/run.sh $(abspath $(PROFILING)/$(1)/start.sh) $(abspath $(wildcard $(PROFILING)/$(1)/*.jmx)) $(word 2,$(subst :, ,$(filter $(1):%,$(PORTS)))) $(abspath $(RUNS)/$(1)/$(2))
+
+$(RUNS)/%/probed.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
+	$(call run,$*,probed,sites,)
+
+$(RUNS)/%/plain.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
+	$(call run,$*,plain,bytes,)
+
+$(RUNS)/%/noescape.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
+	$(call run,$*,noescape,bytes,-XX:-DoEscapeAnalysis)
+
+aggregation: $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION) $(DISPATCH) $(ALLOCATIONS)
 
 $(CLASSPATH): $(FILTER)/pom.xml $(shell find $(FILTER)/src -name '*.java')
 	mvn -f $(FILTER)/pom.xml -B test dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
@@ -57,6 +170,12 @@ $(VERIFICATION): $(wildcard $(PROFILING)/verification-*/method-list-cpu.csv) cos
 $(DECLARATIONS): $(CLASSPATH)
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterDeclarations $@
 
+$(DISPATCH): $(MEASURES) $(CLASSPATH)
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterDispatch $(RUNS) $@
+
+$(ALLOCATIONS): $(MEASURES) $(CLASSPATH)
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterAllocations $(RUNS) $@
+
 $(SITES): $(CLASSPATH)
 	java -Xss16m -Xmx8g -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterCallSites $@
 
@@ -73,6 +192,26 @@ paper/tmp/sites-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(CLASSPATH)
 paper/tmp/workload-%.tex: $(wildcard $(PROFILING)/*/*.jmx) $(wildcard $(PROFILING)/*/method-list-cpu.csv) $(CLASSPATH)
 	mkdir -p paper/tmp
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperWorkloads $* $(PROFILING) $@
+
+paper/tmp/dispatch-%.tex: $(DISPATCH) $(ALLOCATIONS) $(CLASSPATH)
+	mkdir -p paper/tmp
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperRuns dispatch-$* $(DISPATCH) $(ALLOCATIONS) $@
+
+paper/tmp/allocation-%.tex: $(DISPATCH) $(ALLOCATIONS) $(CLASSPATH)
+	mkdir -p paper/tmp
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperRuns allocation-$* $(DISPATCH) $(ALLOCATIONS) $@
+
+paper/tmp/runs-warmup.tex: $(KNOBS)
+	mkdir -p paper/tmp
+	printf '%s%%\n' $(WARMUP) > $@
+
+paper/tmp/runs-window.tex: $(KNOBS)
+	mkdir -p paper/tmp
+	printf '%s%%\n' $(WINDOW) > $@
+
+paper/tmp/runs-java.tex: $(MEASURES)
+	mkdir -p paper/tmp
+	java -XshowSettings:properties -version 2>&1 | sed -n -e 's/^ *java.vm.name = //p' -e 's/^ *java.vm.version = //p' | paste -sd ' ' - | sed 's/$$/%/' > $@
 
 paper/tmp/selection-%.tex: $(SELECTION) $(CLASSPATH)
 	mkdir -p paper/tmp
@@ -115,6 +254,7 @@ paper/main.pdf: paper/main.tex $(wildcard paper/tex/*.tex) paper/main.bib paper/
 
 clean:
 	latexmk -cd -C paper/main.tex
-	rm -rf paper/tmp paper/main.vtc $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION)
+	rm -rf paper/tmp paper/main.vtc $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION) $(DISPATCH) $(ALLOCATIONS) runs
 	mvn -f cost-of-oop/pom.xml -B -q clean
 	mvn -f $(FILTER)/pom.xml -B -q clean
+	mvn -f agent/pom.xml -B -q clean
