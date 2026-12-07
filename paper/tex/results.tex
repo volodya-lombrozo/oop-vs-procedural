@@ -22,7 +22,7 @@ We picked \embed{tmp/selection-count.tex} Java frameworks:
 and
 \item H2 Database\footnote{\url{https://h2database.com/}}.
 \end{inparaenum}
-\Cref{tab:selection} measures them against the criteria of Step~1.
+\Cref{tab:selection} measures them against the criteria of \cref{step:frameworks}.
 GitHub reports only the current numbers of stars and forks,
   so we took them on \embed{tmp/selection-fetched.tex}.
 We counted the lines in the production Java sources of each framework
@@ -35,7 +35,8 @@ The list held no entry for \embed{tmp/selection-fails-listed.tex},
   and bold in \cref{tab:selection} marks every other value that fails its criterion.
 
 \begin{table}
-\caption{The frameworks that we picked by hand, measured against the criteria of Step~1:
+\caption{The frameworks that we picked by hand,
+  measured against the criteria of \cref{step:frameworks}:
   GitHub stars and forks on \embed{tmp/selection-fetched.tex},
   non-commenting lines of the production Java sources at the version that we profiled,
   the day when the repository was created, which must precede \embed{tmp/selection-profiled.tex}

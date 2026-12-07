@@ -7,6 +7,7 @@ Our research methodology, detailed in this Section, was designed in several step
 The specific results obtained in each step are summarized in \cref{sec:results}.
 
 \step{1}{Frameworks}
+\label{step:frameworks}
 We picked a few well-known open-source Java frameworks by hand,
   with the following criteria in mind:
 \begin{inparaenum}[a)]
@@ -114,6 +115,7 @@ Furthermore, there are some studies that also underscore better results provided
   other testing tools~\cite{jmeter-abbas2017comparative}.
 
 \step{5}{Libraries}
+\label{step:libraries}
 We analyzed the list of all method calls provided by YourKit
   and extracted from it the list of all mentioned Java packages.
 Then, we analyzed the list of dependencies (JAR libraries) of all programs
@@ -130,7 +132,7 @@ We kept every library that made more calls than a threshold in a profile,
   and left out every other part of the profile above the threshold for a stated reason.
 
 \step{6}{Method kinds}
-However, the data provided by YourKit did not include metadata about the methods being
+The data provided by YourKit did not include metadata about the methods being
   called: whether they were instance methods, static methods, or constructors.
 To add this information to the dataset, we read the access flags of every method
   from the bytecode of the JARs of each library,
@@ -176,7 +178,7 @@ We counted only the classes in the packages of the library,
   and skipped every directory whose name mentions tests, benchmarks, demos, or examples.
 We then compared the share of static methods among declarations with the threshold of the procedural
   hypothesis stated in \cref{sec:introduction}, which is one half,
-  and with the share of static methods among the calls of Step~5.
+  and with the share of static methods among the calls of \cref{step:libraries}.
 
 \step{9}{Call sites}
 A larger share of static methods among executed calls than among declarations has two

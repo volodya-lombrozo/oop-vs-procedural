@@ -29,7 +29,13 @@
   \fi
   \renewcommand{\item}{\unskip\ \stepcounter{inparaitem}\inparalabel~}%
 }{\unskip}
-\newcommand{\step}[2]{\paragraph{Step~#1: #2}}
+\newcounter{step}
+\crefname{step}{Step}{Steps}
+\Crefname{step}{Step}{Steps}
+\newcommand{\step}[2]{%
+  \paragraph{Step~#1: #2}%
+  \setcounter{step}{#1}\addtocounter{step}{-1}\refstepcounter{step}%
+}
 \newcommand{\deprecated}[1]{\textcolor{gray!50}{#1}} % Gray text for deprecation
 \newcommand{\update}[1]{\textcolor{blue!50}{#1}} % Blue text for updates
 
