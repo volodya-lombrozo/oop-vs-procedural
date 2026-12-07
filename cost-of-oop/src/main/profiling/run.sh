@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 ## Runs one program under the load of one JMeter plan and measures it in one window.
 ## It starts the program, with the JVM flags in FLAGS, inside a fresh working directory,
-## waits for its port, starts JMeter, waits WARMUP seconds, marks the start of the window,
-## waits WINDOW seconds, marks its end, waits for the agent to write its files, and stops
-## both processes.
+## waits for its port, starts JMeter, waits for its first sample and then WARMUP seconds more,
+## marks the start of the window, waits WINDOW seconds, marks its end, waits for the agent
+## to write its files, and stops both processes.
 ## Usage: run.sh <start script> <plan> <port> <prefix>, all paths absolute.
 ## The environment must hold JMETER, the home of JMeter, and WARMUP, WINDOW, and FLAGS.
 set -e -o pipefail -m
@@ -62,8 +62,26 @@ if ! (echo > "/dev/tcp/127.0.0.1/${port}") 2> /dev/null; then
   echo "The program of ${start} did not open the port ${port} in 300 seconds, see ${prefix}.log" >&2
   exit 1
 fi
-"${JMETER}/bin/jmeter" -n -t "${plan}" -l "${prefix}.jtl" -j "${prefix}.jmeter.log" > /dev/null 2>&1 &
+"${JMETER}/bin/jmeter" -n -t "${plan}" -l "${prefix}.jtl" -j "${prefix}.jmeter.log" \
+  -Jjmeter.save.saveservice.autoflush=true > /dev/null 2>&1 &
 load=$!
+sampled() {
+  [ -e "${prefix}.jtl" ] && [ "$(wc -l < "${prefix}.jtl")" -gt 1 ]
+}
+for _ in $(seq 1 300); do
+  if sampled; then
+    break
+  fi
+  if ! kill -0 "${load}" 2> /dev/null; then
+    echo "JMeter stopped before it recorded a sample of ${start}, see ${prefix}.jmeter.log" >&2
+    exit 1
+  fi
+  sleep 1
+done
+if ! sampled; then
+  echo "JMeter recorded no sample of ${start} in 300 seconds, see ${prefix}.jmeter.log" >&2
+  exit 1
+fi
 sleep "${WARMUP}"
 touch "${prefix}.start"
 sleep "${WINDOW}"

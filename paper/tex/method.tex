@@ -210,6 +210,7 @@ A call to an instance method costs a dynamic dispatch only where the JIT compile
 To measure it, we ran every program three more times under the same JMeter plan,
   on \embed*{tmp/runs-java.tex}, with a Java agent of our own instead of YourKit.
 Each run let the program serve its load for \embed{tmp/runs-warmup.tex} seconds
+  after JMeter had recorded its first request
   and then measured it for \embed{tmp/runs-window.tex} seconds.
 In the first run, the agent rewrote with ASM every class that the JVM loaded outside the JDK:
   it added a counter to every call site and every \texttt{new} instruction,
