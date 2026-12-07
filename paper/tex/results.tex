@@ -215,6 +215,37 @@ The answer to RQ3 is therefore mixed, and we reject its hypothesis:
   and the workloads add the rest, since they run calls to static methods more often than calls to
   other methods.
 
+\subsection{RQ4: Dispatch and Allocations}\label{sec:rq4}
+
+\Cref{tab:dispatch} shows how the code of each library bound its calls in the probed runs.
+Calls that dispatch on their receiver make up \embed{tmp/dispatch-dispatched-calls-mean.tex}\% of
+  the calls of a library on average, and at least \embed{tmp/dispatch-dispatched-calls-min.tex}\%,
+  so the code of every library mostly calls instance methods,
+  as RQ2 found from the side of the callee.
+Most of these calls, however, went through sites that saw a single receiver class:
+  \embed{tmp/dispatch-one-receiver-mean.tex}\% of the dispatched calls of a library on average,
+  and at least \embed{tmp/dispatch-one-receiver-min.tex}\%.
+Sites with more than two receiver classes took at most
+  \embed{tmp/dispatch-more-receivers-max.tex}\% of the dispatched calls of a library,
+  and even many of their calls reached one method:
+  sites whose receivers all ran one method took \embed{tmp/dispatch-one-target-mean.tex}\% of the
+  dispatched calls on average.
+Megamorphic calls, which neither a type check of two classes nor a single target can bind,
+  make up \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the calls of a library on average,
+  and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% at most.
+
+\Cref{tab:allocations} shows what the programs allocated.
+Escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
+  and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that a program allocated per
+  request, \embed{tmp/allocation-removed-bytes-mean.tex}\% on average,
+  so most of what the programs allocated escaped and stayed on the heap.
+The answer to RQ4 is therefore split.
+Its hypothesis holds for dynamic dispatch:
+  the libraries pay its full cost in only a few percent of their calls.
+It fails for allocation:
+  escape analysis removed a small share of the bytes,
+  so the programs pay for almost all of the memory that they allocate.
+
 % Also, \cref{tab:library-usage-coloreful-percentages} demonstrates the percentage distribution of different types of methods in a library used in a program.
 
 \begin{table*}
@@ -328,6 +359,58 @@ Library
     & \rotatebox{90}{\rmfamily Unresolved call sites (\%)} \\
 \midrule
 \declarationRows
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table*}
+\caption{The calls that the code of each library made in the probed runs:
+  the percentages of calls that were static, special (constructors, \texttt{super}, and private
+  methods), and dispatched on their receiver;
+  the percentages of dispatched calls made at sites that saw one, two, or more receiver classes,
+  and at sites whose receivers all ran one method;
+  the percentage of all calls that were megamorphic, made at sites with more than two receiver
+  classes and more than one target;
+  and the objects that the code of the library allocated per request.}
+\label{tab:dispatch}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{9}{>{\ttfamily}r}}
+\toprule
+Library
+    & \rotatebox{90}{\rmfamily Static calls (\%)}
+    & \rotatebox{90}{\rmfamily Special calls (\%)}
+    & \rotatebox{90}{\rmfamily Dispatched calls (\%)}
+    & \rotatebox{90}{\rmfamily One receiver (\%)}
+    & \rotatebox{90}{\rmfamily Two receivers (\%)}
+    & \rotatebox{90}{\rmfamily More receivers (\%)}
+    & \rotatebox{90}{\rmfamily One target (\%)}
+    & \rotatebox{90}{\rmfamily Megamorphic calls (\%)}
+    & \rotatebox{90}{\rmfamily Allocations per request} \\
+\midrule
+\dispatchRows
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table*}
+\caption{The bytes that each program allocated per request:
+  the requests that it served inside the window and its bytes per request,
+  with escape analysis on and off,
+  the percentage of bytes per request that escape analysis removed,
+  and the objects that the code of the program outside the JDK allocated per request in the probed
+  run, whether or not the JIT compiler removed them.}
+\label{tab:allocations}
+\begin{tabularx}{\textwidth}{X*{6}{>{\ttfamily}r}}
+\toprule
+Program Code
+    & {\rmfamily Requests on}
+    & {\rmfamily Bytes on}
+    & {\rmfamily Requests off}
+    & {\rmfamily Bytes off}
+    & {\rmfamily Removed (\%)}
+    & {\rmfamily Allocations} \\
+\midrule
+\allocationRows
 \bottomrule
 \end{tabularx}
 \end{table*}

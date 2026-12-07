@@ -139,6 +139,17 @@ time spent in the methods:
   All further aggregations are performed in
   the [oop-statistics-filter](../oop-statistics-filter/README.md) submodule.
 
+## Runs With Our Own Agent
+
+Next to its YourKit script, the folder of each of the eight programs that the
+paper analyzes holds a `start.sh`, which starts the program with the JVM flags
+in `FLAGS`.
+The script [run.sh](src/main/profiling/run.sh) runs it under the JMeter plan
+of the folder and marks the window in which the
+[agent](../agent/README.md) measures it.
+The [Makefile](../Makefile) runs every program three times in this way and
+keeps the results in `runs/`, which Git ignores.
+
 ## Ancestor
 
 This submodule was

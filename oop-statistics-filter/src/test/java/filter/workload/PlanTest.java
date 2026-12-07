@@ -100,11 +100,11 @@ final class PlanTest {
     @Test
     void describesKafkaProduce(@TempDir final Path dir) throws IOException {
         MatcherAssert.assertThat(
-            "does not describe a Kafka message sent by Pepper-Box",
+            "does not describe a Kafka message sent by a Groovy script",
             new Plan(
                 Files.write(
                     dir.resolve("kafka.jmx"),
-                    "<jmeterTestPlan><hashTree><JavaSampler testclass=\"JavaSampler\" enabled=\"true\"><stringProp name=\"classname\">com.gslab.pepper.sampler.PepperBoxKafkaSampler</stringProp></JavaSampler><hashTree/></hashTree></jmeterTestPlan>"
+                    "<jmeterTestPlan><hashTree><JSR223Sampler testclass=\"JSR223Sampler\" enabled=\"true\"><stringProp name=\"scriptLanguage\">groovy</stringProp><stringProp name=\"script\">new KafkaProducer(props).send(record)</stringProp></JSR223Sampler><hashTree/></hashTree></jmeterTestPlan>"
                         .getBytes(StandardCharsets.UTF_8)
                 )
             ).request(),

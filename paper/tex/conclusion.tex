@@ -6,7 +6,7 @@ In this study, we explored the adoption of object-oriented paradigms across
   built on frameworks that we picked by hand,
   by counting the methods declared in their sources and examining their runtime behavior.
 Our findings reveal a distinct preference for the object-oriented approach,
-  and they answer the three research questions.
+  and they answer the four research questions.
 Developers do not declare more static methods than other methods (RQ1):
   static methods make up only \embed{tmp/declared-static-mean.tex}\% of declarations on average,
   and the procedural hypothesis holds for \embed{tmp/declared-static-majority.tex} of the
@@ -17,4 +17,10 @@ The few static methods that developers write, however,
 Their call sites explain part of this difference,
   since developers call static methods from more places than other methods,
   while hot paths of the workloads add the rest (RQ3).
+Of the two costs of these objects, the libraries pay little for dynamic dispatch,
+  since megamorphic calls make up only \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of their
+  calls on average,
+  while most of the cost of allocation remains,
+  since escape analysis removed only \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
+  that the programs allocated on average (RQ4).
 Why developers make these choices remains open, and only asking them can tell.

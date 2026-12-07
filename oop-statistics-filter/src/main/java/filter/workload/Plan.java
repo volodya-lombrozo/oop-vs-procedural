@@ -69,8 +69,8 @@ public final class Plan {
                     } else if ("JDBCSampler".equals(kind)) {
                         protocols.computeIfAbsent("JDBC", key -> new ArrayList<>(1))
                             .add(this.statement(sampler));
-                    } else if ("JavaSampler".equals(kind)
-                        && this.property(sampler, "classname").endsWith(".PepperBoxKafkaSampler")) {
+                    } else if ("JSR223Sampler".equals(kind)
+                        && this.property(sampler, "script").contains("KafkaProducer")) {
                         protocols.computeIfAbsent("Kafka", key -> new ArrayList<>(1))
                             .add("\\texttt{Produce}");
                     } else {

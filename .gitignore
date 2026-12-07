@@ -57,3 +57,8 @@ paper/*.ffcode
 paper/*.fls
 paper/*.out
 paper/*.vtc
+
+# experiments
+agent/target
+/runs/
+cost-of-oop/src/main/profiling/*/*-example/target/

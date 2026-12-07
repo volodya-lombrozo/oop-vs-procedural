@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+## Runs one program under the load of one JMeter plan and measures it in one window.
+## It starts the program, with the JVM flags in FLAGS, inside a fresh working directory,
+## waits for its port, starts JMeter, waits WARMUP seconds, marks the start of the window,
+## waits WINDOW seconds, marks its end, waits for the agent to write its files, and stops
+## both processes.
+## Usage: run.sh <start script> <plan> <port> <prefix>, all paths absolute.
+## The environment must hold JMETER, the home of JMeter, and WARMUP, WINDOW, and FLAGS.
+set -e -o pipefail -m
+start=$1
+plan=$2
+port=$3
+prefix=$4
+for name in JMETER WARMUP WINDOW FLAGS; do
+  if [ -z "${!name+x}" ]; then
+    echo "The variable ${name} is not set, so we cannot run ${start}" >&2
+    exit 1
+  fi
+done
+if (echo > "/dev/tcp/127.0.0.1/${port}") 2> /dev/null; then
+  echo "The port ${port} is busy before ${start} starts" >&2
+  exit 1
+fi
+case "${prefix}" in
+  /*) ;;
+  *)
+    echo "The prefix '${prefix}' of ${start} is not an absolute path" >&2
+    exit 1
+    ;;
+esac
+rm -rf "${prefix}.work"
+rm -f "${prefix}".{log,jtl,jmeter.log,start,stop,window.csv,sites.csv}
+mkdir -p "${prefix}.work"
+cd "${prefix}.work"
+"${start}" > "${prefix}.log" 2>&1 &
+app=$!
+load=
+halt() {
+  for pid in ${load} ${app}; do
+    kill -TERM -- "-${pid}" 2> /dev/null || true
+  done
+  for _ in $(seq 1 30); do
+    kill -0 "${app}" 2> /dev/null || break
+    sleep 1
+  done
+  for pid in ${load} ${app}; do
+    kill -KILL -- "-${pid}" 2> /dev/null || true
+  done
+}
+trap halt EXIT
+for _ in $(seq 1 300); do
+  if (echo > "/dev/tcp/127.0.0.1/${port}") 2> /dev/null; then
+    break
+  fi
+  if ! kill -0 "${app}" 2> /dev/null; then
+    echo "The program of ${start} stopped before it opened the port ${port}, see ${prefix}.log" >&2
+    exit 1
+  fi
+  sleep 1
+done
+if ! (echo > "/dev/tcp/127.0.0.1/${port}") 2> /dev/null; then
+  echo "The program of ${start} did not open the port ${port} in 300 seconds, see ${prefix}.log" >&2
+  exit 1
+fi
+"${JMETER}/bin/jmeter" -n -t "${plan}" -l "${prefix}.jtl" -j "${prefix}.jmeter.log" > /dev/null 2>&1 &
+load=$!
+sleep "${WARMUP}"
+touch "${prefix}.start"
+sleep "${WINDOW}"
+touch "${prefix}.stop"
+for _ in $(seq 1 600); do
+  if [ -e "${prefix}.window.csv" ]; then
+    break
+  fi
+  sleep 1
+done
+if [ ! -e "${prefix}.window.csv" ]; then
+  echo "The agent did not write ${prefix}.window.csv in 600 seconds, see ${prefix}.log" >&2
+  exit 1
+fi

@@ -31,110 +31,31 @@
           <intProp name="LoopController.loops">-1</intProp>
         </LoopController>
         <hashTree>
-          <JavaSampler guiclass="JavaTestSamplerGui" testclass="JavaSampler" testname="Java Request" enabled="true">
-            <elementProp name="arguments" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" enabled="true">
-              <collectionProp name="Arguments.arguments">
-                <elementProp name="bootstrap.servers" elementType="Argument">
-                  <stringProp name="Argument.name">bootstrap.servers</stringProp>
-                  <stringProp name="Argument.value">localhost:9092</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="zookeeper.servers" elementType="Argument">
-                  <stringProp name="Argument.name">zookeeper.servers</stringProp>
-                  <stringProp name="Argument.value">&lt;Zookeeper List&gt;</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="kafka.topic.name" elementType="Argument">
-                  <stringProp name="Argument.name">kafka.topic.name</stringProp>
-                  <stringProp name="Argument.value">quickstart-events</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="key.serializer" elementType="Argument">
-                  <stringProp name="Argument.name">key.serializer</stringProp>
-                  <stringProp name="Argument.value">org.apache.kafka.common.serialization.StringSerializer</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="value.serializer" elementType="Argument">
-                  <stringProp name="Argument.name">value.serializer</stringProp>
-                  <stringProp name="Argument.value">org.apache.kafka.common.serialization.StringSerializer</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="compression.type" elementType="Argument">
-                  <stringProp name="Argument.name">compression.type</stringProp>
-                  <stringProp name="Argument.value">none</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="batch.size" elementType="Argument">
-                  <stringProp name="Argument.name">batch.size</stringProp>
-                  <stringProp name="Argument.value">16384</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="linger.ms" elementType="Argument">
-                  <stringProp name="Argument.name">linger.ms</stringProp>
-                  <stringProp name="Argument.value">0</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="buffer.memory" elementType="Argument">
-                  <stringProp name="Argument.name">buffer.memory</stringProp>
-                  <stringProp name="Argument.value">33554432</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="acks" elementType="Argument">
-                  <stringProp name="Argument.name">acks</stringProp>
-                  <stringProp name="Argument.value">1</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="send.buffer.bytes" elementType="Argument">
-                  <stringProp name="Argument.name">send.buffer.bytes</stringProp>
-                  <stringProp name="Argument.value">131072</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="receive.buffer.bytes" elementType="Argument">
-                  <stringProp name="Argument.name">receive.buffer.bytes</stringProp>
-                  <stringProp name="Argument.value">32768</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="security.protocol" elementType="Argument">
-                  <stringProp name="Argument.name">security.protocol</stringProp>
-                  <stringProp name="Argument.value">PLAINTEXT</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="message.placeholder.key" elementType="Argument">
-                  <stringProp name="Argument.name">message.placeholder.key</stringProp>
-                  <stringProp name="Argument.value">MESSAGE</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="kerberos.auth.enabled" elementType="Argument">
-                  <stringProp name="Argument.name">kerberos.auth.enabled</stringProp>
-                  <stringProp name="Argument.value">NO</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="java.security.auth.login.config" elementType="Argument">
-                  <stringProp name="Argument.name">java.security.auth.login.config</stringProp>
-                  <stringProp name="Argument.value">&lt;JAAS File Location&gt;</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="java.security.krb5.conf" elementType="Argument">
-                  <stringProp name="Argument.name">java.security.krb5.conf</stringProp>
-                  <stringProp name="Argument.value">&lt;krb5.conf location&gt;</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-                <elementProp name="sasl.kerberos.service.name" elementType="Argument">
-                  <stringProp name="Argument.name">sasl.kerberos.service.name</stringProp>
-                  <stringProp name="Argument.value">kafka</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-              </collectionProp>
-            </elementProp>
-            <stringProp name="classname">com.gslab.pepper.sampler.PepperBoxKafkaSampler</stringProp>
-          </JavaSampler>
-          <hashTree/>
-          <com.gslab.pepper.config.plaintext.PlainTextConfigElement guiclass="TestBeanGUI" testclass="com.gslab.pepper.config.plaintext.PlainTextConfigElement" testname="Pepper-Box PlainText Config" enabled="true">
-            <stringProp name="jsonSchema">{
-	&quot;messageId&quot;:&quot;1&quot;
-}</stringProp>
-            <stringProp name="placeHolder">MESSAGE</stringProp>
-          </com.gslab.pepper.config.plaintext.PlainTextConfigElement>
+          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="Kafka Produce" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters"></stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">import org.apache.kafka.clients.producer.KafkaProducer
+import org.apache.kafka.clients.producer.ProducerRecord
+
+def producer = vars.getObject(&apos;producer&apos;)
+if (producer == null) {
+    def props = new Properties()
+    props.put(&apos;bootstrap.servers&apos;, &apos;localhost:9092&apos;)
+    props.put(&apos;key.serializer&apos;, &apos;org.apache.kafka.common.serialization.StringSerializer&apos;)
+    props.put(&apos;value.serializer&apos;, &apos;org.apache.kafka.common.serialization.StringSerializer&apos;)
+    props.put(&apos;compression.type&apos;, &apos;none&apos;)
+    props.put(&apos;batch.size&apos;, &apos;16384&apos;)
+    props.put(&apos;linger.ms&apos;, &apos;0&apos;)
+    props.put(&apos;buffer.memory&apos;, &apos;33554432&apos;)
+    props.put(&apos;acks&apos;, &apos;1&apos;)
+    producer = new KafkaProducer(props)
+    vars.putObject(&apos;producer&apos;, producer)
+}
+producer.send(new ProducerRecord(&apos;quickstart-events&apos;, &apos;{&quot;messageId&quot;:&quot;1&quot;}&apos;))
+SampleResult.setResponseOK()</stringProp>
+          </JSR223Sampler>
           <hashTree/>
           <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Constant Timer" enabled="true">
             <stringProp name="ConstantTimer.delay">50</stringProp>

@@ -27,9 +27,16 @@ Even if every private instance method is counted as a procedure,
 An instance method is not always dynamically dispatched:
   private methods and constructors are bound statically,
   and the JIT compiler devirtualizes many monomorphic calls.
-Our counts therefore do not measure what the calls cost,
-  and we make no claim about performance;
-  our questions concern the style that developers chose.
+The counts behind RQ1 to RQ3 therefore do not measure what the calls cost;
+  these questions concern the style that developers chose.
+RQ4 measures the cost, but through proxies.
+The receiver classes and the targets that a site saw tell whether HotSpot could bind its calls,
+  not whether it did, since inlining also depends on the size of the callee and on how deep the
+  compiler has already inlined.
+A target counts as one when all receivers that the site saw run one method,
+  while class hierarchy analysis considers every class that the JVM has loaded.
+The bytes that escape analysis removed say nothing about the time that allocation and garbage
+  collection take, and we measured no times at all.
 
 \emph{Constructors and synthetic methods.}
 The runtime count includes every constructor call and every call of a synthetic method,
@@ -77,14 +84,27 @@ All programs were profiled for a minimum of 60 seconds,
   so that the counts include the steady state that follows the warm-up of the JIT compiler,
   not only the start of a program.
 
+\emph{A second agent.}
+The runs behind RQ4 differ from the runs behind RQ2 and RQ3:
+  they used our own agent instead of YourKit, a newer JVM, and windows of their own,
+  and the Kafka plan sent its messages through the Kafka client of Maven Central from a Groovy script,
+  since the JMeter plugin that the original plan used is no longer published.
+The probes of the first run slow a program down and keep its receivers from escaping,
+  so we took the bytes from the two runs without probes;
+  the counts of calls do not depend on the speed of the program,
+  but the requests that it served inside the window do, and we divided by them.
+The bytes include the JDK and every library of a program, not only the libraries that we analyzed,
+  so the share that escape analysis removed belongs to the program, not to one library.
+
 \emph{A single run.}
 A statistically rigorous evaluation of Java programs repeats each run to see how much its results
   vary~\cite{georges2007java-performance-evaluation},
   and a number of other factors must be taken into account~\cite{horky2015and}.
 We profiled each program only once, so this study cannot tell how much the shares move between runs
   of the same workload.
-This threat touches only the executed calls of RQ2 and RQ3,
-  since the declarations and the call sites do not change between runs.
+This threat touches the executed calls of RQ2 and RQ3, since the declarations and the call sites
+  do not change between runs, and every measurement of RQ4, which comes from one run of each
+  configuration as well.
 
 \emph{Matching and filtering.}
 We matched the calls of a profile with compiled methods by their names,
@@ -125,5 +145,8 @@ Plans ran one thread in \embed{tmp/workload-single.tex} of the \embed{tmp/worklo
 A profile therefore shows one path through its program,
   repeated as many times as \cref{tab:workloads} reports,
   and an application that serves varied requests may call its libraries differently.
-This threat touches RQ2 and RQ3, whose answers hold for our workloads only,
+This threat touches RQ2, RQ3, and RQ4, whose answers hold for our workloads only,
   but not RQ1, which no workload affects.
+It weighs most on RQ4:
+  a program that repeats one request sends few receiver classes through each site,
+  so varied requests could make more sites megamorphic.

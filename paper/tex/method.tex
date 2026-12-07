@@ -201,3 +201,41 @@ Method references and explicit calls of \texttt{this(...)} and \texttt{super(...
 If the share of static methods among call sites is close to their share among executed calls,
   the first explanation holds; if it is close to their share among declarations,
   the second one does.
+
+\step{10}{Dispatch and allocations}
+\label{step:dispatch}
+A call to an instance method costs a dynamic dispatch only where the JIT compiler cannot bind it,
+  and an object costs an allocation only where escape analysis cannot remove it,
+  so the counts of the previous steps do not tell how much of these two costs the libraries pay.
+To measure it, we ran every program three more times under the same JMeter plan,
+  on \embed*{tmp/runs-java.tex}, with a Java agent of our own instead of YourKit.
+Each run let the program serve its load for \embed{tmp/runs-warmup.tex} seconds
+  and then measured it for \embed{tmp/runs-window.tex} seconds.
+In the first run, the agent rewrote with ASM every class that the JVM loaded outside the JDK:
+  it added a counter to every call site and every \texttt{new} instruction,
+  and before every \texttt{invokevirtual} and \texttt{invokeinterface} instruction
+  it passed the receiver to the counter of the site,
+  which counted the calls by the class of the receiver.
+When the window closed, the agent found, for every receiver class of a site,
+  the class that declares the method which the call runs on it.
+Like Dufour et al.~\cite{dufour2003dynamic}, we thus counted, for every site,
+  the receiver classes and the target methods that it saw in the window.
+HotSpot can inline a call behind a type check when its site has seen one or two receiver classes,
+  and a site whose receivers all run one method can be bound to that method.
+Only the calls at sites with more than two receiver classes and more than one target
+  escape both, and we call them megamorphic.
+We gave each site to a library by the package of the class that holds it, as in
+  \cref{step:libraries}.
+These counts take the side of the caller: they count the calls that the code of a library makes,
+  wherever they go, while YourKit counted the calls that reach the methods of a library.
+The counter of a \texttt{new} instruction counts every object that the bytecode allocates,
+  including those that the JIT compiler later removes,
+  so the other two runs measured what the JVM really allocated.
+In them, the agent rewrote no class and only read the bytes that all threads had allocated,
+  at the start and at the end of the window,
+  once with escape analysis on and once with the flag \texttt{-XX:-DoEscapeAnalysis}.
+They had to be separate runs, since a probe that receives an object lets it escape.
+The programs served different numbers of requests in the three runs,
+  so we divided every count by the requests that JMeter sent inside the window.
+The share of bytes per request that disappears when escape analysis is on is the share of
+  allocated bytes that it removed, in the whole program, the JDK included.

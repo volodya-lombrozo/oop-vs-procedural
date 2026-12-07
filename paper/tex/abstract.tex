@@ -30,4 +30,9 @@ A count of call sites, each resolved to its declaration, explains part of this:
   more often than their number suggests, \embed{tmp/sites-covered-between.tex} give them a share of
   call sites that lies between their shares of declarations and of executed calls.
 Hot paths of the workloads add the rest.
+Our own Java agent then measured what these objects cost at runtime:
+  megamorphic calls, which the JIT compiler cannot bind, make up only
+  \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the calls of a library on average,
+  while escape analysis removed only \embed{tmp/allocation-removed-bytes-mean.tex}\% of the
+  allocated bytes, so the libraries hardly pay for dispatch, but they do pay for allocation.
 \end{abstract}

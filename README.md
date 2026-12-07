@@ -26,6 +26,10 @@ This mono-repository contains the following modules:
   profiling each program. This includes the program startup procedures, the
   initialization of the profiler, result exports, and testing scripts such as
   those for Apache JMeter projects.
+- [agent](agent/README.md) - a Java agent that counts, at every call site of a
+  program outside the JDK, the calls by the class of their receiver and the
+  method that they reach, counts the objects that every site allocates, and
+  measures the bytes that the program allocates in a window of time.
 - [oop-statistics-filter](oop-statistics-filter/README.md) - the module that
   holds the code that aggregates the profiling results received in the
   [cost-of-oop](cost-of-oop/README.md) module. This module creates final CSV
@@ -33,7 +37,7 @@ This mono-repository contains the following modules:
 
 ## How to Build
 
-You need Java 11+, Maven, Git, `wget`, `unzip`, GNU Make 4+, and a LaTeX
+You need Java 21+, Maven, Git, `curl`, `wget`, `unzip`, GNU Make 4+, and a LaTeX
 distribution with `latexmk` and `pgfplots`. Then run:
 
 ```bash
@@ -56,7 +60,26 @@ the GitHub API, with the token in `GITHUB_TOKEN` if one is set. Git ignores all
 these CSV files, since Make generates them from the committed profiles, the
 downloaded sources and JARs, and GitHub.
 
-Profiling itself is not part of `make`, since it needs
+`make` also runs the eight programs again, each three times under its JMeter
+plan, with the [agent](agent/README.md) instead of YourKit: once with the agent
+probing every call site and allocation, and twice with the agent only measuring
+the bytes the program allocates, with escape analysis on and off.
+It downloads JMeter, Derby, Kafka, Tomcat, Jetty, and the Spring guide into
+`~/.cache/oop-experiment`, builds the other programs in place, writes every run
+into `runs/`, and aggregates the runs into `dispatch.csv` and
+`allocations.csv` in `oop-statistics-filter/target/`.
+The programs run one after another, on ports 1527, 2181, 8080, 8081, 8888, and
+9092, which must be free.
+By default, each run warms up for 5 seconds and measures for 5 seconds,
+which is enough to check the pipeline, and Git ignores all its files.
+The numbers of the final copy of the paper come from longer runs, which take
+about an hour and which a change of `WARMUP` or `WINDOW` starts again:
+
+```bash
+make ultimate
+```
+
+Profiling with YourKit itself is not part of `make`, since it needs
 [YourKit](https://www.yourkit.com) and
 [JMeter](https://jmeter.apache.org) installed locally, as explained in
 [cost-of-oop](cost-of-oop/src/main/profiling/README.md). Each script also
