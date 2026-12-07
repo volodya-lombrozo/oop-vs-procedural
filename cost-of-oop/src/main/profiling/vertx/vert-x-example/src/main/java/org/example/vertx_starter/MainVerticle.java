@@ -13,11 +13,11 @@ public class MainVerticle extends AbstractVerticle {
         vertx.createHttpServer()
             .requestHandler(MainVerticle::handle)
             .listen(
-                8888,
+                Integer.getInteger("http.port", 8888),
                 http -> {
                     if (http.succeeded()) {
                         startPromise.complete();
-                        System.out.println("HTTP server started on port 8888");
+                        System.out.println("HTTP server started on port " + http.result().actualPort());
                     } else {
                         startPromise.fail(http.cause());
                     }

@@ -33,7 +33,7 @@
         <hashTree>
           <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="Kafka Produce" enabled="true">
             <stringProp name="scriptLanguage">groovy</stringProp>
-            <stringProp name="parameters"></stringProp>
+            <stringProp name="parameters">${__P(port,9092)}</stringProp>
             <stringProp name="filename"></stringProp>
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="script">import org.apache.kafka.clients.producer.KafkaProducer
@@ -42,7 +42,7 @@ import org.apache.kafka.clients.producer.ProducerRecord
 def producer = vars.getObject(&apos;producer&apos;)
 if (producer == null) {
     def props = new Properties()
-    props.put(&apos;bootstrap.servers&apos;, &apos;localhost:9092&apos;)
+    props.put(&apos;bootstrap.servers&apos;, &apos;localhost:&apos; + Parameters)
     props.put(&apos;key.serializer&apos;, &apos;org.apache.kafka.common.serialization.StringSerializer&apos;)
     props.put(&apos;value.serializer&apos;, &apos;org.apache.kafka.common.serialization.StringSerializer&apos;)
     props.put(&apos;compression.type&apos;, &apos;none&apos;)
