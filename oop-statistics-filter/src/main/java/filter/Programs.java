@@ -128,7 +128,7 @@ final class Programs implements Iterable<ProfiledProgram> {
             ),
             new ProfiledProgram(
                 "emerald-squirrel",
-                "The official Spring guide ``Building a RESTful Web Service'' on Spring Boot 3.0.0, without changes.",
+                "Spring PetClinic, the sample application of the Spring team, on Spring Boot 3.0.0, without changes.",
                 new Framework(
                     "Spring Framework 6.0.2",
                     "spring-mvc",
@@ -143,14 +143,21 @@ final class Programs implements Iterable<ProfiledProgram> {
                             "org.springframework",
                             "6.0.2",
                             "spring-aop",
+                            "spring-aspects",
                             "spring-beans",
                             "spring-context",
+                            "spring-context-support",
                             "spring-core",
                             "spring-expression",
+                            "spring-jcl",
+                            "spring-jdbc",
+                            "spring-orm",
+                            "spring-tx",
                             "spring-web",
                             "spring-webmvc"
                         )
                     ),
+                    "org.apache.commons.logging",
                     "org.springframework.aop",
                     "org.springframework.aot",
                     "org.springframework.asm",
@@ -188,6 +195,361 @@ final class Programs implements Iterable<ProfiledProgram> {
                     "org.springframework.util",
                     "org.springframework.validation",
                     "org.springframework.web"
+                ),
+                new Framework(
+                    "Spring Boot 3.0.0",
+                    "spring-mvc",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/spring-projects/spring-boot.git",
+                                "v3.0.0"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.springframework.boot",
+                            "3.0.0",
+                            "spring-boot",
+                            "spring-boot-actuator",
+                            "spring-boot-actuator-autoconfigure",
+                            "spring-boot-autoconfigure",
+                            "spring-boot-loader"
+                        )
+                    ),
+                    "org.springframework.boot"
+                ),
+                new Framework(
+                    "Spring Data Commons 3.0.0",
+                    "spring-mvc",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/spring-projects/spring-data-commons.git",
+                                "3.0.0"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.springframework.data",
+                            "3.0.0",
+                            "spring-data-commons"
+                        )
+                    ),
+                    "org.springframework.data.annotation",
+                    "org.springframework.data.aot",
+                    "org.springframework.data.auditing",
+                    "org.springframework.data.config",
+                    "org.springframework.data.convert",
+                    "org.springframework.data.crossstore",
+                    "org.springframework.data.domain",
+                    "org.springframework.data.geo",
+                    "org.springframework.data.history",
+                    "org.springframework.data.mapping",
+                    "org.springframework.data.projection",
+                    "org.springframework.data.querydsl",
+                    "org.springframework.data.repository",
+                    "org.springframework.data.spel",
+                    "org.springframework.data.support",
+                    "org.springframework.data.transaction",
+                    "org.springframework.data.type",
+                    "org.springframework.data.util",
+                    "org.springframework.data.web"
+                ),
+                new Framework(
+                    "Spring Data JPA 3.0.0",
+                    "spring-mvc",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/spring-projects/spring-data-jpa.git",
+                                "3.0.0"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.springframework.data",
+                            "3.0.0",
+                            "spring-data-jpa"
+                        )
+                    ),
+                    "org.springframework.data.jpa"
+                ),
+                new Framework(
+                    "Hibernate ORM 6.1.5.Final",
+                    "spring-mvc",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/hibernate/hibernate-orm.git",
+                                "6.1.5"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.hibernate.orm",
+                            "6.1.5.Final",
+                            "hibernate-core"
+                        )
+                    ),
+                    "org.hibernate.action",
+                    "org.hibernate.agroal",
+                    "org.hibernate.AnnotationException",
+                    "org.hibernate.annotations",
+                    "org.hibernate.AssertionFailure",
+                    "org.hibernate.BaseSessionEventListener",
+                    "org.hibernate.boot",
+                    "org.hibernate.bytecode",
+                    "org.hibernate.c3p0",
+                    "org.hibernate.cache",
+                    "org.hibernate.Cache",
+                    "org.hibernate.CacheMode",
+                    "org.hibernate.CallbackException",
+                    "org.hibernate.cfg",
+                    "org.hibernate.classic",
+                    "org.hibernate.collection",
+                    "org.hibernate.community",
+                    "org.hibernate.ConnectionAcquisitionMode",
+                    "org.hibernate.ConnectionReleaseMode",
+                    "org.hibernate.context",
+                    "org.hibernate.CustomEntityDirtinessStrategy",
+                    "org.hibernate.dialect",
+                    "org.hibernate.DuplicateMappingException",
+                    "org.hibernate.EmptyInterceptor",
+                    "org.hibernate.engine",
+                    "org.hibernate.EntityNameResolver",
+                    "org.hibernate.envers",
+                    "org.hibernate.event",
+                    "org.hibernate.exception",
+                    "org.hibernate.FetchMode",
+                    "org.hibernate.FetchNotFoundException",
+                    "org.hibernate.Filter",
+                    "org.hibernate.FlushMode",
+                    "org.hibernate.graalvm",
+                    "org.hibernate.graph",
+                    "org.hibernate.Hibernate",
+                    "org.hibernate.HibernateError",
+                    "org.hibernate.HibernateException",
+                    "org.hibernate.hikaricp",
+                    "org.hibernate.id",
+                    "org.hibernate.IdentifierLoadAccess",
+                    "org.hibernate.Incubating",
+                    "org.hibernate.InstantiationException",
+                    "org.hibernate.integrator",
+                    "org.hibernate.Interceptor",
+                    "org.hibernate.internal",
+                    "org.hibernate.Internal",
+                    "org.hibernate.InvalidMappingException",
+                    "org.hibernate.jdbc",
+                    "org.hibernate.JDBCException",
+                    "org.hibernate.jpa",
+                    "org.hibernate.jpamodelgen",
+                    "org.hibernate.LazyInitializationException",
+                    "org.hibernate.Length",
+                    "org.hibernate.loader",
+                    "org.hibernate.LobHelper",
+                    "org.hibernate.LockMode",
+                    "org.hibernate.LockOptions",
+                    "org.hibernate.mapping",
+                    "org.hibernate.MappingException",
+                    "org.hibernate.metadata",
+                    "org.hibernate.metamodel",
+                    "org.hibernate.Metamodel",
+                    "org.hibernate.MultiIdentifierLoadAccess",
+                    "org.hibernate.NaturalIdLoadAccess",
+                    "org.hibernate.NaturalIdMultiLoadAccess",
+                    "org.hibernate.NonUniqueObjectException",
+                    "org.hibernate.NonUniqueResultException",
+                    "org.hibernate.NotImplementedYetException",
+                    "org.hibernate.NotYetImplementedFor6Exception",
+                    "org.hibernate.ObjectDeletedException",
+                    "org.hibernate.ObjectNotFoundException",
+                    "org.hibernate.orm",
+                    "org.hibernate.PersistentObjectException",
+                    "org.hibernate.persister",
+                    "org.hibernate.PessimisticLockException",
+                    "org.hibernate.pretty",
+                    "org.hibernate.procedure",
+                    "org.hibernate.property",
+                    "org.hibernate.PropertyAccessException",
+                    "org.hibernate.PropertyNotFoundException",
+                    "org.hibernate.PropertySetterAccessException",
+                    "org.hibernate.PropertyValueException",
+                    "org.hibernate.proxool",
+                    "org.hibernate.proxy",
+                    "org.hibernate.query",
+                    "org.hibernate.QueryException",
+                    "org.hibernate.QueryParameterException",
+                    "org.hibernate.QueryTimeoutException",
+                    "org.hibernate.Remove",
+                    "org.hibernate.ReplicationMode",
+                    "org.hibernate.resource",
+                    "org.hibernate.ResourceClosedException",
+                    "org.hibernate.result",
+                    "org.hibernate.ScrollableResults",
+                    "org.hibernate.ScrollMode",
+                    "org.hibernate.service",
+                    "org.hibernate.Session",
+                    "org.hibernate.SessionBuilder",
+                    "org.hibernate.SessionEventListener",
+                    "org.hibernate.SessionException",
+                    "org.hibernate.SessionFactory",
+                    "org.hibernate.SessionFactoryObserver",
+                    "org.hibernate.SharedSessionBuilder",
+                    "org.hibernate.SharedSessionContract",
+                    "org.hibernate.SimpleNaturalIdLoadAccess",
+                    "org.hibernate.spatial",
+                    "org.hibernate.spi",
+                    "org.hibernate.sql",
+                    "org.hibernate.StaleObjectStateException",
+                    "org.hibernate.StaleStateException",
+                    "org.hibernate.stat",
+                    "org.hibernate.StatelessSession",
+                    "org.hibernate.StatelessSessionBuilder",
+                    "org.hibernate.TimeZoneStorageStrategy",
+                    "org.hibernate.tool",
+                    "org.hibernate.Transaction",
+                    "org.hibernate.TransactionException",
+                    "org.hibernate.transform",
+                    "org.hibernate.TransientObjectException",
+                    "org.hibernate.TransientPropertyValueException",
+                    "org.hibernate.tuple",
+                    "org.hibernate.type",
+                    "org.hibernate.TypeMismatchException",
+                    "org.hibernate.UnknownEntityTypeException",
+                    "org.hibernate.UnknownProfileException",
+                    "org.hibernate.UnresolvableObjectException",
+                    "org.hibernate.UnsupportedLockAttemptException",
+                    "org.hibernate.userguide",
+                    "org.hibernate.usertype",
+                    "org.hibernate.Version",
+                    "org.hibernate.vibur",
+                    "org.hibernate.WrongClassException"
+                ),
+                new Framework(
+                    "Hibernate Validator 8.0.0.Final",
+                    "spring-mvc",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/hibernate/hibernate-validator.git",
+                                "8.0.0.Final"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.hibernate.validator",
+                            "8.0.0.Final",
+                            "hibernate-validator"
+                        )
+                    ),
+                    "org.hibernate.validator"
+                ),
+                new Framework(
+                    "H2 2.1.214",
+                    "spring-mvc",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/h2database/h2database.git",
+                                "version-2.1.214"
+                            )
+                        ),
+                        new MavenJars(
+                            "com.h2database",
+                            "2.1.214",
+                            "h2"
+                        )
+                    ),
+                    "org.h2"
+                ),
+                new Framework(
+                    "HikariCP 5.0.1",
+                    "spring-mvc",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/brettwooldridge/HikariCP.git",
+                                "HikariCP-5.0.1"
+                            )
+                        ),
+                        new MavenJars(
+                            "com.zaxxer",
+                            "5.0.1",
+                            "HikariCP"
+                        )
+                    ),
+                    "com.zaxxer.hikari"
+                ),
+                new Framework(
+                    "Thymeleaf 3.1.0.RELEASE",
+                    "spring-mvc",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/thymeleaf/thymeleaf.git",
+                                "thymeleaf-3.1.0.RELEASE"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.thymeleaf",
+                            "3.1.0.RELEASE",
+                            "thymeleaf",
+                            "thymeleaf-spring6"
+                        )
+                    ),
+                    "org.thymeleaf"
+                ),
+                new Framework(
+                    "Unbescape 1.1.6.RELEASE",
+                    "spring-mvc",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/unbescape/unbescape.git",
+                                "unbescape-1.1.6.RELEASE"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.unbescape",
+                            "1.1.6.RELEASE",
+                            "unbescape"
+                        )
+                    ),
+                    "org.unbescape"
+                ),
+                new Framework(
+                    "Micrometer 1.10.2",
+                    "spring-mvc",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/micrometer-metrics/micrometer.git",
+                                "v1.10.2"
+                            )
+                        ),
+                        new MavenJars(
+                            "io.micrometer",
+                            "1.10.2",
+                            "micrometer-commons",
+                            "micrometer-core",
+                            "micrometer-observation"
+                        )
+                    ),
+                    "io.micrometer"
+                ),
+                new Framework(
+                    "JBoss Logging 3.5.0.Final",
+                    "spring-mvc",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/jboss-logging/jboss-logging.git",
+                                "3.5.0.Final"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.jboss.logging",
+                            "3.5.0.Final",
+                            "jboss-logging"
+                        )
+                    ),
+                    "org.jboss.logging"
                 )
             ),
             new ProfiledProgram(

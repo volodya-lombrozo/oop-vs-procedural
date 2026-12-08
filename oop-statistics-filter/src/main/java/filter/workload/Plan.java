@@ -3,6 +3,7 @@ package filter.workload;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -19,6 +20,7 @@ import org.xml.sax.SAXException;
  * A JMeter test plan, read from its JMX file, as far as it tells which requests a program
  * received, from how many threads, and how long each thread paused after a request.
  * An element counts only when it and every element above it in the plan are enabled.
+ * A plan that sends several HTTP requests is described by how many of them use each method.
  */
 public final class Plan {
 
@@ -53,12 +55,14 @@ public final class Plan {
 
     public String request() {
         final Map<String, List<String>> protocols = new LinkedHashMap<>(0);
+        final Map<String, Integer> methods = new LinkedHashMap<>(0);
         this.elements("").stream()
             .filter(sampler -> this.attribute(sampler, "testclass").matches(".*Sampler(Proxy)?"))
             .forEach(
                 sampler -> {
                     final String kind = this.attribute(sampler, "testclass");
                     if ("HTTPSamplerProxy".equals(kind)) {
+                        methods.merge(this.property(sampler, "HTTPSampler.method"), 1, Integer::sum);
                         protocols.computeIfAbsent("HTTP", key -> new ArrayList<>(1)).add(
                             String.format(
                                 "\\texttt{%s} \\path{/%s}",
@@ -80,6 +84,14 @@ public final class Plan {
                     }
                 }
             );
+        if (protocols.getOrDefault("HTTP", Collections.emptyList()).size() > 1) {
+            protocols.put(
+                "HTTP",
+                methods.entrySet().stream()
+                    .map(entry -> String.format("%d \\texttt{%s}", entry.getValue(), entry.getKey()))
+                    .collect(Collectors.toList())
+            );
+        }
         final List<String> before = this.elements("JDBCPreProcessor").stream()
             .map(this::statement)
             .collect(Collectors.toList());

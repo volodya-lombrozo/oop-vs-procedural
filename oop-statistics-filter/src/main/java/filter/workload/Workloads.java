@@ -48,9 +48,9 @@ public final class Workloads implements Iterable<Workload> {
             ),
             this.workload(
                 "emerald-squirrel",
-                "spring-mvc/Spring-MVC.jmx",
+                "spring-mvc/Spring-PetClinic.jmx",
                 "spring-mvc",
-                "com.example.restservice.GreetingController.greeting(Ljava/lang/String;)Lcom/example/restservice/Greeting;"
+                "org.springframework.web.servlet.DispatcherServlet.doDispatch(Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;)V"
             ),
             this.workload(
                 "sapphire-sheep",

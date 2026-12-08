@@ -1,9 +1,11 @@
 package filter.tex;
 
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
@@ -17,6 +19,10 @@ import java.util.stream.StreamSupport;
  * static share of call sites at least as high as that of executed calls or lying between
  * that of declarations and that of executed calls, or the static share of call sites of
  * one library.
+ * Some names stand for the library that the numbers pick as an example: the covered library
+ * whose static share of call sites rises the most above that of declarations while staying
+ * below that of executed calls, and the library whose static share of executed calls is the
+ * largest multiple of its static share of call sites.
  */
 public final class TexSitesNumber implements Tex {
 
@@ -124,6 +130,31 @@ public final class TexSitesNumber implements Tex {
                     .count()
             )
         );
+        final Function<Double, String> brief = value -> String.format(Locale.ROOT, "%.1f", value);
+        all.stream()
+            .filter(lib -> lib.share("Unresolved") < 5)
+            .filter(lib -> lib.share("Static") > declarations.share(lib.name(), "Static"))
+            .filter(lib -> lib.share("Static") < runs.share(lib.name(), "Static"))
+            .max(Comparator.comparingDouble(lib -> lib.share("Static") - declarations.share(lib.name(), "Static")))
+            .ifPresent(
+                lib -> {
+                    numbers.put("sites-between-name", lib.name());
+                    numbers.put("sites-between-declared", brief.apply(declarations.share(lib.name(), "Static")));
+                    numbers.put("sites-between-sites", brief.apply(lib.share("Static")));
+                    numbers.put("sites-between-executed", brief.apply(runs.share(lib.name(), "Static")));
+                }
+            );
+        all.stream()
+            .filter(lib -> lib.share("Static") > 0)
+            .max(Comparator.comparingDouble(lib -> runs.share(lib.name(), "Static") / lib.share("Static")))
+            .ifPresent(
+                lib -> {
+                    numbers.put("sites-far-name", lib.name());
+                    numbers.put("sites-far-sites", brief.apply(lib.share("Static")));
+                    numbers.put("sites-far-executed", brief.apply(runs.share(lib.name(), "Static")));
+                    numbers.put("sites-far-unresolved", brief.apply(lib.share("Unresolved")));
+                }
+            );
         all.forEach(
             lib -> numbers.put(
                 String.format(

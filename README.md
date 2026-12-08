@@ -66,13 +66,14 @@ the bytes the program allocates, with escape analysis on and off.
 It also runs the three verification programs of
 [cost-of-oop](cost-of-oop/README.md) once each, alone, with the agent counting
 the entries into their methods.
-It downloads JMeter, Derby, Kafka, Tomcat, Jetty, and the Spring guide into
+It downloads JMeter, Derby, Kafka, Tomcat, Jetty, and Spring PetClinic into
 `~/.cache/oop-experiment`, builds the other programs in place, writes every run
 into `runs/`, and aggregates the runs into `dispatch.csv` and
 `allocations.csv` in `oop-statistics-filter/target/`.
 Each run asks `python3` for ports that no other program holds, so the runs
 never clash with a local service or with each other.
-By default, each run warms up for 5 seconds and measures for 5 seconds,
+By default, each run warms up for 5 seconds after JMeter has gone once
+through its plan, and measures for 5 seconds,
 and each program counts its methods in 5 runs,
 which is enough to check the pipeline, and Git ignores all its files.
 The numbers of the final copy of the paper come from longer runs, which take

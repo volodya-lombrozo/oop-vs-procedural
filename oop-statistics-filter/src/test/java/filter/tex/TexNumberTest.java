@@ -121,6 +121,38 @@ final class TexNumberTest {
     }
 
     @Test
+    void namesLibraryThatMadeMostCalls() {
+        MatcherAssert.assertThat(
+            "does not name the library that made the most calls",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Static Public Methods,Instance Public Methods,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nQux 0.9,23,19,4,82.6087,17.3913\nДерби 10.1,1013,97,916,9.5755,90.4245\n"
+                    )
+                ),
+                "largest-name"
+            ).text(),
+            Matchers.equalTo("Дерби 10.1%\n")
+        );
+    }
+
+    @Test
+    void printsPooledShareWithoutLibraryThatMadeMostCalls() {
+        MatcherAssert.assertThat(
+            "does not print the pooled static share of all calls outside the library that made the most calls",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Static Public Methods,Instance Public Methods,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nQux 0.9,1013,97,916,9.5755,90.4245\nBar 4.1,23,19,4,82.6087,17.3913\n"
+                    )
+                ),
+                "pooled-static-without-largest"
+            ).text(),
+            Matchers.equalTo("82.6%\n")
+        );
+    }
+
+    @Test
     void printsPortionOfCallsInOneLibrary() {
         MatcherAssert.assertThat(
             "does not print the portion of all calls made in one library",

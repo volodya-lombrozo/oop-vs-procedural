@@ -203,6 +203,78 @@ final class TexSitesNumberTest {
     }
 
     @Test
+    void namesCoveredLibraryWhoseCallSitesRiseMostBetweenDeclarationsAndCalls() {
+        MatcherAssert.assertThat(
+            "does not name the covered library whose static share of call sites rises most above its declarations while staying below its calls",
+            new TexSitesNumber(
+                new Libraries(() -> new StringReader("Application,\"Static Methods, %\"\nНетти 4.1,11\nB 2,5\nC 3,10\nD 4,2\n")),
+                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\"\nНетти 4.1,30\nB 2,12\nC 3,25\nD 4,40\n")),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nНетти 4.1,21,2\nB 2,10,1\nC 3,24,9\nD 4,45,1\n"
+                    )
+                ),
+                "sites-between-name"
+            ).text(),
+            Matchers.equalTo("Нетти 4.1%\n")
+        );
+    }
+
+    @Test
+    void printsCallSiteShareOfCoveredLibraryBetweenDeclarationsAndCalls() {
+        MatcherAssert.assertThat(
+            "does not print the static share of call sites of the library that lies most between declarations and calls",
+            new TexSitesNumber(
+                new Libraries(() -> new StringReader("Application,\"Static Methods, %\"\nA 1,11\nB 2,5\n")),
+                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\"\nA 1,30\nB 2,12\n")),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nA 1,20.95,2\nB 2,10,1\n"
+                    )
+                ),
+                "sites-between-sites"
+            ).text(),
+            Matchers.equalTo("21.0%\n")
+        );
+    }
+
+    @Test
+    void namesLibraryWhoseCallsExceedItsCallSitesMost() {
+        MatcherAssert.assertThat(
+            "does not name the library whose static share of executed calls is the largest multiple of its share of call sites",
+            new TexSitesNumber(
+                new Libraries(() -> new StringReader("Application,\"Static Methods, %\"\nA 1,6\nВерт 4.4,6\nC 3,50\n")),
+                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\"\nA 1,30\nВерт 4.4,41\nC 3,100\n")),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nA 1,12,1\nВерт 4.4,9,16\nC 3,54,0\n"
+                    )
+                ),
+                "sites-far-name"
+            ).text(),
+            Matchers.equalTo("Верт 4.4%\n")
+        );
+    }
+
+    @Test
+    void printsUnresolvedShareOfLibraryWhoseCallsExceedItsCallSitesMost() {
+        MatcherAssert.assertThat(
+            "does not print the unresolved share of call sites of the library at the far end",
+            new TexSitesNumber(
+                new Libraries(() -> new StringReader("Application,\"Static Methods, %\"\nA 1,6\nB 2,6\n")),
+                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\"\nA 1,30\nB 2,41\n")),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nA 1,12,1\nB 2,9,16.25\n"
+                    )
+                ),
+                "sites-far-unresolved"
+            ).text(),
+            Matchers.equalTo("16.3%\n")
+        );
+    }
+
+    @Test
     void rejectsUnknownName() {
         Assertions.assertThrows(
             IllegalArgumentException.class,

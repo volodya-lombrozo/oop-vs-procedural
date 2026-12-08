@@ -53,13 +53,21 @@ Framework & Stars & Forks & Lines & Created & Listed \\
 We prepared the programs that \cref{table:programs_libraries} lists.
 Derby, Kafka, and Tomcat ran as their maintainers distribute them,
   and Tomcat served a servlet from the examples bundled with it.
-The Spring program is the official guide ``Building a RESTful Web Service'', without changes.
+The Spring program is Spring PetClinic, the sample application that the Spring team maintains,
+  without changes:
+  it renders its pages with Thymeleaf
+  and keeps its owners, pets, and visits in an in-memory H2 database
+  through Spring Data JPA and Hibernate.
 We wrote the remaining programs ourselves, and each of them is a minimal HTTP handler:
   the Micronaut and Vert.x programs answer with a short text that they compose,
   the Struts program renders one page through one action,
   and the Dropwizard program registers no resource at all,
   so its plan requests the health check that Dropwizard serves on its administrative port.
-None of these programs reads a request body or calls classes of business logic.
+None of these four programs reads a request body or calls classes of business logic.
+% @todo #42:90min Replace the four programs that we wrote ourselves, for Struts, Micronaut,
+%  Vert.x, and Dropwizard, with programs that others wrote and that serve varied requests,
+%  as Spring PetClinic did for Spring, each with a plan that browses, searches, and submits
+%  forms. Then drop the "synthetic" programs from the conclusion and the threats.
 
 \step{3}{Profiling}
 We compiled all programs using the OpenJDK Java compiler
@@ -70,7 +78,14 @@ We compiled all programs using the OpenJDK Java compiler
 We loaded each program with one Apache JMeter plan, as \cref{tab:workloads} shows.
 A plan repeats the same requests in a loop, and each of its threads waits for a fixed time
   before every request.
-Each HTTP plan sends one \texttt{GET} request without a body,
+The Spring plan acts as one clerk of the clinic:
+  it opens the welcome page, searches and lists the owners,
+  shows the veterinarians as a page and as JSON,
+  opens one owner and every form that creates or edits an owner, a pet, or a visit,
+  and submits the forms that edit the owner and their pet with the values they already hold,
+  following no redirects,
+  so that the database and every page that the plan shows keep their size however long it runs.
+Every other HTTP plan sends one \texttt{GET} request without a body,
   the Derby plan inserts a row and then selects all rows of the table,
     trying to create the table before each of the two statements,
   and the Kafka plan sends one message.
@@ -79,7 +94,8 @@ Plans run one thread in \embed{tmp/workload-single.tex} of the \embed{tmp/worklo
 We counted the requests that a program served as the calls of the methods that handle them,
   one call per request, and the programs served between \embed{tmp/workload-served-min.tex}
   and \embed{tmp/workload-served-max.tex} of them in a run, on average over their runs.
-Since a plan repeats the same kind of request, a profile shows one path through its program,
+Since every plan but the Spring one repeats the same kind of request,
+  each other profile shows one path through its program,
   repeated as many times as the program served requests.
 
 \step{5}{Libraries}
@@ -97,7 +113,7 @@ We chose this threshold by hand, as a sign that a program used a library heavily
 We observed \embed{tmp/libraries-count.tex} libraries, each from its own source repository;
   \cref{table:programs_libraries} lists the program in which we analyzed each of them.
 The classes of the JDK need no reason, since the agent counted none of their methods.
-We left out every other part of a profile above the threshold, for one of four reasons:
+We left out every other part of a profile above the threshold, for one of five reasons:
 \begin{inparaenum}[1)]
 \item the broker of Kafka is written in Scala, which our parser does not read,
     so its classes and the Scala library, which take \embed{tmp/excluded-scala-kafka.tex}\% of the
@@ -108,11 +124,12 @@ We left out every other part of a profile above the threshold, for one of four r
 \item the Servlet API, which the servers implement and the programs call through,
     takes up to \embed{tmp/excluded-api-max.tex}\% of the calls of a profile
     and belongs to a specification, not to a framework;
+\item the classes of PetClinic itself, which take \embed{tmp/excluded-application-spring-mvc.tex}\%
+    of the calls of its profile, belong to an application, not to a library;
 and
-\item the loader of Spring Boot, which reads classes from the nested JARs of a program,
-    takes \embed{tmp/excluded-loader-spring-mvc.tex}\% of the calls of its profile,
-    yet serves no request and runs only when a class loads late,
-    while the rest of Spring Boot stays below the threshold.
+\item the proxies that the JDK generates while a program runs,
+    which take \embed{tmp/excluded-proxy-spring-mvc.tex}\% of the calls of the Spring profile,
+    have no sources in which to count declarations.
 \end{inparaenum}
 The build of the paper fails if any group of packages, named by its first three components,
   makes more calls per request than the threshold in a profile without falling under a library or a
@@ -134,12 +151,14 @@ Static methods make up between \embed{tmp/declared-static-min.tex}\%
   so the procedural hypothesis holds for \embed{tmp/declared-static-majority.tex} of the
   \embed{tmp/declared-count.tex} libraries.
 Even if private instance methods are counted as procedures, since their calls are bound statically,
-  the largest share of such declarations in one library is \embed{tmp/declared-bound-max.tex}\%.
+  such declarations exceed one half \embed{tmp/declared-bound-above-half.tex},
+  and the largest share that does not exceed it, of \embed{tmp/declared-bound-runner-up-name.tex},
+  is \embed{tmp/declared-bound-runner-up.tex}\%.
 The answer to RQ1 is therefore negative, and we reject its hypothesis:
-  developers of no library that we studied declared as many static methods as the one half
-  that the procedural hypothesis requires,
-  and only Commons Lang~3.10, a collection of static utilities, comes close,
-  with \embed{tmp/declared-commons-lang-3.10-static.tex}\% of its declarations.
+  static methods exceed the one half of declarations that the procedural hypothesis requires
+  \embed{tmp/declared-static-above-half.tex},
+  and the largest share that does not exceed one half, of
+  \embed{tmp/declared-static-runner-up-name.tex}, is \embed{tmp/declared-static-runner-up.tex}\%.
 
 \subsection{RQ2: Executed Calls}\label{sec:rq2}
 
@@ -157,13 +176,13 @@ On average across the libraries, static methods take \embed{tmp/mean-static.tex}
   and a range from \embed{tmp/min-static.tex}\% to \embed{tmp/max-static.tex}\%.
 Instance methods take \embed{tmp/mean-instance.tex}\% of the executed calls of a library on average,
   and constructors \embed{tmp/mean-constructors.tex}\%.
-A pooled share would describe one library:
-  Apache Derby~10.16.1.1 alone made \embed{tmp/apache-derby-10.16.1.1-calls.tex}\% of all the calls
+A pooled share would lean towards the library that made the most calls:
+  \embed{tmp/largest-name.tex} alone made \embed{tmp/largest-calls.tex}\% of all the calls
   we counted.
 Pooled over all calls of all libraries, static methods take \embed{tmp/pooled-static.tex}\% of the
   calls, instance methods \embed{tmp/pooled-instance.tex}\%,
   and constructors \embed{tmp/pooled-constructors.tex}\%;
-  without Derby, static methods take \embed{tmp/pooled-static-without-apache-derby-10.16.1.1.tex}\%
+  without it, static methods take \embed{tmp/pooled-static-without-largest.tex}\%
   of the remaining calls.
 
 The executed calls disagree with the declarations.
@@ -171,8 +190,9 @@ On average across the libraries, static methods make up \embed{tmp/declared-stat
   the declarations of a library, but \embed{tmp/mean-static.tex}\% of its executed calls,
   and in \embed{tmp/declared-busier.tex} of the \embed{tmp/libraries-count.tex} libraries their
   share of executed calls exceeds their share of declarations.
-In Vert.X~4.4.4, for example, \embed{tmp/declared-vert.x-4.4.4-static.tex}\% of declared methods are
-  static, while \embed{tmp/vert.x-4.4.4-static.tex}\% of executed calls reach them.
+In \embed{tmp/declared-busiest-name.tex}, for example,
+  \embed{tmp/declared-busiest-static.tex}\% of declared methods are static,
+  while \embed{tmp/declared-busiest-executed.tex}\% of executed calls reach them.
 The answer to RQ2 is positive for \embed{tmp/declared-busier.tex} of the
   \embed{tmp/libraries-count.tex} libraries, and its hypothesis holds for them:
   developers write few static methods, but these methods run more often than their number suggests.
@@ -198,13 +218,14 @@ Of these libraries, \embed{tmp/sites-covered-busy.tex} give static methods a lar
   executed calls than of declarations.
 In \embed{tmp/sites-covered-between.tex} of them, the share of call sites lies between the two,
   and in \embed{tmp/sites-covered-cover.tex} it reaches the share of executed calls.
-In Netty~4.1.94, for example, static methods make up
-  \embed{tmp/declared-netty-4.1.94.final-static.tex}\% of declarations,
-  \embed{tmp/sites-netty-4.1.94.final-static.tex}\% of call sites,
-  and \embed{tmp/netty-4.1.94.final-static.tex}\% of executed calls.
-Vert.X~4.4.4, though less well resolved, lies at the far end:
-  only \embed{tmp/sites-vert.x-4.4.4-static.tex}\% of its call sites reach static methods,
-  against \embed{tmp/vert.x-4.4.4-static.tex}\% of its executed calls.
+In \embed{tmp/sites-between-name.tex}, for example, static methods make up
+  \embed{tmp/sites-between-declared.tex}\% of declarations,
+  \embed{tmp/sites-between-sites.tex}\% of call sites,
+  and \embed{tmp/sites-between-executed.tex}\% of executed calls.
+\embed{tmp/sites-far-name.tex} lies at the far end:
+  only \embed{tmp/sites-far-sites.tex}\% of its call sites reach static methods,
+  against \embed{tmp/sites-far-executed.tex}\% of its executed calls,
+  while \embed{tmp/sites-far-unresolved.tex}\% of its call sites stay unresolved.
 The static share of call sites exceeds that of declarations even in most of the libraries
   where static methods run less often than their number suggests,
   so developers call static methods from more places than other methods whether a workload runs them

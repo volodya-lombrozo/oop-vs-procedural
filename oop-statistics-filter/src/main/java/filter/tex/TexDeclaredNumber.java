@@ -1,9 +1,11 @@
 package filter.tex;
 
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
@@ -11,6 +13,10 @@ import java.util.stream.StreamSupport;
  * One number about the methods that libraries declare, found by its name, that the paper
  * inputs in its text: a summary of declared static shares, a count of libraries that meet
  * a condition, or the declared static share of one library.
+ * Some names stand for the text that the numbers decide, so that the paper never names a
+ * library by hand: the libraries whose static or statically bound declarations exceed one
+ * half, the library that comes closest to one half from below, and the library whose static
+ * methods run the most often for their number.
  */
 public final class TexDeclaredNumber implements Tex {
 
@@ -80,6 +86,47 @@ public final class TexDeclaredNumber implements Tex {
                     .count()
             )
         );
+        final Map<String, ToDoubleFunction<Library>> kinds = new LinkedHashMap<>(0);
+        kinds.put("static", lib -> lib.share("Static"));
+        kinds.put("bound", lib -> lib.share("Static") + lib.share("Instance Private"));
+        kinds.forEach(
+            (kind, share) -> {
+                numbers.put(
+                    String.format("declared-%s-above-half", kind),
+                    this.where(
+                        all.stream()
+                            .filter(lib -> share.applyAsDouble(lib) > 50)
+                            .map(Library::name)
+                            .collect(Collectors.toList())
+                    )
+                );
+                all.stream()
+                    .filter(lib -> share.applyAsDouble(lib) <= 50)
+                    .max(Comparator.comparingDouble(share))
+                    .ifPresent(
+                        lib -> {
+                            numbers.put(String.format("declared-%s-runner-up-name", kind), lib.name());
+                            numbers.put(
+                                String.format("declared-%s-runner-up", kind),
+                                String.format(Locale.ROOT, "%.1f", share.applyAsDouble(lib))
+                            );
+                        }
+                    );
+            }
+        );
+        all.stream()
+            .filter(lib -> lib.share("Static") > 0)
+            .max(Comparator.comparingDouble(lib -> runs.share(lib.name(), "Static") / lib.share("Static")))
+            .ifPresent(
+                lib -> {
+                    numbers.put("declared-busiest-name", lib.name());
+                    numbers.put("declared-busiest-static", String.format(Locale.ROOT, "%.1f", lib.share("Static")));
+                    numbers.put(
+                        "declared-busiest-executed",
+                        String.format(Locale.ROOT, "%.1f", runs.share(lib.name(), "Static"))
+                    );
+                }
+            );
         all.forEach(
             lib -> numbers.put(
                 String.format(
@@ -95,5 +142,23 @@ public final class TexDeclaredNumber implements Tex {
             );
         }
         return String.format("%s%%%n", numbers.get(this.name));
+    }
+
+    private String where(final List<String> names) {
+        final String where;
+        if (names.isEmpty()) {
+            where = "in no library";
+        } else if (names.size() == 1) {
+            where = String.format("only in %s", names.get(0));
+        } else if (names.size() == 2) {
+            where = String.format("only in %s and %s", names.get(0), names.get(1));
+        } else {
+            where = String.format(
+                "only in %s, and %s",
+                String.join(", ", names.subList(0, names.size() - 1)),
+                names.get(names.size() - 1)
+            );
+        }
+        return where;
     }
 }
