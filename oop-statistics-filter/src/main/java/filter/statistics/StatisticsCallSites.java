@@ -5,6 +5,7 @@ import com.github.javaparser.ParseResult;
 import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.ast.AccessSpecifier;
 import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.ObjectCreationExpr;
 import com.github.javaparser.resolution.declarations.ResolvedMethodDeclaration;
@@ -190,10 +191,12 @@ public final class StatisticsCallSites implements Statistics {
         final CompilationUnit unit = this.parse(parser, path).getResult().get();
         return Stream.concat(
             unit.findAll(MethodCallExpr.class).stream()
-                .map(call -> this.kind(() -> this.kind(call.resolve()))),
+                .map(call -> this.kind(path, call, () -> this.kind(call.resolve()))),
             unit.findAll(ObjectCreationExpr.class).stream()
                 .map(
                     creation -> this.kind(
+                        path,
+                        creation,
                         () -> this.inside(creation.resolve().getPackageName())
                             ? "Constructors"
                             : "Outside Calls"
@@ -202,11 +205,22 @@ public final class StatisticsCallSites implements Statistics {
         );
     }
 
-    private String kind(final Supplier<String> resolution) {
+    private String kind(final Path path, final Node call, final Supplier<String> resolution) {
         String kind;
         try {
             kind = resolution.get();
-        } catch (final RuntimeException | StackOverflowError ex) {
+        } catch (final StackOverflowError ex) {
+            Logger.getLogger("SOLVER").warning(
+                () -> String.format(
+                    "The solver overflowed the stack on the call at %s:%s",
+                    path,
+                    call.getBegin()
+                        .map(pos -> String.format("%d:%d", pos.line, pos.column))
+                        .orElse("?")
+                )
+            );
+            kind = "Unresolved Calls";
+        } catch (final RuntimeException ex) {
             kind = "Unresolved Calls";
         }
         return kind;

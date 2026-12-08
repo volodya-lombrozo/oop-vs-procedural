@@ -183,7 +183,7 @@ $(ALLOCATIONS): $(MEASURES) $(CLASSPATH)
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterAllocations $(RUNS) $@
 
 $(SITES): $(CLASSPATH)
-	java -Xss16m -Xmx8g -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterCallSites $@
+	java -XX:+UnlockExperimentalVMOptions -XX:hashCode=2 -Xss16m -Xmx8g -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterCallSites $@
 
 paper: paper/main.pdf
 
