@@ -9,10 +9,11 @@ through Spring Data JPA and Hibernate.
 
 The plan `Spring-PetClinic.jmx` acts as one clerk of the clinic:
 it opens the welcome page, searches and lists the owners, shows the
-veterinarians as HTML and JSON, registers a new owner, adds a pet and a
-visit to that owner, and edits both the owner and the pet.
-Each loop works with an owner of its own, so the pages it shows stay the same
-size however long the program serves the plan.
+veterinarians as HTML and JSON, opens one owner and every form that creates
+or edits an owner, a pet, or a visit, and submits the forms that edit the
+owner and their pet with the values they already hold.
+It creates nothing, so the database and every page it shows keep their size
+however long the program serves the plan.
 It follows no redirects, so each sample that JMeter records is one request.
 
 ## Building the Project with Maven

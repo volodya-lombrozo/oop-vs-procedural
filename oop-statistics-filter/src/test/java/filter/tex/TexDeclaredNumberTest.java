@@ -129,6 +129,27 @@ final class TexDeclaredNumberTest {
     }
 
     @Test
+    void printsStaticallyBoundShareOfOneLibrary() {
+        MatcherAssert.assertThat(
+            "does not add private instance methods to static ones in the bound share of one library",
+            new TexDeclaredNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Instance Private Methods, %\",\"Instance Other Methods, %\"\nÉchappe 7.0,31.25,12.5,56.25\n"
+                    )
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\"\nÉchappe 7.0,3\n"
+                    )
+                ),
+                "declared-échappe-7.0-bound"
+            ).text(),
+            Matchers.equalTo("43.8%\n")
+        );
+    }
+
+    @Test
     void rejectsLibraryThatWasNotExecuted() {
         Assertions.assertThrows(
             IllegalStateException.class,

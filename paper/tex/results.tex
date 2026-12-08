@@ -81,9 +81,10 @@ A plan repeats the same requests in a loop, and each of its threads waits for a 
 The Spring plan acts as one clerk of the clinic:
   it opens the welcome page, searches and lists the owners,
   shows the veterinarians as a page and as JSON,
-  registers a new owner, adds a pet and a visit to that owner, and edits both,
+  opens one owner and every form that creates or edits an owner, a pet, or a visit,
+  and submits the forms that edit the owner and their pet with the values they already hold,
   following no redirects,
-  so that every loop works with an owner of its own and every page it shows keeps its size.
+  so that the database and every page that the plan shows keep their size however long it runs.
 Every other HTTP plan sends one \texttt{GET} request without a body,
   the Derby plan inserts a row and then selects all rows of the table,
     trying to create the table before each of the two statements,
@@ -150,7 +151,8 @@ Static methods make up between \embed{tmp/declared-static-min.tex}\%
   so the procedural hypothesis holds for \embed{tmp/declared-static-majority.tex} of the
   \embed{tmp/declared-count.tex} libraries.
 Even if private instance methods are counted as procedures, since their calls are bound statically,
-  the largest share of such declarations in one library is \embed{tmp/declared-bound-max.tex}\%.
+  only Unbescape exceeds one half,
+  and the next largest share, of Commons Lang, is \embed{tmp/declared-commons-lang-3.10-bound.tex}\%.
 The answer to RQ1 is therefore negative, and we reject its hypothesis:
   only Unbescape~1.1.6, a collection of static escaping utilities,
   declared more static methods than the one half that the procedural hypothesis requires,
