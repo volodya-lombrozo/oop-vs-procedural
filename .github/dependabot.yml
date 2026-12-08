@@ -1,0 +1,14 @@
+---
+version: 2
+updates:
+  - package-ecosystem: maven
+    directories:
+      - /cost-of-oop/src/main/profiling/dropwizard/dropwizard-example
+      - /cost-of-oop/src/main/profiling/micronaut/micronaut-example
+      - /cost-of-oop/src/main/profiling/struts/apache-struts-example
+      - /cost-of-oop/src/main/profiling/vertx/vert-x-example
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    ignore:
+      - dependency-name: '*'
