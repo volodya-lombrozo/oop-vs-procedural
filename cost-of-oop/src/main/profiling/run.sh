@@ -2,7 +2,8 @@
 ## Runs one program under the load of one JMeter plan and measures it in one window.
 ## It starts the program, with the JVM flags in FLAGS and the port in PORT, inside a fresh
 ## working directory, waits for the port, starts JMeter with the port in its property "port",
-## waits for its first sample and then WARMUP seconds more, marks the start of the window,
+## waits until JMeter has gone once through its plan, which it knows when the label of the
+## first sample comes back, then waits WARMUP seconds more, marks the start of the window,
 ## waits WINDOW seconds, marks its end, waits for the agent to write its files, and stops
 ## both processes.
 ## Usage: run.sh <start script> <plan> <port> <prefix>, all paths absolute.
@@ -71,21 +72,26 @@ fi
   -Jport="${port}" -Jjmeterengine.nongui.port=0 \
   -Jjmeter.save.saveservice.autoflush=true > /dev/null 2>&1 &
 load=$!
-sampled() {
-  [ -e "${prefix}.jtl" ] && [ "$(wc -l < "${prefix}.jtl")" -gt 1 ]
+looped() {
+  [ -e "${prefix}.jtl" ] && awk -F, '
+    NR == 1 { for (i = 1; i <= NF; i++) if ($i == "label") column = i; next }
+    NR == 2 { first = $column }
+    $column == first { seen++ }
+    END { exit !(seen > 1) }
+  ' "${prefix}.jtl"
 }
-for _ in $(seq 1 300); do
-  if sampled; then
+for _ in $(seq 1 600); do
+  if looped; then
     break
   fi
   if ! kill -0 "${load}" 2> /dev/null; then
-    echo "JMeter stopped before it recorded a sample of ${start}, see ${prefix}.jmeter.log" >&2
+    echo "JMeter stopped before it went once through the plan of ${start}, see ${prefix}.jmeter.log" >&2
     exit 1
   fi
   sleep 1
 done
-if ! sampled; then
-  echo "JMeter recorded no sample of ${start} in 300 seconds, see ${prefix}.jmeter.log" >&2
+if ! looped; then
+  echo "JMeter did not go once through the plan of ${start} in 600 seconds, see ${prefix}.jmeter.log" >&2
   exit 1
 fi
 sleep "${WARMUP}"
