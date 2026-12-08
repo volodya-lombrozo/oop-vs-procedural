@@ -21,7 +21,8 @@ Neither is likely to decide it:
   and a static method costs one keyword, which developers did spend,
   since their static methods run often, as RQ2 shows.
 Even if every private instance method is counted as a procedure,
-  only Unbescape reaches the threshold of one half, as \cref{sec:rq1} shows.
+  the share of such declarations exceeds one half \embed{tmp/declared-bound-above-half.tex},
+  as \cref{sec:rq1} shows.
 
 \emph{A call as a cost.}
 An instance method is not always dynamically dispatched:
@@ -56,8 +57,8 @@ This bias favors the hypothesis of RQ3,
   as \cref{sec:rq3} describes.
 
 \emph{Weights of libraries.}
-A share pooled over all calls mostly describes the workload of Derby,
-  which made \embed{tmp/apache-derby-10.16.1.1-calls.tex}\% of the calls that we counted.
+A share pooled over all calls leans towards the workload of \embed{tmp/largest-name.tex},
+  which made \embed{tmp/largest-calls.tex}\% of the calls that we counted.
 We therefore average the shares across libraries, giving each library the same weight.
 This choice moves only the averages that we report, not the answers for each library.
 

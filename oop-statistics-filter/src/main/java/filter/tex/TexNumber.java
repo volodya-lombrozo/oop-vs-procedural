@@ -1,5 +1,6 @@
 package filter.tex;
 
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -14,6 +15,8 @@ import java.util.stream.StreamSupport;
  * One number from the libraries CSV, found by its name, that the paper inputs in its text:
  * a share of one library, a summary of the shares across libraries, a share of all
  * calls pooled across libraries, or the widest spread of a share over the runs of a library.
+ * The library that made the most calls has names of its own, so that the paper never names
+ * it by hand.
  */
 public final class TexNumber implements Tex {
 
@@ -53,6 +56,12 @@ public final class TexNumber implements Tex {
                     100.0 * lib.calls() / all.stream().mapToLong(Library::calls).sum()
                 )
             )
+        );
+        final Library largest = all.stream().max(Comparator.comparingLong(Library::calls)).get();
+        numbers.put("largest-name", largest::name);
+        numbers.put(
+            "largest-calls",
+            () -> brief.apply(100.0 * largest.calls() / all.stream().mapToLong(Library::calls).sum())
         );
         kinds.forEach(
             (kind, prefix) -> {
@@ -110,6 +119,15 @@ public final class TexNumber implements Tex {
                 numbers.put(
                     String.format("pooled-%s", kind),
                     () -> brief.apply(pooled.apply(all, prefix))
+                );
+                numbers.put(
+                    String.format("pooled-%s-without-largest", kind),
+                    () -> brief.apply(
+                        pooled.apply(
+                            all.stream().filter(other -> other != largest).collect(Collectors.toList()),
+                            prefix
+                        )
+                    )
                 );
                 all.forEach(
                     lib -> {

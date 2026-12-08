@@ -129,23 +129,191 @@ final class TexDeclaredNumberTest {
     }
 
     @Test
-    void printsStaticallyBoundShareOfOneLibrary() {
+    void namesOnlyLibraryWithMostlyStaticDeclarations() {
         MatcherAssert.assertThat(
-            "does not add private instance methods to static ones in the bound share of one library",
+            "does not name the only library that declares more static methods than other methods",
             new TexDeclaredNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Methods, %\",\"Instance Private Methods, %\",\"Instance Other Methods, %\"\nÉchappe 7.0,31.25,12.5,56.25\n"
+                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\"\nÉchappe 7.0,71.5,28.5\nZork 2.3,12,88\n"
                     )
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nÉchappe 7.0,3\n"
+                        "Application,\"Static Public Methods, %\"\nÉchappe 7.0,3\nZork 2.3,3\n"
                     )
                 ),
-                "declared-échappe-7.0-bound"
+                "declared-static-above-half"
+            ).text(),
+            Matchers.equalTo("only in Échappe 7.0%\n")
+        );
+    }
+
+    @Test
+    void saysThatNoLibraryDeclaresMostlyStaticMethods() {
+        MatcherAssert.assertThat(
+            "does not say that no library declares more static methods than other methods",
+            new TexDeclaredNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\"\nQux 1.1,49.5,50.5\nZork 2.3,3,97\n"
+                    )
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\"\nQux 1.1,3\nZork 2.3,3\n"
+                    )
+                ),
+                "declared-static-above-half"
+            ).text(),
+            Matchers.equalTo("in no library%\n")
+        );
+    }
+
+    @Test
+    void joinsTwoLibrariesWithMostlyStaticDeclarations() {
+        MatcherAssert.assertThat(
+            "does not join two libraries that declare mostly static methods with a conjunction",
+            new TexDeclaredNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\"\nQux 1.1,61,39\nZork 2.3,3,97\nBaz 0.4,88,12\n"
+                    )
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\"\nQux 1.1,3\nZork 2.3,3\nBaz 0.4,3\n"
+                    )
+                ),
+                "declared-static-above-half"
+            ).text(),
+            Matchers.equalTo("only in Qux 1.1 and Baz 0.4%\n")
+        );
+    }
+
+    @Test
+    void listsThreeLibrariesWithMostlyStaticDeclarations() {
+        MatcherAssert.assertThat(
+            "does not list three libraries that declare mostly static methods with commas",
+            new TexDeclaredNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\"\nQux 1.1,61,39\nZork 2.3,93,7\nBaz 0.4,88,12\n"
+                    )
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\"\nQux 1.1,3\nZork 2.3,3\nBaz 0.4,3\n"
+                    )
+                ),
+                "declared-static-above-half"
+            ).text(),
+            Matchers.equalTo("only in Qux 1.1, Zork 2.3, and Baz 0.4%\n")
+        );
+    }
+
+    @Test
+    void namesLibrariesWithMostlyBoundDeclarations() {
+        MatcherAssert.assertThat(
+            "does not add private instance methods to static ones when it names libraries above one half",
+            new TexDeclaredNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Instance Private Methods, %\",\"Instance Other Methods, %\"\nQux 1.1,30,25,45\nZork 2.3,40,5,55\n"
+                    )
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\"\nQux 1.1,3\nZork 2.3,3\n"
+                    )
+                ),
+                "declared-bound-above-half"
+            ).text(),
+            Matchers.equalTo("only in Qux 1.1%\n")
+        );
+    }
+
+    @Test
+    void namesLibraryWithLargestStaticShareUpToOneHalf() {
+        MatcherAssert.assertThat(
+            "does not name the library with the largest static share that does not exceed one half",
+            new TexDeclaredNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\"\nQux 1.1,77,23\nZork 2.3,41.5,58.5\nBaz 0.4,12,88\n"
+                    )
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\"\nQux 1.1,3\nZork 2.3,3\nBaz 0.4,3\n"
+                    )
+                ),
+                "declared-static-runner-up-name"
+            ).text(),
+            Matchers.equalTo("Zork 2.3%\n")
+        );
+    }
+
+    @Test
+    void printsLargestBoundShareUpToOneHalf() {
+        MatcherAssert.assertThat(
+            "does not print the largest statically bound share that does not exceed one half",
+            new TexDeclaredNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Instance Private Methods, %\",\"Instance Other Methods, %\"\nQux 1.1,50,20,30\nZork 2.3,30.25,13.5,56.25\nBaz 0.4,2,2,96\n"
+                    )
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\"\nQux 1.1,3\nZork 2.3,3\nBaz 0.4,3\n"
+                    )
+                ),
+                "declared-bound-runner-up"
             ).text(),
             Matchers.equalTo("43.8%\n")
+        );
+    }
+
+    @Test
+    void namesLibraryWhoseStaticMethodsRunMostAboveTheirNumber() {
+        MatcherAssert.assertThat(
+            "does not name the library whose static share of executed calls is the largest multiple of its declared one",
+            new TexDeclaredNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\"\nQux 1.1,40,60\nVért 4.4,5,95\nBaz 0.4,0,100\n"
+                    )
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\"\nQux 1.1,90\nVért 4.4,30\nBaz 0.4,0\n"
+                    )
+                ),
+                "declared-busiest-name"
+            ).text(),
+            Matchers.equalTo("Vért 4.4%\n")
+        );
+    }
+
+    @Test
+    void printsExecutedShareOfLibraryWhoseStaticMethodsRunMostAboveTheirNumber() {
+        MatcherAssert.assertThat(
+            "does not print the executed static share of the library whose static methods run most above their number",
+            new TexDeclaredNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\"\nQux 1.1,40,60\nVért 4.4,5,95\n"
+                    )
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\"\nQux 1.1,90\nVért 4.4,31.25\n"
+                    )
+                ),
+                "declared-busiest-executed"
+            ).text(),
+            Matchers.equalTo("31.3%\n")
         );
     }
 

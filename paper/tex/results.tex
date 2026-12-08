@@ -151,14 +151,14 @@ Static methods make up between \embed{tmp/declared-static-min.tex}\%
   so the procedural hypothesis holds for \embed{tmp/declared-static-majority.tex} of the
   \embed{tmp/declared-count.tex} libraries.
 Even if private instance methods are counted as procedures, since their calls are bound statically,
-  only Unbescape exceeds one half,
-  and the next largest share, of Commons Lang, is \embed{tmp/declared-commons-lang-3.10-bound.tex}\%.
+  such declarations exceed one half \embed{tmp/declared-bound-above-half.tex},
+  and the largest share that does not exceed it, of \embed{tmp/declared-bound-runner-up-name.tex},
+  is \embed{tmp/declared-bound-runner-up.tex}\%.
 The answer to RQ1 is therefore negative, and we reject its hypothesis:
-  only Unbescape~1.1.6, a collection of static escaping utilities,
-  declared more static methods than the one half that the procedural hypothesis requires,
-  with \embed{tmp/declared-unbescape-1.1.6.release-static.tex}\% of its declarations,
-  and only Commons Lang~3.10, another collection of static utilities, comes close,
-  with \embed{tmp/declared-commons-lang-3.10-static.tex}\% of its declarations.
+  static methods exceed the one half of declarations that the procedural hypothesis requires
+  \embed{tmp/declared-static-above-half.tex},
+  and the largest share that does not exceed one half, of
+  \embed{tmp/declared-static-runner-up-name.tex}, is \embed{tmp/declared-static-runner-up.tex}\%.
 
 \subsection{RQ2: Executed Calls}\label{sec:rq2}
 
@@ -176,13 +176,13 @@ On average across the libraries, static methods take \embed{tmp/mean-static.tex}
   and a range from \embed{tmp/min-static.tex}\% to \embed{tmp/max-static.tex}\%.
 Instance methods take \embed{tmp/mean-instance.tex}\% of the executed calls of a library on average,
   and constructors \embed{tmp/mean-constructors.tex}\%.
-A pooled share would describe one library:
-  Apache Derby~10.16.1.1 alone made \embed{tmp/apache-derby-10.16.1.1-calls.tex}\% of all the calls
+A pooled share would lean towards the library that made the most calls:
+  \embed{tmp/largest-name.tex} alone made \embed{tmp/largest-calls.tex}\% of all the calls
   we counted.
 Pooled over all calls of all libraries, static methods take \embed{tmp/pooled-static.tex}\% of the
   calls, instance methods \embed{tmp/pooled-instance.tex}\%,
   and constructors \embed{tmp/pooled-constructors.tex}\%;
-  without Derby, static methods take \embed{tmp/pooled-static-without-apache-derby-10.16.1.1.tex}\%
+  without it, static methods take \embed{tmp/pooled-static-without-largest.tex}\%
   of the remaining calls.
 
 The executed calls disagree with the declarations.
@@ -190,8 +190,9 @@ On average across the libraries, static methods make up \embed{tmp/declared-stat
   the declarations of a library, but \embed{tmp/mean-static.tex}\% of its executed calls,
   and in \embed{tmp/declared-busier.tex} of the \embed{tmp/libraries-count.tex} libraries their
   share of executed calls exceeds their share of declarations.
-In Vert.X~4.4.4, for example, \embed{tmp/declared-vert.x-4.4.4-static.tex}\% of declared methods are
-  static, while \embed{tmp/vert.x-4.4.4-static.tex}\% of executed calls reach them.
+In \embed{tmp/declared-busiest-name.tex}, for example,
+  \embed{tmp/declared-busiest-static.tex}\% of declared methods are static,
+  while \embed{tmp/declared-busiest-executed.tex}\% of executed calls reach them.
 The answer to RQ2 is positive for \embed{tmp/declared-busier.tex} of the
   \embed{tmp/libraries-count.tex} libraries, and its hypothesis holds for them:
   developers write few static methods, but these methods run more often than their number suggests.
@@ -217,13 +218,14 @@ Of these libraries, \embed{tmp/sites-covered-busy.tex} give static methods a lar
   executed calls than of declarations.
 In \embed{tmp/sites-covered-between.tex} of them, the share of call sites lies between the two,
   and in \embed{tmp/sites-covered-cover.tex} it reaches the share of executed calls.
-In Netty~4.1.94, for example, static methods make up
-  \embed{tmp/declared-netty-4.1.94.final-static.tex}\% of declarations,
-  \embed{tmp/sites-netty-4.1.94.final-static.tex}\% of call sites,
-  and \embed{tmp/netty-4.1.94.final-static.tex}\% of executed calls.
-Vert.X~4.4.4, though less well resolved, lies at the far end:
-  only \embed{tmp/sites-vert.x-4.4.4-static.tex}\% of its call sites reach static methods,
-  against \embed{tmp/vert.x-4.4.4-static.tex}\% of its executed calls.
+In \embed{tmp/sites-between-name.tex}, for example, static methods make up
+  \embed{tmp/sites-between-declared.tex}\% of declarations,
+  \embed{tmp/sites-between-sites.tex}\% of call sites,
+  and \embed{tmp/sites-between-executed.tex}\% of executed calls.
+\embed{tmp/sites-far-name.tex} lies at the far end:
+  only \embed{tmp/sites-far-sites.tex}\% of its call sites reach static methods,
+  against \embed{tmp/sites-far-executed.tex}\% of its executed calls,
+  while \embed{tmp/sites-far-unresolved.tex}\% of its call sites stay unresolved.
 The static share of call sites exceeds that of declarations even in most of the libraries
   where static methods run less often than their number suggests,
   so developers call static methods from more places than other methods whether a workload runs them
