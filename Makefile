@@ -15,6 +15,8 @@ SELECTION := $(FILTER)/target/selection.csv
 EXAMPLE := cost-of-oop/target/classpath.txt
 TIMINGS := cost-of-oop/target/example.properties
 TEX := $(addprefix paper/,$(sort $(shell grep -ohE 'tmp/[a-z0-9.-]+\.(tex|java)' paper/main.tex paper/tex/*.tex)))
+PREMISES := paper/premises.txt
+PREMISED := $(addprefix paper/tmp/,$(addsuffix .tex,$(sort $(shell grep -E '^ *[-a-z0-9]' $(PREMISES) | grep -oE '[a-z][a-z0-9.-]*'))))
 
 # How many seconds each program serves its load before we start to measure it:
 WARMUP := 5
@@ -268,7 +270,10 @@ paper/tmp/%.tex: $(LIBRARIES) $(CLASSPATH)
 	mkdir -p paper/tmp
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.Paper $* $< $@
 
-paper/main.pdf: paper/main.tex $(wildcard paper/tex/*.tex) paper/main.bib paper/lipics-v2021.cls $(TEX)
+# The paper builds only while every premise in $(PREMISES) holds, since some of its sentences
+# rest on the numbers that Make generates:
+paper/main.pdf: paper/main.tex $(wildcard paper/tex/*.tex) paper/main.bib paper/lipics-v2021.cls $(TEX) $(PREMISES) $(PREMISED) $(CLASSPATH)
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperPremises $(PREMISES) paper/tmp
 	latexmk -cd -pdf -interaction=nonstopmode -halt-on-error paper/main.tex
 
 clean:
