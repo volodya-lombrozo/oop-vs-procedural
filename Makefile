@@ -26,7 +26,8 @@ REPEATS := 5
 AGENT := agent/target/agent.jar
 RUNS := runs
 CACHE := $(HOME)/.cache/oop-experiment
-JMETER := $(CACHE)/apache-jmeter-5.6.3
+JMETER_VERSION := 5.6.3
+JMETER := $(CACHE)/apache-jmeter-$(JMETER_VERSION)
 GROOVY := groovy groovy-datetime groovy-dateutil groovy-jmx groovy-json groovy-jsr223 groovy-sql groovy-templates groovy-xml
 APPS := derby kafka tomcat spring-mvc struts micronaut vertx dropwizard
 MODES := probed plain noescape
@@ -77,7 +78,7 @@ $(KNOBS):
 
 $(JMETER)/bin/ApacheJMeter.jar:
 	mkdir -p $(CACHE)
-	curl -sSfL https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz | tar xz -C $(CACHE)
+	curl -sSfL https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-$(JMETER_VERSION).tgz | tar xz -C $(CACHE)
 	touch $@
 
 # Groovy 3.0.20, which JMeter bundles, cannot read the classes of Java 24, and the plan of
@@ -218,6 +219,10 @@ paper/tmp/runs-window.tex: $(KNOBS)
 paper/tmp/runs-repeats.tex: $(KNOBS)
 	mkdir -p paper/tmp
 	printf '%s%%\n' $(REPEATS) > $@
+
+paper/tmp/runs-jmeter.tex: $(JMETER)/bin/ApacheJMeter.jar
+	mkdir -p paper/tmp
+	printf '%s%%\n' $(JMETER_VERSION) > $@
 
 paper/tmp/runs-java.tex: $(MEASURES) $(TRACED)
 	mkdir -p paper/tmp
