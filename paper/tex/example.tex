@@ -61,9 +61,9 @@ This is why the two programs run at almost the same speed with the default flags
 
 There are two sources of performance degradation in object-oriented programs:
   virtual calls (polymorphism) and object allocations.
-Virtual method calls are implemented in Java through |invokevirtual|, |invokeinterface|,
-  and |invokedynamic| opcodes, which are more expensive than |invokestatic| that is used for static
-  method calls (without the use of virtual tables)~\cite{ishizaki2000study}.
+A call to an instance method compiles to |invokevirtual| or |invokeinterface|
+  and costs more than an |invokestatic| only when the JIT compiler cannot
+  devirtualize and inline it~\cite{ishizaki2000study,kotzmann2008design}.
 Object allocations are implemented in Java by the |new| opcode,
   which is not required in case of a procedural approach and the use of static methods:
   no objects are allocated at all.
