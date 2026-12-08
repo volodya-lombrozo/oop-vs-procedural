@@ -66,7 +66,7 @@ the bytes the program allocates, with escape analysis on and off.
 It also runs the three verification programs of
 [cost-of-oop](cost-of-oop/README.md) once each, alone, with the agent counting
 the entries into their methods.
-It downloads JMeter, Derby, Kafka, Tomcat, Jetty, and the Spring guide into
+It downloads JMeter, Derby, Kafka, Tomcat, Jetty, and Spring PetClinic into
 `~/.cache/oop-experiment`, builds the other programs in place, writes every run
 into `runs/`, and aggregates the runs into `dispatch.csv` and
 `allocations.csv` in `oop-statistics-filter/target/`.

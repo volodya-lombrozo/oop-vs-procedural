@@ -21,7 +21,7 @@ Neither is likely to decide it:
   and a static method costs one keyword, which developers did spend,
   since their static methods run often, as RQ2 shows.
 Even if every private instance method is counted as a procedure,
-  no library reaches the threshold of one half, as \cref{sec:rq1} shows.
+  only Unbescape reaches the threshold of one half, as \cref{sec:rq1} shows.
 
 \emph{A call as a cost.}
 An instance method is not always dynamically dispatched:
@@ -67,8 +67,8 @@ This choice moves only the averages that we report, not the answers for each lib
 Our agent adds a counter to every method of a program outside the JDK,
   which slows the program down.
 Since we compare counts of calls, not their durations, the slowdown matters only where it changes
-  which paths a program takes, which we consider unlikely for programs that serve one kind of
-  request.
+  which paths a program takes, which we consider unlikely,
+  since a plan sends the same sequence of requests however slowly a program answers them.
 The calls of the agent itself stay out of the counts, as \cref{sec:method} describes.
 Every run counted calls only after a warm-up,
   so that the counts show the steady state of a program, not its start.
@@ -129,19 +129,21 @@ We picked their frameworks by hand, and some of them fail our own criteria
   and our answers do not generalize to Java libraries at large, let alone to applications or to
   other languages.
 The libraries do not belong to a particular open source community: they are made,
-  for example, by the Apache and Eclipse foundations, VMware, FasterXML, QOS.ch,
-  and the communities of Netty and Micronaut,
+  for example, by the Apache and Eclipse foundations, VMware, Red Hat, FasterXML, QOS.ch,
+  and the communities of Netty, Micronaut, H2, and Thymeleaf,
   so the answer to RQ1 does not reflect the style of one group of developers.
 A larger and systematic sample is needed to confirm it.
 
 \emph{Workloads.}
-Our loads were not realistic.
-Each plan repeated the same kind of request,
-  the web programs answered them without reading a body or calling classes of business logic,
+Our loads were mostly not realistic.
+Only the Spring plan sent varied requests and submitted forms to a program that others wrote;
+  every other plan repeated the same kind of request,
+  the other web programs answered them without reading a body or calling classes of business
+  logic,
   and the Derby and Kafka plans only created a table, inserted and selected rows, or sent messages.
 Plans ran one thread in \embed{tmp/workload-single.tex} of the \embed{tmp/workload-programs.tex}
   programs, so their profiles show no requests that competed with each other.
-A profile therefore shows one path through its program,
+Every profile but the Spring one therefore shows one path through its program,
   repeated as many times as \cref{tab:workloads} reports,
   and an application that serves varied requests may call its libraries differently.
 This threat touches RQ2, RQ3, and RQ4, whose answers hold for our workloads only,

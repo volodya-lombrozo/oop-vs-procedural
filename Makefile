@@ -111,10 +111,10 @@ $(eval $(call unpack,kafka_2.13-3.4.0/bin/kafka-server-start.sh,https://archive.
 $(eval $(call unpack,apache-tomcat-10.1.8/bin/catalina.sh,https://archive.apache.org/dist/tomcat/tomcat-10/v10.1.8/bin/apache-tomcat-10.1.8.tar.gz))
 $(eval $(call unpack,jetty-home-10.0.15/start.jar,https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-home/10.0.15/jetty-home-10.0.15.tar.gz))
 
-$(CACHE)/gs-rest-service/complete/target/rest-service-complete-0.0.1-SNAPSHOT.jar:
-	test -d $(CACHE)/gs-rest-service || git clone -q https://github.com/spring-guides/gs-rest-service.git $(CACHE)/gs-rest-service
-	git -C $(CACHE)/gs-rest-service checkout -q 85d0868b00165c1b717c30ddc4ae4053ae377416
-	mvn -f $(CACHE)/gs-rest-service/complete/pom.xml -B -q -DskipTests package
+$(CACHE)/spring-petclinic/target/spring-petclinic-3.0.0-SNAPSHOT.jar:
+	test -d $(CACHE)/spring-petclinic || git clone -q https://github.com/spring-projects/spring-petclinic.git $(CACHE)/spring-petclinic
+	git -C $(CACHE)/spring-petclinic checkout -q e8e37b35c3c1f8c49582b8bcaa53df957729ec33
+	mvn -f $(CACHE)/spring-petclinic/pom.xml -B -q -DskipTests package
 
 define example
 $(PROFILING)/$(1)/target/$(2): $(PROFILING)/$(1)/pom.xml $$(shell find $(PROFILING)/$(1)/src -type f)
@@ -129,7 +129,7 @@ $(eval $(call example,dropwizard/dropwizard-example,dropwizard-1.0-SNAPSHOT.jar)
 PROGRAM_derby := $(CACHE)/db-derby-10.16.1.1-bin/lib/derbyrun.jar $(JMETER)/lib/derbyclient-10.16.1.1.jar
 PROGRAM_kafka := $(CACHE)/kafka_2.13-3.4.0/bin/kafka-server-start.sh $(JMETER)/lib/kafka-clients-3.4.0.jar $(JMETER)/lib/groovy-3.0.25.jar
 PROGRAM_tomcat := $(CACHE)/apache-tomcat-10.1.8/bin/catalina.sh
-PROGRAM_spring-mvc := $(CACHE)/gs-rest-service/complete/target/rest-service-complete-0.0.1-SNAPSHOT.jar
+PROGRAM_spring-mvc := $(CACHE)/spring-petclinic/target/spring-petclinic-3.0.0-SNAPSHOT.jar
 PROGRAM_struts := $(CACHE)/jetty-home-10.0.15/start.jar $(PROFILING)/struts/apache-struts-example/target/basic-struts.war
 PROGRAM_micronaut := $(PROFILING)/micronaut/micronaut-example/target/demo-0.1.jar
 PROGRAM_vertx := $(PROFILING)/vertx/vert-x-example/target/vertx-starter-1.0.0-SNAPSHOT-fat.jar

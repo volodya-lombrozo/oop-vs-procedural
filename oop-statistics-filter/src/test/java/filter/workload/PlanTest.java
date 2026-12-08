@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.Random;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -79,6 +80,38 @@ final class PlanTest {
                 )
             ).request(),
             Matchers.equalTo("HTTP \\texttt{PATCH} \\path{/zork/qux.action}")
+        );
+    }
+
+    @Test
+    void countsMethodsOfManyHttpRequests(@TempDir final Path dir) throws IOException {
+        final int gets = new Random().nextInt(20) + 1;
+        final int posts = new Random().nextInt(20) + 1;
+        MatcherAssert.assertThat(
+            "does not count the HTTP requests of each method in a plan that sends several of them",
+            new Plan(
+                Files.write(
+                    dir.resolve("клиника.jmx"),
+                    String.format(
+                        "<jmeterTestPlan><hashTree>%s%s</hashTree></jmeterTestPlan>",
+                        String.join(
+                            "",
+                            Collections.nCopies(
+                                gets,
+                                "<HTTPSamplerProxy testclass=\"HTTPSamplerProxy\" enabled=\"true\"><stringProp name=\"HTTPSampler.path\">/vets/${vet}</stringProp><stringProp name=\"HTTPSampler.method\">GET</stringProp></HTTPSamplerProxy><hashTree/>"
+                            )
+                        ),
+                        String.join(
+                            "",
+                            Collections.nCopies(
+                                posts,
+                                "<HTTPSamplerProxy testclass=\"HTTPSamplerProxy\" enabled=\"true\"><stringProp name=\"HTTPSampler.path\">/owners/new</stringProp><stringProp name=\"HTTPSampler.method\">POST</stringProp></HTTPSamplerProxy><hashTree/>"
+                            )
+                        )
+                    ).getBytes(StandardCharsets.UTF_8)
+                )
+            ).request(),
+            Matchers.equalTo(String.format("HTTP %d \\texttt{GET}, %d \\texttt{POST}", gets, posts))
         );
     }
 

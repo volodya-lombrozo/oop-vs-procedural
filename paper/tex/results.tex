@@ -53,13 +53,21 @@ Framework & Stars & Forks & Lines & Created & Listed \\
 We prepared the programs that \cref{table:programs_libraries} lists.
 Derby, Kafka, and Tomcat ran as their maintainers distribute them,
   and Tomcat served a servlet from the examples bundled with it.
-The Spring program is the official guide ``Building a RESTful Web Service'', without changes.
+The Spring program is Spring PetClinic, the sample application that the Spring team maintains,
+  without changes:
+  it renders its pages with Thymeleaf
+  and keeps its owners, pets, and visits in an in-memory H2 database
+  through Spring Data JPA and Hibernate.
 We wrote the remaining programs ourselves, and each of them is a minimal HTTP handler:
   the Micronaut and Vert.x programs answer with a short text that they compose,
   the Struts program renders one page through one action,
   and the Dropwizard program registers no resource at all,
   so its plan requests the health check that Dropwizard serves on its administrative port.
-None of these programs reads a request body or calls classes of business logic.
+None of these four programs reads a request body or calls classes of business logic.
+% @todo #42:90min Replace the four programs that we wrote ourselves, for Struts, Micronaut,
+%  Vert.x, and Dropwizard, with programs that others wrote and that serve varied requests,
+%  as Spring PetClinic did for Spring, each with a plan that browses, searches, and submits
+%  forms. Then drop the "synthetic" programs from the conclusion and the threats.
 
 \step{3}{Profiling}
 We compiled all programs using the OpenJDK Java compiler
@@ -70,7 +78,13 @@ We compiled all programs using the OpenJDK Java compiler
 We loaded each program with one Apache JMeter plan, as \cref{tab:workloads} shows.
 A plan repeats the same requests in a loop, and each of its threads waits for a fixed time
   before every request.
-Each HTTP plan sends one \texttt{GET} request without a body,
+The Spring plan acts as one clerk of the clinic:
+  it opens the welcome page, searches and lists the owners,
+  shows the veterinarians as a page and as JSON,
+  registers a new owner, adds a pet and a visit to that owner, and edits both,
+  following no redirects,
+  so that every loop works with an owner of its own and every page it shows keeps its size.
+Every other HTTP plan sends one \texttt{GET} request without a body,
   the Derby plan inserts a row and then selects all rows of the table,
     trying to create the table before each of the two statements,
   and the Kafka plan sends one message.
@@ -79,7 +93,8 @@ Plans run one thread in \embed{tmp/workload-single.tex} of the \embed{tmp/worklo
 We counted the requests that a program served as the calls of the methods that handle them,
   one call per request, and the programs served between \embed{tmp/workload-served-min.tex}
   and \embed{tmp/workload-served-max.tex} of them in a run, on average over their runs.
-Since a plan repeats the same kind of request, a profile shows one path through its program,
+Since every plan but the Spring one repeats the same kind of request,
+  each other profile shows one path through its program,
   repeated as many times as the program served requests.
 
 \step{5}{Libraries}
@@ -97,7 +112,7 @@ We chose this threshold by hand, as a sign that a program used a library heavily
 We observed \embed{tmp/libraries-count.tex} libraries, each from its own source repository;
   \cref{table:programs_libraries} lists the program in which we analyzed each of them.
 The classes of the JDK need no reason, since the agent counted none of their methods.
-We left out every other part of a profile above the threshold, for one of four reasons:
+We left out every other part of a profile above the threshold, for one of five reasons:
 \begin{inparaenum}[1)]
 \item the broker of Kafka is written in Scala, which our parser does not read,
     so its classes and the Scala library, which take \embed{tmp/excluded-scala-kafka.tex}\% of the
@@ -108,11 +123,12 @@ We left out every other part of a profile above the threshold, for one of four r
 \item the Servlet API, which the servers implement and the programs call through,
     takes up to \embed{tmp/excluded-api-max.tex}\% of the calls of a profile
     and belongs to a specification, not to a framework;
+\item the classes of PetClinic itself, which take \embed{tmp/excluded-application-spring-mvc.tex}\%
+    of the calls of its profile, belong to an application, not to a library;
 and
-\item the loader of Spring Boot, which reads classes from the nested JARs of a program,
-    takes \embed{tmp/excluded-loader-spring-mvc.tex}\% of the calls of its profile,
-    yet serves no request and runs only when a class loads late,
-    while the rest of Spring Boot stays below the threshold.
+\item the proxies that the JDK generates while a program runs,
+    which take \embed{tmp/excluded-proxy-spring-mvc.tex}\% of the calls of the Spring profile,
+    have no sources in which to count declarations.
 \end{inparaenum}
 The build of the paper fails if any group of packages, named by its first three components,
   makes more calls per request than the threshold in a profile without falling under a library or a
@@ -136,9 +152,10 @@ Static methods make up between \embed{tmp/declared-static-min.tex}\%
 Even if private instance methods are counted as procedures, since their calls are bound statically,
   the largest share of such declarations in one library is \embed{tmp/declared-bound-max.tex}\%.
 The answer to RQ1 is therefore negative, and we reject its hypothesis:
-  developers of no library that we studied declared as many static methods as the one half
-  that the procedural hypothesis requires,
-  and only Commons Lang~3.10, a collection of static utilities, comes close,
+  only Unbescape~1.1.6, a collection of static escaping utilities,
+  declared more static methods than the one half that the procedural hypothesis requires,
+  with \embed{tmp/declared-unbescape-1.1.6.release-static.tex}\% of its declarations,
+  and only Commons Lang~3.10, another collection of static utilities, comes close,
   with \embed{tmp/declared-commons-lang-3.10-static.tex}\% of its declarations.
 
 \subsection{RQ2: Executed Calls}\label{sec:rq2}

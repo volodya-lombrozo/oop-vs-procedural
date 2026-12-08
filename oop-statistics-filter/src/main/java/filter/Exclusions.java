@@ -8,8 +8,9 @@ import java.util.Iterator;
 /**
  * Every part of the profiles that the study leaves out, each with the kind of its reason:
  * the Scala code of the Kafka broker, older copies of libraries that another program
- * analyzes at a newer version, the Servlet API, which the servers implement, and the loader
- * of Spring Boot, which reads classes from nested JARs and serves no request.
+ * analyzes at a newer version, the Servlet API, which the servers implement, the classes of
+ * Spring PetClinic, which is an application and not a library, and the proxies that the JDK
+ * generates while the program runs, which have no sources.
  * The classes of the JDK need no reason, since the agent counts none of their methods.
  */
 final class Exclusions implements Iterable<Claim> {
@@ -37,7 +38,8 @@ final class Exclusions implements Iterable<Claim> {
             new Excluded("api", "spring-mvc", "jakarta.servlet"),
             new Excluded("api", "struts", "javax.servlet"),
             new Excluded("api", "dropwizard", "jakarta.servlet"),
-            new Excluded("loader", "spring-mvc", "org.springframework.boot.loader")
+            new Excluded("application", "spring-mvc", "org.springframework.samples.petclinic"),
+            new Excluded("proxy", "spring-mvc", "jdk.proxy")
         ).iterator();
     }
 }

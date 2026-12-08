@@ -1,37 +1,43 @@
-# Spring REST Service Profiling
+# Spring PetClinic Profiling
 
-To profile a Spring-based application, we used the official Spring guide
-[Building a RESTful Web Service](https://spring.io/guides/gs/rest-service).
-It contains all the required components to build an application that mimics the
-real behavior of a standard Spring-based application.
+To profile a Spring-based application, we used
+[Spring PetClinic](https://github.com/spring-projects/spring-petclinic),
+the sample application that the Spring team maintains.
+It serves HTML pages rendered by Thymeleaf and a JSON list of veterinarians,
+and keeps its owners, pets, and visits in an in-memory H2 database
+through Spring Data JPA and Hibernate.
 
-You can find the original
-code [here](https://github.com/spring-guides/gs-rest-service).
+The plan `Spring-PetClinic.jmx` acts as one clerk of the clinic:
+it opens the welcome page, searches and lists the owners, shows the
+veterinarians as HTML and JSON, registers a new owner, adds a pet and a
+visit to that owner, and edits both the owner and the pet.
+Each loop works with an owner of its own, so the pages it shows stay the same
+size however long the program serves the plan.
+It follows no redirects, so each sample that JMeter records is one request.
 
 ## Building the Project with Maven
 
 First of all, to download the project, run the following command:
 
 ```shell
-git clone git@github.com:spring-guides/gs-rest-service.git
+git clone https://github.com/spring-projects/spring-petclinic.git
 ```
 
-then check out the commit that we profiled, which builds the guide
+then check out the commit that we profiled, which builds PetClinic
 on Spring Boot 3.0.0 with Spring Framework 6.0.2,
 and go to the project directory:
 
 ```shell
-cd gs-rest-service
-git checkout 85d0868b00165c1b717c30ddc4ae4053ae377416
-cd complete
+cd spring-petclinic
+git checkout e8e37b35c3c1f8c49582b8bcaa53df957729ec33
 ```
 
 And run the following command:
 
 ```shell
-mvn clean package
+mvn clean package -DskipTests
 ```
 
-in the `complete/target` directory you will find
-the `rest-service-complete-0.0.1-SNAPSHOT.jar`
+in the `target` directory you will find
+the `spring-petclinic-3.0.0-SNAPSHOT.jar`
 file that you might use to run a profiling pipeline.
