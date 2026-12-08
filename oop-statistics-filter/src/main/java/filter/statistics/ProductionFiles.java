@@ -11,7 +11,8 @@ import java.util.stream.StreamSupport;
 
 /**
  * Java source files of one library that belong to its production code, which leaves out
- * every directory named after tests, benchmarks, demos, or examples.
+ * every directory named after tests, benchmarks, demos, or examples. The files come in the
+ * order of their paths, so that every walk over the same sources gives the same sequence.
  */
 final class ProductionFiles implements Iterable<Path> {
 
@@ -28,6 +29,7 @@ final class ProductionFiles implements Iterable<Path> {
                 .filter(Files::isRegularFile)
                 .filter(path -> path.toString().endsWith(".java"))
                 .filter(this::production)
+                .sorted()
                 .collect(Collectors.toList())
                 .iterator();
         } catch (final IOException ex) {
