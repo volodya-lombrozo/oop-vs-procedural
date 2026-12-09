@@ -39,6 +39,7 @@ MEASURES := $(foreach app,$(APPS),$(foreach mode,$(MODES),$(RUNS)/$(app)/$(mode)
 TRACES := $(addprefix traced-,$(shell seq 1 $(REPEATS)))
 TRACED := $(foreach app,$(APPS),$(foreach trace,$(TRACES),$(RUNS)/$(app)/$(trace).window.csv))
 VERIFIED := $(foreach kind,half instances statics,$(RUNS)/verification-$(kind)/traced-1.window.csv)
+EXPERIMENTS := $(MEASURES) $(TRACED) $(VERIFIED)
 # A change of a knob above changes the name of this file, which is then newer than every
 # measurement, so that Make measures all programs again with the new knobs:
 KNOBS := $(RUNS)/knobs-$(WARMUP)-$(WINDOW)-$(REPEATS)
@@ -49,7 +50,11 @@ export CACHE WARMUP WINDOW
 
 # Make prints no command it runs, so each recipe ends with this one line about the file it has
 # made and how many seconds it took, which is all we need to see in a run that takes hours:
-summary = printf '👍🏻 %s is ready in %ds\n' '$@' "$${SECONDS}"
+summary = printf '👍🏻 %s is ready in %ds\n' '$(strip $@ $(call place,$@))' "$${SECONDS}"
+
+# The place of the file $(1) among all the runs of the experiments, such as "(15/67)", or
+# nothing when the file is not a run, so that the line about each run tells how far they are:
+place = $(foreach i,$(shell seq 1 $(words $(EXPERIMENTS))),$(if $(filter $(1),$(word $(i),$(EXPERIMENTS))),($(i)/$(words $(EXPERIMENTS)))))
 
 .PHONY: all profiling experiments ultimate aggregation paper clean
 
@@ -77,7 +82,7 @@ $(TIMINGS): $(EXAMPLE)
 	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Measure $@
 	$(summary)
 
-experiments: $(MEASURES) $(TRACED) $(VERIFIED)
+experiments: $(EXPERIMENTS)
 
 $(AGENT): agent/pom.xml $(shell find agent/src -name '*.java')
 	mvn -f agent/pom.xml -B -q package
