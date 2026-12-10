@@ -19,7 +19,7 @@ lib="${CACHE}/db-derby-10.16.1.1-bin/lib"
   echo "CONNECT 'jdbc:derby:jmeter;shutdown=true';"
 } > fill.sql
 java -jar "${lib}/derbyrun.jar" ij fill.sql > fill.log 2>&1
-if ! grep -q '^1000 *$' fill.log || grep -v '08006' fill.log | grep -q 'ERROR'; then
+if ! grep -q '^1000 *$' fill.log || awk '/ERROR/ && !/08006/ { bad = 1 } END { exit !bad }' fill.log; then
   echo "Derby did not fill the table TEST with 1000 rows, see $(pwd)/fill.log" >&2
   exit 1
 fi

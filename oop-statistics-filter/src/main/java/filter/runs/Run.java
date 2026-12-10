@@ -19,9 +19,10 @@ import org.apache.commons.csv.CSVRecord;
  * with the bytes that the program allocated in it, the samples that JMeter recorded, and,
  * for a probed run, the calls that every site made in the window.
  * A run is steady when a request costs its program the same at both ends of the window, and
- * the size of the responses is the sign of it that the samples hold: the drift of a run is
- * the largest change, in percent, among the labels of its samples, of the mean size of the
- * responses between the first and the last tenth of the window.
+ * the size of the responses is the sign of it that the samples hold. One pass through the
+ * plan receives the mean size of the responses under each label, added up over the labels,
+ * and the drift of a run is the change of this sum, in percent, between the first and the
+ * second half of the window, over the labels that show in both halves.
  */
 public final class Run {
 
@@ -54,30 +55,24 @@ public final class Run {
         final CSVRecord window = this.window();
         final long start = Long.parseLong(window.get("start"));
         final long stop = Long.parseLong(window.get("stop"));
-        final double tenth = (stop - start) / 10.0;
-        final Map<String, Double> early = this.sizes(stamp -> stamp >= start && stamp < start + tenth);
-        final Map<String, Double> late = this.sizes(stamp -> stamp > stop - tenth && stamp <= stop);
-        return early.entrySet().stream()
-            .filter(size -> late.containsKey(size.getKey()))
-            .mapToDouble(
-                size -> {
-                    final double after = late.get(size.getKey());
-                    double change = 0.0;
-                    if (after != size.getValue()) {
-                        change = 100.0 * Math.abs(after - size.getValue()) / size.getValue();
-                    }
-                    return change;
-                }
-            )
-            .max()
-            .orElseThrow(
-                () -> new IllegalStateException(
-                    String.format(
-                        "No label shows in both the first and the last tenth of the window of %s",
-                        this.file("jtl")
-                    )
-                )
+        final double middle = (start + stop) / 2.0;
+        final Map<String, Double> early = this.sizes(stamp -> stamp >= start && stamp < middle);
+        final Map<String, Double> late = this.sizes(stamp -> stamp >= middle && stamp <= stop);
+        final List<String> labels = early.keySet().stream()
+            .filter(late::containsKey)
+            .collect(Collectors.toList());
+        if (labels.isEmpty()) {
+            throw new IllegalStateException(
+                String.format("No label shows in both halves of the window of %s", this.file("jtl"))
             );
+        }
+        final double before = labels.stream().mapToDouble(early::get).sum();
+        final double after = labels.stream().mapToDouble(late::get).sum();
+        double drift = 0.0;
+        if (after != before) {
+            drift = 100.0 * Math.abs(after - before) / before;
+        }
+        return drift;
     }
 
     public long bytes() {

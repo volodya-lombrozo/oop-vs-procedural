@@ -95,17 +95,16 @@ Plans run one thread in \embed{tmp/workload-single.tex} of the \embed{tmp/worklo
 We counted the requests that a program served as the calls of the methods that handle them,
   one call per request, and the programs served between \embed{tmp/workload-served-min.tex}
   and \embed{tmp/workload-served-max.tex} of them in a run, on average over their runs.
-% @todo #77:90min Let the agent count the calls of each tenth of a window apart, so that the
-%  build compares the calls per request at both ends of a window instead of the sizes of
+% @todo #77:90min Let the agent count the calls of each part of a window apart, so that the
+%  build compares the calls per request in both halves of a window instead of the sizes of
 %  responses, which stay the same when a program only works harder for the same answer.
 %  A change in the agent makes every run stale, so it should land right before the runs of
-%  "make ultimate" are repeated anyway. Until then, give the two samplers of the Derby plan
-%  names of their own, since under one name the mean size also moves with the mix of updates
-%  and selects that fall into a tenth of a window.
+%  "make ultimate" are repeated anyway.
 The responses kept their size while we measured:
-  between the first and the last tenth of a window,
-  the mean size of the responses to one kind of request changed by at most
-  \embed*{tmp/workload-drift.tex}\% in every run,
+  the bytes that one pass through a plan received,
+  as the mean size of the responses to each of its requests, added up,
+  changed by at most \embed*{tmp/workload-drift.tex}\%
+  between the first and the second half of a window in every run,
   though the Kafka plan receives no body that we could compare.
 Since every plan but the Spring one repeats the same kind of request,
   each other profile shows one path through its program,

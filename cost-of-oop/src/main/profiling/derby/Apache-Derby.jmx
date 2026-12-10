@@ -50,7 +50,7 @@
           <intProp name="LoopController.loops">-1</intProp>
         </LoopController>
         <hashTree>
-          <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="JDBC Request" enabled="true">
+          <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="Update row" enabled="true">
             <stringProp name="dataSource">derby-pool</stringProp>
             <stringProp name="query">UPDATE TEST SET NAME = ? WHERE ID = ?</stringProp>
             <stringProp name="queryArguments">${__RandomString(10,abcdefghijklmnopqrstuvwxyz)},${__Random(1,1000)}</stringProp>
@@ -63,7 +63,7 @@
             <stringProp name="variableNames"></stringProp>
           </JDBCSampler>
           <hashTree/>
-          <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="JDBC Request" enabled="true">
+          <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="Select row" enabled="true">
             <stringProp name="dataSource">derby-pool</stringProp>
             <stringProp name="queryType">Prepared Select Statement</stringProp>
             <stringProp name="query">SELECT * FROM TEST WHERE ID = ?</stringProp>

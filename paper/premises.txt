@@ -64,4 +64,4 @@ dispatch-one-receiver-mean > 50
 dispatch-one-receiver-min > 50
 
 # results.tex: "The responses kept their size while we measured"
-workload-drift < 5
+workload-drift < 2
