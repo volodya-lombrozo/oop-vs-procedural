@@ -86,14 +86,26 @@ The Spring plan acts as one clerk of the clinic:
   following no redirects,
   so that the database and every page that the plan shows keep their size however long it runs.
 Every other HTTP plan sends one \texttt{GET} request without a body,
-  the Derby plan inserts a row and then selects all rows of the table,
-    trying to create the table before each of the two statements,
+  the Derby plan rewrites one row and then selects one row, each found by a random key,
+    with two prepared statements,
+    in a table that we fill before the server starts and that never grows,
   and the Kafka plan sends one message.
 Plans run one thread in \embed{tmp/workload-single.tex} of the \embed{tmp/workload-programs.tex}
   programs.
 We counted the requests that a program served as the calls of the methods that handle them,
   one call per request, and the programs served between \embed{tmp/workload-served-min.tex}
   and \embed{tmp/workload-served-max.tex} of them in a run, on average over their runs.
+% @todo #77:90min Let the agent count the calls of each part of a window apart, so that the
+%  build compares the calls per request in both halves of a window instead of the sizes of
+%  responses, which stay the same when a program only works harder for the same answer.
+%  A change in the agent makes every run stale, so it should land right before the runs of
+%  "make ultimate" are repeated anyway.
+The responses kept their size while we measured:
+  the bytes that one pass through a plan received,
+  as the mean size of the responses to each of its requests, added up,
+  changed by at most \embed*{tmp/workload-drift.tex}\%
+  between the first and the second half of a window in every run,
+  though the Kafka plan receives no body that we could compare.
 Since every plan but the Spring one repeats the same kind of request,
   each other profile shows one path through its program,
   repeated as many times as the program served requests.
@@ -165,8 +177,8 @@ Escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
   request, \embed{tmp/allocation-removed-bytes-mean.tex}\% on average.
 % @todo #28:60min Repeat the runs with escape analysis on and off as many times as the traced
 %  runs, and report the range of the share of removed bytes for each program. Until then, the
-%  answer to RQ1 for allocation rests on one pair of runs per program, and the smallest share,
-%  which is negative, cannot be told from noise.
+%  answer to RQ1 for allocation rests on one pair of runs per program, and the smallest shares
+%  cannot be told from noise.
 The hypothesis of RQ1 holds for dynamic dispatch:
   megamorphic calls stay below one call in ten in every library.
 For allocation it does not hold:

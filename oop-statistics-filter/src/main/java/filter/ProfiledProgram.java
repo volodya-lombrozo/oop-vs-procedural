@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -45,6 +46,14 @@ final class ProfiledProgram implements Program {
     StatisticsCase allocation(final Path runs) {
         final Path dir = runs.resolve(this.frameworks[0].program());
         return new Allocation(this.code, new Run(dir, "plain"), new Run(dir, "noescape"), new Run(dir, "probed"));
+    }
+
+    List<Run> runs(final Path runs, final int traces) {
+        final Path dir = runs.resolve(this.frameworks[0].program());
+        return Stream.concat(
+            Stream.of("plain", "noescape", "probed"),
+            IntStream.rangeClosed(1, traces).mapToObj(trace -> String.format("traced-%d", trace))
+        ).map(mode -> new Run(dir, mode)).collect(Collectors.toList());
     }
 
     Stream<Framework> frameworks() {

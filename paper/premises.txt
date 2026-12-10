@@ -62,3 +62,6 @@ dispatch-dispatched-calls-min > 50
 dispatch-one-receiver-mean > 50
 # main.tex: "Mostly Monomorphic" in the title
 dispatch-one-receiver-min > 50
+
+# results.tex: "The responses kept their size while we measured"
+workload-drift < 2

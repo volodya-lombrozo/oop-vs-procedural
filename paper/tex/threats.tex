@@ -141,12 +141,14 @@ Only the Spring plan sent varied requests and submitted forms to a program that 
   every other plan repeated the same kind of request,
   the other web programs answered them without reading a body or calling classes of business
   logic,
-  and the Derby and Kafka plans only created a table, inserted and selected rows, or sent messages.
+  and the Derby and Kafka plans only rewrote and selected single rows of one table or sent messages.
 Plans ran one thread in \embed{tmp/workload-single.tex} of the \embed{tmp/workload-programs.tex}
   programs, so their profiles show no requests that competed with each other.
 Every profile but the Spring one therefore shows one path through its program,
   repeated as many times as \cref{tab:workloads} reports,
   and an application that serves varied requests may call its libraries differently.
+We checked that the responses of every program kept their size through a window,
+  but not that a request cost the program the same at both ends of it.
 This threat touches RQ1, RQ3, and RQ4, whose answers hold for our workloads only,
   but not RQ2, which no workload affects.
 It weighs most on RQ1:

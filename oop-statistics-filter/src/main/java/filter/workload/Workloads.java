@@ -31,7 +31,7 @@ public final class Workloads implements Iterable<Workload> {
                 "azure-deer",
                 "derby/Apache-Derby.jmx",
                 "derby",
-                "org.apache.derby.impl.sql.execute.InsertResultSet.open()V",
+                "org.apache.derby.impl.sql.execute.UpdateResultSet.open()V",
                 "org.apache.derby.impl.drda.DRDAConnThread.parseOPNQRY()Lorg/apache/derby/impl/drda/Pkgnamcsn;"
             ),
             this.workload(
