@@ -240,7 +240,7 @@ paper/tmp/sites-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(CLASSPATH)
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperDeclarations sites-$* $(DECLARATIONS) $(LIBRARIES) $(SITES) $@
 	$(summary)
 
-paper/tmp/workload-%.tex: $(wildcard $(PROFILING)/*/*.jmx) $(TRACED) $(CLASSPATH)
+paper/tmp/workload-%.tex: $(wildcard $(PROFILING)/*/*.jmx) $(TRACED) $(MEASURES) $(CLASSPATH)
 	mkdir -p paper/tmp
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperWorkloads $* $(PROFILING) $(RUNS) $(REPEATS) $@
 	$(summary)

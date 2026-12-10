@@ -6,6 +6,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.function.LongPredicate;
+import java.util.stream.Collectors;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
@@ -15,6 +18,10 @@ import org.apache.commons.csv.CSVRecord;
  * directory of the program under the name of its mode: the window that the agent measured,
  * with the bytes that the program allocated in it, the samples that JMeter recorded, and,
  * for a probed run, the calls that every site made in the window.
+ * A run is steady when a request costs its program the same at both ends of the window, and
+ * the size of the responses is the sign of it that the samples hold: the drift of a run is
+ * the largest change, in percent, among the labels of its samples, of the mean size of the
+ * responses between the first and the last tenth of the window.
  */
 public final class Run {
 
@@ -43,12 +50,53 @@ public final class Run {
         return requests;
     }
 
+    public double drift() {
+        final CSVRecord window = this.window();
+        final long start = Long.parseLong(window.get("start"));
+        final long stop = Long.parseLong(window.get("stop"));
+        final double tenth = (stop - start) / 10.0;
+        final Map<String, Double> early = this.sizes(stamp -> stamp >= start && stamp < start + tenth);
+        final Map<String, Double> late = this.sizes(stamp -> stamp > stop - tenth && stamp <= stop);
+        return early.entrySet().stream()
+            .filter(size -> late.containsKey(size.getKey()))
+            .mapToDouble(
+                size -> {
+                    final double after = late.get(size.getKey());
+                    double change = 0.0;
+                    if (after != size.getValue()) {
+                        change = 100.0 * Math.abs(after - size.getValue()) / size.getValue();
+                    }
+                    return change;
+                }
+            )
+            .max()
+            .orElseThrow(
+                () -> new IllegalStateException(
+                    String.format(
+                        "No label shows in both the first and the last tenth of the window of %s",
+                        this.file("jtl")
+                    )
+                )
+            );
+    }
+
     public long bytes() {
         return Long.parseLong(this.window().get("bytes"));
     }
 
     public List<CSVRecord> sites() {
         return this.records("sites.csv");
+    }
+
+    private Map<String, Double> sizes(final LongPredicate inside) {
+        return this.records("jtl").stream()
+            .filter(sample -> inside.test(Long.parseLong(sample.get("timeStamp"))))
+            .collect(
+                Collectors.groupingBy(
+                    sample -> sample.get("label"),
+                    Collectors.averagingLong(sample -> Long.parseLong(sample.get("bytes")))
+                )
+            );
     }
 
     private CSVRecord window() {

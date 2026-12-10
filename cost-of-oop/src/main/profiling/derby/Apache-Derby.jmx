@@ -32,7 +32,7 @@
           <stringProp name="connectionAge">5000</stringProp>
           <stringProp name="connectionProperties"></stringProp>
           <stringProp name="dataSource">derby-pool</stringProp>
-          <stringProp name="dbUrl">jdbc:derby://localhost:${__P(port,1527)}/jmeter;create=true</stringProp>
+          <stringProp name="dbUrl">jdbc:derby://localhost:${__P(port,1527)}/jmeter</stringProp>
           <stringProp name="driver">org.apache.derby.jdbc.ClientDriver</stringProp>
           <stringProp name="initQuery"></stringProp>
           <boolProp name="keepAlive">true</boolProp>
@@ -45,22 +45,6 @@
           <stringProp name="username">APP</stringProp>
         </JDBCDataSource>
         <hashTree/>
-        <JDBCPreProcessor guiclass="TestBeanGUI" testclass="JDBCPreProcessor" testname="JDBC PreProcessor" enabled="true">
-          <stringProp name="dataSource">derby-pool</stringProp>
-          <stringProp name="query">CREATE TABLE TEST (
-   ID INT NOT NULL GENERATED ALWAYS AS IDENTITY,
-   NAME VARCHAR(255)
-)</stringProp>
-          <stringProp name="queryArguments"></stringProp>
-          <stringProp name="queryArgumentsTypes"></stringProp>
-          <stringProp name="queryTimeout"></stringProp>
-          <stringProp name="queryType">Update Statement</stringProp>
-          <stringProp name="resultSetHandler">Store as String</stringProp>
-          <stringProp name="resultSetMaxRows"></stringProp>
-          <stringProp name="resultVariable"></stringProp>
-          <stringProp name="variableNames"></stringProp>
-        </JDBCPreProcessor>
-        <hashTree/>
         <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="Infinite Loop" enabled="true">
           <boolProp name="LoopController.continue_forever">true</boolProp>
           <intProp name="LoopController.loops">-1</intProp>
@@ -68,11 +52,11 @@
         <hashTree>
           <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="JDBC Request" enabled="true">
             <stringProp name="dataSource">derby-pool</stringProp>
-            <stringProp name="query">INSERT INTO TEST (NAME) VALUES(&apos;${__RandomString(10,abcdefghijklmnopqrstuvwxyz)}&apos;)</stringProp>
-            <stringProp name="queryArguments"></stringProp>
-            <stringProp name="queryArgumentsTypes"></stringProp>
+            <stringProp name="query">UPDATE TEST SET NAME = ? WHERE ID = ?</stringProp>
+            <stringProp name="queryArguments">${__RandomString(10,abcdefghijklmnopqrstuvwxyz)},${__Random(1,1000)}</stringProp>
+            <stringProp name="queryArgumentsTypes">VARCHAR,INTEGER</stringProp>
             <stringProp name="queryTimeout"></stringProp>
-            <stringProp name="queryType">Update Statement</stringProp>
+            <stringProp name="queryType">Prepared Update Statement</stringProp>
             <stringProp name="resultSetHandler">Store as String</stringProp>
             <stringProp name="resultSetMaxRows"></stringProp>
             <stringProp name="resultVariable"></stringProp>
@@ -81,10 +65,10 @@
           <hashTree/>
           <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="JDBC Request" enabled="true">
             <stringProp name="dataSource">derby-pool</stringProp>
-            <stringProp name="queryType">Select Statement</stringProp>
-            <stringProp name="query">SELECT * FROM TEST</stringProp>
-            <stringProp name="queryArguments"></stringProp>
-            <stringProp name="queryArgumentsTypes"></stringProp>
+            <stringProp name="queryType">Prepared Select Statement</stringProp>
+            <stringProp name="query">SELECT * FROM TEST WHERE ID = ?</stringProp>
+            <stringProp name="queryArguments">${__Random(1,1000)}</stringProp>
+            <stringProp name="queryArgumentsTypes">INTEGER</stringProp>
             <stringProp name="variableNames"></stringProp>
             <stringProp name="resultVariable"></stringProp>
             <stringProp name="queryTimeout"></stringProp>
