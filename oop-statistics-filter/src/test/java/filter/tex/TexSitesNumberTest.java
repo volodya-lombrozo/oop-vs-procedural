@@ -289,4 +289,26 @@ final class TexSitesNumberTest {
             "accepts a name of a number that does not exist"
         );
     }
+
+    @Test
+    void printsLimitOfUnresolvedCallSitesInWellResolvedLibrary() {
+        MatcherAssert.assertThat(
+            "does not print the share of unresolved call sites below which a library is well resolved",
+            new TexSitesNumber(
+                new Libraries(
+                    () -> new StringReader("Application,\"Static Methods, %\"\nK 1,5\n")
+                ),
+                new Libraries(
+                    () -> new StringReader("Application,\"Static Public Methods, %\"\nK 1,5\n")
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nK 1,7,3.25\n"
+                    )
+                ),
+                "sites-limit"
+            ).text(),
+            Matchers.equalTo("5%\n")
+        );
+    }
 }

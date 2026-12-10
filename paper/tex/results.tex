@@ -250,11 +250,10 @@ In \embed{tmp/sites-above-declared.tex} of the \embed{tmp/libraries-count.tex} l
   \embed{tmp/sites-static-mean.tex}\% against \embed{tmp/declared-static-mean.tex}\% on average.
 Unresolved call sites make up \embed{tmp/sites-unresolved-mean.tex}\% of all call sites on average
   and \embed{tmp/sites-unresolved-max.tex}\% at most.
-They likely lean towards instance calls, since a static call names its type,
-  while an instance call needs the type of its receiver,
-  so a poor resolution overstates the static share of call sites.
+We cannot tell how many of them reach static methods,
+  so a poor resolution may move the static share of call sites in either direction.
 We therefore draw conclusions from the \embed{tmp/sites-covered.tex} libraries
-  where fewer than 5\% of call sites stay unresolved;
+  where fewer than \embed*{tmp/sites-limit.tex}\% of call sites stay unresolved;
   static methods take a larger share of call sites than of declarations in
   \embed{tmp/sites-covered-above.tex} of them.
 Of these libraries, \embed{tmp/sites-covered-busy.tex} give static methods a larger share of
@@ -273,9 +272,11 @@ The static share of call sites exceeds that of declarations even in most of the 
   where static methods run less often than their number suggests,
   so developers call static methods from more places than other methods whether a workload runs them
   often or not.
-The answer to RQ4 is therefore mixed, and we reject its hypothesis:
-  in these libraries, the sources hold part of the difference, since the share of call sites rises above the share of
-  declarations,
+The answer to RQ4 is therefore mixed:
+  its hypothesis holds in \embed{tmp/sites-covered-cover.tex} of these
+  \embed{tmp/sites-covered-busy.tex} libraries, where the sources hold the whole difference.
+In \embed{tmp/sites-covered-between.tex} of them, the sources hold part of the difference,
+  since the share of call sites rises above the share of declarations,
   and the workloads add the rest, since they run calls to static methods more often than calls to
   other methods.
 

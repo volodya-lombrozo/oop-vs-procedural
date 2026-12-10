@@ -13,8 +13,8 @@ import java.util.stream.StreamSupport;
  * One number about the call sites that libraries contain, found by its name, that the
  * paper inputs in its text: a summary of the static shares of call sites or of the shares
  * of unresolved call sites, a count of libraries where the static share of call sites lies
- * above that of declarations, the count of libraries where fewer than five percent of call
- * sites stay unresolved, how many of them have a static share of call sites above that of
+ * above that of declarations, the limit of unresolved call sites below which a library
+ * counts as well resolved, the count of such libraries, how many of them have a static share of call sites above that of
  * declarations, a static share of executed calls above that of declarations, and also a
  * static share of call sites at least as high as that of executed calls or lying between
  * that of declarations and that of executed calls, or the static share of call sites of
@@ -53,6 +53,8 @@ public final class TexSitesNumber implements Tex {
         final Shares declarations = new Shares(this.declared);
         final Shares runs = new Shares(this.executed);
         final Map<String, String> numbers = new LinkedHashMap<>(0);
+        final int limit = 5;
+        numbers.put("sites-limit", String.valueOf(limit));
         numbers.put(
             "sites-static-mean",
             String.format(
@@ -84,13 +86,13 @@ public final class TexSitesNumber implements Tex {
         );
         numbers.put(
             "sites-covered",
-            String.valueOf(all.stream().filter(lib -> lib.share("Unresolved") < 5).count())
+            String.valueOf(all.stream().filter(lib -> lib.share("Unresolved") < limit).count())
         );
         numbers.put(
             "sites-covered-above",
             String.valueOf(
                 all.stream()
-                    .filter(lib -> lib.share("Unresolved") < 5)
+                    .filter(lib -> lib.share("Unresolved") < limit)
                     .filter(lib -> lib.share("Static") > declarations.share(lib.name(), "Static"))
                     .count()
             )
@@ -99,7 +101,7 @@ public final class TexSitesNumber implements Tex {
             "sites-covered-busy",
             String.valueOf(
                 all.stream()
-                    .filter(lib -> lib.share("Unresolved") < 5)
+                    .filter(lib -> lib.share("Unresolved") < limit)
                     .filter(
                         lib -> runs.share(lib.name(), "Static")
                             > declarations.share(lib.name(), "Static")
@@ -111,7 +113,7 @@ public final class TexSitesNumber implements Tex {
             "sites-covered-cover",
             String.valueOf(
                 all.stream()
-                    .filter(lib -> lib.share("Unresolved") < 5)
+                    .filter(lib -> lib.share("Unresolved") < limit)
                     .filter(
                         lib -> runs.share(lib.name(), "Static")
                             > declarations.share(lib.name(), "Static")
@@ -124,7 +126,7 @@ public final class TexSitesNumber implements Tex {
             "sites-covered-between",
             String.valueOf(
                 all.stream()
-                    .filter(lib -> lib.share("Unresolved") < 5)
+                    .filter(lib -> lib.share("Unresolved") < limit)
                     .filter(lib -> lib.share("Static") > declarations.share(lib.name(), "Static"))
                     .filter(lib -> lib.share("Static") < runs.share(lib.name(), "Static"))
                     .count()
@@ -132,7 +134,7 @@ public final class TexSitesNumber implements Tex {
         );
         final Function<Double, String> brief = value -> String.format(Locale.ROOT, "%.1f", value);
         all.stream()
-            .filter(lib -> lib.share("Unresolved") < 5)
+            .filter(lib -> lib.share("Unresolved") < limit)
             .filter(lib -> lib.share("Static") > declarations.share(lib.name(), "Static"))
             .filter(lib -> lib.share("Static") < runs.share(lib.name(), "Static"))
             .max(Comparator.comparingDouble(lib -> lib.share("Static") - declarations.share(lib.name(), "Static")))

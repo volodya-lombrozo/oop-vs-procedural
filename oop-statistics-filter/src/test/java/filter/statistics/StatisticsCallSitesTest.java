@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -239,6 +240,93 @@ final class StatisticsCallSitesTest {
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
                 .collect(Collectors.toList()),
             Matchers.hasItem("Unresolved Calls, %=25.0000")
+        );
+    }
+
+    @Test
+    void resolvesCallsThatPassTypesOfDependencies(@TempDir final Path dir) throws IOException {
+        final int total = ThreadLocalRandom.current().nextInt(1, 30);
+        Files.write(
+            Files.createDirectories(dir.resolve("src/main/java/ab")).resolve("Ext.java"),
+            String.format(
+                "package ab;%nimport ext.Böx;%nfinal class Ext {%nstatic int take(Böx box) { return 0; }%nint run(Böx box) { return 0%s; } }%n",
+                IntStream.range(0, total).mapToObj(i -> " + take(box)").collect(Collectors.joining())
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        MatcherAssert.assertThat(
+            "does not resolve the calls whose arguments have a type that a dependency declares",
+            new StatisticsCallSites(
+                dir,
+                Collections.singletonList(
+                    new CompiledJar(
+                        Files.createDirectories(dir.resolve("jars")),
+                        "ext/Böx",
+                        "package ext; public class Böx { }"
+                    ).path()
+                ),
+                "ab"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Static Methods=%d", total))
+        );
+    }
+
+    @Test
+    void countsCallsIntoDependenciesAsOutside(@TempDir final Path dir) throws IOException {
+        final int total = ThreadLocalRandom.current().nextInt(1, 30);
+        Files.write(
+            Files.createDirectories(dir.resolve("src/main/java/ab")).resolve("Ext.java"),
+            String.format(
+                "package ab;%nimport far.Away;%nfinal class Ext {%nvoid run() {%n%s} }%n",
+                IntStream.range(0, total).mapToObj(i -> "Away.go();\n").collect(Collectors.joining())
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        MatcherAssert.assertThat(
+            "does not count the calls that reach a dependency as calls outside of the library",
+            new StatisticsCallSites(
+                dir,
+                Collections.singletonList(
+                    new CompiledJar(
+                        Files.createDirectories(dir.resolve("jars")),
+                        "far/Away",
+                        "package far; public class Away { public static void go() { } }"
+                    ).path()
+                ),
+                "ab"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Outside Calls=%d", total))
+        );
+    }
+
+    @Test
+    void countsCallsIntoDependencyThatSharesPackageOfLibraryAsOutside(@TempDir final Path dir) throws IOException {
+        final int total = ThreadLocalRandom.current().nextInt(1, 30);
+        Files.write(
+            Files.createDirectories(dir.resolve("src/main/java/ab")).resolve("Ext.java"),
+            String.format(
+                "package ab;%nimport ab.far.Away;%nfinal class Ext {%nvoid run() {%nnew Away();%n%s} }%n",
+                IntStream.range(0, total).mapToObj(i -> "Away.go();\n").collect(Collectors.joining())
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        MatcherAssert.assertThat(
+            "does not count the calls into a dependency as outside when it shares a package with the library",
+            new StatisticsCallSites(
+                dir,
+                Collections.singletonList(
+                    new CompiledJar(
+                        Files.createDirectories(dir.resolve("jars")),
+                        "ab/far/Away",
+                        "package ab.far; public class Away { public static void go() { } }"
+                    ).path()
+                ),
+                "ab"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Outside Calls=%d", total + 1))
         );
     }
 }

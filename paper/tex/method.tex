@@ -193,13 +193,19 @@ Where static methods take a larger share of executed calls than of declarations,
 To separate them, we counted the call sites in the same production sources:
   every method call and every object creation,
   resolved to the declaration that it reaches by the symbol solver of JavaParser,
-  over the classes of the JDK and all production sources of the library.
+  over the classes of the JDK, all production sources of the library,
+  and the JARs of its dependencies.
+We took the dependencies from the POM that Maven Central holds for each artifact of the library,
+  the optional and the provided ones included, together with everything that they depend on.
 We counted a call site by the kind of its target, in the same four kinds as the declarations,
-  if it was written in the packages of the library and reached a declaration in these packages.
+  if it was written in the packages of the library and reached a declaration in the sources of
+  these packages.
 Calls that reached the JDK or other libraries were left out,
   since neither the declarations nor the executed calls of the library include them.
 Calls that the solver could not resolve were counted apart:
-  their targets mostly live in dependencies, which we did not give to the solver.
+  a published POM does not declare every type that the sources name,
+  since some builds leave optional dependencies out of it,
+  and the solver itself gives up on some calls.
 Method references and explicit calls of \texttt{this(...)} and \texttt{super(...)} were not counted.
 If, in such a library, the share of static methods among call sites is close to their share among
   executed calls,

@@ -8,11 +8,14 @@ import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.ObjectCreationExpr;
+import com.github.javaparser.resolution.TypeSolver;
 import com.github.javaparser.resolution.declarations.ResolvedMethodDeclaration;
+import com.github.javaparser.resolution.declarations.ResolvedReferenceTypeDeclaration;
 import com.github.javaparser.symbolsolver.JavaSymbolSolver;
 import com.github.javaparser.symbolsolver.cache.GuavaCache;
 import com.github.javaparser.symbolsolver.javaparsermodel.JavaParserFacade;
 import com.github.javaparser.symbolsolver.resolution.typesolvers.CombinedTypeSolver;
+import com.github.javaparser.symbolsolver.resolution.typesolvers.JarTypeSolver;
 import com.github.javaparser.symbolsolver.resolution.typesolvers.JavaParserTypeSolver;
 import com.github.javaparser.symbolsolver.resolution.typesolvers.ReflectionTypeSolver;
 import com.google.common.cache.CacheBuilder;
@@ -33,6 +36,7 @@ import java.util.function.Supplier;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 /**
  * Call sites that the developers of one library wrote in its production sources, counted
@@ -41,10 +45,10 @@ import java.util.stream.Stream;
  * <p>A declaration count tells how many static methods developers wrote, and a count of
  * executed calls tells how often a workload ran them. A count of call sites tells how often
  * developers wrote a call to them. The kind of a call is a property of its target, so every
- * call is resolved to its declaration over the JDK and all production sources of the
- * checkout. Calls that reach a declaration outside the packages of the library are counted
- * apart, and so are calls that cannot be resolved, mostly because their targets live in
- * dependencies whose sources are not available.</p>
+ * call is resolved to its declaration over the JDK, all production sources of the checkout,
+ * and the JARs of the dependencies, where the sources win over the JARs. Calls that reach
+ * a declaration outside the packages of the library, or one that only a JAR holds, are
+ * counted apart, and so are calls that cannot be resolved.</p>
  */
 public final class StatisticsCallSites implements Statistics {
 
@@ -54,10 +58,21 @@ public final class StatisticsCallSites implements Statistics {
 
     private final Path sources;
 
+    private final Iterable<Path> jars;
+
     private final String[] filters;
 
     public StatisticsCallSites(final Path sources, final String... filters) {
+        this(sources, Collections.emptyList(), filters);
+    }
+
+    public StatisticsCallSites(
+        final Path sources,
+        final Iterable<Path> jars,
+        final String... filters
+    ) {
         this.sources = sources;
+        this.jars = jars;
         this.filters = filters;
     }
 
@@ -125,6 +140,9 @@ public final class StatisticsCallSites implements Statistics {
                     )
                 )
             );
+        StreamSupport.stream(this.jars.spliterator(), false)
+            .sorted()
+            .forEach(jar -> solver.add(this.dependency(jar)));
         final JavaParser resolving = new JavaParser(
             new ParserConfiguration()
                 .setLanguageLevel(ParserConfiguration.LanguageLevel.RAW)
@@ -147,6 +165,14 @@ public final class StatisticsCallSites implements Statistics {
             .collect(Collectors.toList());
         JavaParserFacade.clearInstances();
         return all.stream();
+    }
+
+    private TypeSolver dependency(final Path jar) {
+        try {
+            return new JarTypeSolver(jar);
+        } catch (final IOException ex) {
+            throw new IllegalStateException(String.format("Cannot read the JAR '%s'", jar), ex);
+        }
     }
 
     private Optional<String> pkg(final JavaParser parser, final Path path) {
@@ -197,7 +223,7 @@ public final class StatisticsCallSites implements Statistics {
                     creation -> this.kind(
                         path,
                         creation,
-                        () -> this.inside(creation.resolve().getPackageName())
+                        () -> this.own(creation.resolve().declaringType())
                             ? "Constructors"
                             : "Outside Calls"
                     )
@@ -228,7 +254,7 @@ public final class StatisticsCallSites implements Statistics {
 
     private String kind(final ResolvedMethodDeclaration method) {
         final String kind;
-        if (!this.inside(method.getPackageName())) {
+        if (!this.own(method.declaringType())) {
             kind = "Outside Calls";
         } else if (method.isStatic()) {
             kind = "Static Methods";
@@ -238,6 +264,10 @@ public final class StatisticsCallSites implements Statistics {
             kind = "Instance Other Methods";
         }
         return kind;
+    }
+
+    private boolean own(final ResolvedReferenceTypeDeclaration type) {
+        return this.inside(type.getPackageName()) && type.toAst().isPresent();
     }
 
     private boolean inside(final String pkg) {
