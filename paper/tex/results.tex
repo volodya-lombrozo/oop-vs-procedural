@@ -146,7 +146,7 @@ We downloaded the JARs of each library from Maven Central
 Calls that dispatch on their receiver make up \embed{tmp/dispatch-dispatched-calls-mean.tex}\% of
   the calls of a library on average, and at least \embed{tmp/dispatch-dispatched-calls-min.tex}\%,
   so the code of every library mostly calls instance methods,
-  as the answer to RQ3 confirms from the side of the callee.
+  as the executed calls behind RQ3 confirm from the side of the callee.
 Most of these calls, however, went through sites that saw a single receiver class:
   \embed{tmp/dispatch-one-receiver-mean.tex}\% of the dispatched calls of a library on average,
   and at least \embed{tmp/dispatch-one-receiver-min.tex}\%.
@@ -220,17 +220,25 @@ Pooled over all calls of all libraries, static methods take \embed{tmp/pooled-st
   without it, static methods take \embed{tmp/pooled-static-without-largest.tex}\%
   of the remaining calls.
 
-The executed calls disagree with the declarations.
+The executed calls differ from the declarations in no single direction.
 On average across the libraries, static methods make up \embed{tmp/declared-static-mean.tex}\% of
-  the declarations of a library, but \embed{tmp/mean-static.tex}\% of its executed calls,
-  and in \embed{tmp/declared-busier.tex} of the \embed{tmp/libraries-count.tex} libraries their
-  share of executed calls exceeds their share of declarations.
-In \embed{tmp/declared-busiest-name.tex}, for example,
+  the declarations of a library and \embed{tmp/mean-static.tex}\% of its executed calls,
+  yet their share of executed calls exceeds their share of declarations in
+  \embed{tmp/declared-busier.tex} of the \embed{tmp/libraries-count.tex} libraries
+  and stays below it in \embed{tmp/declared-quieter.tex}.
+The two shares of a library differ by \embed{tmp/declared-difference-median.tex} percentage points
+  at the median, executed minus declared,
+  and the exact Wilcoxon signed-rank test of these paired differences gives a $p$-value of
+  \embed{tmp/declared-difference-probability.tex}.
+Single libraries differ widely:
+  in \embed{tmp/declared-busiest-name.tex}, for example,
   \embed{tmp/declared-busiest-static.tex}\% of declared methods are static,
   while \embed{tmp/declared-busiest-executed.tex}\% of executed calls reach them.
-The answer to RQ3 is positive for \embed{tmp/declared-busier.tex} of the
-  \embed{tmp/libraries-count.tex} libraries, and its hypothesis holds for them:
-  developers write few static methods, but these methods run more often than their number suggests.
+The data therefore do not support the hypothesis of RQ3:
+  across the libraries, the differences between the two shares show no direction that the test
+  can tell from chance.
+With \embed{tmp/libraries-count.tex} libraries, the test can miss a small difference,
+  so we do not claim that the two shares are equal.
 
 \subsection{RQ4: Call Sites}\label{sec:rq4}
 
@@ -266,7 +274,7 @@ The static share of call sites exceeds that of declarations even in most of the 
   so developers call static methods from more places than other methods whether a workload runs them
   often or not.
 The answer to RQ4 is therefore mixed, and we reject its hypothesis:
-  the sources hold part of the difference, since the share of call sites rises above the share of
+  in these libraries, the sources hold part of the difference, since the share of call sites rises above the share of
   declarations,
   and the workloads add the rest, since they run calls to static methods more often than calls to
   other methods.

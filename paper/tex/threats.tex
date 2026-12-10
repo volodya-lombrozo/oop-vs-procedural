@@ -18,8 +18,8 @@ Both effects raise the share of instance methods and thus favor a positive answe
 Neither is likely to decide it:
   a method that cannot be static exists because a developer chose a class hierarchy or an interface,
   which is itself a choice of objects,
-  and a static method costs one keyword, which developers did spend,
-  since their static methods run often, as RQ3 shows.
+  and a static method costs one keyword, which developers did spend
+  in \embed{tmp/declared-static-mean.tex}\% of their declarations on average.
 Even if every private instance method is counted as a procedure,
   the share of such declarations exceeds one half \embed{tmp/declared-bound-above-half.tex},
   as \cref{sec:rq2} shows.
@@ -44,9 +44,9 @@ The runtime count includes every constructor call and every call of a synthetic 
   such as the body of a lambda, which the compiler often makes static,
   while the declaration count includes only explicit constructors.
 Both differences lower the executed static share or raise the declared one,
-  so they make the answer to RQ3 conservative:
+  so they work against the hypothesis of RQ3:
   without them, static methods would exceed their share of declarations in as many libraries
-  or more.
+  or more, and we did not measure in how many.
 
 \emph{Unresolved call sites.}
 The symbol solver could not resolve some call sites,

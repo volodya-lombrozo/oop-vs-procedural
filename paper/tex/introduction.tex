@@ -46,9 +46,10 @@ We ask four research questions, each with a hypothesis:
     than of its declarations?
   We hypothesize that they do, since developers who care about speed would write static methods
     where code runs often.
-\item[RQ4:] Is the difference of RQ3 already in the sources, where developers call static methods
+\item[RQ4:] Where static methods do take a larger share of executed calls than of declarations,
+    is the difference already in the sources, where developers call static methods
     from more places than other methods, or do the workloads add it?
-  Against the performance argument of RQ3, we hypothesize that the sources hold it,
+  We hypothesize that the sources hold it,
     since a few static helpers may be called from many places without any concern for speed,
     so that the share of static methods among call sites reaches their share among executed calls.
 \end{description}
@@ -80,7 +81,9 @@ At runtime, static methods take \embed{tmp/mean-static.tex}\% of the calls execu
   and constructors and calls of unknown type take the rest.
 In \embed{tmp/declared-busier.tex} of the \embed{tmp/libraries-count.tex} libraries,
   the share of static methods among executed calls exceeds their share among declarations,
-  and in \embed{tmp/sites-above-declared.tex} of them
+  in \embed{tmp/declared-quieter.tex} it stays below,
+  and the differences show no direction that a signed-rank test can tell from chance.
+In \embed{tmp/sites-above-declared.tex} of the libraries,
   static methods take a larger share of the calls written in the sources than of declarations.
 We measured no times, so our data show how much of the two overheads the JIT compiler leaves,
   but not what the rest costs.
