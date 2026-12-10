@@ -3,7 +3,7 @@
 We group the threats to our answers into construct, internal, and external ones,
   and assess for each of them which question it touches and in which direction it could move the
   answer.
-The shares of declarations behind RQ1 rest on the sources alone,
+The shares of declarations behind RQ2 rest on the sources alone,
   so no threat that concerns the agent or the workloads touches them,
   although the profiles decided which libraries we counted.
 
@@ -14,23 +14,23 @@ We read each declaration as a choice of a developer between a procedure and an o
   yet not every declaration is a free choice.
 A method that overrides another or implements an interface cannot be static,
   and instance methods are the default in Java, so developers may write them without thinking.
-Both effects raise the share of instance methods and thus favor a negative answer to RQ1.
+Both effects raise the share of instance methods and thus favor a positive answer to RQ2.
 Neither is likely to decide it:
   a method that cannot be static exists because a developer chose a class hierarchy or an interface,
   which is itself a choice of objects,
   and a static method costs one keyword, which developers did spend,
-  since their static methods run often, as RQ2 shows.
+  since their static methods run often, as RQ3 shows.
 Even if every private instance method is counted as a procedure,
   the share of such declarations exceeds one half \embed{tmp/declared-bound-above-half.tex},
-  as \cref{sec:rq1} shows.
+  as \cref{sec:rq2} shows.
 
 \emph{A call as a cost.}
 An instance method is not always dynamically dispatched:
   private methods and constructors are bound statically,
   and the JIT compiler devirtualizes many monomorphic calls.
-The counts behind RQ1 to RQ3 therefore do not measure what the calls cost;
+The counts behind RQ2 to RQ4 therefore do not measure what the calls cost;
   these questions concern the style that developers chose.
-RQ4 measures the cost, but through proxies.
+RQ1 comes closer to the cost, but through proxies.
 The receiver classes and the targets that a site saw tell whether HotSpot could bind its calls,
   not whether it did, since inlining also depends on the size of the callee and on how deep the
   compiler has already inlined.
@@ -44,7 +44,7 @@ The runtime count includes every constructor call and every call of a synthetic 
   such as the body of a lambda, which the compiler often makes static,
   while the declaration count includes only explicit constructors.
 Both differences lower the executed static share or raise the declared one,
-  so they make the answer to RQ2 conservative:
+  so they make the answer to RQ3 conservative:
   without them, static methods would exceed their share of declarations in as many libraries
   or more.
 
@@ -52,9 +52,9 @@ Both differences lower the executed static share or raise the declared one,
 The symbol solver could not resolve some call sites,
   and these likely lean towards instance calls,
   so a poor resolution overstates the static share of call sites.
-This bias favors the hypothesis of RQ3,
+This bias favors the hypothesis of RQ4,
   and we limit it by drawing conclusions only from the well resolved libraries,
-  as \cref{sec:rq3} describes.
+  as \cref{sec:rq4} describes.
 
 \emph{Weights of libraries.}
 A share pooled over all calls leans towards the workload of \embed{tmp/largest-name.tex},
@@ -75,7 +75,7 @@ Every run counted calls only after a warm-up,
   so that the counts show the steady state of a program, not its start.
 
 \emph{Separate runs.}
-The runs behind RQ4 differ from the runs behind RQ2 and RQ3:
+The runs behind RQ1 differ from the runs behind RQ3 and RQ4:
   the agent counted the calls at their sites instead of at the entries into methods,
   so the two kinds of runs served their loads at different speeds.
 The probes of the first run slow a program down and keep its receivers from escaping,
@@ -92,20 +92,20 @@ In a trial with Spring, the method that dispatches each request had not reached 
   after 30 seconds of load,
   and escape analysis removed many more bytes after 300 seconds than after 30.
 A warm-up that is too short therefore understates the share of bytes that escape analysis removes,
-  which touches only the allocation half of RQ4:
+  which touches only the allocation half of RQ1:
   the counts of calls, receivers, and targets do not depend on the JIT compiler.
 
 \emph{Repeated runs.}
 A statistically rigorous evaluation of Java programs repeats each run to see how much its results
   vary~\cite{georges2007java-performance-evaluation},
   and a number of other factors must be taken into account~\cite{horky2015and}.
-We counted the executed calls of RQ2 and RQ3 in \embed{tmp/runs-repeats.tex} runs of each program
+We counted the executed calls of RQ3 and RQ4 in \embed{tmp/runs-repeats.tex} runs of each program
   and report the average share of each kind.
 Across these runs, the share of static methods in a library moved by at most
   \embed{tmp/spread-static.tex} percentage points,
   and the share of instance methods by at most \embed{tmp/spread-instance.tex} points,
   far less than the shares differ between libraries.
-Every measurement of RQ4, however, comes from one run of each configuration,
+Every measurement of RQ1, however, comes from one run of each configuration,
   so this study cannot tell how much it moves between runs of the same workload.
 
 \emph{Matching and filtering.}
@@ -117,7 +117,7 @@ The build of the paper fails if any part of a profile above the threshold falls 
   library nor a stated reason, so no library disappeared without our notice.
 A different threshold would add or remove libraries that the programs used lightly,
   and since each library weighs the same in our averages, it could move them and could even change
-  the answer to RQ1 for a library that it adds;
+  the answer to RQ2 for a library that it adds;
   we did not measure by how much.
 
 \subsection{External Validity}
@@ -132,7 +132,7 @@ We picked their frameworks by hand, and some of them fail our own criteria
 The libraries do not belong to a particular open source community: they are made,
   for example, by the Apache and Eclipse foundations, VMware, Red Hat, FasterXML, QOS.ch,
   and the communities of Netty, Micronaut, H2, and Thymeleaf,
-  so the answer to RQ1 does not reflect the style of one group of developers.
+  so the answer to RQ2 does not reflect the style of one group of developers.
 A larger and systematic sample is needed to confirm it.
 
 \emph{Workloads.}
@@ -147,8 +147,8 @@ Plans ran one thread in \embed{tmp/workload-single.tex} of the \embed{tmp/worklo
 Every profile but the Spring one therefore shows one path through its program,
   repeated as many times as \cref{tab:workloads} reports,
   and an application that serves varied requests may call its libraries differently.
-This threat touches RQ2, RQ3, and RQ4, whose answers hold for our workloads only,
-  but not RQ1, which no workload affects.
-It weighs most on RQ4:
+This threat touches RQ1, RQ3, and RQ4, whose answers hold for our workloads only,
+  but not RQ2, which no workload affects.
+It weighs most on RQ1:
   a program that repeats one request sends few receiver classes through each site,
   so varied requests could make more sites megamorphic.

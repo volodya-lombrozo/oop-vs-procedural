@@ -1,8 +1,8 @@
 \section{Method}\label{sec:method}
 
-The intent of this research was to compare the frequency of object instantiations
-  and their method calls with the frequency of static method calls,
-  at runtime within open-source Java software.
+The intent of this research was to measure how much dynamic dispatch and allocation remains at
+  runtime in open-source Java libraries,
+  and how much of their code is written with objects.
 Our research methodology, detailed in this Section, was designed in several steps.
 \Cref{sec:results} reports the outcome of each step and answers the research questions.
 
@@ -178,8 +178,8 @@ We counted private instance methods apart from the others, because they cannot b
   so the calls to them are bound statically, just like the calls to static methods.
 We counted only the classes in the packages of the library,
   and skipped every directory whose name mentions tests, benchmarks, demos, or examples.
-We then compared the share of static methods among declarations with the threshold of the procedural
-  hypothesis stated in \cref{sec:introduction}, which is one half,
+We then compared the share of static methods among declarations with one half,
+  above which static methods outnumber instance methods and constructors combined,
   and with the share of static methods among the calls of \cref{step:libraries}.
 
 \step{9}{Call sites}

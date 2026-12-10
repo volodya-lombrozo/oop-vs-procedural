@@ -1,14 +1,26 @@
 \section{Discussion}\label{sec:discussion}
 
-The answers to the first three questions do not support the procedural hypothesis.
+The answer to RQ1 shows which of the two overheads of objects remains in these libraries.
+Dynamic dispatch hardly does:
+  the JIT compiler can bind almost every call of the libraries,
+  since nearly all of them go through sites that see one or two receiver classes or one target.
+Allocation does:
+  escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
+  and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that the programs allocated,
+  and the rest stayed on the heap.
+If these objects cost time that procedures would save,
+  they cost it through the objects that a design creates
+  rather than through the calls that it dispatches.
+We measured no times, however, so this study cannot tell how much the remaining allocations cost.
+
+The answers to the other three questions show how much of the code these numbers concern.
 Developers declared more static methods than other methods
-  \embed{tmp/declared-static-above-half.tex},
-  so performance, if it mattered to them, rarely turned their libraries into collections of
+  \embed{tmp/declared-static-above-half.tex}, so the libraries are written with objects,
+  and performance, if it mattered to their developers, rarely turned them into collections of
   procedures.
 The few static methods that they wrote, however, run more often than their number suggests,
   and two explanations fit this result.
-Developers may write static methods where they expect speed to matter,
-  which is the procedural hypothesis at a smaller scale.
+Developers may write static methods where they expect speed to matter.
 Or a few static helpers, such as string and buffer utilities, may be called from many places,
   which raises their call count without any concern for speed.
 The count of call sites supports each explanation in part:
@@ -19,18 +31,6 @@ The count of call sites supports each explanation in part:
 Whether developers placed these calls on hot paths for speed, no count can tell.
 Why developers make either choice cannot be answered by counting methods at all;
   it requires asking the developers.
-
-The answer to RQ4 shows which of the two costs of objects a developer could save with static
-  methods.
-Dynamic dispatch is hardly one of them:
-  the JIT compiler can bind almost every call of the libraries,
-  since nearly all of them go through sites that see one or two receiver classes or one target.
-Allocation may be:
-  escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
-  and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that the programs allocated,
-  and the rest stayed on the heap.
-If speed argued for procedures at all, it would argue through the objects that a design creates
-  rather than through the calls that it dispatches.
 
 Neither count would have shown this alone.
 The count of declarations shows what developers wrote, independently of any workload,
