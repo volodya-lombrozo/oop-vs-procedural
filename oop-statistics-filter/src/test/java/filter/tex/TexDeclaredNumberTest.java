@@ -350,4 +350,80 @@ final class TexDeclaredNumberTest {
             "does not reject a number that the declarations cannot give"
         );
     }
+
+    @Test
+    void countsLibrariesWhereStaticMethodsRunLessThanDeclared() {
+        final double declared = ThreadLocalRandom.current().nextDouble(2, 40);
+        MatcherAssert.assertThat(
+            "does not count the libraries whose executed static share stays below the declared one",
+            new TexDeclaredNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        String.format(
+                            Locale.ROOT,
+                            "Application,\"Static Methods, %%\"%nЖ 1,%.4f%nZ 2,%.4f%nQ 3,%.4f%n",
+                            declared,
+                            declared,
+                            declared
+                        )
+                    )
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        String.format(
+                            Locale.ROOT,
+                            "Application,\"Static Private Methods, %%\",\"Static Public Methods, %%\"%nQ 3,%.4f,1%nZ 2,%.4f,0%nЖ 1,0,%.4f%n",
+                            declared,
+                            declared - 1,
+                            declared / 2
+                        )
+                    )
+                ),
+                "declared-quieter"
+            ).text(),
+            Matchers.equalTo("2%\n")
+        );
+    }
+
+    @Test
+    void printsMedianDifferenceBetweenExecutedAndDeclaredShares() {
+        MatcherAssert.assertThat(
+            "does not print the median of executed minus declared static shares",
+            new TexDeclaredNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\"\nA 1,10\nB 2,20\nC 3,30\nD 4,40\n"
+                    )
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\"\nD 4,41.5\nC 3,25.75\nB 2,10.5\nA 1,17\n"
+                    )
+                ),
+                "declared-difference-median"
+            ).text(),
+            Matchers.equalTo("-1.4%\n")
+        );
+    }
+
+    @Test
+    void printsProbabilityOfDifferenceBetweenExecutedAndDeclaredShares() {
+        MatcherAssert.assertThat(
+            "does not print the probability of the signed-rank test of the paired shares",
+            new TexDeclaredNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\"\nA 1,10\nB 2,20\nC 3,30\nD 4,40\n"
+                    )
+                ),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Public Methods, %\"\nD 4,36\nC 3,33\nB 2,18\nA 1,11\n"
+                    )
+                ),
+                "declared-difference-probability"
+            ).text(),
+            Matchers.equalTo("0.88%\n")
+        );
+    }
 }

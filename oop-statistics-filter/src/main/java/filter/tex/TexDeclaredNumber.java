@@ -17,6 +17,9 @@ import java.util.stream.StreamSupport;
  * library by hand: the libraries whose static or statically bound declarations exceed one
  * half, the library that comes closest to one half from below, and the library whose static
  * methods run the most often for their number.
+ * Other names compare the executed static share of each library with its declared one:
+ * the libraries where it is larger or smaller, the median of the paired differences, and the
+ * probability that the signed-rank test gives to them.
  */
 public final class TexDeclaredNumber implements Tex {
 
@@ -86,6 +89,31 @@ public final class TexDeclaredNumber implements Tex {
                     .count()
             )
         );
+        numbers.put(
+            "declared-quieter",
+            String.valueOf(
+                all.stream()
+                    .filter(lib -> runs.share(lib.name(), "Static") < lib.share("Static"))
+                    .count()
+            )
+        );
+        final List<Double> differences = all.stream()
+            .map(lib -> runs.share(lib.name(), "Static") - lib.share("Static"))
+            .sorted()
+            .collect(Collectors.toList());
+        numbers.put(
+            "declared-difference-median",
+            String.format(
+                Locale.ROOT, "%.1f",
+                (differences.get((differences.size() - 1) / 2) + differences.get(differences.size() / 2)) / 2
+            )
+        );
+        if ("declared-difference-probability".equals(this.name)) {
+            numbers.put(
+                this.name,
+                String.format(Locale.ROOT, "%.2f", new SignedRanks(differences).probability())
+            );
+        }
         final Map<String, ToDoubleFunction<Library>> kinds = new LinkedHashMap<>(0);
         kinds.put("static", lib -> lib.share("Static"));
         kinds.put("bound", lib -> lib.share("Static") + lib.share("Instance Private"));

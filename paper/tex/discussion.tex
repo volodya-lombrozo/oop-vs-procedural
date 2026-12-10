@@ -18,16 +18,17 @@ Developers declared more static methods than other methods
   \embed{tmp/declared-static-above-half.tex}, so the libraries are written with objects,
   and performance, if it mattered to their developers, rarely turned them into collections of
   procedures.
-The few static methods that they wrote, however, run more often than their number suggests,
-  and two explanations fit this result.
-Developers may write static methods where they expect speed to matter.
-Or a few static helpers, such as string and buffer utilities, may be called from many places,
-  which raises their call count without any concern for speed.
-The count of call sites supports each explanation in part:
-  developers do call static methods from more places than other methods,
-  yet in \embed{tmp/sites-covered-between.tex} of the \embed{tmp/sites-covered-busy.tex} well
-  resolved libraries whose static methods run more often than their number suggests,
-  the workloads run these calls more often still.
+Nor do the data show that the few static methods that they wrote gather where the code runs:
+  static methods take a larger share of executed calls than of declarations in
+  \embed{tmp/declared-busier.tex} libraries and a smaller one in \embed{tmp/declared-quieter.tex},
+  with no direction that a signed-rank test can tell from chance.
+The data thus do not show that developers write static methods where they expect speed to matter.
+A few static helpers, such as string and buffer utilities, may still be called from many places,
+  and the count of call sites agrees with that:
+  developers do call static methods from more places than other methods.
+In \embed{tmp/sites-covered-between.tex} of the \embed{tmp/sites-covered-busy.tex} well
+  resolved libraries whose static methods take a larger share of executed calls than of
+  declarations, the workloads run these calls more often still.
 Whether developers placed these calls on hot paths for speed, no count can tell.
 Why developers make either choice cannot be answered by counting methods at all;
   it requires asking the developers.
@@ -36,10 +37,11 @@ Neither count would have shown this alone.
 The count of declarations shows what developers wrote, independently of any workload,
   while the runtime count detects the frequency of calls in, for example,
   loops and recursive calls, which static analysis falls short of detecting.
-Only the counts together revealed that static methods are rare among declarations
-  but frequent among executed calls, and the count of call sites, which is static as well,
-  showed that part of this difference is already in the code,
-  while the rest comes from the workload.
+Only the counts together showed that the share of static methods among executed calls departs
+  from their share among declarations widely in single libraries, but in no one direction,
+  and the count of call sites, which is static as well,
+  showed that developers call static methods from more places than their number among
+  declarations suggests.
 It would be interesting, in future research,
   to analyze libraries that make much heavier use of static (or instance) methods than the average,
   and to ask their developers why they chose one or the other.

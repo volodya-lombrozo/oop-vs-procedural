@@ -18,8 +18,9 @@ The libraries are written with objects (RQ2):
   and outnumber instance methods and constructors in \embed{tmp/declared-static-majority.tex} of the
   libraries.
 Static methods take a larger share of executed calls than of declarations in
-  \embed{tmp/declared-busier.tex} libraries (RQ3).
-Their call sites explain part of this difference,
+  \embed{tmp/declared-busier.tex} libraries and a smaller one in \embed{tmp/declared-quieter.tex},
+  with no direction that a signed-rank test can tell from chance (RQ3).
+Where their share of executed calls is larger, call sites explain part of the difference,
   since developers call static methods from more places than other methods,
   while hot paths of the workloads add the rest (RQ4).
 What the remaining allocations cost in time, we did not measure,

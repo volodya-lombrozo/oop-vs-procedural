@@ -26,15 +26,23 @@ allocation-removed-bytes-max < 50
 #   and "so the libraries are written with objects" (discussion.tex)
 declared-static-majority * 2 < declared-count
 
-# results.tex: "The executed calls disagree with the declarations",
-#   with "developers write few static methods, but these methods run more often than their
-#   number suggests" (results.tex and discussion.tex)
+# results.tex: "The data therefore do not support the hypothesis of RQ3:
+#   across the libraries, the differences between the two shares show no direction that the
+#   test can tell from chance",
+#   with "no direction that a signed-rank test can tell from chance"
+#   (introduction.tex, discussion.tex, and conclusion.tex)
+declared-difference-probability > 0.05
+# results.tex: "and X% of its executed calls, yet their share of executed calls [...] stays
+#   below it in" as many libraries or more
 mean-static > declared-static-mean
+declared-quieter >= declared-busier
+# results.tex: "Of these libraries, [...] give static methods a larger share of executed calls
+#   than of declarations", on which the answer to RQ4 rests
 declared-busier > 0
 
 # results.tex: "The answer to RQ4 is therefore mixed, and we reject its hypothesis:
-#   the sources hold part of the difference, since the share of call sites rises above the
-#   share of declarations"
+#   in these libraries, the sources hold part of the difference, since the share of call sites
+#   rises above the share of declarations"
 sites-covered-above > 0
 # results.tex: "and the workloads add the rest",
 #   with "the workloads run these calls more often still" (discussion.tex)

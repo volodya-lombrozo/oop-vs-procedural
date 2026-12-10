@@ -181,11 +181,14 @@ We counted only the classes in the packages of the library,
 We then compared the share of static methods among declarations with one half,
   above which static methods outnumber instance methods and constructors combined,
   and with the share of static methods among the calls of \cref{step:libraries}.
+We paired the two shares of each library and tested their differences with the exact Wilcoxon
+  signed-rank test~\cite{wilcoxon1945individual},
+  which asks whether the differences lean to one side more than chance would let them.
 
 \step{9}{Call sites}
 \label{step:sites}
-A larger share of static methods among executed calls than among declarations has two
-  explanations: developers may call a few static methods from many places,
+Where static methods take a larger share of executed calls than of declarations,
+  the difference has two explanations: developers may call a few static methods from many places,
   or a few calls to static methods may sit on hot paths of the workload.
 To separate them, we counted the call sites in the same production sources:
   every method call and every object creation,
@@ -198,7 +201,8 @@ Calls that reached the JDK or other libraries were left out,
 Calls that the solver could not resolve were counted apart:
   their targets mostly live in dependencies, which we did not give to the solver.
 Method references and explicit calls of \texttt{this(...)} and \texttt{super(...)} were not counted.
-If the share of static methods among call sites is close to their share among executed calls,
+If, in such a library, the share of static methods among call sites is close to their share among
+  executed calls,
   the first explanation holds; if it is close to their share among declarations,
   the second one does.
 
