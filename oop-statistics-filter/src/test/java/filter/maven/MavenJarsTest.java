@@ -7,6 +7,8 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 import org.hamcrest.MatcherAssert;
@@ -46,6 +48,29 @@ final class MavenJarsTest {
             );
         } finally {
             server.stop(0);
+        }
+    }
+
+    @Test
+    void yieldsDependenciesOfItsArtifacts(@TempDir final Path dir) throws IOException {
+        final Map<String, String> poms = new HashMap<>(0);
+        poms.put(
+            "ab.cd:tree:3.1.4",
+            "<dependencies><dependency><groupId>ef.gh</groupId><artifactId>root</artifactId><version>2</version></dependency></dependencies>"
+        );
+        poms.put("ef.gh:root:2", "");
+        try (FakeCentral central = new FakeCentral(poms)) {
+            central.start();
+            MatcherAssert.assertThat(
+                "does not yield the JARs that its artifacts depend on",
+                StreamSupport.stream(
+                    new MavenJars(new Maven(central.uri(), dir), "ab.cd", "3.1.4", "tree")
+                        .dependencies()
+                        .spliterator(),
+                    false
+                ).map(path -> path.getFileName().toString()).collect(Collectors.toList()),
+                Matchers.contains("root-2.jar")
+            );
         }
     }
 }

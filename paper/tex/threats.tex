@@ -50,10 +50,10 @@ Both differences lower the executed static share or raise the declared one,
 
 \emph{Unresolved call sites.}
 The symbol solver could not resolve some call sites,
-  and these likely lean towards instance calls,
-  so a poor resolution overstates the static share of call sites.
-This bias favors the hypothesis of RQ4,
-  and we limit it by drawing conclusions only from the well resolved libraries,
+  even with the declared dependencies of each library on its path,
+  and we cannot tell how many of them reach static methods,
+  so a poor resolution may move the static share of call sites in either direction.
+We limit this threat by drawing conclusions only from the well resolved libraries,
   as \cref{sec:rq4} describes.
 
 \emph{Weights of libraries.}

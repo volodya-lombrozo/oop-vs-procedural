@@ -6,7 +6,8 @@ import java.util.Iterator;
 
 /**
  * The JARs of several artifacts that one group releases at one version,
- * such as the modules of a library, taken from a Maven repository.
+ * such as the modules of a library, taken from a Maven repository,
+ * which also knows the JARs that these artifacts depend on.
  */
 public final class MavenJars implements Iterable<Path> {
 
@@ -34,5 +35,9 @@ public final class MavenJars implements Iterable<Path> {
         return Arrays.stream(this.artifacts)
             .map(artifact -> this.maven.jar(this.group, artifact, this.version))
             .iterator();
+    }
+
+    public Iterable<Path> dependencies() {
+        return () -> this.maven.dependencies(this.group, this.version, this.artifacts).iterator();
     }
 }

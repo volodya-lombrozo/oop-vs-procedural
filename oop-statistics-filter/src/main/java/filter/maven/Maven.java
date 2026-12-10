@@ -10,10 +10,33 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.Collections;
+import java.util.List;
+import java.util.logging.Logger;
+import java.util.stream.Collectors;
+import org.apache.maven.repository.internal.MavenRepositorySystemUtils;
+import org.eclipse.aether.ConfigurationProperties;
+import org.eclipse.aether.DefaultRepositorySystemSession;
+import org.eclipse.aether.RepositorySystem;
+import org.eclipse.aether.artifact.DefaultArtifact;
+import org.eclipse.aether.collection.CollectRequest;
+import org.eclipse.aether.repository.LocalRepository;
+import org.eclipse.aether.repository.RemoteRepository;
+import org.eclipse.aether.resolution.ArtifactDescriptorException;
+import org.eclipse.aether.resolution.ArtifactDescriptorRequest;
+import org.eclipse.aether.resolution.ArtifactDescriptorResult;
+import org.eclipse.aether.resolution.ArtifactResult;
+import org.eclipse.aether.resolution.DependencyRequest;
+import org.eclipse.aether.resolution.DependencyResolutionException;
+import org.eclipse.aether.supplier.RepositorySystemSupplier;
+import org.eclipse.aether.util.repository.SimpleArtifactDescriptorPolicy;
 
 /**
  * A remote Maven repository mirrored in a local directory,
  * from which every JAR is downloaded only once.
+ * It also resolves what artifacts need in order to compile: the dependencies that their
+ * POMs declare, the optional and the provided ones included, with everything that these
+ * depend on.
  */
 public final class Maven {
 
@@ -66,5 +89,61 @@ public final class Maven {
             }
         }
         return path;
+    }
+
+    public List<Path> dependencies(final String group, final String version, final String... artifacts) {
+        final RepositorySystem system = new RepositorySystemSupplier().get();
+        final DefaultRepositorySystemSession session = MavenRepositorySystemUtils.newSession();
+        session.setSystemProperties(System.getProperties());
+        session.setConfigProperty(ConfigurationProperties.CONNECT_TIMEOUT, 30_000);
+        session.setConfigProperty(ConfigurationProperties.REQUEST_TIMEOUT, 120_000);
+        session.setLocalRepositoryManager(
+            system.newLocalRepositoryManager(session, new LocalRepository(this.local.toFile()))
+        );
+        final List<RemoteRepository> remotes = Collections.singletonList(
+            new RemoteRepository.Builder("central", "default", this.remote.toString()).build()
+        );
+        final CollectRequest request = new CollectRequest().setRepositories(remotes);
+        for (final String artifact : artifacts) {
+            try {
+                final ArtifactDescriptorResult descriptor = system.readArtifactDescriptor(
+                    new DefaultRepositorySystemSession(session)
+                        .setArtifactDescriptorPolicy(new SimpleArtifactDescriptorPolicy(false, false)),
+                    new ArtifactDescriptorRequest(new DefaultArtifact(group, artifact, "jar", version), remotes, null)
+                );
+                descriptor.getDependencies().stream()
+                    .filter(dependency -> !"test".equals(dependency.getScope()))
+                    .filter(dependency -> !"system".equals(dependency.getScope()))
+                    .forEach(request::addDependency);
+                descriptor.getManagedDependencies().forEach(request::addManagedDependency);
+            } catch (final ArtifactDescriptorException ex) {
+                throw new IllegalStateException(
+                    String.format(
+                        "Cannot read the POM of %s:%s:%s in Maven repository %s",
+                        group, artifact, version, this.remote
+                    ),
+                    ex
+                );
+            }
+        }
+        List<ArtifactResult> results;
+        try {
+            results = system.resolveDependencies(session, new DependencyRequest(request, null))
+                .getArtifactResults();
+        } catch (final DependencyResolutionException ex) {
+            Logger.getLogger("MAVEN").warning(
+                () -> String.format(
+                    "Cannot resolve some dependencies of %s:%s:%s in Maven repository %s: %s",
+                    group, String.join(",", artifacts), version, this.remote, ex.getMessage()
+                )
+            );
+            results = ex.getResult().getArtifactResults();
+        }
+        return results.stream()
+            .filter(ArtifactResult::isResolved)
+            .map(result -> result.getArtifact().getFile().toPath())
+            .filter(path -> path.toString().endsWith(".jar"))
+            .sorted()
+            .collect(Collectors.toList());
     }
 }

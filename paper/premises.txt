@@ -40,14 +40,16 @@ declared-quieter >= declared-busier
 #   than of declarations", on which the answer to RQ4 rests
 declared-busier > 0
 
-# results.tex: "The answer to RQ4 is therefore mixed, and we reject its hypothesis:
-#   in these libraries, the sources hold part of the difference, since the share of call sites
-#   rises above the share of declarations"
+# results.tex: "In [...] of them, the sources hold part of the difference, since the share
+#   of call sites rises above the share of declarations"
 sites-covered-above > 0
 # results.tex: "and the workloads add the rest",
 #   with "the workloads run these calls more often still" (discussion.tex)
 #   and "hot paths of the workloads add the rest" (conclusion.tex)
 sites-covered-between > 0
+# results.tex: "The answer to RQ4 is therefore mixed: its hypothesis holds in [...] of these
+#   [...] libraries, where the sources hold the whole difference"
+sites-covered-cover > 0
 sites-covered-cover < sites-covered-busy
 # "developers call static methods from more places than other methods"
 #   (results.tex, discussion.tex, and conclusion.tex)
