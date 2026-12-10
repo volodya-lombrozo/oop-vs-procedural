@@ -47,6 +47,9 @@ DISPATCH := $(FILTER)/target/dispatch.csv
 ALLOCATIONS := $(FILTER)/target/allocations.csv
 
 export CACHE WARMUP WINDOW
+# A shell that points this variable at Homebrew makes Java load the libzip of Homebrew instead
+# of its own, and then every Java program fails as soon as it reads a compressed JAR file:
+unexport DYLD_LIBRARY_PATH
 
 # Make prints no command it runs, so each recipe ends with this one line about the file it has
 # made and how many seconds it took, which is all we need to see in a run that takes hours:
