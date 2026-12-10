@@ -1,25 +1,26 @@
 \section{Conclusion}\label{sec:conclusion}
 
-In this study, we explored the adoption of object-oriented paradigms across
+In this study, we measured how much dynamic dispatch and allocation remains at runtime in
   \embed{tmp/libraries-count.tex} Java libraries,
   observed in \embed{tmp/workload-programs.tex} Java programs, four of which we wrote ourselves as minimal handlers,
   built on frameworks that we picked by hand,
-  by counting the methods declared in their sources and examining their runtime behavior.
-Our findings reveal a distinct preference for the object-oriented approach,
-  and they answer the four research questions.
-Developers do not declare more static methods than other methods (RQ1):
+  by counting the receiver classes at their call sites and the bytes that the programs allocated,
+  next to the methods declared in their sources and the calls that the programs executed.
+The findings answer the four research questions.
+Little dispatch remains (RQ1):
+  megamorphic calls make up only \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the calls of
+  a library on average and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% at most.
+Allocation remains:
+  escape analysis removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
+  that the programs allocated on average, and less than half of them in every program.
+The libraries are written with objects (RQ2):
   static methods make up only \embed{tmp/declared-static-mean.tex}\% of declarations on average,
-  and the procedural hypothesis holds for \embed{tmp/declared-static-majority.tex} of the
+  and outnumber instance methods and constructors in \embed{tmp/declared-static-majority.tex} of the
   libraries.
-The few static methods that developers write, however,
-  take a larger share of executed calls than of declarations in \embed{tmp/declared-busier.tex}
-  libraries (RQ2).
+Static methods take a larger share of executed calls than of declarations in
+  \embed{tmp/declared-busier.tex} libraries (RQ3).
 Their call sites explain part of this difference,
   since developers call static methods from more places than other methods,
-  while hot paths of the workloads add the rest (RQ3).
-Of the two costs of these objects, the libraries pay little for dynamic dispatch,
-  since megamorphic calls make up only \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of their
-  calls on average,
-  while escape analysis removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
-  that the programs allocated on average (RQ4).
-Why developers make these choices remains open, and only asking them can tell.
+  while hot paths of the workloads add the rest (RQ4).
+What the remaining allocations cost in time, we did not measure,
+  and why developers chose objects remains open: only asking them can tell.

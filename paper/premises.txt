@@ -3,36 +3,46 @@
 # A name stands for the number in paper/tmp/<name>.tex, and the build of the paper fails
 #   while any premise breaks, until someone rewrites the sentence and the premise.
 # @todo #51:45min Guard the sentences whose words are vague, once we agree on their thresholds:
-#  "only a few percent of their calls" (RQ4 in results.tex), "hardly pay for dispatch"
-#  (abstract.tex), "almost every call of the libraries" (discussion.tex), "rarely turned"
-#  (discussion.tex), and "far less than the shares differ between libraries" (threats.tex).
+#  "almost every call of the libraries" (discussion.tex), "rarely turned" (discussion.tex),
+#  and "far less than the shares differ between libraries" (threats.tex).
 #  The sentence "even in most of the libraries where static methods run less often than
-#  their number suggests" (RQ3 in results.tex) needs a generated number first.
+#  their number suggests" (RQ4 in results.tex) needs a generated number first.
 
-# results.tex: "The answer to RQ1 is therefore negative, and we reject its hypothesis",
-#   with "Developers chose objects" (abstract.tex),
-#   "Developers do not declare more static methods than other methods" (conclusion.tex),
-#   and "The answers to the first three questions do not support the procedural hypothesis"
-#   (discussion.tex)
+# results.tex: "The hypothesis of RQ1 holds for dynamic dispatch:
+#   megamorphic calls stay below one call in ten in every library",
+#   with "Little dispatch remains" (abstract.tex and conclusion.tex)
+#   and "little dynamic dispatch remains in the libraries" (introduction.tex)
+dispatch-megamorphic-calls-max < 10
+# results.tex: "For allocation it does not hold:
+#   escape analysis removed less than half of the allocated bytes in every program",
+#   with "Allocation remains" (abstract.tex, introduction.tex, and conclusion.tex),
+#   "less than half of them in every program" (introduction.tex and conclusion.tex),
+#   and "Mostly on the Heap" in the title (main.tex)
+allocation-removed-bytes-max < 50
+
+# results.tex: "The answer to RQ2 is therefore positive, and its hypothesis holds",
+#   with "These libraries are written with objects" (abstract.tex),
+#   "The libraries are written with objects" (introduction.tex and conclusion.tex),
+#   and "so the libraries are written with objects" (discussion.tex)
 declared-static-majority * 2 < declared-count
 
 # results.tex: "The executed calls disagree with the declarations",
 #   with "developers write few static methods, but these methods run more often than their
-#   number suggests" (results.tex, introduction.tex, abstract.tex, and discussion.tex)
+#   number suggests" (results.tex and discussion.tex)
 mean-static > declared-static-mean
 declared-busier > 0
 
-# results.tex: "The answer to RQ3 is therefore mixed, and we reject its hypothesis:
+# results.tex: "The answer to RQ4 is therefore mixed, and we reject its hypothesis:
 #   the sources hold part of the difference, since the share of call sites rises above the
 #   share of declarations"
 sites-covered-above > 0
 # results.tex: "and the workloads add the rest",
-#   with "Hot paths of the workloads add the rest" (abstract.tex and introduction.tex)
-#   and "the workloads run these calls more often still" (discussion.tex)
+#   with "the workloads run these calls more often still" (discussion.tex)
+#   and "hot paths of the workloads add the rest" (conclusion.tex)
 sites-covered-between > 0
 sites-covered-cover < sites-covered-busy
 # "developers call static methods from more places than other methods"
-#   (abstract.tex, introduction.tex, discussion.tex, and conclusion.tex)
+#   (results.tex, discussion.tex, and conclusion.tex)
 sites-above-declared * 2 > libraries-count
 
 # results.tex: "so the code of every library mostly calls instance methods"
@@ -40,3 +50,5 @@ dispatch-dispatched-calls-min > 50
 # results.tex: "Most of these calls, however, went through sites that saw a single receiver
 #   class"
 dispatch-one-receiver-mean > 50
+# main.tex: "Mostly Monomorphic" in the title
+dispatch-one-receiver-min > 50

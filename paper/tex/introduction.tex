@@ -9,7 +9,7 @@ On the other hand, classes may be used as namespaces for globally accessible pro
 Because of this duality, Java may be considered as a hybrid programming language that mixes objects
   and procedures.
 
-The two halves of this mix differ in what a call costs.
+The two halves of this mix differ in what a call may cost.
 A call to a static method is bound when the program is compiled,
   while a call to an instance method needs an object, which must be allocated first,
   and may be dispatched at runtime by the class of that object.
@@ -18,69 +18,74 @@ Dynamic dispatch along with object allocations are the two primary sources of pe
 Static methods avoid both, and some object-oriented design patterns,
   such as Singleton~\cite{gamma1995elements} and Static Factory Method~\cite{bloch2008effective},
   rely on them.
-If performance drove the design of open source frameworks and libraries,
-  their developers would write fast static methods rather than slow polymorphic objects.
-We call this the procedural hypothesis.
-To make it testable, we take its threshold from its own wording:
-  the hypothesis holds for a library whose developers declared more static methods than instance
-  methods and constructors combined.
-To the best of our knowledge, no systematic study has tested this hypothesis as of yet.
+A just-in-time (JIT) compiler, however, removes both overheads where it can:
+  it binds a call whose site sees one or two receiver
+  classes~\cite{holzle1991optimizing,ishizaki2000study},
+  and its escape analysis removes the objects that do not
+  escape~\cite{choi1999escape,kotzmann2005escape}.
+How much of the two overheads remains thus depends on the code that runs, not on the language.
+Earlier studies report the polymorphism of call sites and the density of allocations for whole
+  benchmark programs~\cite{dufour2003dynamic,blackburn2006dacapo,prokopec2019renaissance}.
+To the best of our knowledge, no study has reported, library by library,
+  how much dynamic dispatch remains in the libraries that Java applications are built on,
+  next to the share of their code that is written with objects.
 
 We ask four research questions, each with a hypothesis:
 \begin{description}
-\item[RQ1:] Do developers of open source Java libraries declare more static methods than instance
-    methods and constructors combined?
-  We hypothesize that they do, as the procedural hypothesis states.
-\item[RQ2:] Do static methods take a larger share of the calls that programs execute in a library
+\item[RQ1:] How much dynamic dispatch and allocation remains at runtime:
+    which share of the calls of a library can the JIT compiler not bind,
+    and which share of the bytes that a program allocates does escape analysis leave on the heap?
+  We hypothesize that little of either remains,
+    since the JIT compiler binds a call whose site sees one or two receiver classes,
+    and escape analysis removes the objects that do not escape.
+\item[RQ2:] Are open source Java libraries written with objects,
+    so that their developers declare fewer static methods than instance methods and constructors
+    combined?
+  We hypothesize that they are, since instance methods are the default in Java.
+\item[RQ3:] Do static methods take a larger share of the calls that programs execute in a library
     than of its declarations?
   We hypothesize that they do, since developers who care about speed would write static methods
     where code runs often.
-\item[RQ3:] Is the difference of RQ2 already in the sources, where developers call static methods
+\item[RQ4:] Is the difference of RQ3 already in the sources, where developers call static methods
     from more places than other methods, or do the workloads add it?
-  Against the performance argument of RQ2, we hypothesize that the sources hold it,
+  Against the performance argument of RQ3, we hypothesize that the sources hold it,
     since a few static helpers may be called from many places without any concern for speed,
     so that the share of static methods among call sites reaches their share among executed calls.
-\item[RQ4:] How much of the cost of dynamic dispatch and allocation do the libraries pay at runtime?
-  We hypothesize that they pay little of it,
-    since the JIT compiler binds a call whose site sees one or two receiver classes,
-    and escape analysis removes the objects that do not escape.
 \end{description}
 
 In order to answer them, we picked \embed{tmp/selection-count.tex} open source Java frameworks
   by hand,
-  ran programs built on them \embed{tmp/runs-repeats.tex} times each under a Java agent of our own,
-  which counted every entry into every method outside the JDK,
+  ran programs built on them under a Java agent of our own,
   and observed \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
   profiles, counting each source repository once.
-We counted the methods that developers declared in the sources of these libraries,
-  the calls to these methods that the programs executed,
-  and the calls to them that the sources contain.
-A declaration shows what a developer chose,
-  while a call count shows how often a workload ran that choice.
-We discovered that the procedural hypothesis holds for \embed{tmp/declared-static-majority.tex} of
-  the \embed{tmp/libraries-count.tex} libraries:
+With probes at every call site, the agent counted the receiver classes and the target methods
+  that each site of these libraries saw,
+  and two more runs measured the bytes that each program allocated with escape analysis on and off.
+In \embed{tmp/runs-repeats.tex} further runs of each program,
+  the agent counted every entry into every method outside the JDK.
+We also counted the methods that developers declared in the sources of these libraries
+  and the calls to these methods that the sources contain.
+We found that little dynamic dispatch remains in the libraries:
+  megamorphic calls, made at sites with more than two receiver classes and more than one target,
+  make up \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of their calls on average
+  and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% at most.
+Allocation remains:
+  escape analysis removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
+  that the programs allocated on average, and less than half of them in every program.
+The libraries are written with objects:
   static methods make up only \embed{tmp/declared-static-mean.tex}\% of declarations on average,
   and exceed one half \embed{tmp/declared-static-above-half.tex}.
 At runtime, static methods take \embed{tmp/mean-static.tex}\% of the calls executed in a library,
   on average across the libraries, instance methods take \embed{tmp/mean-instance.tex}\%,
   and constructors and calls of unknown type take the rest.
-The two counts disagree in one telling way: in \embed{tmp/declared-busier.tex} libraries,
-  the share of static methods among executed calls exceeds their share among declarations.
-Developers write few static methods, but these methods run more often than their number suggests.
-A count of call sites explains part of this:
-  in \embed{tmp/sites-above-declared.tex} of the \embed{tmp/libraries-count.tex} libraries,
-  static methods take a larger share of the calls written in the sources than of declarations,
-  so developers call each static method from more places than other methods.
-Hot paths of the workloads add the rest.
-Running the programs again under the same agent, with probes at every call site,
-  we found that the libraries pay little for dynamic dispatch:
-  megamorphic calls, made at sites with more than two receiver classes and more than one target,
-  make up \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of their calls on average.
-Escape analysis removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
-  that the programs allocated on average.
-Our data show what developers chose, but not why;
-  whether they value maintainability over computational efficiency is a question for a survey of
-  developers, not for a count of methods.
+In \embed{tmp/declared-busier.tex} of the \embed{tmp/libraries-count.tex} libraries,
+  the share of static methods among executed calls exceeds their share among declarations,
+  and in \embed{tmp/sites-above-declared.tex} of them
+  static methods take a larger share of the calls written in the sources than of declarations.
+We measured no times, so our data show how much of the two overheads the JIT compiler leaves,
+  but not what the rest costs.
+Nor do they show why developers chose objects,
+  which is a question for a survey of developers, not for a count of methods.
 
 The rest of the paper has the following structure:
 \Cref{sec:example} presents a motivating example to demonstrate the performance effect of

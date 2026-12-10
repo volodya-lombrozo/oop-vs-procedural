@@ -45,7 +45,7 @@ There is a substantial amount of research into object-oriented software
 These studies find performance problems in large object-oriented applications,
   such as temporary objects created in excess and collections that grow without bound.
 They show what objects cost when developers misuse them,
-  but they do not compare object-oriented code with procedural code.
+  not how much dispatch and allocation remains in the ordinary code of a library.
 
 Other studies measure how Java programs use their language.
 Dufour et al.\ define dynamic metrics, such as the polymorphism of call sites and the density of
@@ -62,14 +62,9 @@ Collberg et al.\ count methods per class and bytecode instructions per method in
 Gil and Maman find, in some 70,000 Java classes, micro patterns that emulate procedural
   programming with object-oriented constructs~\cite{gil2005micro}.
 These studies serve the designers of compilers, virtual machines, and benchmark suites,
-  or describe the design of classes.
-None of them compares, library by library,
+  or describe the design of classes, and report their metrics for whole benchmark programs.
+To the best of our knowledge, none of them reports the polymorphism of call sites for each of the
+  libraries that such programs are built on,
+  or compares, library by library,
   the share of static methods among the methods that developers declared
   with their share among the calls that programs executed.
-
-However, the question of whether Java programmers prefer the procedural programming style with
-  static methods because of its better performance,
-  despite the object-oriented style with polymorphic objects promising better
-  maintainability~\cite{west2004object,eo1}, remains unanswered.
-To the best of our knowledge, no study has asked whether the developers of Java libraries choose
-  static methods over objects for performance.

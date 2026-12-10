@@ -79,7 +79,7 @@ Optimizations such as object inlining~\cite{object-inlining-lhotak2002run}
   can remove this cost,
   and in this example HotSpot removes it; when escape analysis does not apply,
   the same objects take several times as long.
-A programmer who cannot predict which of the two happens may conclude that static methods are the
-  safer choice and design their code in a procedural way.
-The aim of the research was to find out whether programmers indeed write static methods more often
-  than object methods, and how often these methods run.
+Which of the two happens depends on the code that runs.
+The aim of the research was to find out how often each happens in widely used libraries:
+  how many of their calls the JIT compiler cannot bind,
+  and how many of the bytes that their programs allocate escape analysis leaves on the heap.

@@ -140,7 +140,42 @@ The build of the paper fails if any group of packages, named by its first three 
 We downloaded the JARs of each library from Maven Central
   and labelled every call in the CSV files with the kind of the compiled method that it reached.
 
-\subsection{RQ1: Declarations}\label{sec:rq1}
+\subsection{RQ1: Dispatch and Allocations}\label{sec:rq1}
+
+\Cref{tab:dispatch} shows how the code of each library bound its calls in the probed runs.
+Calls that dispatch on their receiver make up \embed{tmp/dispatch-dispatched-calls-mean.tex}\% of
+  the calls of a library on average, and at least \embed{tmp/dispatch-dispatched-calls-min.tex}\%,
+  so the code of every library mostly calls instance methods,
+  as the answer to RQ3 confirms from the side of the callee.
+Most of these calls, however, went through sites that saw a single receiver class:
+  \embed{tmp/dispatch-one-receiver-mean.tex}\% of the dispatched calls of a library on average,
+  and at least \embed{tmp/dispatch-one-receiver-min.tex}\%.
+Sites with more than two receiver classes took at most
+  \embed{tmp/dispatch-more-receivers-max.tex}\% of the dispatched calls of a library,
+  and even many of their calls reached one method:
+  sites whose receivers all ran one method took \embed{tmp/dispatch-one-target-mean.tex}\% of the
+  dispatched calls on average.
+Megamorphic calls, which neither a type check of two classes nor a single target can bind,
+  make up \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the calls of a library on average,
+  and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% at most.
+
+\Cref{tab:allocations} shows what the programs allocated.
+Escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
+  and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that a program allocated per
+  request, \embed{tmp/allocation-removed-bytes-mean.tex}\% on average.
+% @todo #28:60min Repeat the runs with escape analysis on and off as many times as the traced
+%  runs, and report the range of the share of removed bytes for each program. Until then, the
+%  answer to RQ1 for allocation rests on one pair of runs per program, and the smallest share,
+%  which is negative, cannot be told from noise.
+The hypothesis of RQ1 holds for dynamic dispatch:
+  megamorphic calls stay below one call in ten in every library.
+For allocation it does not hold:
+  escape analysis removed less than half of the allocated bytes in every program,
+  so most of the bytes that a program allocates without escape analysis stay on the heap with it.
+Each share of removed bytes comes from one pair of runs, as \cref{sec:threats} explains,
+  so the share of a single program may move when the runs are repeated.
+
+\subsection{RQ2: Declarations}\label{sec:rq2}
 
 \Cref{tab:declarations} lists the shares of declarations of each kind in each library,
   which we counted as \cref{step:declarations} describes,
@@ -148,19 +183,19 @@ We downloaded the JARs of each library from Maven Central
 Static methods make up between \embed{tmp/declared-static-min.tex}\%
   and \embed{tmp/declared-static-max.tex}\% of declarations,
   \embed{tmp/declared-static-mean.tex}\% on average,
-  so the procedural hypothesis holds for \embed{tmp/declared-static-majority.tex} of the
-  \embed{tmp/declared-count.tex} libraries.
+  and outnumber instance methods and constructors combined in
+  \embed{tmp/declared-static-majority.tex} of the \embed{tmp/declared-count.tex} libraries.
 Even if private instance methods are counted as procedures, since their calls are bound statically,
   such declarations exceed one half \embed{tmp/declared-bound-above-half.tex},
   and the largest share that does not exceed it, of \embed{tmp/declared-bound-runner-up-name.tex},
   is \embed{tmp/declared-bound-runner-up.tex}\%.
-The answer to RQ1 is therefore negative, and we reject its hypothesis:
-  static methods exceed the one half of declarations that the procedural hypothesis requires
+The answer to RQ2 is therefore positive, and its hypothesis holds:
+  static methods exceed one half of declarations
   \embed{tmp/declared-static-above-half.tex},
   and the largest share that does not exceed one half, of
   \embed{tmp/declared-static-runner-up-name.tex}, is \embed{tmp/declared-static-runner-up.tex}\%.
 
-\subsection{RQ2: Executed Calls}\label{sec:rq2}
+\subsection{RQ3: Executed Calls}\label{sec:rq3}
 
 We aggregated the executed calls of each library as \cref{step:statistics} describes,
   in a list of libraries with an aggregated count of instance methods (including
@@ -193,11 +228,11 @@ On average across the libraries, static methods make up \embed{tmp/declared-stat
 In \embed{tmp/declared-busiest-name.tex}, for example,
   \embed{tmp/declared-busiest-static.tex}\% of declared methods are static,
   while \embed{tmp/declared-busiest-executed.tex}\% of executed calls reach them.
-The answer to RQ2 is positive for \embed{tmp/declared-busier.tex} of the
+The answer to RQ3 is positive for \embed{tmp/declared-busier.tex} of the
   \embed{tmp/libraries-count.tex} libraries, and its hypothesis holds for them:
   developers write few static methods, but these methods run more often than their number suggests.
 
-\subsection{RQ3: Call Sites}\label{sec:rq3}
+\subsection{RQ4: Call Sites}\label{sec:rq4}
 
 \Cref{tab:declarations} also lists the share of call sites that reach static methods,
   which we counted as \cref{step:sites} describes,
@@ -230,44 +265,11 @@ The static share of call sites exceeds that of declarations even in most of the 
   where static methods run less often than their number suggests,
   so developers call static methods from more places than other methods whether a workload runs them
   often or not.
-The answer to RQ3 is therefore mixed, and we reject its hypothesis:
+The answer to RQ4 is therefore mixed, and we reject its hypothesis:
   the sources hold part of the difference, since the share of call sites rises above the share of
   declarations,
   and the workloads add the rest, since they run calls to static methods more often than calls to
   other methods.
-
-\subsection{RQ4: Dispatch and Allocations}\label{sec:rq4}
-
-\Cref{tab:dispatch} shows how the code of each library bound its calls in the probed runs.
-Calls that dispatch on their receiver make up \embed{tmp/dispatch-dispatched-calls-mean.tex}\% of
-  the calls of a library on average, and at least \embed{tmp/dispatch-dispatched-calls-min.tex}\%,
-  so the code of every library mostly calls instance methods,
-  as RQ2 found from the side of the callee.
-Most of these calls, however, went through sites that saw a single receiver class:
-  \embed{tmp/dispatch-one-receiver-mean.tex}\% of the dispatched calls of a library on average,
-  and at least \embed{tmp/dispatch-one-receiver-min.tex}\%.
-Sites with more than two receiver classes took at most
-  \embed{tmp/dispatch-more-receivers-max.tex}\% of the dispatched calls of a library,
-  and even many of their calls reached one method:
-  sites whose receivers all ran one method took \embed{tmp/dispatch-one-target-mean.tex}\% of the
-  dispatched calls on average.
-Megamorphic calls, which neither a type check of two classes nor a single target can bind,
-  make up \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the calls of a library on average,
-  and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% at most.
-
-\Cref{tab:allocations} shows what the programs allocated.
-Escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
-  and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that a program allocated per
-  request, \embed{tmp/allocation-removed-bytes-mean.tex}\% on average.
-% @todo #28:60min Answer RQ4 for allocation from the numbers of "make ultimate". With a warm-up
-%  of 30 seconds, escape analysis removed 0.7% of the bytes of Spring, and with one of 300
-%  seconds it removed 12.7%, so we do not yet know whether most of the allocated bytes escape.
-%  Once the long runs are in, say whether the hypothesis of RQ4 holds for allocation, here,
-%  in the discussion, the abstract, the introduction, and the conclusion.
-The answer to RQ4 holds for dynamic dispatch:
-  the libraries pay its full cost in only a few percent of their calls.
-For allocation, we report the share of bytes that escape analysis removed,
-  but leave the verdict to longer runs, for the reason that \cref{sec:threats} gives.
 
 \begin{table*}
 \caption{A summary of profiled programs and the libraries analyzed in them:
@@ -299,46 +301,6 @@ Program Code & Description & Libraries Used \\
 Program Code & Requests & Threads & Pause & Methods & Served \\
 \midrule
 \workloadRows
-\bottomrule
-\end{tabularx}
-\end{table*}
-
-\begin{table*}
-\caption{Percentage of different method types used within libraries,
-  averaged over the \embed{tmp/runs-repeats.tex} runs of each program.}
-\label{tab:method-usages-per-libraries}
-\begin{tabularx}{\textwidth}{X>{\ttfamily\raggedleft}p{5em}>{\ttfamily\raggedleft}p{5em}>{\ttfamily\raggedleft}p{5em}>{\ttfamily\raggedleft\arraybackslash}p{5em}}
-\toprule
-Library
-    & {\rmfamily Static method calls (\%)}
-    & {\rmfamily Instance method calls (\%)}
-    & {\rmfamily Constructor calls (\%)}
-    & {\rmfamily Synthetic calls (\%)} \\
-\midrule
-\libraryRows
-\bottomrule
-\end{tabularx}
-\end{table*}
-
-\begin{table*}
-\caption{Percentage of declarations of each kind in the production sources of each library,
-  next to the percentage of call sites in the same sources that reach static methods,
-  the percentage of executed calls that reached static methods,
-  taken from \cref{tab:method-usages-per-libraries},
-  and the percentage of call sites that the solver could not resolve.}
-\label{tab:declarations}
-\begin{tabularx}{\textwidth}{X*{7}{>{\ttfamily}r}}
-\toprule
-Library
-    & \rotatebox{90}{\rmfamily Static methods (\%)}
-    & \rotatebox{90}{\rmfamily Private instance methods (\%)}
-    & \rotatebox{90}{\rmfamily Other instance methods (\%)}
-    & \rotatebox{90}{\rmfamily Constructors (\%)}
-    & \rotatebox{90}{\rmfamily Static call sites (\%)}
-    & \rotatebox{90}{\rmfamily Executed static calls (\%)}
-    & \rotatebox{90}{\rmfamily Unresolved call sites (\%)} \\
-\midrule
-\declarationRows
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -394,6 +356,47 @@ Program Code
 \bottomrule
 \end{tabularx}
 \end{table*}
+
+\begin{table*}
+\caption{Percentage of different method types used within libraries,
+  averaged over the \embed{tmp/runs-repeats.tex} runs of each program.}
+\label{tab:method-usages-per-libraries}
+\begin{tabularx}{\textwidth}{X>{\ttfamily\raggedleft}p{5em}>{\ttfamily\raggedleft}p{5em}>{\ttfamily\raggedleft}p{5em}>{\ttfamily\raggedleft\arraybackslash}p{5em}}
+\toprule
+Library
+    & {\rmfamily Static method calls (\%)}
+    & {\rmfamily Instance method calls (\%)}
+    & {\rmfamily Constructor calls (\%)}
+    & {\rmfamily Synthetic calls (\%)} \\
+\midrule
+\libraryRows
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table*}
+\caption{Percentage of declarations of each kind in the production sources of each library,
+  next to the percentage of call sites in the same sources that reach static methods,
+  the percentage of executed calls that reached static methods,
+  taken from \cref{tab:method-usages-per-libraries},
+  and the percentage of call sites that the solver could not resolve.}
+\label{tab:declarations}
+\begin{tabularx}{\textwidth}{X*{7}{>{\ttfamily}r}}
+\toprule
+Library
+    & \rotatebox{90}{\rmfamily Static methods (\%)}
+    & \rotatebox{90}{\rmfamily Private instance methods (\%)}
+    & \rotatebox{90}{\rmfamily Other instance methods (\%)}
+    & \rotatebox{90}{\rmfamily Constructors (\%)}
+    & \rotatebox{90}{\rmfamily Static call sites (\%)}
+    & \rotatebox{90}{\rmfamily Executed static calls (\%)}
+    & \rotatebox{90}{\rmfamily Unresolved call sites (\%)} \\
+\midrule
+\declarationRows
+\bottomrule
+\end{tabularx}
+\end{table*}
+
 
 \begin{figure*}
 \input{tmp/histogram.tex}
