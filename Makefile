@@ -24,7 +24,7 @@ PREMISED := $(addprefix paper/tmp/,$(addsuffix .tex,$(sort $(shell grep -E '^ *[
 WARMUP := 5
 # How many seconds we measure each program, in each of its runs:
 WINDOW := 5
-# How many times we run each program to count the entries into its methods:
+# How many times we run each program in each of its four modes:
 REPEATS := 5
 
 AGENT := agent/target/agent.jar
@@ -35,9 +35,13 @@ JMETER := $(CACHE)/apache-jmeter-$(JMETER_VERSION)
 GROOVY := groovy groovy-datetime groovy-dateutil groovy-jmx groovy-json groovy-jsr223 groovy-sql groovy-templates groovy-xml
 APPS := derby kafka tomcat spring-mvc struts micronaut vertx dropwizard
 MODES := probed plain noescape
-MEASURES := $(foreach app,$(APPS),$(foreach mode,$(MODES),$(RUNS)/$(app)/$(mode).window.csv))
-TRACES := $(addprefix traced-,$(shell seq 1 $(REPEATS)))
-TRACED := $(foreach app,$(APPS),$(foreach trace,$(TRACES),$(RUNS)/$(app)/$(trace).window.csv))
+TURNS := $(shell seq 1 $(REPEATS))
+# The runs of every program in the mode $(1), one for each turn:
+series = $(foreach app,$(APPS),$(foreach turn,$(TURNS),$(RUNS)/$(app)/$(1)-$(turn).window.csv))
+# The runs with escape analysis and the runs without it take turns, so that whatever changes
+# on the machine while a program is measured touches both kinds of runs alike:
+MEASURES := $(foreach app,$(APPS),$(foreach turn,$(TURNS),$(foreach mode,$(MODES),$(RUNS)/$(app)/$(mode)-$(turn).window.csv)))
+TRACED := $(call series,traced)
 VERIFIED := $(foreach kind,half instances statics,$(RUNS)/verification-$(kind)/traced-1.window.csv)
 EXPERIMENTS := $(MEASURES) $(TRACED) $(VERIFIED)
 # A change of a knob above changes the name of this file, which is then newer than every
@@ -55,7 +59,7 @@ unexport DYLD_LIBRARY_PATH
 # made and how many seconds it took, which is all we need to see in a run that takes hours:
 summary = printf '👍🏻 %s is ready in %ds\n' '$(strip $@ $(call place,$@))' "$${SECONDS}"
 
-# The place of the file $(1) among all the runs of the experiments, such as "(15/67)", or
+# The place of the file $(1) among all the runs of the experiments, such as "(15/163)", or
 # nothing when the file is not a run, so that the line about each run tells how far they are:
 place = $(foreach i,$(shell seq 1 $(words $(EXPERIMENTS))),$(if $(filter $(1),$(word $(i),$(EXPERIMENTS))),($(i)/$(words $(EXPERIMENTS)))))
 
@@ -63,7 +67,7 @@ place = $(foreach i,$(shell seq 1 $(words $(EXPERIMENTS))),$(if $(filter $(1),$(
 
 all: profiling experiments aggregation paper
 
-# The measurements that the final copy of the paper reports, which take about seven hours.
+# The measurements that the final copy of the paper reports, which take about seventeen hours.
 # The warm-up is long because escape analysis acts only in methods that C2 has compiled,
 # and the request path of Spring had not reached C2 after 30 seconds of its load:
 ultimate:
@@ -197,23 +201,23 @@ PROGRAM_micronaut := $(LAUNCH)
 PROGRAM_vertx := $(TRANSACTIONS) $(PROFILING)/vertx/logback.xml
 PROGRAM_dropwizard := $(PEOPLE) $(PROFILING)/dropwizard/fill.sql
 
-$(foreach app,$(APPS),$(eval $(foreach mode,$(MODES) $(TRACES),$(RUNS)/$(app)/$(mode).window.csv): $(PROGRAM_$(app)) $(PROFILING)/$(app)/start.sh $(wildcard $(PROFILING)/$(app)/*.jmx)))
+$(foreach app,$(APPS),$(eval $(foreach mode,$(MODES) traced,$(foreach turn,$(TURNS),$(RUNS)/$(app)/$(mode)-$(turn).window.csv)): $(PROGRAM_$(app)) $(PROFILING)/$(app)/start.sh $(wildcard $(PROFILING)/$(app)/*.jmx)))
 
 # Runs the program $(1) once under the agent in the mode $(3), with the extra JVM flags
 # $(4), on a port that no other program holds, and writes the files of the run under the
 # prefix $(2):
 run = mkdir -p $(RUNS)/$(1) && JMETER=$(JMETER) FLAGS="$(4) -javaagent:$(abspath $(AGENT))=$(3),$(abspath $(RUNS)/$(1)/$(2))" $(PROFILING)/run.sh $(abspath $(PROFILING)/$(1)/start.sh) $(abspath $(wildcard $(PROFILING)/$(1)/*.jmx)) "$$($(PROFILING)/port.sh)" $(abspath $(RUNS)/$(1)/$(2))
 
-$(RUNS)/%/probed.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
-	$(call run,$*,probed,sites,)
+$(call series,probed): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
+	$(call run,$(*D),$(*F),sites,)
 	$(summary)
 
-$(RUNS)/%/plain.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
-	$(call run,$*,plain,bytes,)
+$(call series,plain): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
+	$(call run,$(*D),$(*F),bytes,)
 	$(summary)
 
-$(RUNS)/%/noescape.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
-	$(call run,$*,noescape,bytes,-XX:-DoEscapeAnalysis)
+$(call series,noescape): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
+	$(call run,$(*D),$(*F),bytes,-XX:-DoEscapeAnalysis)
 	$(summary)
 
 $(TRACED): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
@@ -250,11 +254,11 @@ $(DECLARATIONS): $(CLASSPATH)
 	$(summary)
 
 $(DISPATCH): $(MEASURES) $(CLASSPATH)
-	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterDispatch $(RUNS) $@
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterDispatch $(RUNS) $(REPEATS) $@
 	$(summary)
 
 $(ALLOCATIONS): $(MEASURES) $(CLASSPATH)
-	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterAllocations $(RUNS) $@
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterAllocations $(RUNS) $(REPEATS) $@
 	$(summary)
 
 $(SITES): $(CLASSPATH)

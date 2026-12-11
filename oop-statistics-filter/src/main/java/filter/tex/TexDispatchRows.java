@@ -8,7 +8,7 @@ import java.util.stream.StreamSupport;
  * Macro with rows of the table that splits the calls that the classes of each library made in
  * the probed runs by how the JVM binds them, splits the calls that dispatch on their receiver
  * by how many receiver classes and target methods their sites saw, and gives the objects that
- * the library allocated per request.
+ * the library allocated per request, each as the average over the probed runs.
  */
 public final class TexDispatchRows implements Tex {
 

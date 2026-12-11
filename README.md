@@ -61,10 +61,11 @@ these CSV files, since Make generates them from the runs, the
 downloaded sources and JARs, and GitHub.
 
 `make` runs each of the eight programs under its JMeter plan with the
-[agent](agent/README.md): five times with the agent counting the entries into
-every method, which give the calls of the libraries, once with the agent
-probing every call site and allocation, and twice with the agent only measuring
-the bytes the program allocates, with escape analysis on and off.
+[agent](agent/README.md) in four modes, five times in each: with the agent
+counting the entries into every method, which give the calls of the libraries,
+with the agent probing every call site and allocation, and with the agent only
+measuring the bytes the program allocates, with escape analysis on and with it
+off.
 It also runs the three verification programs of
 [cost-of-oop](cost-of-oop/README.md) once each, alone, with the agent counting
 the entries into their methods.
@@ -76,13 +77,14 @@ Each run asks `python3` for ports that no other program holds, so the runs
 never clash with a local service or with each other.
 By default, each run warms up for 5 seconds after JMeter has gone once
 through its plan, and measures for 5 seconds,
-and each program counts its methods in 5 runs,
+and each program runs 5 times in each mode,
 which is enough to check the pipeline, and Git ignores all its files.
 The numbers of the final copy of the paper come from longer runs, which take
-about seven hours, since each program serves its load for five minutes before
-we measure it, so that the JIT compiler has compiled its request path with C2.
-A change of `WARMUP`, `WINDOW`, or `REPEATS` starts these runs again, and so does
-a plain `make` after them, which measures again with the short defaults:
+about seventeen hours, since each program serves its load for five minutes
+before we measure it, so that the JIT compiler has compiled its request path
+with C2.
+A change of `WARMUP`, `WINDOW`, or `REPEATS` starts these runs again, and so
+does a plain `make` after them, which measures again with the short defaults:
 
 ```bash
 make ultimate

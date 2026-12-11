@@ -61,6 +61,45 @@ final class TexShareNumberTest {
     }
 
     @Test
+    void printsWidestSpreadOfColumnOverRunsOfRow() {
+        MatcherAssert.assertThat(
+            "does not print the widest spread of a column over the runs of a row",
+            new TexShareNumber(
+                new Libraries(() -> new StringReader("Application,\"Megamorphic Calls, %\"\nÄ 1,1.25\nÄ 1,1.5\nБ 2,7.75\nБ 2,6.87\nБ 2,7.1\n")),
+                "dispatch",
+                "dispatch-megamorphic-calls-spread"
+            ).text(),
+            Matchers.equalTo("0.9%\n")
+        );
+    }
+
+    @Test
+    void refusesSpreadOfRowThatRanOnce() {
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> new TexShareNumber(
+                new Libraries(() -> new StringReader("Application,\"Megamorphic Calls, %\"\nÄ 1,1.25\nÄ 1,1.5\nБ 2,7.75\n")),
+                "dispatch",
+                "dispatch-megamorphic-calls-spread"
+            ).text(),
+            "does not refuse to print a spread while a row ran only once"
+        );
+    }
+
+    @Test
+    void countsRowsWhoseShareIsPrintedAboveZero() {
+        MatcherAssert.assertThat(
+            "does not count only the rows whose share, as the paper prints it, lies above zero",
+            new TexShareNumber(
+                new Libraries(() -> new StringReader("Application,\"Least Removed Bytes, %\"\nazure-ëel,-1.4\nplum-yak,0\nteal-fox,3.31\ngrey-emu,0.04\n")),
+                "allocation",
+                "allocation-least-removed-bytes-positive"
+            ).text(),
+            Matchers.equalTo("1%\n")
+        );
+    }
+
+    @Test
     void printsSmallestShareOfColumn() {
         MatcherAssert.assertThat(
             "does not print the smallest share of a column across the rows",

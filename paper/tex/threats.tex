@@ -78,8 +78,8 @@ Every run counted calls only after a warm-up,
 The runs behind RQ1 differ from the runs behind RQ3 and RQ4:
   the agent counted the calls at their sites instead of at the entries into methods,
   so the two kinds of runs served their loads at different speeds.
-The probes of the first run slow a program down and keep its receivers from escaping,
-  so we took the bytes from the two runs without probes;
+The probes of the probed runs slow a program down and keep its receivers from escaping,
+  so we took the bytes from the runs without probes;
   the counts of calls do not depend on the speed of the program,
   but the requests that it served inside the window do, and we divided by them.
 The bytes include the JDK and every library of a program, not only the libraries that we analyzed,
@@ -105,8 +105,16 @@ Across these runs, the share of static methods in a library moved by at most
   \embed{tmp/spread-static.tex} percentage points,
   and the share of instance methods by at most \embed{tmp/spread-instance.tex} points,
   far less than the shares differ between libraries.
-Every measurement of RQ1, however, comes from one run of each configuration,
-  so this study cannot tell how much it moves between runs of the same workload.
+We repeated the runs behind RQ1 as many times.
+Between its probed runs, the megamorphic share of a library moved by at most
+  \embed{tmp/dispatch-megamorphic-calls-spread.tex} percentage points.
+The share of bytes that escape analysis removed has a range for each program
+  in \cref{tab:allocations}, the widest that any run with escape analysis and any run without it
+  give together.
+In a program whose range reaches zero,
+  our runs cannot tell what escape analysis removed from the difference between two runs.
+With \embed{tmp/runs-repeats.tex} runs of a mode we report these ranges and no confidence
+  intervals, and the answer to RQ1 for allocation holds at the top of every range.
 
 \emph{Matching and filtering.}
 We matched the calls of a profile with compiled methods by their classes, names, and descriptors,
