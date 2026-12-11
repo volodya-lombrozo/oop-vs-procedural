@@ -179,6 +179,159 @@ final class StatisticsCallSitesTest {
     }
 
     @Test
+    void countsCallsWrittenInClassClaimedByItsOwnName(@TempDir final Path dir) throws IOException {
+        final int total = ThreadLocalRandom.current().nextInt(1, 30);
+        Files.write(
+            Files.createDirectories(dir.resolve("src/main/java/org/ørn/util")).resolve("Bits.java"),
+            "package org.ørn.util;\npublic final class Bits { public static int one() { return 1; } }\n"
+                .getBytes(StandardCharsets.UTF_8)
+        );
+        Files.write(
+            dir.resolve("src/main/java/org/ørn/Vex.java"),
+            String.format(
+                "package org.ørn;%nimport org.ørn.util.Bits;%npublic class Vex {%nint sum() { return 0%s; } }%n",
+                IntStream.range(0, total).mapToObj(i -> " + Bits.one()").collect(Collectors.joining())
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        MatcherAssert.assertThat(
+            "does not count the call sites written in a class that the library claims by its own name",
+            new StatisticsCallSites(dir, "org.ørn.util", "org.ørn.Vex").cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Static Methods=%d", total))
+        );
+    }
+
+    @Test
+    void countsCallsThatReachClassClaimedByItsOwnName(@TempDir final Path dir) throws IOException {
+        final int total = ThreadLocalRandom.current().nextInt(1, 30);
+        Files.write(
+            Files.createDirectories(dir.resolve("src/main/java/org/ørn/util")).resolve("Bits.java"),
+            String.format(
+                "package org.ørn.util;%nimport org.ørn.Vex;%nfinal class Bits {%nint sum(Vex vex) { return 0%s; } }%n",
+                IntStream.range(0, total).mapToObj(i -> " + vex.size()").collect(Collectors.joining())
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        Files.write(
+            dir.resolve("src/main/java/org/ørn/Vex.java"),
+            "package org.ørn;\npublic class Vex { public int size() { return 3; } }\n"
+                .getBytes(StandardCharsets.UTF_8)
+        );
+        MatcherAssert.assertThat(
+            "does not count the call sites that reach a class that the library claims by its own name",
+            new StatisticsCallSites(dir, "org.ørn.util", "org.ørn.Vex").cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Instance Other Methods=%d", total))
+        );
+    }
+
+    @Test
+    void countsCallsThatReachClassNestedInClaimedClass(@TempDir final Path dir) throws IOException {
+        Files.write(
+            Files.createDirectories(dir.resolve("src/main/java/org/ørn")).resolve("Vex.java"),
+            String.join(
+                "\n",
+                "package org.ørn;",
+                "public class Vex {",
+                "  static final class Slot { Slot() {} }",
+                "  Object one() { return new Slot(); }",
+                "  Object two() { return new Vex.Slot(); }",
+                "}"
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        MatcherAssert.assertThat(
+            "does not count the call sites that reach a class nested in a class that the library claims",
+            new StatisticsCallSites(dir, "org.ørn.Vex").cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Constructors=2")
+        );
+    }
+
+    @Test
+    void countsCallsFromClaimedClassToItsSiblingAsOutside(@TempDir final Path dir) throws IOException {
+        final int total = ThreadLocalRandom.current().nextInt(1, 30);
+        Files.write(
+            Files.createDirectories(dir.resolve("src/main/java/org/ørn")).resolve("VexTwin.java"),
+            "package org.ørn;\npublic final class VexTwin { public static int one() { return 1; } }\n"
+                .getBytes(StandardCharsets.UTF_8)
+        );
+        Files.write(
+            dir.resolve("src/main/java/org/ørn/Vex.java"),
+            String.format(
+                "package org.ørn;%npublic class Vex {%nint sum() { return 0%s; } }%n",
+                IntStream.range(0, total).mapToObj(i -> " + VexTwin.one()").collect(Collectors.joining())
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        MatcherAssert.assertThat(
+            "does not count as outside the call sites that reach a class that the library does not claim",
+            new StatisticsCallSites(dir, "org.ørn.Vex").cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Outside Calls=%d", total))
+        );
+    }
+
+    @Test
+    void skipsCallsWrittenInSiblingOfClaimedClass(@TempDir final Path dir) throws IOException {
+        final int inside = ThreadLocalRandom.current().nextInt(1, 30);
+        Files.write(
+            Files.createDirectories(dir.resolve("src/main/java/org/ørn")).resolve("Vex.java"),
+            String.format(
+                "package org.ørn;%npublic class Vex {%npublic static int one() { return 1; }%nint sum() { return 0%s; } }%n",
+                IntStream.range(0, inside).mapToObj(i -> " + Vex.one()").collect(Collectors.joining())
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        Files.write(
+            dir.resolve("src/main/java/org/ørn/VexTwin.java"),
+            String.format(
+                "package org.ørn;%nfinal class VexTwin {%nint sum() { return 0%s; } }%n",
+                IntStream.range(0, ThreadLocalRandom.current().nextInt(1, 30))
+                    .mapToObj(i -> " + Vex.one()")
+                    .collect(Collectors.joining())
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        MatcherAssert.assertThat(
+            "counts the call sites written in a class that only shares a package with a claimed class",
+            new StatisticsCallSites(dir, "org.ørn.Vex").cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Static Methods=%d", inside))
+        );
+    }
+
+    @Test
+    void skipsCallsWrittenInUnclaimedClassInFileOfClaimedClass(@TempDir final Path dir) throws IOException {
+        final int inside = ThreadLocalRandom.current().nextInt(1, 30);
+        Files.write(
+            Files.createDirectories(dir.resolve("src/main/java/org/ørn")).resolve("Vex.java"),
+            String.format(
+                String.join(
+                    "%n",
+                    "package org.ørn;",
+                    "public class Vex {",
+                    "public static int one() { return 1; }",
+                    "int sum() { return 0%s; } }",
+                    "class Aux {",
+                    "int sum() { return 0%s; } }"
+                ),
+                IntStream.range(0, inside).mapToObj(i -> " + Vex.one()").collect(Collectors.joining()),
+                IntStream.range(0, ThreadLocalRandom.current().nextInt(1, 30))
+                    .mapToObj(i -> " + Vex.one()")
+                    .collect(Collectors.joining())
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        MatcherAssert.assertThat(
+            "counts the call sites written in a class that only shares a source file with a claimed class",
+            new StatisticsCallSites(dir, "org.ørn.Vex").cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Static Methods=%d", inside))
+        );
+    }
+
+    @Test
     void skipsCallsInTestDirectories(@TempDir final Path dir) throws IOException {
         Files.write(
             Files.createDirectories(dir.resolve("src/main/java/kq")).resolve("Fn.java"),

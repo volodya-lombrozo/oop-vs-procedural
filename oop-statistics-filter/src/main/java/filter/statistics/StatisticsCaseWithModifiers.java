@@ -2,10 +2,10 @@ package filter.statistics;
 
 import filter.CSV;
 import filter.StatisticsCase;
+import filter.claim.Names;
 import filter.csv.CSVCell;
 import filter.workload.Profile;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
@@ -52,7 +52,7 @@ public final class StatisticsCaseWithModifiers implements StatisticsCase {
         final Map<String, Modifiers> methods = new CompiledMethods(this.jars).methods();
         final StatisticsWithModifiers stats = new StatisticsWithModifiers();
         new Profile(this.csv).counts().entrySet().stream()
-            .filter(entry -> Arrays.stream(this.filters).anyMatch(entry.getKey()::startsWith))
+            .filter(entry -> new Names(this.filters).covers(entry.getKey()))
             .forEach(
                 entry -> {
                     if (!methods.containsKey(entry.getKey())) {

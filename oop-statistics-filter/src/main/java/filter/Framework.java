@@ -1,18 +1,18 @@
 package filter;
 
 import filter.claim.Claim;
+import filter.claim.Names;
 import filter.runs.Dispatch;
 import filter.runs.Series;
 import filter.runs.Traces;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 /**
  * One library observed in the profiles: its title, the program in whose runs it executed its
- * calls, the release that ran, and the packages that belong to it, which claim its calls in
- * the profile of that program.
+ * calls, the release that ran, and the packages and classes that belong to it, which claim
+ * its calls in the profile of that program.
  */
 final class Framework implements Claim {
 
@@ -52,7 +52,7 @@ final class Framework implements Claim {
 
     @Override
     public boolean covers(final String method) {
-        return Arrays.stream(this.filters).anyMatch(method::startsWith);
+        return new Names(this.filters).covers(method);
     }
 
     Stream<StatisticsCase> calls(final Path runs, final int count) {
