@@ -17,8 +17,9 @@ import org.apache.commons.csv.CSVRecord;
  * so that they change only when someone refreshes them on purpose: the stars, the forks,
  * and the creation day of each repository, and the commit of the curated list with its day.
  * It refuses to tell anything when its rows disagree about the day they were fetched, about
- * the commit, or about the day of the commit, when two of them describe one repository, or
- * when one of them misses a cell or holds something else in place of a count or a day.
+ * the commit, or about the day of the commit, or when one of them misses a cell or holds
+ * something else in place of a count or a day, and it refuses to give the row of a
+ * repository that has no row or more than one.
  */
 public final class Snapshot {
 
