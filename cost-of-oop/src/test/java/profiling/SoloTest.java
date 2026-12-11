@@ -1,0 +1,90 @@
+package profiling;
+
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.util.Random;
+import java.util.concurrent.TimeUnit;
+import org.hamcrest.MatcherAssert;
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.io.TempDir;
+
+final class SoloTest {
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void acceptsWindowThatLastedAsLongAsAsked(@TempDir final Path dir) throws Exception {
+        MatcherAssert.assertThat(
+            "The run failed, though its window lasted as long as asked",
+            SoloTest.status(dir, 2, 1000L + new Random().nextInt(2001)),
+            Matchers.equalTo(0)
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsWindowThatLastedLongerThanAsked(@TempDir final Path dir) throws Exception {
+        MatcherAssert.assertThat(
+            "The run did not fail, though its window lasted longer than asked",
+            SoloTest.status(dir, 2, 3001L + new Random().nextInt(100_000)),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsWindowThatLastedShorterThanAsked(@TempDir final Path dir) throws Exception {
+        MatcherAssert.assertThat(
+            "The run did not fail, though its window lasted shorter than asked",
+            SoloTest.status(dir, 2, new Random().nextInt(999)),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
+    private static int status(final Path dir, final int window, final long span) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final Path java = dir.resolve("bin/java");
+        Files.createDirectories(java.getParent());
+        Files.write(
+            java,
+            String.join(
+                "\n",
+                "#!/usr/bin/env bash",
+                "prefix=\"${FLAGS}\"",
+                "while [ ! -e \"${prefix}.stop\" ]; do sleep 0.1; done",
+                String.format(
+                    "printf 'start,stop,bytes\\n%d,%d,%d\\n' > \"${prefix}.window.csv.tmp\"",
+                    opened, opened + span, new Random().nextInt(1_000_000)
+                ),
+                "mv \"${prefix}.window.csv.tmp\" \"${prefix}.window.csv\"",
+                "sleep 600",
+                ""
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        Files.setPosixFilePermissions(java, PosixFilePermissions.fromString("rwxr-xr-x"));
+        final Path prefix = dir.resolve("traced");
+        final ProcessBuilder builder = new ProcessBuilder(
+            Paths.get("src/main/profiling/solo.sh").toAbsolutePath().toString(),
+            dir.resolve("program.jar").toString(),
+            prefix.toString()
+        ).redirectErrorStream(true).redirectOutput(dir.resolve("solo.log").toFile());
+        builder.environment().put(
+            "PATH",
+            String.join(File.pathSeparator, java.getParent().toString(), builder.environment().get("PATH"))
+        );
+        builder.environment().put("WARMUP", "0");
+        builder.environment().put("WINDOW", Integer.toString(window));
+        builder.environment().put("FLAGS", prefix.toString());
+        final Process process = builder.start();
+        if (!process.waitFor(90L, TimeUnit.SECONDS)) {
+            process.destroyForcibly();
+            throw new IllegalStateException("The script solo.sh did not stop in 90 seconds");
+        }
+        return process.exitValue();
+    }
+}
