@@ -1,6 +1,6 @@
 package filter;
 
-import filter.maven.MavenJars;
+import filter.maven.Modules;
 import filter.statistics.StatisticsCaseCallSites;
 import filter.statistics.StatisticsCaseDeclarations;
 import filter.statistics.StatisticsCaseWithModifiers;
@@ -20,7 +20,7 @@ final class Release {
 
     private final Iterable<Path> dependencies;
 
-    Release(final Application sources, final MavenJars jars) {
+    Release(final Application sources, final Modules jars) {
         this(sources, jars, jars.dependencies());
     }
 

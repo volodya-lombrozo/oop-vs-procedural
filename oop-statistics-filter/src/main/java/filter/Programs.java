@@ -3,6 +3,7 @@ package filter;
 import filter.app.AppGitHub;
 import filter.app.AppRemoteZip;
 import filter.app.CachedApp;
+import filter.maven.MavenGroups;
 import filter.maven.MavenJars;
 import java.util.Arrays;
 import java.util.Iterator;
@@ -273,156 +274,6 @@ final class Programs implements Iterable<ProfiledProgram> {
                     "org.springframework.data.jpa"
                 ),
                 new Framework(
-                    "Hibernate ORM 6.1.5.Final",
-                    "spring-mvc",
-                    new Release(
-                        new CachedApp(
-                            new AppGitHub(
-                                "https://github.com/hibernate/hibernate-orm.git",
-                                "6.1.5"
-                            )
-                        ),
-                        new MavenJars(
-                            "org.hibernate.orm",
-                            "6.1.5.Final",
-                            "hibernate-core"
-                        )
-                    ),
-                    "org.hibernate.action",
-                    "org.hibernate.agroal",
-                    "org.hibernate.AnnotationException",
-                    "org.hibernate.annotations",
-                    "org.hibernate.AssertionFailure",
-                    "org.hibernate.BaseSessionEventListener",
-                    "org.hibernate.boot",
-                    "org.hibernate.bytecode",
-                    "org.hibernate.c3p0",
-                    "org.hibernate.cache",
-                    "org.hibernate.Cache",
-                    "org.hibernate.CacheMode",
-                    "org.hibernate.CallbackException",
-                    "org.hibernate.cfg",
-                    "org.hibernate.classic",
-                    "org.hibernate.collection",
-                    "org.hibernate.community",
-                    "org.hibernate.ConnectionAcquisitionMode",
-                    "org.hibernate.ConnectionReleaseMode",
-                    "org.hibernate.context",
-                    "org.hibernate.CustomEntityDirtinessStrategy",
-                    "org.hibernate.dialect",
-                    "org.hibernate.DuplicateMappingException",
-                    "org.hibernate.EmptyInterceptor",
-                    "org.hibernate.engine",
-                    "org.hibernate.EntityNameResolver",
-                    "org.hibernate.envers",
-                    "org.hibernate.event",
-                    "org.hibernate.exception",
-                    "org.hibernate.FetchMode",
-                    "org.hibernate.FetchNotFoundException",
-                    "org.hibernate.Filter",
-                    "org.hibernate.FlushMode",
-                    "org.hibernate.graalvm",
-                    "org.hibernate.graph",
-                    "org.hibernate.Hibernate",
-                    "org.hibernate.HibernateError",
-                    "org.hibernate.HibernateException",
-                    "org.hibernate.hikaricp",
-                    "org.hibernate.id",
-                    "org.hibernate.IdentifierLoadAccess",
-                    "org.hibernate.Incubating",
-                    "org.hibernate.InstantiationException",
-                    "org.hibernate.integrator",
-                    "org.hibernate.Interceptor",
-                    "org.hibernate.internal",
-                    "org.hibernate.Internal",
-                    "org.hibernate.InvalidMappingException",
-                    "org.hibernate.jdbc",
-                    "org.hibernate.JDBCException",
-                    "org.hibernate.jpa",
-                    "org.hibernate.jpamodelgen",
-                    "org.hibernate.LazyInitializationException",
-                    "org.hibernate.Length",
-                    "org.hibernate.loader",
-                    "org.hibernate.LobHelper",
-                    "org.hibernate.LockMode",
-                    "org.hibernate.LockOptions",
-                    "org.hibernate.mapping",
-                    "org.hibernate.MappingException",
-                    "org.hibernate.metadata",
-                    "org.hibernate.metamodel",
-                    "org.hibernate.Metamodel",
-                    "org.hibernate.MultiIdentifierLoadAccess",
-                    "org.hibernate.NaturalIdLoadAccess",
-                    "org.hibernate.NaturalIdMultiLoadAccess",
-                    "org.hibernate.NonUniqueObjectException",
-                    "org.hibernate.NonUniqueResultException",
-                    "org.hibernate.NotImplementedYetException",
-                    "org.hibernate.NotYetImplementedFor6Exception",
-                    "org.hibernate.ObjectDeletedException",
-                    "org.hibernate.ObjectNotFoundException",
-                    "org.hibernate.orm",
-                    "org.hibernate.PersistentObjectException",
-                    "org.hibernate.persister",
-                    "org.hibernate.PessimisticLockException",
-                    "org.hibernate.pretty",
-                    "org.hibernate.procedure",
-                    "org.hibernate.property",
-                    "org.hibernate.PropertyAccessException",
-                    "org.hibernate.PropertyNotFoundException",
-                    "org.hibernate.PropertySetterAccessException",
-                    "org.hibernate.PropertyValueException",
-                    "org.hibernate.proxool",
-                    "org.hibernate.proxy",
-                    "org.hibernate.query",
-                    "org.hibernate.QueryException",
-                    "org.hibernate.QueryParameterException",
-                    "org.hibernate.QueryTimeoutException",
-                    "org.hibernate.Remove",
-                    "org.hibernate.ReplicationMode",
-                    "org.hibernate.resource",
-                    "org.hibernate.ResourceClosedException",
-                    "org.hibernate.result",
-                    "org.hibernate.ScrollableResults",
-                    "org.hibernate.ScrollMode",
-                    "org.hibernate.service",
-                    "org.hibernate.Session",
-                    "org.hibernate.SessionBuilder",
-                    "org.hibernate.SessionEventListener",
-                    "org.hibernate.SessionException",
-                    "org.hibernate.SessionFactory",
-                    "org.hibernate.SessionFactoryObserver",
-                    "org.hibernate.SharedSessionBuilder",
-                    "org.hibernate.SharedSessionContract",
-                    "org.hibernate.SimpleNaturalIdLoadAccess",
-                    "org.hibernate.spatial",
-                    "org.hibernate.spi",
-                    "org.hibernate.sql",
-                    "org.hibernate.StaleObjectStateException",
-                    "org.hibernate.StaleStateException",
-                    "org.hibernate.stat",
-                    "org.hibernate.StatelessSession",
-                    "org.hibernate.StatelessSessionBuilder",
-                    "org.hibernate.TimeZoneStorageStrategy",
-                    "org.hibernate.tool",
-                    "org.hibernate.Transaction",
-                    "org.hibernate.TransactionException",
-                    "org.hibernate.transform",
-                    "org.hibernate.TransientObjectException",
-                    "org.hibernate.TransientPropertyValueException",
-                    "org.hibernate.tuple",
-                    "org.hibernate.type",
-                    "org.hibernate.TypeMismatchException",
-                    "org.hibernate.UnknownEntityTypeException",
-                    "org.hibernate.UnknownProfileException",
-                    "org.hibernate.UnresolvableObjectException",
-                    "org.hibernate.UnsupportedLockAttemptException",
-                    "org.hibernate.userguide",
-                    "org.hibernate.usertype",
-                    "org.hibernate.Version",
-                    "org.hibernate.vibur",
-                    "org.hibernate.WrongClassException"
-                ),
-                new Framework(
                     "Hibernate Validator 8.0.0.Final",
                     "spring-mvc",
                     new Release(
@@ -532,29 +383,11 @@ final class Programs implements Iterable<ProfiledProgram> {
                         )
                     ),
                     "io.micrometer"
-                ),
-                new Framework(
-                    "JBoss Logging 3.5.0.Final",
-                    "spring-mvc",
-                    new Release(
-                        new CachedApp(
-                            new AppGitHub(
-                                "https://github.com/jboss-logging/jboss-logging.git",
-                                "3.5.0.Final"
-                            )
-                        ),
-                        new MavenJars(
-                            "org.jboss.logging",
-                            "3.5.0.Final",
-                            "jboss-logging"
-                        )
-                    ),
-                    "org.jboss.logging"
                 )
             ),
             new ProfiledProgram(
                 "sapphire-sheep",
-                "Manually written application based on the Struts 2 Framework.",
+                "The Showcase of Apache Struts 6.1.2, the sample application that the Struts team publishes, on Jetty 10.0.15, without changes.",
                 new Framework(
                     "Struts 6.1.2",
                     "struts",
@@ -568,11 +401,32 @@ final class Programs implements Iterable<ProfiledProgram> {
                         new MavenJars(
                             "org.apache.struts",
                             "6.1.2",
-                            "struts2-core"
+                            "struts2-core",
+                            "struts2-async-plugin",
+                            "struts2-sitemesh-plugin",
+                            "struts2-spring-plugin"
                         )
                     ),
-                    "org.apache.struts2",
-                    "com.opensymphony"
+                    "com.opensymphony.xwork2",
+                    "org.apache.struts2.RequestUtils",
+                    "org.apache.struts2.ServletActionContext",
+                    "org.apache.struts2.StrutsConstants",
+                    "org.apache.struts2.StrutsException",
+                    "org.apache.struts2.StrutsStatics",
+                    "org.apache.struts2.action",
+                    "org.apache.struts2.async",
+                    "org.apache.struts2.components",
+                    "org.apache.struts2.config",
+                    "org.apache.struts2.conversion",
+                    "org.apache.struts2.dispatcher",
+                    "org.apache.struts2.factory",
+                    "org.apache.struts2.interceptor",
+                    "org.apache.struts2.result",
+                    "org.apache.struts2.sitemesh",
+                    "org.apache.struts2.spring",
+                    "org.apache.struts2.url",
+                    "org.apache.struts2.util",
+                    "org.apache.struts2.views"
                 ),
                 new Framework(
                     "OGNL 3.3.4",
@@ -593,18 +447,55 @@ final class Programs implements Iterable<ProfiledProgram> {
                     "ognl"
                 ),
                 new Framework(
-                    "Log4j 2.20.0",
+                    "FreeMarker 2.3.31",
+                    "struts",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/apache/freemarker.git",
+                                "v2.3.31"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.freemarker",
+                            "2.3.31",
+                            "freemarker"
+                        )
+                    ),
+                    "freemarker"
+                ),
+                new Framework(
+                    "SiteMesh 2.4.2",
+                    "struts",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/sitemesh/sitemesh2.git",
+                                "2.4.2"
+                            )
+                        ),
+                        new MavenJars(
+                            "opensymphony",
+                            "2.4.2",
+                            "sitemesh"
+                        )
+                    ),
+                    "com.opensymphony.module.sitemesh",
+                    "com.opensymphony.sitemesh"
+                ),
+                new Framework(
+                    "Log4j 2.19.0",
                     "struts",
                     new Release(
                         new CachedApp(
                             new AppGitHub(
                                 "https://github.com/apache/logging-log4j2.git",
-                                "rel/2.20.0"
+                                "rel/2.19.0"
                             )
                         ),
                         new MavenJars(
                             "org.apache.logging.log4j",
-                            "2.20.0",
+                            "2.19.0",
                             "log4j-api",
                             "log4j-core"
                         )
@@ -650,7 +541,7 @@ final class Programs implements Iterable<ProfiledProgram> {
             ),
             new ProfiledProgram(
                 "mint-manatee",
-                "Manually written application based on the Micronaut Framework.",
+                "Micronaut Launch 3.9.3, the service of the Micronaut team that generates projects, with its sources unchanged and its web module built with Maven.",
                 new Framework(
                     "Project Reactor 3.5.0",
                     "micronaut",
@@ -667,7 +558,8 @@ final class Programs implements Iterable<ProfiledProgram> {
                             "reactor-core"
                         )
                     ),
-                    "reactor.core"
+                    "reactor.core",
+                    "reactor.util"
                 ),
                 new Framework(
                     "Micronaut 3.9.3",
@@ -699,17 +591,109 @@ final class Programs implements Iterable<ProfiledProgram> {
                             "micronaut-json-core",
                             "micronaut-router",
                             "micronaut-runtime",
+                            "micronaut-validation",
                             "micronaut-websocket"
                         )
                     ),
-                    "io.micronaut"
+                    "io.micronaut.aop",
+                    "io.micronaut.asm",
+                    "io.micronaut.buffer",
+                    "io.micronaut.caffeine",
+                    "io.micronaut.context",
+                    "io.micronaut.core",
+                    "io.micronaut.discovery",
+                    "io.micronaut.health",
+                    "io.micronaut.http",
+                    "io.micronaut.inject",
+                    "io.micronaut.jackson",
+                    "io.micronaut.json",
+                    "io.micronaut.logging",
+                    "io.micronaut.reactive",
+                    "io.micronaut.retry",
+                    "io.micronaut.runtime",
+                    "io.micronaut.scheduling",
+                    "io.micronaut.validation",
+                    "io.micronaut.web",
+                    "io.micronaut.websocket"
+                ),
+                new Framework(
+                    "SnakeYAML 2.0",
+                    "micronaut",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://bitbucket.org/snakeyaml/snakeyaml.git",
+                                "snakeyaml-2.0"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.yaml",
+                            "2.0",
+                            "snakeyaml"
+                        )
+                    ),
+                    "org.yaml.snakeyaml"
+                ),
+                new Framework(
+                    "Commons Compress 1.21",
+                    "micronaut",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/apache/commons-compress.git",
+                                "rel/1.21"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.apache.commons",
+                            "1.21",
+                            "commons-compress"
+                        )
+                    ),
+                    "org.apache.commons.compress"
+                ),
+                new Framework(
+                    "Rocker 1.3.0",
+                    "micronaut",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/fizzed/rocker.git",
+                                "v1.3.0"
+                            )
+                        ),
+                        new MavenJars(
+                            "com.fizzed",
+                            "1.3.0",
+                            "rocker-runtime"
+                        )
+                    ),
+                    "com.fizzed.rocker"
+                ),
+                new Framework(
+                    "Java Diff Utils 4.10",
+                    "micronaut",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/java-diff-utils/java-diff-utils.git",
+                                "java-diff-utils-parent-4.10"
+                            )
+                        ),
+                        new MavenJars(
+                            "io.github.java-diff-utils",
+                            "4.10",
+                            "java-diff-utils"
+                        )
+                    ),
+                    "com.github.difflib"
                 )
             ),
             new ProfiledProgram(
                 "vanilla-vole",
-                "Manually written application based on the VertX Framework.",
+                "The web API service example of the Vert.x team, a manager of transactions, where we changed only the port, fixed in its source, and the level of its logging.",
                 new Framework(
-                    "Vert.X 4.4.4",
+                    "Vert.x 4.4.4",
                     "vertx",
                     new Release(
                         new CachedApp(
@@ -721,14 +705,50 @@ final class Programs implements Iterable<ProfiledProgram> {
                         new MavenJars(
                             "io.vertx",
                             "4.4.4",
-                            "vertx-auth-common",
-                            "vertx-bridge-common",
-                            "vertx-core",
-                            "vertx-web",
-                            "vertx-web-common"
+                            "vertx-core"
                         )
                     ),
-                    "io.vertx"
+                    "io.vertx.core"
+                ),
+                new Framework(
+                    "Vert.x Web 4.4.4",
+                    "vertx",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/vert-x3/vertx-web.git",
+                                "4.4.4"
+                            )
+                        ),
+                        new MavenJars(
+                            "io.vertx",
+                            "4.4.4",
+                            "vertx-web",
+                            "vertx-web-api-service",
+                            "vertx-web-common",
+                            "vertx-web-openapi",
+                            "vertx-web-validation"
+                        )
+                    ),
+                    "io.vertx.ext.web"
+                ),
+                new Framework(
+                    "Vert.x JSON Schema 4.4.4",
+                    "vertx",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/eclipse-vertx/vertx-json-schema.git",
+                                "4.4.4"
+                            )
+                        ),
+                        new MavenJars(
+                            "io.vertx",
+                            "4.4.4",
+                            "vertx-json-schema"
+                        )
+                    ),
+                    "io.vertx.json.schema"
                 ),
                 new Framework(
                     "Netty 4.1.94.Final",
@@ -763,7 +783,62 @@ final class Programs implements Iterable<ProfiledProgram> {
             ),
             new ProfiledProgram(
                 "black-donkey",
-                "Manually written application based on the Dropwizard Framework, Version 4.0.1, with no resource of its own, so its plan requested the health check.",
+                "The example application in the repository of Dropwizard 4.0.1, which the Dropwizard team maintains, without changes.",
+                new Framework(
+                    "Dropwizard 4.0.1",
+                    "dropwizard",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/dropwizard/dropwizard.git",
+                                "v4.0.1"
+                            )
+                        ),
+                        new MavenJars(
+                            "io.dropwizard",
+                            "4.0.1",
+                            "dropwizard-auth",
+                            "dropwizard-core",
+                            "dropwizard-db",
+                            "dropwizard-hibernate",
+                            "dropwizard-jackson",
+                            "dropwizard-jersey",
+                            "dropwizard-jetty",
+                            "dropwizard-lifecycle",
+                            "dropwizard-logging",
+                            "dropwizard-metrics",
+                            "dropwizard-metrics-graphite",
+                            "dropwizard-request-logging",
+                            "dropwizard-servlets",
+                            "dropwizard-util",
+                            "dropwizard-validation",
+                            "dropwizard-views",
+                            "dropwizard-views-freemarker",
+                            "dropwizard-views-mustache"
+                        )
+                    ),
+                    "io.dropwizard.assets",
+                    "io.dropwizard.auth",
+                    "io.dropwizard.configuration",
+                    "io.dropwizard.core",
+                    "io.dropwizard.db",
+                    "io.dropwizard.health",
+                    "io.dropwizard.hibernate",
+                    "io.dropwizard.http2",
+                    "io.dropwizard.jackson",
+                    "io.dropwizard.jersey",
+                    "io.dropwizard.jetty",
+                    "io.dropwizard.lifecycle",
+                    "io.dropwizard.logging",
+                    "io.dropwizard.metrics.common",
+                    "io.dropwizard.metrics.graphite",
+                    "io.dropwizard.migrations",
+                    "io.dropwizard.request",
+                    "io.dropwizard.servlets",
+                    "io.dropwizard.util",
+                    "io.dropwizard.validation",
+                    "io.dropwizard.views"
+                ),
                 new Framework(
                     "Jetty 11.0.15",
                     "dropwizard",
@@ -774,16 +849,23 @@ final class Programs implements Iterable<ProfiledProgram> {
                                 "jetty-11.0.15"
                             )
                         ),
-                        new MavenJars(
-                            "org.eclipse.jetty",
-                            "11.0.15",
-                            "jetty-http",
-                            "jetty-io",
-                            "jetty-security",
-                            "jetty-server",
-                            "jetty-servlet",
-                            "jetty-servlets",
-                            "jetty-util"
+                        new MavenGroups(
+                            new MavenJars(
+                                "org.eclipse.jetty",
+                                "11.0.15",
+                                "jetty-http",
+                                "jetty-io",
+                                "jetty-security",
+                                "jetty-server",
+                                "jetty-servlet",
+                                "jetty-servlets",
+                                "jetty-util"
+                            ),
+                            new MavenJars(
+                                "org.eclipse.jetty.http2",
+                                "11.0.15",
+                                "http2-hpack"
+                            )
                         )
                     ),
                     "org.eclipse.jetty"
@@ -859,6 +941,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                             "4.2.19",
                             "metrics-annotation",
                             "metrics-core",
+                            "metrics-graphite",
                             "metrics-healthchecks",
                             "metrics-jakarta-servlets",
                             "metrics-jersey3",
@@ -870,7 +953,97 @@ final class Programs implements Iterable<ProfiledProgram> {
                         )
                     ),
                     "com.codahale.metrics",
-                    "io.dropwizard.metrics"
+                    "io.dropwizard.metrics.jetty11",
+                    "io.dropwizard.metrics.servlets"
+                ),
+                new Framework(
+                    "Jersey 3.0.10",
+                    "dropwizard",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/eclipse-ee4j/jersey.git",
+                                "3.0.10"
+                            )
+                        ),
+                        new MavenGroups(
+                            new MavenJars(
+                                "org.glassfish.jersey.core",
+                                "3.0.10",
+                                "jersey-common",
+                                "jersey-server"
+                            ),
+                            new MavenJars(
+                                "org.glassfish.jersey.containers",
+                                "3.0.10",
+                                "jersey-container-servlet",
+                                "jersey-container-servlet-core"
+                            ),
+                            new MavenJars(
+                                "org.glassfish.jersey.inject",
+                                "3.0.10",
+                                "jersey-hk2"
+                            )
+                        )
+                    ),
+                    "org.glassfish.jersey"
+                ),
+                new Framework(
+                    "HK2 3.0.4",
+                    "dropwizard",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/eclipse-ee4j/glassfish-hk2.git",
+                                "3.0.4-RELEASE"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.glassfish.hk2",
+                            "3.0.4",
+                            "hk2-api",
+                            "hk2-locator",
+                            "hk2-utils"
+                        )
+                    ),
+                    "org.glassfish.hk2",
+                    "org.jvnet.hk2"
+                ),
+                new Framework(
+                    "Hibernate ORM 6.1.7.Final",
+                    "dropwizard",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/hibernate/hibernate-orm.git",
+                                "6.1.7"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.hibernate.orm",
+                            "6.1.7.Final",
+                            "hibernate-core"
+                        )
+                    ),
+                    new OrmNames().prefixes()
+                ),
+                new Framework(
+                    "JBoss Logging 3.5.1.Final",
+                    "dropwizard",
+                    new Release(
+                        new CachedApp(
+                            new AppGitHub(
+                                "https://github.com/jboss-logging/jboss-logging.git",
+                                "3.5.1.Final"
+                            )
+                        ),
+                        new MavenJars(
+                            "org.jboss.logging",
+                            "3.5.1.Final",
+                            "jboss-logging"
+                        )
+                    ),
+                    "org.jboss.logging"
                 )
 //                ,
 //                new Framework(

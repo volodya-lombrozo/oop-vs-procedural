@@ -1,5 +1,6 @@
 package filter.tex;
 
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -10,11 +11,14 @@ import java.util.stream.StreamSupport;
 
 /**
  * One number of the measured runs, found by its name, that the paper inputs in its text:
- * the mean, the smallest, or the largest value of a share column across all rows of a CSV,
- * or the value of a share column in one row.
+ * the mean, the smallest, the largest, or the second largest value of a share column across
+ * all rows of a CSV, or the value of a share column in one row.
  * A name joins the scope of the CSV, such as "dispatch", either the name of the column or
  * the name of the row and the name of the column, and the statistic, all in lower case with
- * dashes instead of spaces, such as "dispatch-one-receiver-mean".
+ * dashes instead of spaces, such as "dispatch-one-receiver-mean"; "runner-up" names the
+ * second largest value.
+ * The statistic "max-name" stands for the name of the row that holds the largest value, so
+ * that the paper never names a library by hand.
  */
 public final class TexShareNumber implements Tex {
 
@@ -34,25 +38,41 @@ public final class TexShareNumber implements Tex {
     public String text() {
         final List<Library> all = StreamSupport.stream(this.rows.spliterator(), false)
             .collect(Collectors.toList());
-        final Map<String, Double> numbers = new LinkedHashMap<>(0);
+        final Map<String, String> numbers = new LinkedHashMap<>(0);
         final Function<String, String> slug = text -> text.toLowerCase(Locale.ROOT).replace(' ', '-');
+        final Function<Double, String> brief = share -> String.format(Locale.ROOT, "%.1f", share);
         for (final String column : all.get(0).shares().keySet()) {
             numbers.put(
                 String.format("%s-%s-mean", this.scope, slug.apply(column)),
-                all.stream().mapToDouble(row -> row.share(column)).average().getAsDouble()
+                brief.apply(all.stream().mapToDouble(row -> row.share(column)).average().getAsDouble())
             );
             numbers.put(
                 String.format("%s-%s-min", this.scope, slug.apply(column)),
-                all.stream().mapToDouble(row -> row.share(column)).min().getAsDouble()
+                brief.apply(all.stream().mapToDouble(row -> row.share(column)).min().getAsDouble())
             );
             numbers.put(
                 String.format("%s-%s-max", this.scope, slug.apply(column)),
-                all.stream().mapToDouble(row -> row.share(column)).max().getAsDouble()
+                brief.apply(all.stream().mapToDouble(row -> row.share(column)).max().getAsDouble())
             );
+            numbers.put(
+                String.format("%s-%s-max-name", this.scope, slug.apply(column)),
+                all.stream().max(Comparator.comparingDouble(row -> row.share(column))).get().name()
+            );
+            all.stream()
+                .map(row -> row.share(column))
+                .sorted(Comparator.reverseOrder())
+                .skip(1L)
+                .findFirst()
+                .ifPresent(
+                    share -> numbers.put(
+                        String.format("%s-%s-runner-up", this.scope, slug.apply(column)),
+                        brief.apply(share)
+                    )
+                );
             all.forEach(
                 row -> numbers.put(
                     String.format("%s-%s-%s", this.scope, slug.apply(row.name()), slug.apply(column)),
-                    row.share(column)
+                    brief.apply(row.share(column))
                 )
             );
         }
@@ -61,6 +81,6 @@ public final class TexShareNumber implements Tex {
                 String.format("There is no number '%s' in the %s CSV", this.name, this.scope)
             );
         }
-        return String.format(Locale.ROOT, "%.1f%%%n", numbers.get(this.name));
+        return String.format("%s%%%n", numbers.get(this.name));
     }
 }

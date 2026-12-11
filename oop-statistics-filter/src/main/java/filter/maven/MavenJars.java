@@ -9,7 +9,7 @@ import java.util.Iterator;
  * such as the modules of a library, taken from a Maven repository,
  * which also knows the JARs that these artifacts depend on.
  */
-public final class MavenJars implements Iterable<Path> {
+public final class MavenJars implements Modules {
 
     private final Maven maven;
 
@@ -37,6 +37,7 @@ public final class MavenJars implements Iterable<Path> {
             .iterator();
     }
 
+    @Override
     public Iterable<Path> dependencies() {
         return () -> this.maven.dependencies(this.group, this.version, this.artifacts).iterator();
     }

@@ -54,27 +54,27 @@ public final class Workloads implements Iterable<Workload> {
             ),
             this.workload(
                 "sapphire-sheep",
-                "struts/Struts-MVC.jmx",
+                "struts/Struts-Showcase.jmx",
                 "struts",
-                "com.github.volodya.action.HelloWorldAction.execute()Ljava/lang/String;"
+                "org.apache.struts2.dispatcher.Dispatcher.serviceAction(Ljavax/servlet/http/HttpServletRequest;Ljavax/servlet/http/HttpServletResponse;Lorg/apache/struts2/dispatcher/mapper/ActionMapping;)V"
             ),
             this.workload(
                 "mint-manatee",
-                "micronaut/Micronaut.jmx",
+                "micronaut/Micronaut-Launch.jmx",
                 "micronaut",
-                "org.example.HelloController.index()Ljava/lang/String;"
+                "io.micronaut.http.server.netty.RoutingInBoundHandler.channelRead0(Lio/netty/channel/ChannelHandlerContext;Lio/micronaut/http/HttpRequest;)V"
             ),
             this.workload(
                 "vanilla-vole",
-                "vertx/Vert-X.jmx",
+                "vertx/Vert-X-Transactions.jmx",
                 "vertx",
-                "org.example.vertx_starter.MainVerticle.handle(Lio/vertx/core/http/HttpServerRequest;)V"
+                "io.vertx.ext.web.impl.RouterImpl.handle(Lio/vertx/core/http/HttpServerRequest;)V"
             ),
             this.workload(
                 "black-donkey",
-                "dropwizard/Dropwizard.jmx",
+                "dropwizard/Dropwizard-Example.jmx",
                 "dropwizard",
-                "io.dropwizard.metrics.servlets.HealthCheckServlet.doGet(Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;)V"
+                "org.glassfish.jersey.servlet.ServletContainer.service(Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;)V"
             )
         ).iterator();
     }

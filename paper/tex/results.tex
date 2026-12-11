@@ -50,24 +50,35 @@ Framework & Stars & Forks & Lines & Created & Listed \\
 \end{table}
 
 \step{2}{Programs}
-We prepared the programs that \cref{table:programs_libraries} lists.
+We prepared the programs that \cref{table:programs_libraries} lists, and wrote none of them.
 Derby, Kafka, and Tomcat ran as their maintainers distribute them,
   and Tomcat served a servlet from the examples bundled with it.
-The Spring program is Spring PetClinic, the sample application that the Spring team maintains,
-  without changes:
+The other five programs are applications that the teams of the frameworks maintain,
+  four of them as samples and one as a public service,
+  each on the version of its framework that \cref{tab:selection} measures.
+The Spring program is Spring PetClinic, a sample, without changes:
   it renders its pages with Thymeleaf
   and keeps its owners, pets, and visits in an in-memory H2 database
   through Spring Data JPA and Hibernate.
-We wrote the remaining programs ourselves, and each of them is a minimal HTTP handler:
-  the Micronaut and Vert.x programs answer with a short text that they compose,
-  the Struts program renders one page through one action,
-  and the Dropwizard program registers no resource at all,
-  so its plan requests the health check that Dropwizard serves on its administrative port.
-None of these four programs reads a request body or calls classes of business logic.
-% @todo #42:90min Replace the four programs that we wrote ourselves, for Struts, Micronaut,
-%  Vert.x, and Dropwizard, with programs that others wrote and that serve varied requests,
-%  as Spring PetClinic did for Spring, each with a plan that browses, searches, and submits
-%  forms. Then drop the "synthetic" programs from the conclusion and the threats.
+The Struts program is the Showcase of Struts, deployed on Jetty as the Struts team publishes it:
+  it demonstrates the tags, the validators, and the type conversion of Struts
+  on pages that JSP and FreeMarker render and SiteMesh decorates.
+The Micronaut program is Micronaut Launch,
+  the service with which the Micronaut team generates projects for its users:
+  it lists the features that it knows, previews and compares projects, and packs them into
+  ZIP files.
+Its Gradle build does not run on our JDK, so we built its web module with Maven,
+  from sources that we did not change.
+The Vert.x program is the web API service example of the Vert.x team, a manager of transactions
+  that validates each request against an OpenAPI contract and keeps the transactions in memory;
+  we changed the one line that fixes its port,
+  and the level of its logging, which traces every route that a request passes.
+The Dropwizard program is the example application in the repository of Dropwizard,
+  without changes:
+  it serves JSON through Jersey, keeps people in an H2 database through Hibernate,
+  and renders them as pages.
+It ran on the configuration that it ships, where we set only its ports and the paths of its files,
+  and we put ten people into its database before it started.
 
 \step{3}{Profiling}
 We compiled all programs using the OpenJDK Java compiler
@@ -85,7 +96,20 @@ The Spring plan acts as one clerk of the clinic:
   and submits the forms that edit the owner and their pet with the values they already hold,
   following no redirects,
   so that the database and every page that the plan shows keep their size however long it runs.
-Every other HTTP plan sends one \texttt{GET} request without a body,
+The Struts plan acts as one visitor of the Showcase, in one session:
+  it opens the front page, lists the people,
+  submits the form that edits them with the names they already hold,
+  submits the forms that convert types, take a quiz, fail a validation, and fill a model,
+  and opens the pages of four groups of tags.
+The Micronaut plan asks Launch for its versions, application types, features, and options,
+  previews two projects, compares two, and generates two.
+The Vert.x plan creates three transactions, under the same identifiers in every pass,
+  lists them, filters them by sender and by receiver, shows one, updates one, and deletes one.
+The Dropwizard plan asks for greetings in four ways, one of them with a JSON body,
+  lists the people, reads one of them as JSON and as a page,
+  and enters the resources that demand credentials or a header.
+None of these plans lets its program hold more after a pass than before it.
+The Tomcat plan sends one \texttt{GET} request without a body,
   the Derby plan rewrites one row and then selects one row, each found by a random key,
     with two prepared statements,
     in a table that we fill before the server starts and that never grows,
@@ -106,8 +130,8 @@ The responses kept their size while we measured:
   changed by at most \embed*{tmp/workload-drift.tex}\%
   between the first and the second half of a window in every run,
   though the Kafka plan receives no body that we could compare.
-Since every plan but the Spring one repeats the same kind of request,
-  each other profile shows one path through its program,
+Since the Tomcat, Derby, and Kafka plans repeat the same kinds of requests,
+  each of their profiles shows one or two paths through its program,
   repeated as many times as the program served requests.
 
 \step{5}{Libraries}
@@ -130,14 +154,17 @@ We left out every other part of a profile above the threshold, for one of five r
 \item the broker of Kafka is written in Scala, which our parser does not read,
     so its classes and the Scala library, which take \embed{tmp/excluded-scala-kafka.tex}\% of the
     calls of the Kafka profile, stay out, and the Kafka library covers only its Java packages;
-\item older copies of libraries that another program used at a newer version,
-    such as the copy of the JSP engine of Tomcat that Jetty bundles,
-    take up to \embed{tmp/excluded-older-max.tex}\% of the calls of a profile;
-\item the Servlet API, which the servers implement and the programs call through,
-    takes up to \embed{tmp/excluded-api-max.tex}\% of the calls of a profile
-    and belongs to a specification, not to a framework;
-\item the classes of PetClinic itself, which take \embed{tmp/excluded-application-spring-mvc.tex}\%
-    of the calls of its profile, belong to an application, not to a library;
+\item other copies of libraries that we analyzed in the profile of another program,
+    such as the copy of the JSP engine of Tomcat that Jetty bundles
+    or the copy of Hibernate in PetClinic, which is older than the one in the Dropwizard example,
+    take up to \embed{tmp/excluded-copy-max.tex}\% of the calls of a profile;
+\item the Servlet and JAX-RS APIs, which the servers implement and the programs call through,
+    take up to \embed{tmp/excluded-api-max.tex}\% of the calls of a profile
+    and belong to specifications, not to frameworks;
+\item the classes of the five applications themselves,
+    with the pages that Jetty compiled for the Showcase,
+    take up to \embed{tmp/excluded-application-max.tex}\% of the calls of a profile
+    and belong to applications, not to libraries;
 and
 \item the proxies that the JDK generates while a program runs,
     which take \embed{tmp/excluded-proxy-spring-mvc.tex}\% of the calls of the Spring profile,
@@ -180,7 +207,10 @@ Escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
 %  answer to RQ1 for allocation rests on one pair of runs per program, and the smallest shares
 %  cannot be told from noise.
 The hypothesis of RQ1 holds for dynamic dispatch:
-  megamorphic calls stay below one call in ten in every library.
+  megamorphic calls stay below one call in ten in every library but one,
+  at \embed{tmp/dispatch-megamorphic-calls-runner-up.tex}\% or less.
+The exception is \embed{tmp/dispatch-megamorphic-calls-max-name.tex},
+  where they make up \embed{tmp/dispatch-megamorphic-calls-max.tex}\% of the calls.
 For allocation it does not hold:
   escape analysis removed less than half of the allocated bytes in every program,
   so most of the bytes that a program allocates without escape analysis stay on the heap with it.
@@ -297,7 +327,8 @@ In \embed{tmp/sites-covered-between.tex} of them, the sources hold part of the d
   the first column lists program names, the second column describes the origins of programs.
 The third column enumerates the libraries whose calls we analyzed in each program.
 A library that appeared in several programs is analyzed only in the program that used its newest
-  version.}
+  version, or in the first of them when they used the same one,
+  and a framework that we picked is analyzed in its own program.}
 \label{table:programs_libraries}
 \begin{tabularx}{\textwidth}{lXX}
 \toprule
@@ -336,7 +367,8 @@ Program Code & Requests & Threads & Pause & Methods & Served \\
   classes and more than one target;
   and the objects that the code of the library allocated per request.}
 \label{tab:dispatch}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{9}{>{\ttfamily}r}}
 \toprule
 Library
@@ -402,6 +434,7 @@ Library
   taken from \cref{tab:method-usages-per-libraries},
   and the percentage of call sites that the solver could not resolve.}
 \label{tab:declarations}
+\footnotesize
 \begin{tabularx}{\textwidth}{X*{7}{>{\ttfamily}r}}
 \toprule
 Library

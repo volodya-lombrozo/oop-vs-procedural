@@ -35,6 +35,32 @@ final class TexShareNumberTest {
     }
 
     @Test
+    void printsSecondLargestShareOfColumn() {
+        MatcherAssert.assertThat(
+            "does not print the second largest share of a column across the rows",
+            new TexShareNumber(
+                new Libraries(() -> new StringReader("Application,\"Megamorphic Calls, %\"\nÆ 3,2.5\nØ 7,12.34\nÅ 9,8.06\nÞ 1,0\n")),
+                "dispatch",
+                "dispatch-megamorphic-calls-runner-up"
+            ).text(),
+            Matchers.equalTo("8.1%\n")
+        );
+    }
+
+    @Test
+    void printsNameOfRowWithLargestShare() {
+        MatcherAssert.assertThat(
+            "does not print the name of the row with the largest share of a column",
+            new TexShareNumber(
+                new Libraries(() -> new StringReader("Application,\"Megamorphic Calls, %\"\nÆ 3,2.5\nØre 7.1,12.34\nÅ 9,8.06\n")),
+                "dispatch",
+                "dispatch-megamorphic-calls-max-name"
+            ).text(),
+            Matchers.equalTo("Øre 7.1%\n")
+        );
+    }
+
+    @Test
     void printsSmallestShareOfColumn() {
         MatcherAssert.assertThat(
             "does not print the smallest share of a column across the rows",
