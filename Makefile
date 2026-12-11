@@ -14,6 +14,7 @@ VERIFICATION := $(FILTER)/target/verification.csv
 DECLARATIONS := $(FILTER)/target/declarations.csv
 SITES := $(FILTER)/target/call-sites.csv
 SELECTION := $(FILTER)/target/selection.csv
+SNAPSHOT := $(FILTER)/selection-snapshot.csv
 EXAMPLE := cost-of-oop/target/classpath.txt
 TIMINGS := cost-of-oop/target/example.properties
 TEX := $(addprefix paper/,$(sort $(shell grep -ohE 'tmp/[a-z0-9.-]+\.(tex|java)' paper/main.tex paper/tex/*.tex)))
@@ -63,7 +64,7 @@ summary = printf '👍🏻 %s is ready in %ds\n' '$(strip $@ $(call place,$@))' 
 # nothing when the file is not a run, so that the line about each run tells how far they are:
 place = $(foreach i,$(shell seq 1 $(words $(EXPERIMENTS))),$(if $(filter $(1),$(word $(i),$(EXPERIMENTS))),($(i)/$(words $(EXPERIMENTS)))))
 
-.PHONY: all profiling experiments ultimate aggregation paper clean
+.PHONY: all profiling experiments ultimate aggregation snapshot paper clean
 
 all: profiling experiments aggregation paper
 
@@ -241,9 +242,18 @@ $(LIBRARIES): $(TRACED) $(CLASSPATH)
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterLibraries $(RUNS) $(REPEATS) $@
 	$(summary)
 
-$(SELECTION): $(CLASSPATH)
-	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterSelection $@
+# No build asks GitHub for the stars and forks of the frameworks: they come from $(SNAPSHOT),
+# which we keep in Git, so that the same commit always gives the same table in the paper:
+$(SELECTION): $(SNAPSHOT) $(CLASSPATH)
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterSelection $(SNAPSHOT) $@
 	$(summary)
+
+# Only this target, on which no other target depends, asks the API of GitHub again, with the
+# token in GITHUB_TOKEN if one is set. It replaces $(SNAPSHOT) with the numbers of today only
+# when every answer has arrived, and then it is up to us to commit the file:
+snapshot: $(CLASSPATH)
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterSnapshot $(SNAPSHOT)
+	printf '👍🏻 %s is refreshed in %ds\n' '$(SNAPSHOT)' "$${SECONDS}"
 
 $(VERIFICATION): $(VERIFIED) cost-of-oop/target/verification-half.jar $(CLASSPATH)
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterVerificationApplications $(RUNS) $@ cost-of-oop/target

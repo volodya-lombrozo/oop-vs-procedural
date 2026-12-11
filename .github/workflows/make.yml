@@ -42,8 +42,6 @@ jobs:
           texlive_version: 2026
       - id: make
         run: make REPEATS=2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - if: always() && steps.downloads.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
