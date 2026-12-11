@@ -3,6 +3,7 @@ package filter.claim;
 import java.util.concurrent.ThreadLocalRandom;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 final class NamesTest {
@@ -69,6 +70,26 @@ final class NamesTest {
             "covers a class that shares only its package with a class that it names",
             new Names("ŏrg.hib.Çache").covers("ŏrg.hib.Šession.close()V"),
             Matchers.is(false)
+        );
+    }
+
+    @Test
+    void rejectsNameThatEndsWithDot() {
+        final Names names = new Names("żu.ķel", "kåfka.");
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> names.covers("żu.ķel.Ťap.open()V"),
+            "does not reject a name that ends with a dot and thus covers nothing"
+        );
+    }
+
+    @Test
+    void rejectsEmptyName() {
+        final Names names = new Names("ŏrg.hib.Çache", "");
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> names.covers("ŏrg.hib.Çache.evict(I)V"),
+            "does not reject an empty name, which covers nothing"
         );
     }
 }

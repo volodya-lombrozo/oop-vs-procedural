@@ -275,22 +275,59 @@ final class StatisticsCallSitesTest {
 
     @Test
     void skipsCallsWrittenInSiblingOfClaimedClass(@TempDir final Path dir) throws IOException {
+        final int inside = ThreadLocalRandom.current().nextInt(1, 30);
         Files.write(
             Files.createDirectories(dir.resolve("src/main/java/org/ørn")).resolve("Vex.java"),
-            "package org.ørn;\npublic class Vex { public static int one() { return 1; } }\n"
-                .getBytes(StandardCharsets.UTF_8)
+            String.format(
+                "package org.ørn;%npublic class Vex {%npublic static int one() { return 1; }%nint sum() { return 0%s; } }%n",
+                IntStream.range(0, inside).mapToObj(i -> " + Vex.one()").collect(Collectors.joining())
+            ).getBytes(StandardCharsets.UTF_8)
         );
         Files.write(
             dir.resolve("src/main/java/org/ørn/VexTwin.java"),
-            "package org.ørn;\nfinal class VexTwin { int r() { return Vex.one() + Vex.one(); } }\n"
-                .getBytes(StandardCharsets.UTF_8)
+            String.format(
+                "package org.ørn;%nfinal class VexTwin {%nint sum() { return 0%s; } }%n",
+                IntStream.range(0, ThreadLocalRandom.current().nextInt(1, 30))
+                    .mapToObj(i -> " + Vex.one()")
+                    .collect(Collectors.joining())
+            ).getBytes(StandardCharsets.UTF_8)
         );
         MatcherAssert.assertThat(
             "counts the call sites written in a class that only shares a package with a claimed class",
             new StatisticsCallSites(dir, "org.ørn.Vex").cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
                 .collect(Collectors.toList()),
-            Matchers.hasItem("Static Methods=0")
+            Matchers.hasItem(String.format("Static Methods=%d", inside))
+        );
+    }
+
+    @Test
+    void skipsCallsWrittenInUnclaimedClassInFileOfClaimedClass(@TempDir final Path dir) throws IOException {
+        final int inside = ThreadLocalRandom.current().nextInt(1, 30);
+        Files.write(
+            Files.createDirectories(dir.resolve("src/main/java/org/ørn")).resolve("Vex.java"),
+            String.format(
+                String.join(
+                    "%n",
+                    "package org.ørn;",
+                    "public class Vex {",
+                    "public static int one() { return 1; }",
+                    "int sum() { return 0%s; } }",
+                    "class Aux {",
+                    "int sum() { return 0%s; } }"
+                ),
+                IntStream.range(0, inside).mapToObj(i -> " + Vex.one()").collect(Collectors.joining()),
+                IntStream.range(0, ThreadLocalRandom.current().nextInt(1, 30))
+                    .mapToObj(i -> " + Vex.one()")
+                    .collect(Collectors.joining())
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        MatcherAssert.assertThat(
+            "counts the call sites written in a class that only shares a source file with a claimed class",
+            new StatisticsCallSites(dir, "org.ørn.Vex").cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Static Methods=%d", inside))
         );
     }
 
