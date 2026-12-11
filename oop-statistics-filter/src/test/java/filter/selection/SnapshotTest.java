@@ -27,6 +27,23 @@ final class SnapshotTest {
     }
 
     @Test
+    void skipsRepositoryWithLongerName() {
+        final long forks = new Random().nextInt(40_000);
+        MatcherAssert.assertThat(
+            "takes the row of a repository with a longer name for the row of the repository",
+            new Snapshot(
+                () -> new StringReader(
+                    String.format(
+                        "Repository,Stars,Forks,Created,Fetched,Commit,Pinned\nŵ/ä-site,7,3,2009-05-21,2026-11-30,ƈ0ffee,2023-02-26\nŵ/ä,9,%d,2012-03-04,2026-11-30,ƈ0ffee,2023-02-26\n",
+                        forks
+                    )
+                )
+            ).row("ŵ/ä").get("Forks"),
+            Matchers.equalTo(String.valueOf(forks))
+        );
+    }
+
+    @Test
     void rejectsRepositoryThatItDoesNotHold() {
         final Snapshot snapshot = new Snapshot(
             () -> new StringReader(
