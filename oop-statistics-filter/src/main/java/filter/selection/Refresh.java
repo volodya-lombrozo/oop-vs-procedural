@@ -30,7 +30,7 @@ public final class Refresh {
     }
 
     public String text() {
-        final List<String> pinned = this.pin.fresh(this.github);
+        final List<String> pinned = this.pin.answer(this.github);
         final StringBuilder text = new StringBuilder(0);
         try (CSVPrinter printer = new CSVPrinter(
             text,
@@ -39,7 +39,7 @@ public final class Refresh {
             )
         )) {
             for (final Pick pick : this.picks) {
-                final List<String> cells = new ArrayList<>(pick.fresh(this.github));
+                final List<String> cells = new ArrayList<>(pick.answer(this.github));
                 cells.add(this.day.toString());
                 cells.addAll(pinned);
                 printer.printRecord(cells);

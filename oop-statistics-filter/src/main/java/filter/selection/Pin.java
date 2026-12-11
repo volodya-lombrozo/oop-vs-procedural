@@ -20,7 +20,7 @@ public final class Pin {
         this.commit = commit;
     }
 
-    public List<String> fresh(final GitHub github) {
+    public List<String> answer(final GitHub github) {
         return Arrays.asList(
             this.commit,
             OffsetDateTime.parse(

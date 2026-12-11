@@ -43,7 +43,7 @@ public final class Pick {
         );
     }
 
-    public List<String> fresh(final GitHub github) {
+    public List<String> answer(final GitHub github) {
         final RepoJson json = new RepoJson(github.page(String.format("/repos/%s", this.repo)).text());
         return Arrays.asList(
             this.repo,

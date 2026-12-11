@@ -80,7 +80,7 @@ final class PickTest {
             fake.start();
             MatcherAssert.assertThat(
                 "does not ask the API for the stars, the forks, and the creation day of its repository",
-                new Pick("Ķafka", "ŵ/ķafka", "ķafka.org", new FakeApp(dir)).fresh(new GitHub(fake.base(), "")),
+                new Pick("Ķafka", "ŵ/ķafka", "ķafka.org", new FakeApp(dir)).answer(new GitHub(fake.base(), "")),
                 Matchers.contains("ŵ/ķafka", String.valueOf(stars), String.valueOf(forks), "2011-08-15")
             );
         }

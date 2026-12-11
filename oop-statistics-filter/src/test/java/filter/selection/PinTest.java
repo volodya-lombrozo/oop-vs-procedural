@@ -22,7 +22,7 @@ final class PinTest {
             fake.start();
             MatcherAssert.assertThat(
                 "does not tell its commit with the day when it was committed",
-                new Pin("ŵ/ļist", "ƈ0ffee").fresh(new GitHub(fake.base(), "")),
+                new Pin("ŵ/ļist", "ƈ0ffee").answer(new GitHub(fake.base(), "")),
                 Matchers.contains("ƈ0ffee", day.toString())
             );
         }
