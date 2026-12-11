@@ -3,6 +3,9 @@ package filter.selection;
 import filter.CSV;
 import java.io.IOException;
 import java.io.Reader;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.apache.commons.csv.CSVFormat;
@@ -13,6 +16,9 @@ import org.apache.commons.csv.CSVRecord;
  * Answers of GitHub that we took on one day and keep in a CSV file under version control,
  * so that they change only when someone refreshes them on purpose: the stars, the forks,
  * and the creation day of each repository, and the commit of the curated list with its day.
+ * It refuses to tell anything when its rows disagree about the day they were fetched, about
+ * the commit, or about the day of the commit, when two of them describe one repository, or
+ * when one of them misses a cell or holds something else in place of a count or a day.
  */
 public final class Snapshot {
 
@@ -23,38 +29,82 @@ public final class Snapshot {
     }
 
     public CSVRecord row(final String repo) {
-        return this.rows().stream()
+        final List<CSVRecord> rows = this.rows().stream()
             .filter(record -> repo.equals(record.get("Repository")))
-            .findFirst()
-            .orElseThrow(
-                () -> new IllegalStateException(
-                    String.format("The snapshot holds no repository '%s', refresh it with 'make snapshot'", repo)
+            .collect(Collectors.toList());
+        if (rows.size() != 1) {
+            throw new IllegalStateException(
+                String.format(
+                    "The snapshot holds %d rows of the repository '%s' instead of one, refresh it with 'make snapshot'",
+                    rows.size(),
+                    repo
                 )
             );
+        }
+        return rows.get(0);
     }
 
     public String commit() {
-        final List<String> commits = this.rows().stream()
-            .map(record -> record.get("Commit"))
-            .distinct()
-            .collect(Collectors.toList());
-        if (commits.size() != 1) {
-            throw new IllegalStateException(
-                String.format(
-                    "The snapshot names %d commits of the curated list instead of one, refresh it with 'make snapshot'",
-                    commits.size()
-                )
-            );
-        }
-        return commits.get(0);
+        return this.rows().get(0).get("Commit");
     }
 
     private List<CSVRecord> rows() {
+        final List<CSVRecord> rows;
         try (Reader reader = this.csv.reader();
             CSVParser parser = CSVFormat.RFC4180.withFirstRecordAsHeader().parse(reader)) {
-            return parser.getRecords();
+            rows = parser.getRecords();
         } catch (final IOException ex) {
             throw new IllegalStateException("Cannot read the CSV of the snapshot", ex);
         }
+        for (final CSVRecord row : rows) {
+            if (!row.isConsistent()) {
+                throw new IllegalStateException(
+                    String.format(
+                        "Row %d of the snapshot does not hold one cell in each column, refresh it with 'make snapshot'",
+                        row.getRecordNumber()
+                    )
+                );
+            }
+            for (final String column : Arrays.asList("Stars", "Forks")) {
+                if (!row.get(column).matches("\\d+")) {
+                    throw new IllegalStateException(
+                        String.format(
+                            "The snapshot holds '%s' instead of a count in the column '%s' of the repository '%s', refresh it with 'make snapshot'",
+                            row.get(column),
+                            column,
+                            row.get("Repository")
+                        )
+                    );
+                }
+            }
+            for (final String column : Arrays.asList("Created", "Fetched", "Pinned")) {
+                try {
+                    LocalDate.parse(row.get(column));
+                } catch (final DateTimeParseException ex) {
+                    throw new IllegalStateException(
+                        String.format(
+                            "The snapshot holds '%s' instead of a day in the column '%s' of the repository '%s', refresh it with 'make snapshot'",
+                            row.get(column),
+                            column,
+                            row.get("Repository")
+                        ),
+                        ex
+                    );
+                }
+            }
+        }
+        for (final String column : Arrays.asList("Fetched", "Commit", "Pinned")) {
+            final long count = rows.stream().map(row -> row.get(column)).distinct().count();
+            if (count != 1L) {
+                throw new IllegalStateException(
+                    String.format(
+                        "The snapshot holds %d values in the column '%s' instead of one, refresh it with 'make snapshot'",
+                        count,
+                        column
+                    )
+                );
+            }
+        }
+        return rows;
     }
 }

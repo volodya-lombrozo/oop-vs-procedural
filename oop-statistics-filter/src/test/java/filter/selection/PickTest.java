@@ -29,7 +29,7 @@ final class PickTest {
                 new Snapshot(
                     () -> new StringReader(
                         String.format(
-                            "Repository,Stars,Forks,Created,Fetched,Commit,Pinned\nŵ/ä,7,3,2009-05-21,2026-11-29,ƈ0ffee,2023-02-25\nŵ/ŧomcat,%d,%d,2011-10-01,2026-11-30,ƈ0ffee,2023-02-26\n",
+                            "Repository,Stars,Forks,Created,Fetched,Commit,Pinned\nŵ/ä,7,3,2009-05-21,2026-11-30,ƈ0ffee,2023-02-26\nŵ/ŧomcat,%d,%d,2011-10-01,2026-11-30,ƈ0ffee,2023-02-26\n",
                             stars,
                             forks
                         )
