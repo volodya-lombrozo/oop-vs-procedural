@@ -17,9 +17,10 @@ with the JVM flags in `FLAGS` on the port in `PORT`, and the
 The script [run.sh](src/main/profiling/run.sh) runs one program under the
 JMeter plan of its folder and marks the window in which the
 [agent](../agent/README.md) measures it.
-The [Makefile](../Makefile) runs every program in this way: five times with the
-agent counting the entries into every method, and three more times for the
-dispatch and the allocations, and keeps the results in `runs/`, which Git
+The [Makefile](../Makefile) runs every program in this way in four modes, five
+times in each: with the agent counting the entries into every method, with the
+agent probing every call site, and with the agent measuring the allocated bytes
+with escape analysis on and off, and keeps the results in `runs/`, which Git
 ignores.
 
 The module also holds three verification programs, which call only static

@@ -217,9 +217,11 @@ If, in such a library, the share of static methods among call sites is close to 
 A call to an instance method costs a dynamic dispatch only where the JIT compiler cannot bind it,
   and an object costs an allocation only where escape analysis cannot remove it,
   so the counts of the previous steps do not tell how much of these two costs the libraries pay.
-To measure it, we ran every program three more times under the same JMeter plan,
-  with the same agent in other modes, the same warm-up, and the same window.
-In the first run, the agent rewrote every class that the JVM loaded outside the JDK
+To measure it, we ran every program in three more modes of the same agent,
+  \embed{tmp/runs-repeats.tex} times in each,
+  under the same JMeter plan, with the same warm-up and the same window.
+In the first mode, whose runs we call probed,
+  the agent rewrote every class that the JVM loaded outside the JDK
   so that it counted calls at their sites instead of at the entries into methods:
   it added a counter to every call site and every \texttt{new} instruction,
   except the \texttt{invokedynamic} sites that link lambdas and string concatenations,
@@ -241,12 +243,21 @@ These counts take the side of the caller: they count the calls that the code of 
   of a library.
 The counter of a \texttt{new} instruction counts every object that the bytecode allocates,
   including those that the JIT compiler later removes,
-  so the other two runs measured what the JVM really allocated.
+  so the other two modes measured what the JVM really allocated.
 In them, the agent rewrote no class and only read the bytes that all threads had allocated,
   at the start and at the end of the window,
-  once with escape analysis on and once with the flag \texttt{-XX:-DoEscapeAnalysis}.
-They had to be separate runs, since a probe that receives an object lets it escape.
-The programs served different numbers of requests in the three runs,
-  so we divided every count by the requests that JMeter sent inside the window.
-The share of bytes per request that disappears when escape analysis is on is the share of
-  allocated bytes that it removed, in the whole program, the JDK included.
+  in one mode with escape analysis on and in the other with the flag
+  \texttt{-XX:-DoEscapeAnalysis}.
+They had to be separate runs, since a probe that receives an object lets it escape,
+  and the runs of the two modes took turns, so that whatever changed on the machine
+  while a program was measured touched both alike.
+The programs served different numbers of requests in their runs,
+  so we divided every count of a run by the requests that JMeter sent inside its window.
+We then averaged every share of a library over its probed runs,
+  and the bytes per request of a program over its runs of each mode.
+The share of the mean bytes per request that disappears when escape analysis is on is the share
+  of allocated bytes that it removed, in the whole program, the JDK included.
+No run with escape analysis is paired with a run without it, so we give this share a range,
+  the widest that any two of these runs allow:
+  its low end compares the run that allocated the most bytes per request with escape analysis on
+  with the run that allocated the fewest with it off, and its high end compares the other two.

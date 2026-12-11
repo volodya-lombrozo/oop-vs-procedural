@@ -3,12 +3,13 @@ package filter;
 import filter.program.Program;
 import filter.runs.Allocation;
 import filter.runs.Run;
+import filter.runs.Series;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 /**
  * A program that we profiled, with the libraries whose calls we analyzed in its profile,
@@ -43,17 +44,21 @@ final class ProfiledProgram implements Program {
         return this.frameworks().map(Framework::title).collect(Collectors.toList());
     }
 
-    StatisticsCase allocation(final Path runs) {
+    StatisticsCase allocation(final Path runs, final int repeats) {
         final Path dir = runs.resolve(this.frameworks[0].program());
-        return new Allocation(this.code, new Run(dir, "plain"), new Run(dir, "noescape"), new Run(dir, "probed"));
+        return new Allocation(
+            this.code,
+            new Series(dir, "plain", repeats),
+            new Series(dir, "noescape", repeats),
+            new Series(dir, "probed", repeats)
+        );
     }
 
-    List<Run> runs(final Path runs, final int traces) {
+    List<Run> runs(final Path runs, final int repeats) {
         final Path dir = runs.resolve(this.frameworks[0].program());
-        return Stream.concat(
-            Stream.of("plain", "noescape", "probed"),
-            IntStream.rangeClosed(1, traces).mapToObj(trace -> String.format("traced-%d", trace))
-        ).map(mode -> new Run(dir, mode)).collect(Collectors.toList());
+        return Stream.of("plain", "noescape", "probed", "traced")
+            .flatMap(mode -> StreamSupport.stream(new Series(dir, mode, repeats).spliterator(), false))
+            .collect(Collectors.toList());
     }
 
     Stream<Framework> frameworks() {

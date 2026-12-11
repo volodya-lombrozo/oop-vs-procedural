@@ -2,7 +2,7 @@ package filter;
 
 import filter.claim.Claim;
 import filter.runs.Dispatch;
-import filter.runs.Run;
+import filter.runs.Series;
 import filter.runs.Traces;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -68,8 +68,9 @@ final class Framework implements Claim {
         return this.release.sites(this.title, this.filters);
     }
 
-    StatisticsCase dispatch(final Path runs) {
-        return new Dispatch(this.title, new Run(runs.resolve(this.program()), "probed"), this.filters);
+    Stream<StatisticsCase> dispatch(final Path runs, final int count) {
+        return StreamSupport.stream(new Series(runs.resolve(this.program), "probed", count).spliterator(), false)
+            .map(run -> new Dispatch(this.title, run, this.filters));
     }
 
     String program() {

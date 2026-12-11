@@ -19,8 +19,10 @@ dispatch-megamorphic-calls-max > 10
 #   escape analysis removed less than half of the allocated bytes in every program",
 #   with "Allocation remains" (abstract.tex, introduction.tex, and conclusion.tex),
 #   "less than half of them in every program" (introduction.tex and conclusion.tex),
+#   "and below one half in all of them" (results.tex),
+#   "holds at the top of every range" (threats.tex),
 #   and "Mostly on the Heap" in the title (main.tex)
-allocation-removed-bytes-max < 50
+allocation-most-removed-bytes-max < 50
 
 # results.tex: "The answer to RQ2 is therefore positive, and its hypothesis holds",
 #   with "These libraries are written with objects" (abstract.tex),

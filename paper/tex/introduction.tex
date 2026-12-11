@@ -59,11 +59,12 @@ In order to answer them, we picked \embed{tmp/selection-count.tex} open source J
   ran programs built on them under a Java agent of our own,
   and observed \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
   profiles, counting each source repository once.
+We ran each program \embed{tmp/runs-repeats.tex} times in each of four modes of the agent.
 With probes at every call site, the agent counted the receiver classes and the target methods
-  that each site of these libraries saw,
-  and two more runs measured the bytes that each program allocated with escape analysis on and off.
-In \embed{tmp/runs-repeats.tex} further runs of each program,
-  the agent counted every entry into every method outside the JDK.
+  that each site of these libraries saw;
+  without probes, it measured the bytes that each program allocated,
+  in one mode with escape analysis on and in another with it off;
+  and in the fourth mode, it counted every entry into every method outside the JDK.
 We also counted the methods that developers declared in the sources of these libraries
   and the calls to these methods that the sources contain.
 We found that little dynamic dispatch remains in the libraries:

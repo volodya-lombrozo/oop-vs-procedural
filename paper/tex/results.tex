@@ -82,7 +82,7 @@ It ran on the configuration that it ships, where we set only its ports and the p
 
 \step{3}{Profiling}
 We compiled all programs using the OpenJDK Java compiler
-  and executed each of them \embed{tmp/runs-repeats.tex} times with our agent,
+  and executed each of them \embed{tmp/runs-repeats.tex} times in each mode of our agent,
   which the JVM loaded with the \texttt{-javaagent} option.
 
 \step{4}{Workloads}
@@ -202,10 +202,6 @@ Megamorphic calls, which neither a type check of two classes nor a single target
 Escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
   and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that a program allocated per
   request, \embed{tmp/allocation-removed-bytes-mean.tex}\% on average.
-% @todo #28:60min Repeat the runs with escape analysis on and off as many times as the traced
-%  runs, and report the range of the share of removed bytes for each program. Until then, the
-%  answer to RQ1 for allocation rests on one pair of runs per program, and the smallest shares
-%  cannot be told from noise.
 The hypothesis of RQ1 holds for dynamic dispatch:
   megamorphic calls stay below one call in ten in every library but one,
   at \embed{tmp/dispatch-megamorphic-calls-runner-up.tex}\% or less.
@@ -214,8 +210,13 @@ The exception is \embed{tmp/dispatch-megamorphic-calls-max-name.tex},
 For allocation it does not hold:
   escape analysis removed less than half of the allocated bytes in every program,
   so most of the bytes that a program allocates without escape analysis stay on the heap with it.
-Each share of removed bytes comes from one pair of runs, as \cref{sec:threats} explains,
-  so the share of a single program may move when the runs are repeated.
+Both halves of this answer rest on \embed{tmp/runs-repeats.tex} runs of each program in each mode.
+Between its probed runs, the megamorphic share of a library moved by at most
+  \embed{tmp/dispatch-megamorphic-calls-spread.tex} percentage points.
+The share of removed bytes of each program carries the range that \cref{tab:allocations} lists,
+  from the least to the most that any two of its runs allow:
+  this range stays above zero in \embed{tmp/allocation-least-removed-bytes-positive.tex}
+  of the \embed{tmp/workload-programs.tex} programs, and below one half in all of them.
 
 \subsection{RQ2: Declarations}\label{sec:rq2}
 
@@ -346,7 +347,8 @@ Program Code & Description & Libraries Used \\
   the methods that a run listed,
   and the requests that the program served in a run,
   counted as the calls of the methods that handle them, one call per request,
-  both averaged over its \embed{tmp/runs-repeats.tex} runs.}
+  both averaged over the \embed{tmp/runs-repeats.tex} runs in which the agent counted the entries
+  into its methods.}
 \label{tab:workloads}
 \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}Xrrrr}
 \toprule
@@ -358,7 +360,8 @@ Program Code & Requests & Threads & Pause & Methods & Served \\
 \end{table*}
 
 \begin{table*}
-\caption{The calls that the code of each library made in the probed runs:
+\caption{The calls that the code of each library made in the probed runs,
+  averaged over the \embed{tmp/runs-repeats.tex} probed runs of its program:
   the percentages of calls that were static, special (constructors, \texttt{super}, and private
   methods), and dispatched on their receiver;
   the percentages of dispatched calls made at sites that saw one, two, or more receiver classes,
@@ -389,21 +392,26 @@ Library
 
 \begin{table*}
 \caption{The bytes that each program allocated per request:
-  the requests that it served inside the window and its bytes per request,
+  the requests that it served inside a window and its bytes per request,
   with escape analysis on and off,
-  the percentage of bytes per request that escape analysis removed,
+  each as the mean over its \embed{tmp/runs-repeats.tex} runs of that mode;
+  the percentage of the mean bytes per request that escape analysis removed,
+  with the least and the most that any run with escape analysis and any run without it give
+  together;
   and the objects that the code of the program outside the JDK allocated per request in the probed
-  run, whether or not the JIT compiler removed them.}
+  runs, whether or not the JIT compiler removed them.}
 \label{tab:allocations}
-\begin{tabularx}{\textwidth}{X*{6}{>{\ttfamily}r}}
+\begin{tabularx}{\textwidth}{X*{8}{>{\ttfamily}r}}
 \toprule
 Program Code
-    & {\rmfamily Requests on}
-    & {\rmfamily Bytes on}
-    & {\rmfamily Requests off}
-    & {\rmfamily Bytes off}
-    & {\rmfamily Removed (\%)}
-    & {\rmfamily Allocations} \\
+    & \rotatebox{90}{\rmfamily Requests on}
+    & \rotatebox{90}{\rmfamily Bytes on}
+    & \rotatebox{90}{\rmfamily Requests off}
+    & \rotatebox{90}{\rmfamily Bytes off}
+    & \rotatebox{90}{\rmfamily Removed (\%)}
+    & \rotatebox{90}{\rmfamily Least (\%)}
+    & \rotatebox{90}{\rmfamily Most (\%)}
+    & \rotatebox{90}{\rmfamily Allocations} \\
 \midrule
 \allocationRows
 \bottomrule

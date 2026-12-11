@@ -5,17 +5,18 @@ import java.nio.file.Paths;
 import java.util.stream.StreamSupport;
 
 /**
- * Command line entry that reads the three runs of every program from the directory of runs
- * and writes, for every program, the bytes that it allocated per request with and without
- * escape analysis into the allocations CSV.
+ * Command line entry that reads the runs of every program with escape analysis, without it,
+ * and with probes from the directory of runs, as many of each as the build asked for, and
+ * writes, for every program, the bytes that it allocated per request with and without escape
+ * analysis into the allocations CSV.
  */
 public final class FilterAllocations {
 
     public static void main(final String[] args) throws IOException {
         new Report(
-            args[1],
+            args[2],
             StreamSupport.stream(new Programs().spliterator(), false)
-                .map(program -> program.allocation(Paths.get(args[0])))
+                .map(program -> program.allocation(Paths.get(args[0]), Integer.parseInt(args[1])))
                 .toArray(StatisticsCase[]::new)
         ).make();
     }
