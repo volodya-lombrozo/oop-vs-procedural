@@ -50,6 +50,22 @@ final class PickTest {
     }
 
     @Test
+    void findsItselfInListByRepository(@TempDir final Path dir) {
+        MatcherAssert.assertThat(
+            "does not find itself in a list that links to its repository and not to its site",
+            new Pick("Ŝtruts", "ŵ/ŝtruts", "ŝtruts.org", new FakeApp(dir)).cells(
+                new Listing("- [Ŝtruts](https://github.com/ŵ/ŝtruts) - Ŵeb.\n"),
+                new Snapshot(
+                    () -> new StringReader(
+                        "Repository,Stars,Forks,Created,Fetched,Commit,Pinned\nŵ/ŝtruts,7,3,2014-01-15,2026-11-30,ƈ0ffee,2023-02-26\n"
+                    )
+                )
+            ),
+            Matchers.hasItem("true")
+        );
+    }
+
+    @Test
     void asksApiForFreshCells(@TempDir final Path dir) throws IOException {
         final long stars = new Random().nextInt(90_000);
         final long forks = new Random().nextInt(40_000);
