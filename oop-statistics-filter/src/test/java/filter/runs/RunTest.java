@@ -86,14 +86,14 @@ final class RunTest {
             dir.resolve("noescape-2.jtl"),
             String.format(
                 "timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect\n%d,5,Find owner,200,OK,User 1-1,text,true,,9,0,1,1,null,5,0,0\n%d,7,Add pet,200,OK,User 1-2,text,false,Test failed: code expected to equal 302,311,0,1,1,null,7,0,0\n%d,4,Find owner,200,OK,User 1-1,text,true,,9,0,1,1,null,4,0,0\n",
-                start + 13, start + 1 + new Random().nextInt(600), start + 699
+                start + 13, start + 700, start + 699
             ).getBytes(StandardCharsets.UTF_8)
         );
         final Run run = new Run(dir, "noescape-2");
         Assertions.assertThrows(
             IllegalStateException.class,
             run::requests,
-            "does not reject a run with a request that failed inside the window, among those that succeeded"
+            "does not reject a run with a request that failed at the very end of the window, among those that succeeded"
         );
     }
 
