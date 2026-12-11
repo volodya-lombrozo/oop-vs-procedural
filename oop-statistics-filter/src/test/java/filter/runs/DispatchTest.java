@@ -117,7 +117,7 @@ final class DispatchTest {
         );
         Files.write(
             dir.resolve("probed.jtl"),
-            "timeStamp,elapsed\n100,1\n120,1\n150,1\n200,1\n".getBytes(StandardCharsets.UTF_8)
+            "timeStamp,success\n100,true\n120,true\n150,true\n200,true\n".getBytes(StandardCharsets.UTF_8)
         );
     }
 }

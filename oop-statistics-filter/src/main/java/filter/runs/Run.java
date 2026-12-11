@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.LongPredicate;
 import java.util.stream.Collectors;
 import org.apache.commons.csv.CSVFormat;
@@ -18,6 +19,11 @@ import org.apache.commons.csv.CSVRecord;
  * directory of the program under the name of its mode: the window that the agent measured,
  * with the bytes that the program allocated in it, the samples that JMeter recorded, and,
  * for a probed run, the calls that every site made in the window.
+ * The calls and the bytes of a window are divided by the requests that the program served in
+ * it, and a request that failed costs its program something else than the plan asks for, so a
+ * run refuses to count the requests of a window where JMeter marks any sample as failed.
+ * A sample that failed before the window or after it, while the program warmed up or stopped,
+ * does no harm, since nothing of the window is divided by it.
  * A run is steady when a request costs its program the same at both ends of the window, and
  * the size of the responses is the sign of it that the samples hold. One pass through the
  * plan receives the mean size of the responses under each label, added up over the labels,
@@ -39,16 +45,27 @@ public final class Run {
         final CSVRecord window = this.window();
         final long start = Long.parseLong(window.get("start"));
         final long stop = Long.parseLong(window.get("stop"));
-        final long requests = this.records("jtl").stream()
-            .mapToLong(sample -> Long.parseLong(sample.get("timeStamp")))
-            .filter(stamp -> stamp >= start && stamp <= stop)
-            .count();
-        if (requests == 0) {
+        final List<CSVRecord> samples = this.records("jtl").stream()
+            .filter(sample -> Long.parseLong(sample.get("timeStamp")) >= start)
+            .filter(sample -> Long.parseLong(sample.get("timeStamp")) <= stop)
+            .collect(Collectors.toList());
+        if (samples.isEmpty()) {
             throw new IllegalStateException(
                 String.format("The program served no request inside the window of %s", this.file("jtl"))
             );
         }
-        return requests;
+        final Optional<CSVRecord> failure = samples.stream()
+            .filter(sample -> !"true".equals(sample.get("success")))
+            .findFirst();
+        if (failure.isPresent()) {
+            throw new IllegalStateException(
+                String.format(
+                    "The request '%s' failed inside the window of %s",
+                    failure.get().get("label"), this.file("jtl")
+                )
+            );
+        }
+        return samples.size();
     }
 
     public double drift() {

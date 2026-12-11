@@ -144,9 +144,9 @@ final class AllocationTest {
             dir.resolve(String.format("%s.window.csv", mode)),
             String.format("start,stop,bytes\n1000,2000,%d\n", bytes).getBytes(StandardCharsets.UTF_8)
         );
-        final StringBuilder jtl = new StringBuilder("timeStamp,elapsed\n");
+        final StringBuilder jtl = new StringBuilder("timeStamp,success\n");
         for (int idx = 0; idx < requests; ++idx) {
-            jtl.append(1000 + idx).append(",1\n");
+            jtl.append(1000 + idx).append(",true\n");
         }
         Files.write(dir.resolve(String.format("%s.jtl", mode)), jtl.toString().getBytes(StandardCharsets.UTF_8));
     }

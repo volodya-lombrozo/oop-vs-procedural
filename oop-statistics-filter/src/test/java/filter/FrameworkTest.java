@@ -47,7 +47,7 @@ final class FrameworkTest {
             );
             Files.write(
                 dir.resolve("plum").resolve(String.format("probed-%d.jtl", turn)),
-                "timeStamp,elapsed\n1500,1\n".getBytes(StandardCharsets.UTF_8)
+                "timeStamp,success\n1500,true\n".getBytes(StandardCharsets.UTF_8)
             );
         }
         MatcherAssert.assertThat(
