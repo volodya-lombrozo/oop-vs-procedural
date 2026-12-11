@@ -7,7 +7,7 @@ window in which the [agent](../../../../agent/README.md) measures it, while
 [solo.sh](solo.sh) runs a verification program alone, with no load.
 Both scripts fail a run whose window, as the agent wrote it, is more than a
 second longer or shorter than `WINDOW`, which happens when the machine is
-suspended in the middle of the run.
+suspended in the middle of the window.
 
 The [Makefile](../../../../Makefile) downloads or builds every program and runs
 it.
