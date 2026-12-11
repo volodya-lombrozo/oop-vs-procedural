@@ -23,7 +23,7 @@ final class DispatchTest {
         );
         MatcherAssert.assertThat(
             "does not share the dispatched calls made at sites that saw one receiver class",
-            new Cell(new Dispatch("A 1", new Run(dir, "probed"), "a.").cells(), "One Receiver, %").value(),
+            new Cell(new Dispatch("A 1", new Run(dir, "probed"), "a").cells(), "One Receiver, %").value(),
             Matchers.equalTo("50.0000")
         );
     }
@@ -40,7 +40,7 @@ final class DispatchTest {
         );
         MatcherAssert.assertThat(
             "does not share the dispatched calls made at sites whose receivers reach one method",
-            new Cell(new Dispatch("B 2", new Run(dir, "probed"), "b.").cells(), "One Target, %").value(),
+            new Cell(new Dispatch("B 2", new Run(dir, "probed"), "b").cells(), "One Target, %").value(),
             Matchers.equalTo("90.0000")
         );
     }
@@ -58,7 +58,7 @@ final class DispatchTest {
         );
         MatcherAssert.assertThat(
             "does not share the calls at sites with more than two receivers and more than one target",
-            new Cell(new Dispatch("C 3", new Run(dir, "probed"), "c.").cells(), "Megamorphic Calls, %").value(),
+            new Cell(new Dispatch("C 3", new Run(dir, "probed"), "c").cells(), "Megamorphic Calls, %").value(),
             Matchers.equalTo("25.0000")
         );
     }
@@ -73,7 +73,7 @@ final class DispatchTest {
         );
         MatcherAssert.assertThat(
             "does not skip the calls made outside the packages of the library",
-            new Cell(new Dispatch("D 4", new Run(dir, "probed"), "d.").cells(), "Calls").value(),
+            new Cell(new Dispatch("D 4", new Run(dir, "probed"), "d").cells(), "Calls").value(),
             Matchers.equalTo(3L)
         );
     }
@@ -87,7 +87,7 @@ final class DispatchTest {
         );
         MatcherAssert.assertThat(
             "does not divide the allocations of the library by the requests that the program served",
-            new Cell(new Dispatch("F 5", new Run(dir, "probed"), "f.").cells(), "Allocations per Request").value(),
+            new Cell(new Dispatch("F 5", new Run(dir, "probed"), "f").cells(), "Allocations per Request").value(),
             Matchers.equalTo(25L)
         );
     }
@@ -95,7 +95,7 @@ final class DispatchTest {
     @Test
     void rejectsLibraryWithoutCalls(@TempDir final Path dir) throws IOException {
         DispatchTest.write(dir, "0,static,g.G,m()V,g.H,f,()V,,,3");
-        final Dispatch dispatch = new Dispatch("H 6", new Run(dir, "probed"), "h.");
+        final Dispatch dispatch = new Dispatch("H 6", new Run(dir, "probed"), "h");
         Assertions.assertThrows(
             IllegalStateException.class,
             dispatch::cells,

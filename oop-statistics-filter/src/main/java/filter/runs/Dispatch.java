@@ -1,6 +1,7 @@
 package filter.runs;
 
 import filter.StatisticsCase;
+import filter.claim.Names;
 import filter.csv.CSVCell;
 import java.util.Arrays;
 import java.util.Collection;
@@ -35,7 +36,7 @@ public final class Dispatch implements StatisticsCase {
     @Override
     public List<CSVCell> cells() {
         final List<CSVRecord> rows = this.run.sites().stream()
-            .filter(row -> Arrays.stream(this.filters).anyMatch(row.get("caller")::startsWith))
+            .filter(row -> new Names(this.filters).covers(row.get("caller")))
             .collect(Collectors.toList());
         final long all = Dispatch.calls(rows, row -> !"new".equals(row.get("kind")));
         if (all == 0) {

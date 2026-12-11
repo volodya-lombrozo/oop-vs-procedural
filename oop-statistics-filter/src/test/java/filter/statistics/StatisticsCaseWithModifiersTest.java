@@ -123,6 +123,30 @@ final class StatisticsCaseWithModifiersTest {
     }
 
     @Test
+    void skipsCallsOfClassThatOnlyStartsWithNameOfItsClass(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not skip the calls of a class whose name only starts with the name of a class of the library",
+            new StatisticsCaseWithModifiers(
+                "Ива 1.7",
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "class,method,descriptor,calls%ngr.Fir,grow,()V,5%ngr.FirTree,run,()V,%d%n",
+                        ThreadLocalRandom.current().nextInt(1, 50_000)
+                    )
+                ),
+                Collections.singletonList(
+                    new CompiledJar(dir, "gr/Fir", "package gr; class Fir { void grow() {} }").path()
+                ),
+                "gr.Fir"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Total=5")
+        );
+    }
+
+    @Test
     void countsEachMethodThatRunEnteredOnce(@TempDir final Path dir) throws IOException {
         final int calls = ThreadLocalRandom.current().nextInt(2, 100_000);
         MatcherAssert.assertThat(
