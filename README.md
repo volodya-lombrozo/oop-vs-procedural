@@ -56,10 +56,20 @@ files in `paper/tmp/`, checks them against the premises in
 `paper/main.pdf`.
 The aggregation downloads the sources and the JARs of all analyzed libraries
 into `~/.cache/oop-filter-cache`, which takes a few
-minutes the first time, and reads the stars and forks of the frameworks from
-the GitHub API, with the token in `GITHUB_TOKEN` if one is set. Git ignores all
-these CSV files, since Make generates them from the runs, the
-downloaded sources and JARs, and GitHub.
+minutes the first time. Git ignores all
+these CSV files, since Make generates them from the runs and the
+downloaded sources and JARs.
+
+No build asks GitHub for the stars and forks of the frameworks. They come from
+`oop-statistics-filter/selection-snapshot.csv`, which Git keeps together with
+the day when they were fetched, so that the same commit always gives the same
+table in the paper. Only this command refreshes that file from the GitHub API,
+with the token in `GITHUB_TOKEN` if one is set, and the new numbers reach the
+paper once the file is committed:
+
+```bash
+make snapshot
+```
 
 `make` runs each of the eight programs under its JMeter plan with the
 [agent](agent/README.md) in four modes, five times in each: with the agent
