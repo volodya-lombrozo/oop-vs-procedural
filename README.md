@@ -10,7 +10,8 @@ to shift towards procedural approach for enhanced performance. This study
 picks eight open source Java frameworks by hand, runs a program built on each of
 them five times under a Java agent of our own that counts every entry into
 every method outside the JDK, and observes every library above 20 calls per
-request in these profiles, one per source repository. It counts the methods
+request in these profiles that enters at least 50 of its methods in a run, one
+per source repository. It counts the methods
 declared in the sources of these libraries and the calls to them. Developers
 declared fewer static methods than instance methods and constructors combined
 in every library, which shows their choice of the object-oriented approach. The

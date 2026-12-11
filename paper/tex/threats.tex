@@ -120,13 +120,27 @@ With \embed{tmp/runs-repeats.tex} runs of a mode we report these ranges and no c
 We matched the calls of a profile with compiled methods by their classes, names, and descriptors,
   and counted apart the calls that matched no method, as \cref{sec:method} describes;
   three programs with known code confirmed that the matching labels each call correctly.
-We chose by hand the threshold of calls per request above which a profile holds a library.
+We chose by hand the threshold of calls per request above which a profile holds a library,
+  and the floor of distinct methods below which we left a library out.
 The build of the paper fails if any part of a profile above the threshold falls under neither a
   library nor a stated reason, so no library disappeared without our notice.
-A different threshold would add or remove libraries that the programs used lightly,
-  and since each library weighs the same in our averages, it could move them and could even change
-  the answer to RQ2 for a library that it adds;
-  we did not measure by how much.
+Other limits would add or remove libraries that the programs used lightly,
+  and since each library weighs the same in our averages, they would move them.
+\Cref{tab:floors} therefore repeats the numbers behind our answers without the floor
+  and under three other floors.
+We set the floor after we had seen the libraries below it,
+  and it removes the extremes that we would report without it.
+Megamorphic calls stay below one call in ten in every library only with the floor:
+  without it, their largest share is \embed{tmp/floor-0-megamorphic.tex}\%.
+Static methods take up to \embed{tmp/floor-0-top.tex}\% of the executed calls of a library
+  without the floor and up to \embed{tmp/max-static.tex}\% with it,
+  and they outnumber the other declarations in \embed{tmp/floor-0-majority.tex} of the
+  \embed{tmp/floor-0-libraries.tex} libraries without the floor
+  and \embed{tmp/declared-static-above-half.tex} with it.
+A floor of distinct methods also depends on the window, unlike the threshold:
+  a library that works on a timer enters more methods in a longer run,
+  so our floor holds for windows of \embed{tmp/runs-window.tex} seconds.
+We did not vary the threshold of calls per request.
 
 \subsection{External Validity}
 

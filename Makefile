@@ -282,14 +282,20 @@ paper/tmp/workload-%.tex: $(wildcard $(PROFILING)/*/*.jmx) $(TRACED) $(MEASURES)
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperWorkloads $* $(PROFILING) $(RUNS) $(REPEATS) $@
 	$(summary)
 
-paper/tmp/dispatch-%.tex: $(DISPATCH) $(ALLOCATIONS) $(CLASSPATH)
+paper/tmp/dispatch-%.tex: $(DISPATCH) $(ALLOCATIONS) $(LIBRARIES) $(CLASSPATH)
 	mkdir -p paper/tmp
-	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperRuns dispatch-$* $(DISPATCH) $(ALLOCATIONS) $@
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperRuns dispatch-$* $(DISPATCH) $(ALLOCATIONS) $(LIBRARIES) $@
 	$(summary)
 
-paper/tmp/allocation-%.tex: $(DISPATCH) $(ALLOCATIONS) $(CLASSPATH)
+paper/tmp/allocation-%.tex: $(DISPATCH) $(ALLOCATIONS) $(LIBRARIES) $(CLASSPATH)
 	mkdir -p paper/tmp
-	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperRuns allocation-$* $(DISPATCH) $(ALLOCATIONS) $@
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperRuns allocation-$* $(DISPATCH) $(ALLOCATIONS) $(LIBRARIES) $@
+	$(summary)
+
+# The numbers behind the answers of the paper under several floors of distinct methods:
+paper/tmp/floor-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(DISPATCH) $(CLASSPATH)
+	mkdir -p paper/tmp
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperFloors floor-$* $(DECLARATIONS) $(LIBRARIES) $(SITES) $(DISPATCH) $@
 	$(summary)
 
 paper/tmp/runs-warmup.tex: $(KNOBS)
@@ -327,14 +333,14 @@ paper/tmp/selection-%.tex: $(SELECTION) $(CLASSPATH)
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperSelection $* $(SELECTION) $@
 	$(summary)
 
-paper/tmp/excluded-%.tex: $(TRACED) $(CLASSPATH)
+paper/tmp/excluded-%.tex: $(TRACED) $(LIBRARIES) $(CLASSPATH)
 	mkdir -p paper/tmp
-	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperExclusions $* $(RUNS) $(REPEATS) $@
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperExclusions $* $(RUNS) $(REPEATS) $(LIBRARIES) $@
 	$(summary)
 
-paper/tmp/programs.tex: $(CLASSPATH)
+paper/tmp/programs.tex: $(LIBRARIES) $(CLASSPATH)
 	mkdir -p paper/tmp
-	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperPrograms $@
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperPrograms $(LIBRARIES) $@
 	$(summary)
 
 paper/tmp/bytecode-procedural.tex: $(EXAMPLE)

@@ -143,13 +143,18 @@ Leveraging the names of Java packages, we kept every library that made more than
   \embed{tmp/excluded-threshold.tex} calls per request in a profile,
   dividing its calls by the requests that JMeter sent inside the window
   and averaging over the runs of its program
-  (as represented on the horizontal axis of \cref{fig:libraries-statistics}).
-We chose this threshold by hand, as a sign that a program used a library heavily;
-  the smallest library that we kept made \embed{tmp/excluded-smallest-library.tex} calls per request.
+  (as represented on the horizontal axis of \cref{fig:libraries-statistics}),
+  and of whose methods its program entered at least \embed*{tmp/floor-methods.tex} in a run,
+  again on average over its runs.
+We chose both limits by hand:
+  the threshold as a sign that a program used a library heavily,
+  and the floor so that the shares of a library rest on more than a few of its methods.
+The smallest library that we kept made \embed{tmp/excluded-smallest-library.tex} calls per request,
+  and the narrowest one entered \embed*{tmp/floor-fewest.tex} methods.
 We observed \embed{tmp/libraries-count.tex} libraries, each from its own source repository;
   \cref{table:programs_libraries} lists the program in which we analyzed each of them.
 The classes of the JDK need no reason, since the agent counted none of their methods.
-We left out every other part of a profile above the threshold, for one of five reasons:
+We left out every other part of a profile above the threshold, for one of six reasons:
 \begin{inparaenum}[1)]
 \item the broker of Kafka is written in Scala, which our parser does not read,
     so its classes and the Scala library, which take \embed{tmp/excluded-scala-kafka.tex}\% of the
@@ -165,10 +170,13 @@ We left out every other part of a profile above the threshold, for one of five r
     with the pages that Jetty compiled for the Showcase,
     take up to \embed{tmp/excluded-application-max.tex}\% of the calls of a profile
     and belong to applications, not to libraries;
-and
 \item the proxies that the JDK generates while a program runs,
     which take \embed{tmp/excluded-proxy-spring-mvc.tex}\% of the calls of the Spring profile,
-    have no sources in which to count declarations.
+    have no sources in which to count declarations;
+and
+\item \embed{tmp/floor-dropped.tex} libraries that made enough calls but entered fewer methods
+    than the floor take up to \embed{tmp/excluded-light-max.tex}\% of the calls of a profile,
+    and \cref{tab:floors} repeats our numbers with them.
 \end{inparaenum}
 The build of the paper fails if any group of packages, named by its first three components,
   makes more calls per request than the threshold in a profile without falling under a library or a
@@ -203,10 +211,12 @@ Escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
   and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that a program allocated per
   request, \embed{tmp/allocation-removed-bytes-mean.tex}\% on average.
 The hypothesis of RQ1 holds for dynamic dispatch:
-  megamorphic calls stay below one call in ten in every library but one,
-  at \embed{tmp/dispatch-megamorphic-calls-runner-up.tex}\% or less.
-The exception is \embed{tmp/dispatch-megamorphic-calls-max-name.tex},
-  where they make up \embed{tmp/dispatch-megamorphic-calls-max.tex}\% of the calls.
+  megamorphic calls stay below one call in ten in every library,
+  and their largest share, in \embed{tmp/dispatch-megamorphic-calls-max-name.tex},
+  is \embed{tmp/dispatch-megamorphic-calls-max.tex}\%.
+The floor of \cref{step:libraries} matters here:
+  without it, the largest share would be \embed{tmp/floor-0-megamorphic.tex}\%,
+  as the first row of \cref{tab:floors} shows.
 For allocation it does not hold:
   escape analysis removed less than half of the allocated bytes in every program,
   so most of the bytes that a program allocates without escape analysis stay on the heap with it.
@@ -226,8 +236,8 @@ The share of removed bytes of each program carries the range that \cref{tab:allo
 Static methods make up between \embed{tmp/declared-static-min.tex}\%
   and \embed{tmp/declared-static-max.tex}\% of declarations,
   \embed{tmp/declared-static-mean.tex}\% on average,
-  and outnumber instance methods and constructors combined in
-  \embed{tmp/declared-static-majority.tex} of the \embed{tmp/declared-count.tex} libraries.
+  and outnumber instance methods and constructors combined
+  \embed{tmp/declared-static-above-half.tex}.
 Even if private instance methods are counted as procedures, since their calls are bound statically,
   such declarations exceed one half \embed{tmp/declared-bound-above-half.tex},
   and the largest share that does not exceed it, of \embed{tmp/declared-bound-runner-up-name.tex},
@@ -265,8 +275,8 @@ Pooled over all calls of all libraries, static methods take \embed{tmp/pooled-st
 
 The executed calls differ from the declarations in no single direction.
 On average across the libraries, static methods make up \embed{tmp/declared-static-mean.tex}\% of
-  the declarations of a library and \embed{tmp/mean-static.tex}\% of its executed calls,
-  yet their share of executed calls exceeds their share of declarations in
+  the declarations of a library and \embed{tmp/mean-static.tex}\% of its executed calls;
+  their share of executed calls exceeds their share of declarations in
   \embed{tmp/declared-busier.tex} of the \embed{tmp/libraries-count.tex} libraries
   and stays below it in \embed{tmp/declared-quieter.tex}.
 The two shares of a library differ by \embed{tmp/declared-difference-median.tex} percentage points
@@ -355,6 +365,43 @@ Program Code & Description & Libraries Used \\
 Program Code & Requests & Threads & Pause & Methods & Served \\
 \midrule
 \workloadRows
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table*}
+\caption{The numbers behind our answers under five floors,
+  where a floor is the number of distinct methods of a library that its program must enter in a
+  run for the library to stay, the first row has no floor,
+  and the floor of \embed*{tmp/floor-methods.tex} is the one of this study:
+  the libraries that stay;
+  the mean percentage of static methods among the declarations of a library;
+  the libraries where static methods outnumber all other declarations;
+  the mean and the largest percentage of static methods among the executed calls of a library;
+  the libraries where static methods take a larger share of executed calls than of declarations,
+  those where they take a smaller one,
+  and the $p$-value of the signed-rank test of these differences;
+  among the well resolved libraries of RQ4 where static methods take a larger share of executed
+  calls than of declarations, those where the call sites hold the whole difference,
+  and all of them;
+  and the largest percentage of megamorphic calls in a library.}
+\label{tab:floors}
+\begin{tabularx}{\textwidth}{X*{11}{>{\ttfamily}r}}
+\toprule
+Floor
+    & \rotatebox{90}{\rmfamily Libraries}
+    & \rotatebox{90}{\rmfamily Declared static (\%)}
+    & \rotatebox{90}{\rmfamily Static majority}
+    & \rotatebox{90}{\rmfamily Executed static (\%)}
+    & \rotatebox{90}{\rmfamily Most executed static (\%)}
+    & \rotatebox{90}{\rmfamily Larger executed}
+    & \rotatebox{90}{\rmfamily Smaller executed}
+    & \rotatebox{90}{\rmfamily $p$-value}
+    & \rotatebox{90}{\rmfamily Sites hold all}
+    & \rotatebox{90}{\rmfamily Of well resolved}
+    & \rotatebox{90}{\rmfamily Megamorphic (\%)} \\
+\midrule
+\floorRows
 \bottomrule
 \end{tabularx}
 \end{table*}

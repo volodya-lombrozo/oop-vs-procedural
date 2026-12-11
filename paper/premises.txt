@@ -9,12 +9,13 @@
 #  their number suggests" (RQ4 in results.tex) needs a generated number first.
 
 # results.tex: "The hypothesis of RQ1 holds for dynamic dispatch:
-#   megamorphic calls stay below one call in ten in every library but one",
+#   megamorphic calls stay below one call in ten in every library",
 #   with "Little dispatch remains" (abstract.tex and conclusion.tex)
 #   and "little dynamic dispatch remains in the libraries" (introduction.tex)
-dispatch-megamorphic-calls-runner-up < 10
-# results.tex: "in every library but one" and "The exception is"
-dispatch-megamorphic-calls-max > 10
+dispatch-megamorphic-calls-max < 10
+# results.tex: "The floor [...] matters here",
+#   with "stay below one call in ten in every library only with the floor" (threats.tex)
+floor-0-megamorphic > 10
 # results.tex: "For allocation it does not hold:
 #   escape analysis removed less than half of the allocated bytes in every program",
 #   with "Allocation remains" (abstract.tex, introduction.tex, and conclusion.tex),
@@ -29,6 +30,11 @@ allocation-most-removed-bytes-max < 50
 #   "The libraries are written with objects" (introduction.tex and conclusion.tex),
 #   and "so the libraries are written with objects" (discussion.tex)
 declared-static-majority * 2 < declared-count
+# threats.tex: "it removes the extremes that we would report without it", which are the
+#   largest megamorphic share above, the largest static share of executed calls, and the
+#   libraries that declare more static methods than other methods
+floor-0-top > max-static
+floor-0-majority > declared-static-majority
 
 # results.tex: "The data therefore do not support the hypothesis of RQ3:
 #   across the libraries, the differences between the two shares show no direction that the
@@ -36,10 +42,8 @@ declared-static-majority * 2 < declared-count
 #   with "no direction that a signed-rank test can tell from chance"
 #   (introduction.tex, discussion.tex, and conclusion.tex)
 declared-difference-probability > 0.05
-# results.tex: "and X% of its executed calls, yet their share of executed calls [...] stays
-#   below it in" as many libraries or more
-mean-static > declared-static-mean
-declared-quieter >= declared-busier
+# results.tex: "The executed calls differ from the declarations in no single direction"
+declared-quieter > 0
 # results.tex: "Of these libraries, [...] give static methods a larger share of executed calls
 #   than of declarations", on which the answer to RQ4 rests
 declared-busier > 0

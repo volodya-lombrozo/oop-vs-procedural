@@ -128,9 +128,13 @@ When a library appeared in several programs,
   executed by similar workloads, does not count as several observations.
 We kept every library that made more calls per request than a threshold in a profile,
   averaged over the runs of its program,
-  and left out every other part of the profile above the threshold for a stated reason.
+  and of whose methods the program entered at least as many as a floor demands,
+  so that no share of a library rests on the few methods that lie on the path of one request.
+We left out every other part of the profile above the threshold for a stated reason.
 A threshold of calls per request depends neither on the length of a run nor on the speed of the
   machine.
+The methods that a program enters can grow in number with the window,
+  when a library works on a timer, so the floor belongs to the window of our runs.
 
 \step{6}{Method kinds}
 The agent names a method by its class, its name, and its descriptor,
