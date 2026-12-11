@@ -109,10 +109,10 @@ The raw runs you can find in `runs/` at the root of the repository, after `make`
   **Commit** at which we pinned awesome-java and the **Pinned** day of that
   commit. Each repository has one row, and all rows repeat the same
   **Fetched** day, **Commit**, and **Pinned** day; the build stops when the
-  rows disagree, when a repository has two rows, or when a cell is not the
-  count or the day that its column asks for. Git keeps this file, and no
-  build changes it, so that the same
-  commit always gives the same table in the paper. Only `make snapshot` at the
+  rows disagree about any of the three, when a picked framework has no row
+  or more than one, or when a cell is not the count or the day that its
+  column asks for. Git keeps this file, and no build changes it, so that the
+  same commit always gives the same table in the paper. Only `make snapshot` at the
   root of the repository asks the GitHub API again, with the token in
   `GITHUB_TOKEN` if one is set, and the new numbers reach the paper once the
   file is committed.
