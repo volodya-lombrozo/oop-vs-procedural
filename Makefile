@@ -144,25 +144,58 @@ $(CACHE)/spring-petclinic/target/spring-petclinic-3.0.0-SNAPSHOT.jar:
 	mvn -f $(CACHE)/spring-petclinic/pom.xml -B -q -DskipTests package
 	$(summary)
 
-define example
-$(PROFILING)/$(1)/target/$(2): $(PROFILING)/$(1)/pom.xml $$(shell find $(PROFILING)/$(1)/src -type f)
-	mvn -f $(PROFILING)/$(1)/pom.xml -B -q -DskipTests package
-	touch $$@
-	$$(summary)
-endef
-$(eval $(call example,struts/apache-struts-example,basic-struts.war))
-$(eval $(call example,micronaut/micronaut-example,demo-0.1.jar))
-$(eval $(call example,vertx/vert-x-example,vertx-starter-1.0.0-SNAPSHOT-fat.jar))
-$(eval $(call example,dropwizard/dropwizard-example,dropwizard-1.0-SNAPSHOT.jar))
+# Checks out the commit $(3) of the Git repository $(2) into the directory $(1) of the cache,
+# fetching that commit alone, without the history behind it:
+checkout = mkdir -p $(CACHE)/$(1) && git -C $(CACHE)/$(1) init -q && git -C $(CACHE)/$(1) fetch -q --depth 1 $(2) $(3) && git -C $(CACHE)/$(1) checkout -q -f FETCH_HEAD
+
+SHOWCASE := $(CACHE)/struts2-showcase-6.1.2.war
+LAUNCH := $(CACHE)/micronaut-launch/classes/io/micronaut/starter/netty/Application.class
+TRANSACTIONS := $(CACHE)/vertx-examples/web-api-service-example/target/classes/io/vertx/examples/webapiservice/WebApiServiceExampleMainVerticle.class
+PEOPLE := $(CACHE)/dropwizard/dropwizard-example/target/dropwizard-example-4.0.1.jar
+
+# The Struts team publishes its Showcase as a WAR file, which we deploy as it is:
+$(SHOWCASE):
+	mkdir -p $(CACHE)
+	mvn -q -B dependency:copy -Dartifact=org.apache.struts:struts2-showcase:6.1.2:war -DoutputDirectory=$(CACHE)
+	touch $@
+	$(summary)
+
+# The Gradle build of Micronaut Launch 3.9.3 does not run on the JDK that we use, so the
+# POM next to its start script builds its web module with Maven, from the sources at the
+# tag v3.9.3 and from the libraries of Launch that the Micronaut team published:
+$(LAUNCH): $(PROFILING)/micronaut/pom.xml
+	$(call checkout,micronaut-starter,https://github.com/micronaut-projects/micronaut-starter.git,e895287a0b5da8de760c4561abef1e5c2d649450)
+	mvn -f $(PROFILING)/micronaut/pom.xml -B -q -Dlaunch=$(CACHE)/micronaut-starter/starter-web-netty -Doutput=$(CACHE)/micronaut-launch compile dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=$(CACHE)/micronaut-launch/lib
+	touch $@
+	$(summary)
+
+# The example fixes its port in its source, which is the only line of it that we change,
+# and its POM is too old to pack a JAR with the Maven of today, so we stop at its classes.
+# The compiler of the JDK that we use processes annotations only when asked to:
+$(TRANSACTIONS):
+	$(call checkout,vertx-examples,https://github.com/vert-x3/vertx-examples.git,e43a2ab0890d91f4ce82ba32e82c993dcfff6056)
+	verticle=$(CACHE)/vertx-examples/web-api-service-example/src/main/java/io/vertx/examples/webapiservice/WebApiServiceExampleMainVerticle.java
+	sed 's/setPort(8080)/setPort(Integer.getInteger("http.port"))/' "$${verticle}" > "$${verticle}.new"
+	mv "$${verticle}.new" "$${verticle}"
+	grep -q 'setPort(Integer.getInteger("http.port"))' "$${verticle}"
+	JDK_JAVAC_OPTIONS=-proc:full mvn -f $(CACHE)/vertx-examples/web-api-service-example/pom.xml -B -q -Dmaven.compiler.fork=true compile dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=$(CACHE)/vertx-examples/web-api-service-example/target/lib
+	touch $@
+	$(summary)
+
+$(PEOPLE):
+	$(call checkout,dropwizard,https://github.com/dropwizard/dropwizard.git,cfd9586186870ec9d078988c6d6a521d8756eafe)
+	mvn -f $(CACHE)/dropwizard/dropwizard-example/pom.xml -B -q -DskipTests package
+	touch $@
+	$(summary)
 
 PROGRAM_derby := $(CACHE)/db-derby-10.16.1.1-bin/lib/derbyrun.jar $(JMETER)/lib/derbyclient-10.16.1.1.jar
 PROGRAM_kafka := $(CACHE)/kafka_2.13-3.4.0/bin/kafka-server-start.sh $(JMETER)/lib/kafka-clients-3.4.0.jar $(JMETER)/lib/groovy-3.0.25.jar
 PROGRAM_tomcat := $(CACHE)/apache-tomcat-10.1.8/bin/catalina.sh
 PROGRAM_spring-mvc := $(CACHE)/spring-petclinic/target/spring-petclinic-3.0.0-SNAPSHOT.jar
-PROGRAM_struts := $(CACHE)/jetty-home-10.0.15/start.jar $(PROFILING)/struts/apache-struts-example/target/basic-struts.war
-PROGRAM_micronaut := $(PROFILING)/micronaut/micronaut-example/target/demo-0.1.jar
-PROGRAM_vertx := $(PROFILING)/vertx/vert-x-example/target/vertx-starter-1.0.0-SNAPSHOT-fat.jar
-PROGRAM_dropwizard := $(PROFILING)/dropwizard/dropwizard-example/target/dropwizard-1.0-SNAPSHOT.jar
+PROGRAM_struts := $(CACHE)/jetty-home-10.0.15/start.jar $(SHOWCASE)
+PROGRAM_micronaut := $(LAUNCH)
+PROGRAM_vertx := $(TRANSACTIONS) $(PROFILING)/vertx/logback.xml
+PROGRAM_dropwizard := $(PEOPLE) $(PROFILING)/dropwizard/fill.sql
 
 $(foreach app,$(APPS),$(eval $(foreach mode,$(MODES) $(TRACES),$(RUNS)/$(app)/$(mode).window.csv): $(PROGRAM_$(app)) $(PROFILING)/$(app)/start.sh $(wildcard $(PROFILING)/$(app)/*.jmx)))
 

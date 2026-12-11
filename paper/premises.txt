@@ -9,10 +9,12 @@
 #  their number suggests" (RQ4 in results.tex) needs a generated number first.
 
 # results.tex: "The hypothesis of RQ1 holds for dynamic dispatch:
-#   megamorphic calls stay below one call in ten in every library",
+#   megamorphic calls stay below one call in ten in every library but one",
 #   with "Little dispatch remains" (abstract.tex and conclusion.tex)
 #   and "little dynamic dispatch remains in the libraries" (introduction.tex)
-dispatch-megamorphic-calls-max < 10
+dispatch-megamorphic-calls-runner-up < 10
+# results.tex: "in every library but one" and "The exception is"
+dispatch-megamorphic-calls-max > 10
 # results.tex: "For allocation it does not hold:
 #   escape analysis removed less than half of the allocated bytes in every program",
 #   with "Allocation remains" (abstract.tex, introduction.tex, and conclusion.tex),

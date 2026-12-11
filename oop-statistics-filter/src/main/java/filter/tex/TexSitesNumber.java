@@ -22,7 +22,8 @@ import java.util.stream.StreamSupport;
  * Some names stand for the library that the numbers pick as an example: the covered library
  * whose static share of call sites rises the most above that of declarations while staying
  * below that of executed calls, and the library whose static share of executed calls is the
- * largest multiple of its static share of call sites.
+ * largest multiple of its static share of call sites, among the libraries where it exceeds
+ * that of declarations.
  */
 public final class TexSitesNumber implements Tex {
 
@@ -148,6 +149,7 @@ public final class TexSitesNumber implements Tex {
             );
         all.stream()
             .filter(lib -> lib.share("Static") > 0)
+            .filter(lib -> runs.share(lib.name(), "Static") > declarations.share(lib.name(), "Static"))
             .max(Comparator.comparingDouble(lib -> runs.share(lib.name(), "Static") / lib.share("Static")))
             .ifPresent(
                 lib -> {

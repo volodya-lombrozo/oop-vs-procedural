@@ -257,6 +257,24 @@ final class TexSitesNumberTest {
     }
 
     @Test
+    void passesOverLibraryWhoseCallsStayBelowItsDeclarations() {
+        MatcherAssert.assertThat(
+            "does not pass over the library whose static share of executed calls stays below that of its declarations",
+            new TexSitesNumber(
+                new Libraries(() -> new StringReader("Application,\"Static Methods, %\"\nЭскейп 1.1,77\nВерт 4.4,6\n")),
+                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\"\nЭскейп 1.1,55\nВерт 4.4,27\n")),
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nЭскейп 1.1,14,0\nВерт 4.4,10,1\n"
+                    )
+                ),
+                "sites-far-name"
+            ).text(),
+            Matchers.equalTo("Верт 4.4%\n")
+        );
+    }
+
+    @Test
     void printsUnresolvedShareOfLibraryWhoseCallsExceedItsCallSitesMost() {
         MatcherAssert.assertThat(
             "does not print the unresolved share of call sites of the library at the far end",
