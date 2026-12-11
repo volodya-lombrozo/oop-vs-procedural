@@ -121,4 +121,34 @@ final class StatisticsCaseWithModifiersTest {
             Matchers.hasItem("Total=7")
         );
     }
+
+    @Test
+    void countsEachMethodThatRunEnteredOnce(@TempDir final Path dir) throws IOException {
+        final int calls = ThreadLocalRandom.current().nextInt(2, 100_000);
+        MatcherAssert.assertThat(
+            "does not count each method that a run entered once, whatever the number of its calls",
+            new StatisticsCaseWithModifiers(
+                "Ель 0.3",
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "class,method,descriptor,calls%ndz.Fir,grow,()V,%d%ndz.Fir,grow,()V,7%ndz.Fir,fall,()V,%d%nez.Oak,fall,()V,3%n",
+                        calls,
+                        calls + 1
+                    )
+                ),
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "dz/Fir",
+                        "package dz; final class Fir { void grow() { } void fall() { } }"
+                    ).path()
+                ),
+                "dz"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Distinct Methods=2")
+        );
+    }
 }

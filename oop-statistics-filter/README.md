@@ -79,11 +79,14 @@ The raw runs you can find in `runs/` at the root of the repository, after `make`
    [cost-of-oop](../cost-of-oop/README.md) module.
 3. We analyzed the methods that the agent counted. We kept every library, one
    per source repository, that made more than 20 calls per request in a
-   profile, averaged over its runs, and left out the rest for a stated reason:
+   profile and entered at least 50 distinct methods in a run, both averaged
+   over its runs, and left out the rest for a stated reason:
    the Scala code of Kafka, other copies of libraries analyzed in another
-   program, the Servlet and JAX-RS APIs, and the classes of the
-   applications. `make` fails if a group of packages above the threshold is
-   neither analyzed nor left out for a reason.
+   program, the Servlet and JAX-RS APIs, the classes of the applications, and
+   the libraries below the floor of 50 methods. `make` fails if a group of
+   packages above the threshold is neither analyzed nor left out for a reason.
+   The CSV files keep the libraries below the floor, and the paper shows its
+   numbers with them in a table of its own.
 4. However, the agent does not record the kinds of the methods being called,
    such as whether they were instance methods, static methods, or
    constructors. To add this information to our dataset, we read the access

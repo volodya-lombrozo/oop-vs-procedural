@@ -233,4 +233,21 @@ final class TexClaimNumberTest {
             Matchers.equalTo("47.5%\n")
         );
     }
+
+    @Test
+    void rejectsLightLibraryBelowThreshold() {
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> new TexClaimNumber(
+                Arrays.asList(new FakeClaim("light", "ŏtter", "org.ŏ")),
+                name -> new Profile(() -> new StringReader(
+                    "class,method,descriptor,calls\norg.ŏ.Ďen,dig,()V,19999\n"
+                )),
+                name -> 1000L,
+                20,
+                "threshold"
+            ).text(),
+            "does not reject a library below the floor that makes no more calls per request than the threshold"
+        );
+    }
 }

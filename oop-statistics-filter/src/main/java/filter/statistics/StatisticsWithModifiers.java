@@ -23,6 +23,7 @@ public class StatisticsWithModifiers implements Statistics {
     public List<CSVCell> cells() {
         return Arrays.asList(
             new CSVCell("Total", this.total()),
+            new CSVCell("Distinct Methods", this.rows.size()),
             new CSVCell("Instance Private Methods", this.instancePrivate()),
             new CSVCell("Instance Package-Private Methods", this.instancePackagePrivate()),
             new CSVCell("Instance Protected", this.instanceProtected()),

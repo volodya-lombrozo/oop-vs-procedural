@@ -16,8 +16,9 @@ import java.util.stream.StreamSupport;
 /**
  * One number about the parts of the profiles that the study analyzes or leaves out,
  * found by its name, which refuses to exist while a library makes no more calls per request
- * than the threshold, while a method falls into two claims, or while a group of packages that
- * no claim covers makes more calls per request than the threshold.
+ * than the threshold, whether the study analyzes it or leaves it out as light, while a method
+ * falls into two claims, or while a group of packages that no claim covers makes more calls
+ * per request than the threshold.
  * A call per request divides the calls of a profile by the requests that its program served,
  * so that the threshold depends neither on the length of a run nor on the speed of a machine.
  */
@@ -93,7 +94,7 @@ public final class TexClaimNumber implements Tex {
         owned.forEach(
             (claim, calls) -> {
                 final double rate = calls / (double) this.requests.apply(claim.profile());
-                if ("library".equals(claim.kind()) && rate <= this.threshold) {
+                if (("library".equals(claim.kind()) || "light".equals(claim.kind())) && rate <= this.threshold) {
                     throw new IllegalStateException(
                         String.format(
                             Locale.ROOT, "A library of %s makes %.1f calls per request, not more than %d",
