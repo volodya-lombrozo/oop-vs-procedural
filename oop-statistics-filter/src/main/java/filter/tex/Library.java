@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.apache.commons.csv.CSVRecord;
 
 /**
@@ -48,9 +49,7 @@ public final class Library {
             this.records.stream()
                 .mapToLong(
                     record -> this.cells(
-                        record.toMap().entrySet().stream()
-                            .filter(entry -> !entry.getKey().endsWith(", %"))
-                            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)),
+                        record.toMap().entrySet().stream().filter(entry -> !entry.getKey().endsWith(", %")),
                         prefix,
                         "count"
                     ).stream().mapToLong(Long::parseLong).sum()
@@ -95,13 +94,13 @@ public final class Library {
     }
 
     private ToDoubleFunction<CSVRecord> part(final String prefix) {
-        return record -> this.cells(this.columns(record), prefix, "share").stream()
+        return record -> this.cells(this.columns(record).entrySet().stream(), prefix, "share").stream()
             .mapToDouble(Double::doubleValue)
             .sum();
     }
 
-    private <T> List<T> cells(final Map<String, T> columns, final String prefix, final String kind) {
-        final List<T> all = columns.entrySet().stream()
+    private <T> List<T> cells(final Stream<Map.Entry<String, T>> columns, final String prefix, final String kind) {
+        final List<T> all = columns
             .filter(entry -> entry.getKey().startsWith(prefix))
             .map(Map.Entry::getValue)
             .collect(Collectors.toList());
