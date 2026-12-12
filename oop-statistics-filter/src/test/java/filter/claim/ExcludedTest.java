@@ -10,16 +10,16 @@ final class ExcludedTest {
     void coversMethodOfItsPackage() {
         MatcherAssert.assertThat(
             "does not cover a method in one of its packages",
-            new Excluded("ŝcala", "ķafka/p.csv", "ķafka.", "ŝcala.").covers("ŝcala.Option.get() Option.scala"),
+            new Excluded("ŝcala", "ķafka/p.csv", "ķafka", "ŝcala").covers("ŝcala.Option.get() Option.scala"),
             Matchers.is(true)
         );
     }
 
     @Test
-    void ignoresMethodOfOtherPackage() {
+    void ignoresMethodOfPackageThatOnlyStartsWithItsName() {
         MatcherAssert.assertThat(
-            "covers a method outside of its packages",
-            new Excluded("jdk", "þ/q.csv", "java.").covers("javax.Ŵ.run() Ŵ.java"),
+            "covers a method of a package whose name only starts with the name of one of its packages",
+            new Excluded("cŏpy", "drŏpwizard/q.csv", "org.ĥ2").covers("org.ĥ2x.Ťool.run()V"),
             Matchers.is(false)
         );
     }

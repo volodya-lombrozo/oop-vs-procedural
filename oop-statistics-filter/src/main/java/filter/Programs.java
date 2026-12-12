@@ -1025,7 +1025,7 @@ final class Programs implements Iterable<ProfiledProgram> {
                             "hibernate-core"
                         )
                     ),
-                    new OrmNames().prefixes()
+                    new OrmNames().names()
                 ),
                 new Framework(
                     "JBoss Logging 3.5.1.Final",
