@@ -57,6 +57,38 @@ final class TexNumberTest {
     }
 
     @Test
+    void printsMostStrayCallsOfLibraryInRun() {
+        MatcherAssert.assertThat(
+            "does not print the most stray calls that a library made in one run",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Not Found Methods,Stray Methods\nЛуг 1,400000,3000,0\nЛуг 1,400000,3000,2\nПоле 2,9000,7000,0\nПоле 2,9000,7000,4321\nПоле 2,9000,7000,17\nСад 3,50,4,0\n"
+                    )
+                ),
+                "peak-stray"
+            ).text(),
+            Matchers.equalTo("4321%\n")
+        );
+    }
+
+    @Test
+    void printsNoStrayCallsWhenNoRunMadeThem() {
+        MatcherAssert.assertThat(
+            "does not print zero when no library made a stray call in any run",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Not Found Methods,Stray Methods\nЛуг 1,400000,3000,0\nЛуг 1,390000,2900,0\nПоле 2,50,4,0\n"
+                    )
+                ),
+                "peak-stray"
+            ).text(),
+            Matchers.equalTo("0%\n")
+        );
+    }
+
+    @Test
     void countsLibraries() {
         MatcherAssert.assertThat(
             "does not print the number of libraries",

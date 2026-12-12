@@ -9,7 +9,8 @@ import org.apache.commons.csv.CSVRecord;
 
 /**
  * Aggregated method statistics of one framework, as its rows of a CSV, one row for each run:
- * its shares and its counts are the averages over the runs.
+ * its shares and its counts are the averages over the runs, and its peak is the largest
+ * count of one column in a run, which is zero only when the count is zero in every run.
  */
 public final class Library {
 
@@ -52,6 +53,13 @@ public final class Library {
                 .average()
                 .getAsDouble()
         );
+    }
+
+    public long peak(final String column) {
+        return this.records.stream()
+            .mapToLong(record -> Long.parseLong(record.get(column)))
+            .max()
+            .getAsLong();
     }
 
     public long calls() {

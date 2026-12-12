@@ -61,6 +61,10 @@ class MethodStatistics {
         return this.modifiers.isNotFound();
     }
 
+    boolean isStray() {
+        return this.modifiers.isStray();
+    }
+
     public boolean isInstanceProtected() {
         return this.modifiers.isInstanceProtected();
     }

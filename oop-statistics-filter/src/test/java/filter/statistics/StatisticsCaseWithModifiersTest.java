@@ -69,6 +69,83 @@ final class StatisticsCaseWithModifiersTest {
     }
 
     @Test
+    void countsCallsOfProxyAsNotFound(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 100_000);
+        MatcherAssert.assertThat(
+            "does not count the calls of a proxy that the JDK generated as not found",
+            new StatisticsCaseWithModifiers(
+                "Вяз 0.8",
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "class,method,descriptor,calls%nvz.$Proxy%d,grow,()V,%d%n",
+                        ThreadLocalRandom.current().nextInt(0, 1000),
+                        count
+                    )
+                ),
+                Collections.singletonList(
+                    new CompiledJar(dir, "vz/Elm", "package vz; class Elm { void grow() {} }").path()
+                ),
+                "vz"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Not Found Methods=%d", count))
+        );
+    }
+
+    @Test
+    void countsCallsOfUnexplainedClassAsStray(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 100_000);
+        MatcherAssert.assertThat(
+            "does not count the calls of a method that neither a JAR nor a generated class explains as stray",
+            new StatisticsCaseWithModifiers(
+                "Дуб 5.2",
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "class,method,descriptor,calls%ndb.Oak,grow,()V,3%ndb.Acorn,fall,()V,%d%n",
+                        count
+                    )
+                ),
+                Collections.singletonList(
+                    new CompiledJar(dir, "db/Oak", "package db; class Oak { void grow() {} }").path()
+                ),
+                "db"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Stray Methods=%d", count))
+        );
+    }
+
+    @Test
+    void countsNoCallsOfGeneratedClassesAsStray(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "counts the calls of a compiled method or of a proxy that the JDK generated as stray",
+            new StatisticsCaseWithModifiers(
+                "Клён 1.4",
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "class,method,descriptor,calls%nkl.Maple,grow,()V,%d%nkl.$Proxy%d,grow,()V,%d%n",
+                        ThreadLocalRandom.current().nextInt(1, 50_000),
+                        ThreadLocalRandom.current().nextInt(0, 1000),
+                        ThreadLocalRandom.current().nextInt(1, 50_000)
+                    )
+                ),
+                Collections.singletonList(
+                    new CompiledJar(dir, "kl/Maple", "package kl; class Maple { void grow() {} }").path()
+                ),
+                "kl"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Stray Methods=0")
+        );
+    }
+
+    @Test
     void countsCallsOfBridgeAsSynthetic(@TempDir final Path dir) throws IOException {
         final int bridge = ThreadLocalRandom.current().nextInt(1, 50_000);
         MatcherAssert.assertThat(

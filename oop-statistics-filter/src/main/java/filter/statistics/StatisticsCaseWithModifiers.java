@@ -63,7 +63,7 @@ public final class StatisticsCaseWithModifiers implements StatisticsCase {
                     stats.add(
                         new MethodStatistics(
                             entry.getValue(),
-                            methods.getOrDefault(entry.getKey(), new Modifiers(Modifier.NOT_FOUND))
+                            methods.getOrDefault(entry.getKey(), new UnmatchedMethod(entry.getKey()).modifiers())
                         )
                     );
                 }
