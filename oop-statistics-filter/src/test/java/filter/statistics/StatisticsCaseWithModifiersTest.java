@@ -317,12 +317,12 @@ final class StatisticsCaseWithModifiersTest {
             Stream.of(
                 "count-static", "count-instance", "count-constructors", "count-synthetic", "count-unmatched",
                 "mean-static", "mean-instance", "mean-constructors", "mean-synthetic", "mean-unmatched",
-                "peak-stray"
+                "pooled-static", "peak-stray"
             ).map(name -> new TexNumber(kept, name).text()).collect(Collectors.toList()),
             Matchers.contains(
                 "37%\n", "81%\n", "22%\n", "13%\n", "7%\n",
                 "23.1%\n", "50.6%\n", "13.8%\n", "8.1%\n", "4.4%\n",
-                "3%\n"
+                "23.1%\n", "3%\n"
             )
         );
     }
