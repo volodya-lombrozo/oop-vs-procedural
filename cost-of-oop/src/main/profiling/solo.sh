@@ -4,7 +4,7 @@
 ## directory, waits WARMUP seconds, marks the start of the window, waits WINDOW seconds, marks
 ## its end, waits for the agent to write its files, and stops the program.
 ## It fails when the window that the agent wrote is more than a second longer or shorter than
-## WINDOW, as it is when the machine was suspended in the middle of it, since the timer of
+## WINDOW: it is longer when the machine was suspended in the middle of it, since the timer of
 ## sleep stands still while the machine is suspended.
 ## Usage: solo.sh <jar> <prefix>, both paths absolute.
 ## The environment must hold WARMUP, WINDOW, and FLAGS.

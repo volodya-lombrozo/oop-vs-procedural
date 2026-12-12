@@ -7,7 +7,7 @@
 ## waits WINDOW seconds, marks its end, waits for the agent to write its files, and stops
 ## both processes.
 ## It fails when the window that the agent wrote is more than a second longer or shorter than
-## WINDOW, as it is when the machine was suspended in the middle of it, since the timer of
+## WINDOW: it is longer when the machine was suspended in the middle of it, since the timer of
 ## sleep stands still while the machine is suspended.
 ## Usage: run.sh <start script> <plan> <port> <prefix>, all paths absolute.
 ## The environment must hold JMETER, the home of JMeter, and WARMUP, WINDOW, and FLAGS.
