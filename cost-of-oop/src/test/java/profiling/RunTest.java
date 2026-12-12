@@ -190,7 +190,7 @@ final class RunTest {
                 "\n",
                 "#!/usr/bin/env bash",
                 "while [ $# -gt 0 ]; do [ \"$1\" = -l ] && jtl=$2; shift; done",
-                "printf 'timeStamp,elapsed\\n1796611367837,7\\n1796611367837,7\\n' > \"${jtl}\"",
+                "printf 'timeStamp,elapsed,label\\n1796611367837,7,Приём\\n1796611367837,7,Приём\\n' > \"${jtl}\"",
                 "sleep 600",
                 ""
             )
