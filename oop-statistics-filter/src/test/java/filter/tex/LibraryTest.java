@@ -236,6 +236,23 @@ final class LibraryTest {
     }
 
     @Test
+    void rejectsShareOfPrefixThatRunLacks() {
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> new Libraries(
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "Application,Total,\"Static Calls, %%\"%nĐ 6.7,53,%.4f%nĐ 6.7,49%n",
+                        ThreadLocalRandom.current().nextDouble(0, 100)
+                    )
+                )
+            ).iterator().next().share("Static Calls"),
+            "does not reject a share whose column one run of the library lacks"
+        );
+    }
+
+    @Test
     void rejectsLowestShareOfPrefixThatNoColumnHas() {
         Assertions.assertThrows(
             IllegalStateException.class,
