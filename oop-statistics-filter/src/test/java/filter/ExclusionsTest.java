@@ -10,17 +10,20 @@ final class ExclusionsTest {
 
     @Test
     void leavesOutProxiesOfJdkInSpringProfile() {
-        final String method = String.format(
-            "jdk.proxy%d.$Proxy%d.annotationType()Ljava/lang/Class;",
-            ThreadLocalRandom.current().nextInt(1, 99),
-            ThreadLocalRandom.current().nextInt(1, 999)
-        );
         MatcherAssert.assertThat(
             "does not leave out a proxy in a numbered package of the JDK as a proxy of the Spring profile",
             StreamSupport.stream(new Exclusions().spliterator(), false)
                 .filter(claim -> "proxy".equals(claim.kind()))
                 .filter(claim -> "spring-mvc".equals(claim.profile()))
-                .anyMatch(claim -> claim.covers(method)),
+                .anyMatch(
+                    claim -> claim.covers(
+                        String.format(
+                            "jdk.proxy%d.$Proxy%d.annotationType()Ljava/lang/Class;",
+                            ThreadLocalRandom.current().nextInt(1, 99),
+                            ThreadLocalRandom.current().nextInt(1, 999)
+                        )
+                    )
+                ),
             Matchers.is(true)
         );
     }
