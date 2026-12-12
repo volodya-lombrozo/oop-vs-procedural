@@ -230,7 +230,7 @@ final class RunTest {
         builder.environment().put("FLAGS", prefix.toString());
         final Process process = builder.start();
         if (!process.waitFor(90L, TimeUnit.SECONDS)) {
-            process.destroyForcibly();
+            process.destroy();
             throw new IllegalStateException("The script run.sh did not stop in 90 seconds");
         }
         return process.exitValue();
