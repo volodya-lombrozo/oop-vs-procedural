@@ -20,7 +20,7 @@ public final class Sheet implements CSV {
     private final List<StatisticsCase> rows;
 
     public Sheet(final StatisticsCase... rows) {
-        this(Arrays.asList(rows));
+        this(Arrays.asList(rows.clone()));
     }
 
     public Sheet(final List<StatisticsCase> rows) {
