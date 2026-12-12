@@ -1,5 +1,8 @@
 package filter.runs;
 
+import filter.csv.Sheet;
+import filter.tex.Libraries;
+import filter.tex.TexAllocationRows;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -127,6 +130,32 @@ final class AllocationTest {
                 new Series(dir, "probed", 2)
             ).cells(), "Allocations per Request").value(),
             Matchers.equalTo(15L)
+        );
+    }
+
+    @Test
+    void namesColumnsThatTableOfAllocationsFinds(@TempDir final Path dir) throws IOException {
+        AllocationTest.write(dir, "plain-1", 600, 3);
+        AllocationTest.write(dir, "plain-2", 1400, 5);
+        AllocationTest.write(dir, "noescape-1", 1200, 4);
+        AllocationTest.write(dir, "noescape-2", 680, 2);
+        AllocationTest.write(dir, "probed-1", 5, 2);
+        AllocationTest.sites(dir, "probed-1", "0,new,a.B,m()V,a.C,,,,,34\n");
+        MatcherAssert.assertThat(
+            "does not name its columns as the table of allocations asks for them",
+            new TexAllocationRows(
+                new Libraries(
+                    new Sheet(
+                        new Allocation(
+                            "mossy-ørn",
+                            new Series(dir, "plain", 2),
+                            new Series(dir, "noescape", 2),
+                            new Series(dir, "probed", 1)
+                        )
+                    )
+                )
+            ).text(),
+            Matchers.containsString("mossy-ørn & 4 & 240 & 3 & 320 & 25.0 & 6.7 & 41.2 & 17 \\\\")
         );
     }
 

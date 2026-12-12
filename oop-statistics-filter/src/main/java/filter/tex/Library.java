@@ -11,6 +11,9 @@ import org.apache.commons.csv.CSVRecord;
  * Aggregated method statistics of one framework, as its rows of a CSV, one row for each run:
  * its shares and its counts are the averages over the runs, and its peak is the largest
  * count of one column in a run, which is zero only when the count is zero in every run.
+ * A share or a count sums the columns whose names start with a prefix, and the library
+ * refuses a prefix or a column that one of its rows lacks, since the sum of no columns
+ * would be a zero that nobody measured.
  */
 public final class Library {
 
@@ -44,11 +47,13 @@ public final class Library {
         return Math.round(
             this.records.stream()
                 .mapToLong(
-                    record -> record.toMap().entrySet().stream()
-                        .filter(entry -> entry.getKey().startsWith(prefix))
-                        .filter(entry -> !entry.getKey().endsWith(", %"))
-                        .mapToLong(entry -> Long.parseLong(entry.getValue()))
-                        .sum()
+                    record -> this.found(
+                        record.toMap().entrySet().stream()
+                            .filter(entry -> !entry.getKey().endsWith(", %"))
+                            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)),
+                        prefix,
+                        "count"
+                    ).stream().mapToLong(Long::parseLong).sum()
                 )
                 .average()
                 .getAsDouble()
@@ -57,7 +62,16 @@ public final class Library {
 
     public long peak(final String column) {
         return this.records.stream()
-            .mapToLong(record -> Long.parseLong(record.get(column)))
+            .mapToLong(
+                record -> {
+                    if (!record.isSet(column)) {
+                        throw new IllegalStateException(
+                            String.format("The library '%s' has no count column '%s'", this.name(), column)
+                        );
+                    }
+                    return Long.parseLong(record.get(column));
+                }
+            )
             .max()
             .getAsLong();
     }
@@ -81,10 +95,24 @@ public final class Library {
     }
 
     private ToDoubleFunction<CSVRecord> part(final String prefix) {
-        return record -> this.columns(record).entrySet().stream()
-            .filter(entry -> entry.getKey().startsWith(prefix))
-            .mapToDouble(Map.Entry::getValue)
+        return record -> this.found(this.columns(record), prefix, "share").stream()
+            .mapToDouble(Double::doubleValue)
             .sum();
+    }
+
+    private <T> List<T> found(final Map<String, T> columns, final String prefix, final String kind) {
+        final List<T> cells = columns.entrySet().stream()
+            .filter(entry -> entry.getKey().startsWith(prefix))
+            .map(Map.Entry::getValue)
+            .collect(Collectors.toList());
+        if (cells.isEmpty()) {
+            throw new IllegalStateException(
+                String.format(
+                    "The library '%s' has no %s column that starts with '%s'", this.name(), kind, prefix
+                )
+            );
+        }
+        return cells;
     }
 
     private Map<String, Double> columns(final CSVRecord record) {

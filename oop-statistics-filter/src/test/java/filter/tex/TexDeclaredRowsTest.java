@@ -42,7 +42,9 @@ final class TexDeclaredRowsTest {
             "does not wrap the declaration rows into a macro that a table can use",
             new TexDeclaredRows(
                 new Libraries(
-                    () -> new StringReader("Application,\"Static Methods, %\"\nЁж 2,10\n")
+                    () -> new StringReader(
+                        "Application,\"Static Methods, %\",\"Instance Private Methods, %\",\"Instance Other Methods, %\",\"Constructors, %\"\nЁж 2,10,6.5,79.25,4.25\n"
+                    )
                 ),
                 new Libraries(
                     () -> new StringReader("Application,\"Static Public Methods, %\"\nЁж 2,30\n")
