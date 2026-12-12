@@ -73,3 +73,8 @@ dispatch-one-receiver-min > 50
 
 # results.tex: "The responses kept their size while we measured"
 workload-drift < 2
+
+# method.tex: "all of which reach classes generated at runtime,
+#   either by Apache Derby from SQL statements
+#   or by the JDK as proxies of interfaces that are not public"
+peak-stray == 0

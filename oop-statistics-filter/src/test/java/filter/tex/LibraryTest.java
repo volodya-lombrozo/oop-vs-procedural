@@ -5,6 +5,7 @@ import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 final class LibraryTest {
@@ -125,6 +126,37 @@ final class LibraryTest {
                 )
             ).iterator().next().calls(),
             Matchers.equalTo((first + second) / 2)
+        );
+    }
+
+    @Test
+    void findsMostCallsOfColumnOverRuns() {
+        final long most = ThreadLocalRandom.current().nextLong(1000, 1_000_000L);
+        MatcherAssert.assertThat(
+            "does not find the most calls of a column over the runs of a library",
+            new Libraries(
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "Application,Total,Stray Methods,Stray Fields%nĆma 3.1,9,%d,7%nĆma 3.1,8,%d,5000000%nĆma 3.1,7,%d,3%n",
+                        most - ThreadLocalRandom.current().nextLong(1, 1000),
+                        most,
+                        most - ThreadLocalRandom.current().nextLong(1, 1000)
+                    )
+                )
+            ).iterator().next().peak("Stray Methods"),
+            Matchers.equalTo(most)
+        );
+    }
+
+    @Test
+    void rejectsPeakOfColumnThatCsvLacks() {
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> new Libraries(
+                () -> new StringReader("Application,Total,Not Found Methods\nŃ 0.6,12,5\n")
+            ).iterator().next().peak("Stray Methods"),
+            "does not reject the most calls of a column that the CSV lacks"
         );
     }
 

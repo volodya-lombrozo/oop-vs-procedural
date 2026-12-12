@@ -149,7 +149,10 @@ A method that the compiler generated, such as the body of a lambda, an accessor,
   since no developer wrote them as methods.
 We counted apart the calls that matched no compiled method:
   \embed{tmp/count-unmatched.tex} calls in a run, on average,
-  all of which reach classes that Apache Derby generates at runtime from SQL statements.
+  all of which reach classes generated at runtime,
+  either by Apache Derby from SQL statements
+  or by the JDK as proxies of interfaces that are not public,
+  which it puts into the packages of these interfaces.
 Three programs of one class each, which call only static methods, only instance methods, or both,
   received for every executed call of their methods the kind that its source declares;
   they show that the pipeline labels known code correctly,
