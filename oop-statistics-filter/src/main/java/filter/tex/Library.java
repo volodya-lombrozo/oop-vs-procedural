@@ -47,7 +47,7 @@ public final class Library {
         return Math.round(
             this.records.stream()
                 .mapToLong(
-                    record -> this.found(
+                    record -> this.cells(
                         record.toMap().entrySet().stream()
                             .filter(entry -> !entry.getKey().endsWith(", %"))
                             .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)),
@@ -95,24 +95,24 @@ public final class Library {
     }
 
     private ToDoubleFunction<CSVRecord> part(final String prefix) {
-        return record -> this.found(this.columns(record), prefix, "share").stream()
+        return record -> this.cells(this.columns(record), prefix, "share").stream()
             .mapToDouble(Double::doubleValue)
             .sum();
     }
 
-    private <T> List<T> found(final Map<String, T> columns, final String prefix, final String kind) {
-        final List<T> cells = columns.entrySet().stream()
+    private <T> List<T> cells(final Map<String, T> columns, final String prefix, final String kind) {
+        final List<T> all = columns.entrySet().stream()
             .filter(entry -> entry.getKey().startsWith(prefix))
             .map(Map.Entry::getValue)
             .collect(Collectors.toList());
-        if (cells.isEmpty()) {
+        if (all.isEmpty()) {
             throw new IllegalStateException(
                 String.format(
                     "The library '%s' has no %s column that starts with '%s'", this.name(), kind, prefix
                 )
             );
         }
-        return cells;
+        return all;
     }
 
     private Map<String, Double> columns(final CSVRecord record) {
