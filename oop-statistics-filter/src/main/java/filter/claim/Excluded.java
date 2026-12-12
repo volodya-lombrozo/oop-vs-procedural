@@ -1,10 +1,10 @@
 package filter.claim;
 
-import java.util.Arrays;
-
 /**
  * Calls of one profile that the study leaves out for one reason, named by its kind, and
- * recognized by the packages that their methods belong to.
+ * recognized by the packages and the classes that their methods belong to, named in full.
+ * A package that only starts with one of these names stays in the profile, since the names
+ * mean here the same classes that they mean to a library that the study analyzes.
  */
 public final class Excluded implements Claim {
 
@@ -12,12 +12,16 @@ public final class Excluded implements Claim {
 
     private final String profile;
 
-    private final String[] prefixes;
+    private final Names names;
 
-    public Excluded(final String kind, final String profile, final String... prefixes) {
+    public Excluded(final String kind, final String profile, final String... names) {
+        this(kind, profile, new Names(names));
+    }
+
+    public Excluded(final String kind, final String profile, final Names names) {
         this.kind = kind;
         this.profile = profile;
-        this.prefixes = prefixes.clone();
+        this.names = names;
     }
 
     @Override
@@ -32,6 +36,6 @@ public final class Excluded implements Claim {
 
     @Override
     public boolean covers(final String method) {
-        return Arrays.stream(this.prefixes).anyMatch(method::startsWith);
+        return this.names.covers(method);
     }
 }
