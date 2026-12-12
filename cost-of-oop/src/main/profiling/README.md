@@ -5,6 +5,9 @@ flags in `FLAGS` on the port in `PORT`, and the JMeter plan that loads it.
 The script [run.sh](run.sh) runs one program under its plan and marks the
 window in which the [agent](../../../../agent/README.md) measures it, while
 [solo.sh](solo.sh) runs a verification program alone, with no load.
+Both scripts fail a run whose window, as the agent wrote it, is more than a
+second longer or shorter than `WINDOW`; the window is longer when the machine
+is suspended in the middle of it.
 
 The [Makefile](../../../../Makefile) downloads or builds every program and runs
 it.
