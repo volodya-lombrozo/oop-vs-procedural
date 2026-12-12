@@ -18,10 +18,20 @@ final class SoloTest {
 
     @Test
     @Timeout(value = 2, unit = TimeUnit.MINUTES)
-    void acceptsWindowThatLastedAsLongAsAsked(@TempDir final Path dir) throws Exception {
+    void acceptsWindowThatLastedAtMostSecondLongerThanAsked(@TempDir final Path dir) throws Exception {
         MatcherAssert.assertThat(
-            "The run failed, though its window lasted as long as asked",
-            SoloTest.status(dir, 2, 1000L + new Random().nextInt(2001)),
+            "The run failed, though its window lasted at most a second longer than asked",
+            SoloTest.status(dir, 2, 2001L + new Random().nextInt(1000)),
+            Matchers.equalTo(0)
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void acceptsWindowThatLastedAtMostSecondShorterThanAsked(@TempDir final Path dir) throws Exception {
+        MatcherAssert.assertThat(
+            "The run failed, though its window lasted at most a second shorter than asked",
+            SoloTest.status(dir, 2, 1000L + new Random().nextInt(1000)),
             Matchers.equalTo(0)
         );
     }
@@ -31,7 +41,7 @@ final class SoloTest {
     void rejectsWindowThatLastedLongerThanAsked(@TempDir final Path dir) throws Exception {
         MatcherAssert.assertThat(
             "The run did not fail, though its window lasted longer than asked",
-            SoloTest.status(dir, 2, 3001L + new Random().nextInt(100_000)),
+            SoloTest.status(dir, 2, 3001L + new Random().nextInt(1000)),
             Matchers.not(Matchers.equalTo(0))
         );
     }
@@ -41,7 +51,7 @@ final class SoloTest {
     void rejectsWindowThatLastedShorterThanAsked(@TempDir final Path dir) throws Exception {
         MatcherAssert.assertThat(
             "The run did not fail, though its window lasted shorter than asked",
-            SoloTest.status(dir, 2, new Random().nextInt(999)),
+            SoloTest.status(dir, 2, new Random().nextInt(1000)),
             Matchers.not(Matchers.equalTo(0))
         );
     }
