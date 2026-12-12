@@ -17,7 +17,7 @@ final class TexDeclaredNumberTest {
             new TexDeclaredNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\"\nA 1,4,96\nB 2,9,91\n"
+                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\",\"Instance Private Methods, %\"\nA 1,4,96,0\nB 2,9,91,0\n"
                     )
                 ),
                 new Libraries(
@@ -59,7 +59,7 @@ final class TexDeclaredNumberTest {
             new TexDeclaredNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Methods, %\",\"Constructors, %\"\nA 1,51,49\nB 2,50,50\nC 3,12,88\n"
+                        "Application,\"Static Methods, %\",\"Constructors, %\",\"Instance Private Methods, %\"\nA 1,51,49,0\nB 2,50,50,0\nC 3,12,88,0\n"
                     )
                 ),
                 new Libraries(
@@ -83,7 +83,7 @@ final class TexDeclaredNumberTest {
                     () -> new StringReader(
                         String.format(
                             Locale.ROOT,
-                            "Application,\"Static Methods, %%\"%nЖ 1,%.4f%nZ 2,%.4f%nQ 3,%.4f%n",
+                            "Application,\"Static Methods, %%\",\"Instance Private Methods, %%\"%nЖ 1,%.4f,0%nZ 2,%.4f,0%nQ 3,%.4f,0%n",
                             declared,
                             declared,
                             declared
@@ -114,7 +114,7 @@ final class TexDeclaredNumberTest {
             new TexDeclaredNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Methods, %\",\"Constructors, %\"\nVert.X 4.4.4,6.2456,93.7544\n"
+                        "Application,\"Static Methods, %\",\"Constructors, %\",\"Instance Private Methods, %\"\nVert.X 4.4.4,6.2456,93.7544,0\n"
                     )
                 ),
                 new Libraries(
@@ -135,7 +135,7 @@ final class TexDeclaredNumberTest {
             new TexDeclaredNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\"\nÉchappe 7.0,71.5,28.5\nZork 2.3,12,88\n"
+                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\",\"Instance Private Methods, %\"\nÉchappe 7.0,71.5,28.5,0\nZork 2.3,12,88,0\n"
                     )
                 ),
                 new Libraries(
@@ -156,7 +156,7 @@ final class TexDeclaredNumberTest {
             new TexDeclaredNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\"\nQux 1.1,49.5,50.5\nZork 2.3,3,97\n"
+                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\",\"Instance Private Methods, %\"\nQux 1.1,49.5,50.5,0\nZork 2.3,3,97,0\n"
                     )
                 ),
                 new Libraries(
@@ -177,7 +177,7 @@ final class TexDeclaredNumberTest {
             new TexDeclaredNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\"\nQux 1.1,61,39\nZork 2.3,3,97\nBaz 0.4,88,12\n"
+                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\",\"Instance Private Methods, %\"\nQux 1.1,61,39,0\nZork 2.3,3,97,0\nBaz 0.4,88,12,0\n"
                     )
                 ),
                 new Libraries(
@@ -198,7 +198,7 @@ final class TexDeclaredNumberTest {
             new TexDeclaredNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\"\nQux 1.1,61,39\nZork 2.3,93,7\nBaz 0.4,88,12\n"
+                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\",\"Instance Private Methods, %\"\nQux 1.1,61,39,0\nZork 2.3,93,7,0\nBaz 0.4,88,12,0\n"
                     )
                 ),
                 new Libraries(
@@ -240,7 +240,7 @@ final class TexDeclaredNumberTest {
             new TexDeclaredNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\"\nQux 1.1,77,23\nZork 2.3,41.5,58.5\nBaz 0.4,12,88\n"
+                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\",\"Instance Private Methods, %\"\nQux 1.1,77,23,0\nZork 2.3,41.5,58.5,0\nBaz 0.4,12,88,0\n"
                     )
                 ),
                 new Libraries(
@@ -282,7 +282,7 @@ final class TexDeclaredNumberTest {
             new TexDeclaredNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\"\nQux 1.1,40,60\nVért 4.4,5,95\nBaz 0.4,0,100\n"
+                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\",\"Instance Private Methods, %\"\nQux 1.1,40,60,0\nVért 4.4,5,95,0\nBaz 0.4,0,100,0\n"
                     )
                 ),
                 new Libraries(
@@ -303,7 +303,7 @@ final class TexDeclaredNumberTest {
             new TexDeclaredNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\"\nQux 1.1,40,60\nVért 4.4,5,95\n"
+                        "Application,\"Static Methods, %\",\"Instance Other Methods, %\",\"Instance Private Methods, %\"\nQux 1.1,40,60,0\nVért 4.4,5,95,0\n"
                     )
                 ),
                 new Libraries(
@@ -323,7 +323,7 @@ final class TexDeclaredNumberTest {
             IllegalStateException.class,
             () -> new TexDeclaredNumber(
                 new Libraries(
-                    () -> new StringReader("Application,\"Static Methods, %\"\nMissing 9,5\n")
+                    () -> new StringReader("Application,\"Static Methods, %\",\"Instance Private Methods, %\"\nMissing 9,5,0\n")
                 ),
                 new Libraries(
                     () -> new StringReader("Application,\"Static Public Methods, %\"\nOther 9,5\n")
@@ -340,7 +340,7 @@ final class TexDeclaredNumberTest {
             IllegalArgumentException.class,
             () -> new TexDeclaredNumber(
                 new Libraries(
-                    () -> new StringReader("Application,\"Static Methods, %\"\nK 1,5\n")
+                    () -> new StringReader("Application,\"Static Methods, %\",\"Instance Private Methods, %\"\nK 1,5,0\n")
                 ),
                 new Libraries(
                     () -> new StringReader("Application,\"Static Public Methods, %\"\nK 1,5\n")
@@ -361,7 +361,7 @@ final class TexDeclaredNumberTest {
                     () -> new StringReader(
                         String.format(
                             Locale.ROOT,
-                            "Application,\"Static Methods, %%\"%nЖ 1,%.4f%nZ 2,%.4f%nQ 3,%.4f%n",
+                            "Application,\"Static Methods, %%\",\"Instance Private Methods, %%\"%nЖ 1,%.4f,0%nZ 2,%.4f,0%nQ 3,%.4f,0%n",
                             declared,
                             declared,
                             declared
@@ -392,7 +392,7 @@ final class TexDeclaredNumberTest {
             new TexDeclaredNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Methods, %\"\nA 1,10\nB 2,20\nC 3,30\nD 4,40\n"
+                        "Application,\"Static Methods, %\",\"Instance Private Methods, %\"\nA 1,10,0\nB 2,20,0\nC 3,30,0\nD 4,40,0\n"
                     )
                 ),
                 new Libraries(
@@ -413,7 +413,7 @@ final class TexDeclaredNumberTest {
             new TexDeclaredNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Methods, %\"\nA 1,10\nB 2,20\nC 3,30\nD 4,40\n"
+                        "Application,\"Static Methods, %\",\"Instance Private Methods, %\"\nA 1,10,0\nB 2,20,0\nC 3,30,0\nD 4,40,0\n"
                     )
                 ),
                 new Libraries(

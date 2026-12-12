@@ -1,5 +1,8 @@
 package filter.runs;
 
+import filter.csv.Sheet;
+import filter.tex.Libraries;
+import filter.tex.TexDispatchRows;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -100,6 +103,29 @@ final class DispatchTest {
             IllegalStateException.class,
             dispatch::cells,
             "does not reject a library that made no calls in the window"
+        );
+    }
+
+    @Test
+    void namesColumnsThatTableOfDispatchFinds(@TempDir final Path dir) throws IOException {
+        DispatchTest.write(
+            dir,
+            "0,static,nj.A,m()V,nj.B,f,()V,,,41",
+            "1,special,nj.A,m()V,nj.B,<init>,()V,,,23",
+            "2,virtual,nj.A,m()V,nj.B,g,()V,nj.B,nj.B,17",
+            "3,interface,nj.A,m()V,nj.I,k,()V,nj.X,nj.I,5",
+            "3,interface,nj.A,m()V,nj.I,k,()V,nj.Y,nj.I,4",
+            "4,interface,nj.A,m()V,nj.J,h,()V,nj.X,nj.X,6",
+            "4,interface,nj.A,m()V,nj.J,h,()V,nj.Y,nj.Y,3",
+            "4,interface,nj.A,m()V,nj.J,h,()V,nj.Z,nj.Y,1",
+            "5,new,nj.A,m()V,nj.B,,,,,50"
+        );
+        MatcherAssert.assertThat(
+            "does not name its columns as the table of dispatch asks for them",
+            new TexDispatchRows(
+                new Libraries(new Sheet(new Dispatch("Ŋ 3.7", new Run(dir, "probed"), "nj")))
+            ).text(),
+            Matchers.containsString("Ŋ 3.7 & 41.0 & 23.0 & 36.0 & 47.2 & 25.0 & 27.8 & 72.2 & 10.0 & 13 \\\\")
         );
     }
 

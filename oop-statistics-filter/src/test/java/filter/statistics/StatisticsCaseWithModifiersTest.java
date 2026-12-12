@@ -1,12 +1,20 @@
 package filter.statistics;
 
+import filter.csv.Sheet;
+import filter.tex.Floor;
+import filter.tex.Libraries;
+import filter.tex.Library;
+import filter.tex.TexNumber;
+import filter.tex.TexRows;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -250,6 +258,72 @@ final class StatisticsCaseWithModifiersTest {
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
                 .collect(Collectors.toList()),
             Matchers.hasItem("Distinct Methods=2")
+        );
+    }
+
+    @Test
+    void namesSharesThatTableOfLibrariesFinds(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not name its shares as the table of libraries asks for them",
+            new TexRows(
+                new Libraries(
+                    new Sheet(
+                        new StatisticsCaseWithModifiers(
+                            "Ольха 2.6",
+                            () -> new StringReader(
+                                "class,method,descriptor,calls\nnk.Cup,size,()I,37\nnk.Cup,get,()Ljava/lang/String;,81\nnk.Cup,<init>,()V,22\nnk.Cup,get,()Ljava/lang/Object;,13\nnk.$Proxy7,get,()V,7\n"
+                            ),
+                            Collections.singletonList(
+                                new CompiledJar(
+                                    dir,
+                                    "nk/Cup",
+                                    "package nk; final class Cup implements java.util.function.Supplier<String> { Cup() { } static int size() { return 1; } public String get() { return \"\"; } }"
+                                ).path()
+                            ),
+                            "nk"
+                        )
+                    )
+                )
+            ).text(),
+            Matchers.containsString("Ольха 2.6 & 23.13 & 50.63 & 13.75 & 8.13 \\\\")
+        );
+    }
+
+    @Test
+    void namesColumnsThatNumbersOfPaperFind(@TempDir final Path dir) throws IOException {
+        final List<Library> kept = new Floor(
+            new Libraries(
+                new Sheet(
+                    new StatisticsCaseWithModifiers(
+                        "Ольха 2.6",
+                        () -> new StringReader(
+                            "class,method,descriptor,calls\nnk.Cup,size,()I,37\nnk.Cup,get,()Ljava/lang/String;,81\nnk.Cup,<init>,()V,22\nnk.Cup,get,()Ljava/lang/Object;,13\nnk.$Proxy7,get,()V,4\nnk.Mug,fill,()V,3\n"
+                        ),
+                        Collections.singletonList(
+                            new CompiledJar(
+                                dir,
+                                "nk/Cup",
+                                "package nk; final class Cup implements java.util.function.Supplier<String> { Cup() { } static int size() { return 1; } public String get() { return \"\"; } }"
+                            ).path()
+                        ),
+                        "nk"
+                    )
+                )
+            ),
+            6L
+        ).kept();
+        MatcherAssert.assertThat(
+            "does not name its columns as the numbers of the paper ask for them",
+            Stream.of(
+                "count-static", "count-instance", "count-constructors", "count-synthetic", "count-unmatched",
+                "mean-static", "mean-instance", "mean-constructors", "mean-synthetic", "mean-unmatched",
+                "pooled-static", "peak-stray"
+            ).map(name -> new TexNumber(kept, name).text()).collect(Collectors.toList()),
+            Matchers.contains(
+                "37%\n", "81%\n", "22%\n", "13%\n", "7%\n",
+                "23.1%\n", "50.6%\n", "13.8%\n", "8.1%\n", "4.4%\n",
+                "23.1%\n", "3%\n"
+            )
         );
     }
 }

@@ -151,12 +151,126 @@ final class LibraryTest {
 
     @Test
     void rejectsPeakOfColumnThatCsvLacks() {
+        MatcherAssert.assertThat(
+            "does not name the library and the column of the most calls that the CSV lacks",
+            Assertions.assertThrows(
+                IllegalStateException.class,
+                () -> new Libraries(
+                    () -> new StringReader("Application,Total,Not Found Methods\nŃ 0.6,12,5\n")
+                ).iterator().next().peak("Stray Methods")
+            ).getMessage(),
+            Matchers.equalTo("The library 'Ń 0.6' has no count column 'Stray Methods'")
+        );
+    }
+
+    @Test
+    void rejectsPeakOfColumnThatRunLacks() {
         Assertions.assertThrows(
-            IllegalArgumentException.class,
+            IllegalStateException.class,
             () -> new Libraries(
-                () -> new StringReader("Application,Total,Not Found Methods\nŃ 0.6,12,5\n")
+                () -> new StringReader("Application,Total,Stray Methods\nǦ 2.9,31,4\nǦ 2.9,28\n")
             ).iterator().next().peak("Stray Methods"),
-            "does not reject the most calls of a column that the CSV lacks"
+            "does not reject the most calls of a column that one run of the library lacks"
+        );
+    }
+
+    @Test
+    void rejectsCountOfPrefixThatNoColumnHas() {
+        MatcherAssert.assertThat(
+            "does not name the library and the prefix of a count that no column of the CSV holds",
+            Assertions.assertThrows(
+                IllegalStateException.class,
+                () -> new Libraries(
+                    () -> new StringReader("Application,Total,Synthetic Methods\nŐz 7.3,12,5\n")
+                ).iterator().next().count("Not Found")
+            ).getMessage(),
+            Matchers.equalTo("The library 'Őz 7.3' has no count column that starts with 'Not Found'")
+        );
+    }
+
+    @Test
+    void rejectsCountOfPrefixThatOnlyShareColumnHas() {
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> new Libraries(
+                () -> new StringReader("Application,Calls,\"Megamorphic Calls, %\"\nÛ 1.8,640,3.5\n")
+            ).iterator().next().count("Megamorphic Calls"),
+            "does not reject a count whose prefix only a share column has"
+        );
+    }
+
+    @Test
+    void rejectsCountOfPrefixThatRunLacks() {
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> new Libraries(
+                () -> new StringReader("Application,Total,Distinct Methods\nȘ 4.4,77,19\nȘ 4.4,81\n")
+            ).iterator().next().count("Distinct Methods"),
+            "does not reject a count whose column one run of the library lacks"
+        );
+    }
+
+    @Test
+    void rejectsShareOfPrefixThatNoColumnHas() {
+        MatcherAssert.assertThat(
+            "does not name the library and the prefix of a share that no column of the CSV holds",
+            Assertions.assertThrows(
+                IllegalStateException.class,
+                () -> new Libraries(
+                    () -> new StringReader("Application,\"Static Calls, %\"\nÇa 0.2,41.5\n")
+                ).iterator().next().share("Megamorphic Calls")
+            ).getMessage(),
+            Matchers.equalTo("The library 'Ça 0.2' has no share column that starts with 'Megamorphic Calls'")
+        );
+    }
+
+    @Test
+    void rejectsShareOfPrefixThatOnlyCountColumnHas() {
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> new Libraries(
+                () -> new StringReader("Application,Unresolved Calls,\"Static Methods, %\"\nĦ 5.1,93,8.25\n")
+            ).iterator().next().share("Unresolved"),
+            "does not reject a share whose prefix only a count column has"
+        );
+    }
+
+    @Test
+    void rejectsShareOfPrefixThatRunLacks() {
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> new Libraries(
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "Application,Total,\"Static Calls, %%\"%nĐ 6.7,53,%.4f%nĐ 6.7,49%n",
+                        ThreadLocalRandom.current().nextDouble(0, 100)
+                    )
+                )
+            ).iterator().next().share("Static Calls"),
+            "does not reject a share whose column one run of the library lacks"
+        );
+    }
+
+    @Test
+    void rejectsLowestShareOfPrefixThatNoColumnHas() {
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> new Libraries(
+                () -> new StringReader("Application,\"Instance Public Methods, %\"\nŒ 3.3,61.5\nŒ 3.3,58.25\n")
+            ).iterator().next().low("Static"),
+            "does not reject the lowest share of a prefix that no column of the CSV has"
+        );
+    }
+
+    @Test
+    void rejectsHighestShareOfPrefixThatNoColumnHas() {
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> new Libraries(
+                () -> new StringReader("Application,\"Constructors, %\"\nÞ 8.6,7.75\nÞ 8.6,9.5\n")
+            ).iterator().next().high("Synthetic"),
+            "does not reject the highest share of a prefix that no column of the CSV has"
         );
     }
 
