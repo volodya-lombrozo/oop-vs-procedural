@@ -180,6 +180,40 @@ final class UnmatchedMethodTest {
     }
 
     @Test
+    void leavesMethodOfDerbyClassWithExtraNumberStray() {
+        MatcherAssert.assertThat(
+            "explains a method of a class of Derby whose name joins six numbers, not five",
+            new UnmatchedMethod(
+                String.format(
+                    Locale.ROOT,
+                    "org.apache.derby.exe.ac582f8014x01a2x5fedx6efcx00001eb53fc00x%x.e0()Ljava/lang/Object;",
+                    ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE)
+                )
+            ).modifiers().isStray(),
+            Matchers.is(true)
+        );
+    }
+
+    @Test
+    void leavesMethodOfDerbyClassWithLetterOutsideNumbersStray() {
+        MatcherAssert.assertThat(
+            "explains a method of a class of Derby whose name holds a letter that no hexadecimal number has",
+            new UnmatchedMethod("org.apache.derby.exe.acq2f8014x01a2x5fedx6efcx00001eb53fc00.e0()Ljava/lang/Object;")
+                .modifiers().isStray(),
+            Matchers.is(true)
+        );
+    }
+
+    @Test
+    void rejectsMethodWithoutClass() {
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            new UnmatchedMethod("metodo()V")::modifiers,
+            "does not reject a method that names no class"
+        );
+    }
+
+    @Test
     void rejectsTextThatNamesNoMethod() {
         Assertions.assertThrows(
             IllegalArgumentException.class,
