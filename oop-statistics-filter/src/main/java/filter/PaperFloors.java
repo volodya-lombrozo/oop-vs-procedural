@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.List;
 
 /**
  * Command line entry that writes into one LaTeX fragment of the paper either a number about
@@ -33,6 +34,7 @@ public final class PaperFloors {
         if ("floor-rows".equals(args[0])) {
             tex = new TexFloorRows(
                 answers,
+                List.of("libraries", "megamorphic", "declared", "majority", "executed", "top"),
                 0L,
                 floor.methods() / 2L,
                 floor.methods(),
