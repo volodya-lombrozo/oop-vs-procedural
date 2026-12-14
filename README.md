@@ -2,21 +2,20 @@
 
 [![DOI](https://zenodo.org/badge/785611469.svg)](https://zenodo.org/doi/10.5281/zenodo.11060929)
 
-In contemporary software development, the extent to which Java applications
-utilize object-oriented programming paradigms remains a subject of interest.
-Given that some studies highlight the significant overhead of OOP, it is crucial
-to examine how modern applications address this issue and determine if they tend
-to shift towards procedural approach for enhanced performance. This study
-picks eight open source Java frameworks by hand, runs a program built on each of
-them five times under a Java agent of our own that counts every entry into
-every method outside the JDK, and observes every library above 20 calls per
-request in these profiles that enters at least 50 of its methods in a run, one
-per source repository. It counts the methods
-declared in the sources of these libraries and the calls to them. Developers
-declared fewer static methods than instance methods and constructors combined
-in every library, which shows their choice of the object-oriented approach. The
-few static methods they wrote, however, take a larger share of executed calls
-than of declarations in most libraries.
+Objects in Java carry two overheads that static methods avoid: a call to an
+instance method may be dispatched at runtime by the class of its receiver, and
+the receiver must be allocated first. Just-in-time compilers remove both where
+they can. This study asks how much dynamic dispatch and allocation remains,
+after such optimizations, in widely used Java libraries. It picks open source
+Java frameworks by hand, runs a program built on each of them under a Java
+agent of our own, and observes the libraries that these programs use heavily,
+one per source repository. The agent counts the receiver classes and the target
+methods that every call site of these libraries sees, and the bytes that the
+programs allocate with escape analysis on and off. As context, the study also
+counts the static methods among the declarations in the sources of these
+libraries, among the calls written in these sources, and among the calls that
+the programs execute, which shows how much of this code is written with
+objects.
 
 ## Structure of the Repository
 

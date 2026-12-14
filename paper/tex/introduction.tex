@@ -27,46 +27,29 @@ How much of the two overheads remains thus depends on the code that runs, not on
 Earlier studies report the polymorphism of call sites and the density of allocations for whole
   benchmark programs~\cite{dufour2003dynamic,blackburn2006dacapo,prokopec2019renaissance}.
 To the best of our knowledge, no study has reported, library by library,
-  how much dynamic dispatch remains in the libraries that Java applications are built on,
-  next to the share of their code that is written with objects.
+  how much dynamic dispatch remains in the libraries that Java applications are built on.
 
-We ask four research questions, each with a hypothesis:
-\begin{description}
-\item[RQ1:] How much dynamic dispatch and allocation remains at runtime:
-    which share of the calls of a library can the JIT compiler not bind,
-    and which share of the bytes that a program allocates does escape analysis leave on the heap?
-  We hypothesize that little of either remains,
-    since the JIT compiler binds a call whose site sees one or two receiver classes,
-    and escape analysis removes the objects that do not escape.
-\item[RQ2:] Are open source Java libraries written with objects,
-    so that their developers declare fewer static methods than instance methods and constructors
-    combined?
-  We hypothesize that they are, since instance methods are the default in Java.
-\item[RQ3:] Do static methods take a larger share of the calls that programs execute in a library
-    than of its declarations?
-  We hypothesize that they do, since developers who care about speed would write static methods
-    where code runs often.
-\item[RQ4:] Where static methods do take a larger share of executed calls than of declarations,
-    is the difference already in the sources, where developers call static methods
-    from more places than other methods, or do the workloads add it?
-  We hypothesize that the sources hold it,
-    since a few static helpers may be called from many places without any concern for speed,
-    so that the share of static methods among call sites reaches their share among executed calls.
-\end{description}
+We ask one research question:
+  how much dynamic dispatch and allocation remains at runtime in these libraries?
+Its two halves are
+  which share of the calls of a library the JIT compiler cannot bind,
+  and which share of the bytes that a program allocates escape analysis leaves on the heap.
+We hypothesize that little of either remains,
+  since the JIT compiler binds a call whose site sees one or two receiver classes,
+  and escape analysis removes the objects that do not escape.
 
-In order to answer them, we picked \embed{tmp/selection-count.tex} open source Java frameworks
-  by hand,
-  ran programs built on them under a Java agent of our own,
-  and observed \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
-  profiles, counting each source repository once.
-We ran each program \embed{tmp/runs-repeats.tex} times in each of four modes of the agent.
+In order to answer the question, we picked \embed{tmp/selection-count.tex} open source Java
+  frameworks by hand,
+  and ran programs built on them under a Java agent of our own,
+  \embed{tmp/runs-repeats.tex} times in each of its four modes.
 With probes at every call site, the agent counted the receiver classes and the target methods
   that each site of these libraries saw;
   without probes, it measured the bytes that each program allocated,
   in one mode with escape analysis on and in another with it off;
-  and in the fourth mode, it counted every entry into every method outside the JDK.
-We also counted the methods that developers declared in the sources of these libraries
-  and the calls to these methods that the sources contain.
+  and in the fourth mode, it counted every entry into every method outside the JDK,
+  which gave us a profile of each program and told us what libraries it used.
+We observed \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
+  profiles, counting each source repository once.
 We found that little dynamic dispatch remains in the libraries:
   megamorphic calls, made at sites with more than two receiver classes and more than one target,
   make up \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of their calls on average
@@ -74,22 +57,16 @@ We found that little dynamic dispatch remains in the libraries:
 Allocation remains:
   escape analysis removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
   that the programs allocated on average, and less than half of them in every program.
+We measured no times, so our data show how much of the two overheads the JIT compiler leaves,
+  but not what the rest costs.
+
+To tell how much of the code these numbers concern,
+  we also counted the methods that developers declared in the sources of these libraries,
+  the calls to these methods that the sources contain,
+  and the calls to them that the programs executed.
 The libraries are written with objects:
   static methods make up only \embed{tmp/declared-static-mean.tex}\% of declarations on average,
   and exceed one half \embed{tmp/declared-static-above-half.tex}.
-At runtime, static methods take \embed{tmp/mean-static.tex}\% of the calls executed in a library,
-  on average across the libraries, instance methods take \embed{tmp/mean-instance.tex}\%,
-  and constructors and calls of unknown type take the rest.
-In \embed{tmp/declared-busier.tex} of the \embed{tmp/libraries-count.tex} libraries,
-  the share of static methods among executed calls exceeds their share among declarations,
-  in \embed{tmp/declared-quieter.tex} it stays below,
-  and the differences show no direction that a signed-rank test can tell from chance.
-In \embed{tmp/sites-above-declared.tex} of the libraries,
-  static methods take a larger share of the calls written in the sources than of declarations.
-We measured no times, so our data show how much of the two overheads the JIT compiler leaves,
-  but not what the rest costs.
-Nor do they show why developers chose objects,
-  which is a question for a survey of developers, not for a count of methods.
 
 The rest of the paper has the following structure:
 \Cref{sec:example} presents a motivating example to demonstrate the performance effect of
@@ -98,6 +75,6 @@ The rest of the paper has the following structure:
   approach.
 In \cref{sec:method}, we detail the method used to collect statistics from Java applications.
 \Cref{sec:results} presents the outcomes of each step of this method
-  and answers the research questions.
-\Cref{sec:discussion} interprets the answers, \cref{sec:threats} assesses the threats to their
+  and answers the research question.
+\Cref{sec:discussion} interprets the answer, \cref{sec:threats} assesses the threats to its
   validity, and \cref{sec:conclusion} summarizes the findings of this study.

@@ -9,6 +9,7 @@ This study asks how much dynamic dispatch and allocation remains, after such opt
   in widely used Java libraries.
 It picks \embed{tmp/selection-count.tex} open-source Java frameworks by hand,
   runs programs built on them under a Java agent of our own,
+  which records the entries into every method of a program as its profile,
   and observes \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
   profiles, one per source repository.
 The agent counted the receiver classes and the target methods that every call site of these
@@ -25,11 +26,4 @@ These libraries are written with objects:
   and \embed{tmp/declared-static-max.tex}\% of the methods that developers declared in a library,
   \embed{tmp/declared-static-mean.tex}\% on average,
   and outnumber instance methods and constructors \embed{tmp/declared-static-above-half.tex}.
-At runtime, static methods take \embed{tmp/mean-static.tex}\% of the calls executed in a library
-  on average.
-Their share of executed calls exceeds their share of declarations in
-  \embed{tmp/declared-busier.tex} of the \embed{tmp/libraries-count.tex} libraries
-  and stays below it in \embed{tmp/declared-quieter.tex},
-  while their share of the call sites in the sources exceeds it in
-  \embed{tmp/sites-above-declared.tex}.
 \end{abstract}

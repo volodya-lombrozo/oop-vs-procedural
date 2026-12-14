@@ -11,12 +11,15 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.List;
 
 /**
  * Command line entry that writes into one LaTeX fragment of the paper either a number about
  * the floor of distinct methods, found by its name, or the rows of the table that repeats
- * the numbers behind the answers of the paper without the floor, under half of it, under the
- * floor itself, under twice the floor, and under four times the floor.
+ * the numbers that the text of the paper reads under other floors, which are the libraries
+ * that stay, their largest megamorphic share, the libraries with a static majority, and the
+ * largest static share of executed calls, without the floor, under half of it, under the floor
+ * itself, under twice the floor, and under four times the floor.
  */
 public final class PaperFloors {
 
@@ -33,6 +36,7 @@ public final class PaperFloors {
         if ("floor-rows".equals(args[0])) {
             tex = new TexFloorRows(
                 answers,
+                List.of("libraries", "megamorphic", "majority", "top"),
                 0L,
                 floor.methods() / 2L,
                 floor.methods(),
