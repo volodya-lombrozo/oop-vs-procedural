@@ -24,6 +24,9 @@ import org.apache.commons.csv.CSVRecord;
  * run refuses to count the requests of a window where JMeter marks any sample as failed.
  * A sample that failed before the window or after it, while the program warmed up or stopped,
  * does no harm, since nothing of the window is divided by it.
+ * The script run.sh in cost-of-oop, which makes a run, fails it for a failed sample inside
+ * the window as soon as the window is written, so this part of the rule changes here and
+ * there together; a window without any sample is refused only here.
  * A run is steady when a request costs its program the same at both ends of the window, and
  * the size of the responses is the sign of it that the samples hold. One pass through the
  * plan receives the mean size of the responses under each label, added up over the labels,
