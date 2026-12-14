@@ -15,7 +15,9 @@
 ## included, and it failed when its "success" is anything but "true". The samples are CSV
 ## records, where quotes may hold commas, quotes, and line breaks, as the messages of failed
 ## samples do. A sample without a time stamp fails the run, since nobody can tell whether it
-## is inside the window.
+## is inside the window. JMeter writes a sample when its request ends, so a request that
+## started inside the window and is still in flight when the script reads the file is not in
+## it yet; the script does not wait for it, and its failure is left to Run.requests().
 ## Usage: run.sh <start script> <plan> <port> <prefix>, all paths absolute.
 ## The environment must hold JMETER, the home of JMeter, and WARMUP, WINDOW, and FLAGS.
 set -e -o pipefail -m

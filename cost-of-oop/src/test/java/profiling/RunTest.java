@@ -361,6 +361,24 @@ final class RunTest {
 
     @Test
     @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void acceptsRequestThatLoadDidNotFinishWritingAfterWindow(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1 + new Random().nextInt(2000);
+        MatcherAssert.assertThat(
+            "The run failed, though the last request, cut in the middle of a quoted field, started after its window",
+            RunTest.status(
+                dir, 1, opened, span,
+                String.format(
+                    "%d,3,Оплата,500,\"Server %d",
+                    opened + span + 1L, new Random().nextInt(1000)
+                )
+            ),
+            Matchers.equalTo(0)
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
     void rejectsSampleWithoutTimeStamp(@TempDir final Path dir) throws Exception {
         MatcherAssert.assertThat(
             "The run did not fail, though nobody can tell whether a sample without a time stamp is inside its window",
