@@ -28,7 +28,11 @@ A method that overrides another or implements an interface cannot be static,
   and instance methods are the default in Java, so developers may write them without thinking.
 Both effects raise the share of instance methods.
 Neither is likely to decide what \cref{sec:context} shows:
-  even if every private instance method is counted as a procedure,
+  a method that cannot be static exists because a developer chose a class hierarchy or an interface,
+  which is itself a choice of objects,
+  and a static method costs one keyword, which developers did spend
+  in \embed{tmp/declared-static-mean.tex}\% of their declarations on average.
+Even if every private instance method is counted as a procedure,
   the share of such declarations exceeds one half \embed{tmp/declared-bound-above-half.tex}.
 The symbol solver could not resolve some call sites,
   even with the declared dependencies of each library on its path,

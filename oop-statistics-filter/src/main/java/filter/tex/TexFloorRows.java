@@ -29,27 +29,20 @@ public final class TexFloorRows implements Tex {
     @Override
     public String text() {
         return Arrays.stream(this.floors)
-            .mapToObj(
-                floor -> {
-                    final Map<String, String> under = this.answers.under(floor);
-                    return String.format(
-                        "%d & %s \\\\%n",
-                        floor,
-                        this.columns.stream()
-                            .map(
-                                column -> {
-                                    if (!under.containsKey(column)) {
-                                        throw new IllegalArgumentException(
-                                            String.format("There is no number '%s' among the answers under a floor", column)
-                                        );
-                                    }
-                                    return under.get(column);
-                                }
-                            )
-                            .collect(Collectors.joining(" & "))
-                    );
-                }
-            )
+            .mapToObj(floor -> String.format("%d & %s \\\\%n", floor, this.row(this.answers.under(floor))))
             .collect(Collectors.joining("", "\\newcommand{\\floorRows}{%\n", "}\n"));
+    }
+
+    private String row(final Map<String, String> numbers) {
+        return this.columns.stream().map(column -> this.cell(numbers, column)).collect(Collectors.joining(" & "));
+    }
+
+    private String cell(final Map<String, String> numbers, final String column) {
+        if (!numbers.containsKey(column)) {
+            throw new IllegalArgumentException(
+                String.format("There is no number '%s' among the answers under a floor", column)
+            );
+        }
+        return numbers.get(column);
     }
 }

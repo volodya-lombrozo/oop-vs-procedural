@@ -137,24 +137,21 @@ We intentionally selected these types of programs for several reasons:
     as it supports all the aforementioned protocols,
 and
 \item these programs often come with extensive documentation,
-    which accelerates the setup process for profiling.
+    which accelerates their setup.
 \end{inparaenum}
 
 \step{5}{Workloads}
 \label{step:workloads}
 With the help of Apache JMeter\footnote{\url{https://jmeter.apache.org/}},
-  we sent a steady stream of requests to each program while the agent counted its calls.
-We collected the counts of all invoked methods,
-  including the methods of programs and of all utilized libraries.
-We needed a tool that kept sending requests to a program while the agent counted its calls.
+  we sent a steady stream of requests to each program in every run, whatever the mode of the agent.
+We needed a tool that kept sending requests to a program while the agent measured it.
 We considered several alternatives, including ApacheBench, WAPT Pro, HP LoadRunner, Siege,
   and Locust, but ultimately selected JMeter for several reasons:
 \begin{inparaenum}[a)]
 \item its open-source nature allows for cost-free usage in our research;
 \item it offers a variety of settings and plugins,
     enabling precise load configuration for different APIs, such as HTTP, JDBC, and Kafka;
-\item it features a robust command-line interface that facilitates integration into our profiling
-    scripts;
+\item it features a robust command-line interface that facilitates integration into our scripts;
 and
 \item it has extensive documentation and widespread industry adoption, simplifying its use.
 \end{inparaenum}
@@ -168,12 +165,13 @@ To learn what libraries a program used, we ran it \embed{tmp/runs-repeats.tex} m
 In this mode, the agent rewrote every class that the JVM loaded outside the JDK
   so that every method with code counted every entry into it,
   whoever called it: another method of the program, the JDK, reflection, or the JVM itself.
+We call these counts of a program, one number of entries for every method in every such run,
+  its profile.
 We analyzed the list of all methods that the agent counted
   and extracted from it the list of all mentioned Java packages.
 Then, we analyzed the list of dependencies (JAR libraries) of all programs
   and matched package names with dependencies and their versions.
-Thus, we discovered which particular methods from which libraries were invoked during the runs
-  of the previous step.
+Thus, we discovered which particular methods from which libraries were invoked during these runs.
 We grouped the packages by the source repository that holds them,
   so that one library is one repository: the packages of Tomcat, Catalina, and Coyote, for example,
   form one library.
@@ -238,5 +236,7 @@ Three programs of one class each, which call only static methods, only instance 
   received for every executed call of their methods the kind that its source declares;
   they show that the pipeline labels known code correctly,
   while the counts above show how much of the libraries it matched.
-For each library, we took the share of static methods among its calls in every run
+For each library, we took the share of static methods among all of its calls in every run,
+  where the calls to constructors, to synthetic methods, and to unmatched methods
+  are among the calls but not among those to static methods,
   and averaged it over the runs of its program.

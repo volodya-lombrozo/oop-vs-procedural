@@ -9,6 +9,7 @@ This study asks how much dynamic dispatch and allocation remains, after such opt
   in widely used Java libraries.
 It picks \embed{tmp/selection-count.tex} open-source Java frameworks by hand,
   runs programs built on them under a Java agent of our own,
+  which records the entries into every method of a program as its profile,
   and observes \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
   profiles, one per source repository.
 The agent counted the receiver classes and the target methods that every call site of these

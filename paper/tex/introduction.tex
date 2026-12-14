@@ -40,16 +40,16 @@ We hypothesize that little of either remains,
 
 In order to answer the question, we picked \embed{tmp/selection-count.tex} open source Java
   frameworks by hand,
-  ran programs built on them under a Java agent of our own,
-  and observed \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
-  profiles, counting each source repository once.
-We ran each program \embed{tmp/runs-repeats.tex} times in each of four modes of the agent.
+  and ran programs built on them under a Java agent of our own,
+  \embed{tmp/runs-repeats.tex} times in each of its four modes.
 With probes at every call site, the agent counted the receiver classes and the target methods
   that each site of these libraries saw;
   without probes, it measured the bytes that each program allocated,
   in one mode with escape analysis on and in another with it off;
   and in the fourth mode, it counted every entry into every method outside the JDK,
-  which told us what libraries each program used.
+  which gave us a profile of each program and told us what libraries it used.
+We observed \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
+  profiles, counting each source repository once.
 We found that little dynamic dispatch remains in the libraries:
   megamorphic calls, made at sites with more than two receiver classes and more than one target,
   make up \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of their calls on average
