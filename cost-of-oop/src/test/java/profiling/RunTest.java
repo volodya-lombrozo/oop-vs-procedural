@@ -7,8 +7,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.Arrays;
 import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -179,23 +183,219 @@ final class RunTest {
         );
     }
 
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsRequestThatFailedAtStartOfWindow(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        MatcherAssert.assertThat(
+            "The run did not fail, though a request failed in the first millisecond of its window",
+            RunTest.status(
+                dir, 1, opened, 1L + new Random().nextInt(2000),
+                RunTest.sample(opened, "Оплата", "false")
+            ),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsRequestThatFailedAtEndOfWindow(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1 + new Random().nextInt(2000);
+        MatcherAssert.assertThat(
+            "The run did not fail, though a request failed in the last millisecond of its window",
+            RunTest.status(dir, 1, opened, span, RunTest.sample(opened + span, "Оплата", "false")),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void acceptsRequestThatFailedMillisecondBeforeWindow(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        MatcherAssert.assertThat(
+            "The run failed, though its only failed request started before its window",
+            RunTest.status(
+                dir, 1, opened, 1L + new Random().nextInt(2000),
+                RunTest.sample(opened - 1L, "Оплата", "false")
+            ),
+            Matchers.equalTo(0)
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void acceptsRequestThatFailedMillisecondAfterWindow(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1 + new Random().nextInt(2000);
+        MatcherAssert.assertThat(
+            "The run failed, though its only failed request started after its window",
+            RunTest.status(dir, 1, opened, span, RunTest.sample(opened + span + 1L, "Оплата", "false")),
+            Matchers.equalTo(0)
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsRequestThatIsNotMarkedAsSuccessful(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1 + new Random().nextInt(2000);
+        MatcherAssert.assertThat(
+            "The run did not fail, though a request inside its window is marked neither as true nor as false",
+            RunTest.status(
+                dir, 1, opened, span,
+                RunTest.sample(
+                    opened + new Random().nextInt(span),
+                    "Оплата",
+                    String.format("истина-%d", new Random().nextInt(1000))
+                )
+            ),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void namesRequestThatFailedInsideWindow(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1 + new Random().nextInt(2000);
+        final int number = new Random().nextInt(1000);
+        RunTest.status(
+            dir, 1, opened, span,
+            RunTest.sample(
+                opened + new Random().nextInt(span),
+                String.format("\"Поиск \"\"владельцев\"\", №%d\"", number),
+                "false"
+            )
+        );
+        MatcherAssert.assertThat(
+            "The run did not name the request that failed inside its window",
+            new String(Files.readAllBytes(dir.resolve("run.log")), StandardCharsets.UTF_8),
+            Matchers.containsString(
+                String.format("The request 'Поиск \"владельцев\", №%d' failed inside the window", number)
+            )
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsFailedRequestWithCommasInItsLabel(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1 + new Random().nextInt(2000);
+        MatcherAssert.assertThat(
+            "The run did not fail, though a request with commas in its label failed inside its window",
+            RunTest.status(
+                dir, 1, opened, span,
+                RunTest.sample(
+                    opened + new Random().nextInt(span),
+                    String.format("\"Оплата,,,,,true,%d\"", new Random().nextInt(1000)),
+                    "false"
+                )
+            ),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void acceptsServedRequestWithCommasInItsLabel(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1 + new Random().nextInt(2000);
+        MatcherAssert.assertThat(
+            "The run failed, though the request with commas in its label was served inside its window",
+            RunTest.status(
+                dir, 1, opened, span,
+                RunTest.sample(
+                    opened + new Random().nextInt(span),
+                    String.format("\"Оплата, №%d\"", new Random().nextInt(1000)),
+                    "true"
+                )
+            ),
+            Matchers.equalTo(0)
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void acceptsFailureOfManyLinesBeforeWindow(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        MatcherAssert.assertThat(
+            "The run failed, though the request whose failure takes many lines started before its window",
+            RunTest.status(
+                dir, 1, opened, 1L + new Random().nextInt(2000),
+                String.join(
+                    "\n",
+                    String.format(
+                        "%d,3,Оплата,500,\"Server \"\"Error\"\", sorry\",Single User 1-1,,false,\"Test failed: code expected to equal /",
+                        opened - 1L - new Random().nextInt(1000)
+                    ),
+                    "",
+                    "****** received  : [[[500]]]",
+                    "",
+                    "****** comparison: [[[204]]]",
+                    "",
+                    "/\",135,220,1,1,http://localhost/,3,0,0"
+                )
+            ),
+            Matchers.equalTo(0)
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsRequestThatLoadDidNotFinishWritingInsideWindow(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1 + new Random().nextInt(2000);
+        MatcherAssert.assertThat(
+            "The run did not fail, though the last request inside its window is cut in the middle of a quoted field",
+            RunTest.status(
+                dir, 1, opened, span,
+                String.format(
+                    "%d,3,Оплата,500,\"Server %d",
+                    opened + new Random().nextInt(span), new Random().nextInt(1000)
+                )
+            ),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsSampleWithoutTimeStamp(@TempDir final Path dir) throws Exception {
+        MatcherAssert.assertThat(
+            "The run did not fail, though nobody can tell whether a sample without a time stamp is inside its window",
+            RunTest.status(
+                dir, 1, 1_796_611_367_837L + new Random().nextInt(1_000_000), 1L + new Random().nextInt(2000),
+                String.format("вчера-%d,3,Оплата,200,OK,Single User 1-1,text,true", new Random().nextInt(1000))
+            ),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
     private static int status(final Path dir, final int window, final long span) throws Exception {
+        return RunTest.status(dir, window, 1_796_611_367_837L + new Random().nextInt(1_000_000), span);
+    }
+
+    private static int status(final Path dir, final int window, final long opened, final long span,
+        final String... samples) throws Exception {
         final int port;
         try (ServerSocket socket = new ServerSocket(0)) {
             port = socket.getLocalPort();
         }
         final Path jmeter = RunTest.script(
             dir.resolve("jmeter/bin/jmeter"),
-            String.join(
-                "\n",
-                "#!/usr/bin/env bash",
-                "while [ $# -gt 0 ]; do [ \"$1\" = -l ] && jtl=$2; shift; done",
-                "printf 'timeStamp,elapsed,label\\n1796611367837,7,Приём\\n1796611367837,7,Приём\\n' > \"${jtl}\"",
-                "sleep 600",
-                ""
-            )
+            Stream.concat(
+                Stream.of(
+                    "#!/usr/bin/env bash",
+                    "while [ $# -gt 0 ]; do [ \"$1\" = -l ] && jtl=$2; shift; done",
+                    "cat > \"${jtl}\" << 'EOF'",
+                    "timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect",
+                    RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Приём", "true"),
+                    RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Приём", "true")
+                ),
+                Stream.concat(Arrays.stream(samples), Stream.of("EOF", "sleep 600", ""))
+            ).collect(Collectors.joining("\n"))
         );
-        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
         final Path start = RunTest.script(
             dir.resolve("start.sh"),
             String.join(
@@ -234,6 +434,14 @@ final class RunTest {
             throw new IllegalStateException("The script run.sh did not stop in 90 seconds");
         }
         return process.exitValue();
+    }
+
+    private static String sample(final long stamp, final String label, final String success) {
+        return String.format(
+            "%d,%d,%s,200,OK,Single User 1-1,text,%s,,%d,%d,1,1,http://localhost/,%d,0,0",
+            stamp, new Random().nextInt(100), label, success,
+            new Random().nextInt(10_000), new Random().nextInt(1000), new Random().nextInt(100)
+        );
     }
 
     private static Path script(final Path path, final String text) throws IOException {

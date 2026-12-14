@@ -8,6 +8,8 @@ window in which the [agent](../../../../agent/README.md) measures it, while
 Both scripts fail a run whose window, as the agent wrote it, is more than a
 second longer or shorter than `WINDOW`; the window is longer when the machine
 is suspended in the middle of it.
+The script `run.sh` also fails a run when JMeter recorded a failed request
+inside the window, so that Make stops at that run and not after the last one.
 
 The [Makefile](../../../../Makefile) downloads or builds every program and runs
 it.

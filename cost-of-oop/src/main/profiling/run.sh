@@ -9,6 +9,13 @@
 ## It fails when the window that the agent wrote is more than a second longer or shorter than
 ## WINDOW: it is longer when the machine was suspended in the middle of it, since the timer of
 ## sleep stands still while the machine is suspended.
+## It fails as well when a request failed inside that window, by the rule of Run.requests() in
+## oop-statistics-filter, which refuses such a window too, but only after the last run: a sample
+## is inside the window when its time stamp is between the two stamps of the window, both
+## included, and it failed when its "success" is anything but "true". The samples are CSV
+## records, where quotes may hold commas, quotes, and line breaks, as the messages of failed
+## samples do. A sample without a time stamp fails the run, since nobody can tell whether it
+## is inside the window.
 ## Usage: run.sh <start script> <plan> <port> <prefix>, all paths absolute.
 ## The environment must hold JMETER, the home of JMeter, and WARMUP, WINDOW, and FLAGS.
 set -e -o pipefail -m
@@ -119,3 +126,58 @@ if [ -n "${length}" ]; then
   echo "The window of ${start} lasted ${length} seconds instead of ${WINDOW}" >&2
   exit 1
 fi
+awk -F, -v script="${start}" '
+  function judge(record, line,    cell, count, quoted, at, char, stamp) {
+    if (record ~ /"/) {
+      count = 1
+      for (at = 1; at <= length(record); at++) {
+        char = substr(record, at, 1)
+        if (char == "\"" && quoted && substr(record, at + 1, 1) == "\"") {
+          cell[count] = cell[count] char
+          at++
+        } else if (char == "\"") {
+          quoted = !quoted
+        } else if (char == "," && !quoted) {
+          count++
+        } else {
+          cell[count] = cell[count] char
+        }
+      }
+    } else {
+      count = split(record, cell, ",")
+    }
+    if (line == 1) {
+      for (at = 1; at <= count; at++) column[cell[at]] = at
+      return
+    }
+    stamp = cell[column["timeStamp"]]
+    if (stamp !~ /^[0-9]+$/) {
+      printf "The sample in line %d of %s has no time stamp, so we cannot check the window of %s\n",
+        line, FILENAME, script
+      exit 1
+    }
+    if (stamp + 0 >= start && stamp + 0 <= stop && cell[column["success"]] != "true") {
+      printf "The request \047%s\047 failed inside the window of %s, see line %d of %s\n",
+        cell[column["label"]], script, line, FILENAME
+      exit 1
+    }
+  }
+  FILENAME == ARGV[1] {
+    if (FNR == 2) {
+      start = $1 + 0
+      stop = $2 + 0
+    }
+    next
+  }
+  {
+    if (pending) {
+      record = record "\n" $0
+    } else {
+      record = $0
+      line = FNR
+    }
+    pending = (pending + gsub(/"/, "&")) % 2
+    if (!pending) judge(record, line)
+  }
+  END { if (pending) judge(record, line) }
+' "${prefix}.window.csv" "${prefix}.jtl" >&2
