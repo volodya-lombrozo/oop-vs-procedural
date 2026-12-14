@@ -50,6 +50,88 @@ The share of removed bytes of each program carries the range that \cref{tab:allo
   of the \embed{tmp/workload-programs.tex} programs, and below one half in all of them.
 Both halves of our answer rest on \embed{tmp/runs-repeats.tex} runs of each program in each mode.
 
+\begin{table*}
+\caption{The calls that the code of each library made in the probed runs,
+  averaged over the \embed{tmp/runs-repeats.tex} probed runs of its program:
+  the percentages of calls that were static, special (constructors, \texttt{super}, and private
+  methods), and dispatched on their receiver;
+  the percentages of dispatched calls made at sites that saw one, two, or more receiver classes,
+  and at sites whose receivers all ran one method;
+  the percentage of all calls that were megamorphic, made at sites with more than two receiver
+  classes and more than one target;
+  and the objects that the code of the library allocated per request.}
+\label{tab:dispatch}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{9}{>{\ttfamily}r}}
+\toprule
+Library
+    & \rotatebox{90}{\rmfamily Static calls (\%)}
+    & \rotatebox{90}{\rmfamily Special calls (\%)}
+    & \rotatebox{90}{\rmfamily Dispatched calls (\%)}
+    & \rotatebox{90}{\rmfamily One receiver (\%)}
+    & \rotatebox{90}{\rmfamily Two receivers (\%)}
+    & \rotatebox{90}{\rmfamily More receivers (\%)}
+    & \rotatebox{90}{\rmfamily One target (\%)}
+    & \rotatebox{90}{\rmfamily Megamorphic calls (\%)}
+    & \rotatebox{90}{\rmfamily Allocations per request} \\
+\midrule
+\dispatchRows
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table*}
+\caption{Our numbers under five floors,
+  where a floor is the number of distinct methods of a library that its program must enter in a
+  run for the library to stay, the first row has no floor,
+  and the floor of \embed*{tmp/floor-methods.tex} is the one of this study:
+  the libraries that stay;
+  the largest percentage of megamorphic calls in a library;
+  the libraries where static methods outnumber all other declarations;
+  and the largest percentage of static methods among the executed calls of a library.}
+\label{tab:floors}
+\begin{tabularx}{\textwidth}{X*{4}{>{\ttfamily}r}}
+\toprule
+Floor
+    & \rotatebox{90}{\rmfamily Libraries}
+    & \rotatebox{90}{\rmfamily Megamorphic (\%)}
+    & \rotatebox{90}{\rmfamily Static majority}
+    & \rotatebox{90}{\rmfamily Most executed static (\%)} \\
+\midrule
+\floorRows
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table*}
+\caption{The bytes that each program allocated per request:
+  the requests that it served inside a window and its bytes per request,
+  with escape analysis on and off,
+  each as the mean over its \embed{tmp/runs-repeats.tex} runs of that mode;
+  the percentage of the mean bytes per request that escape analysis removed,
+  with the least and the most that any run with escape analysis and any run without it give
+  together;
+  and the objects that the code of the program outside the JDK allocated per request in the probed
+  runs, whether or not the JIT compiler removed them.}
+\label{tab:allocations}
+\begin{tabularx}{\textwidth}{X*{8}{>{\ttfamily}r}}
+\toprule
+Program Code
+    & \rotatebox{90}{\rmfamily Requests on}
+    & \rotatebox{90}{\rmfamily Bytes on}
+    & \rotatebox{90}{\rmfamily Requests off}
+    & \rotatebox{90}{\rmfamily Bytes off}
+    & \rotatebox{90}{\rmfamily Removed (\%)}
+    & \rotatebox{90}{\rmfamily Least (\%)}
+    & \rotatebox{90}{\rmfamily Most (\%)}
+    & \rotatebox{90}{\rmfamily Allocations} \\
+\midrule
+\allocationRows
+\bottomrule
+\end{tabularx}
+\end{table*}
+
 \subsection{Programs and Libraries}\label{sec:setup}
 
 \step{3}{Frameworks}
@@ -224,30 +306,6 @@ The build of the paper fails if any group of packages, named by its first three 
   reason;
   the largest such group makes \embed{tmp/excluded-residual-max.tex} calls per request.
 
-\subsection{Context: Static Methods}\label{sec:context}
-
-\Cref{tab:declarations} shows how much of the code of each library is written with objects,
-  in the three counts of \cref{step:context}:
-  the shares of declarations of each kind,
-  the share of call sites that reach static methods,
-  and the share of executed calls that reached them.
-Static methods make up between \embed{tmp/declared-static-min.tex}\%
-  and \embed{tmp/declared-static-max.tex}\% of the declarations of a library,
-  \embed{tmp/declared-static-mean.tex}\% on average,
-  and outnumber instance methods and constructors combined
-  \embed{tmp/declared-static-above-half.tex}.
-Even if private instance methods are counted as procedures, since their calls are bound statically,
-  such declarations exceed one half \embed{tmp/declared-bound-above-half.tex}.
-In the sources, \embed{tmp/sites-static-mean.tex}\% of the call sites of a library reach static
-  methods on average.
-The solver left \embed{tmp/sites-unresolved-mean.tex}\% of the call sites of a library unresolved
-  on average and \embed{tmp/sites-unresolved-max.tex}\% at most,
-  and we cannot tell how many of them reach static methods.
-At runtime, static methods take \embed{tmp/mean-static.tex}\% of the executed calls of a library
-  on average, and \embed{tmp/max-static.tex}\% at most.
-The libraries are therefore written with objects:
-  on average, static methods are the smaller part of a library in each of the three counts.
-
 \begin{table*}
 \caption{A summary of profiled programs and the libraries analyzed in them:
   the first column lists program names, the second column describes the origins of programs.
@@ -284,91 +342,30 @@ Program Code & Requests & Threads & Pause & Methods & Served \\
 \end{tabularx}
 \end{table*}
 
-\begin{table*}
-\caption{The calls that the code of each library made in the probed runs,
-  averaged over the \embed{tmp/runs-repeats.tex} probed runs of its program:
-  the percentages of calls that were static, special (constructors, \texttt{super}, and private
-  methods), and dispatched on their receiver;
-  the percentages of dispatched calls made at sites that saw one, two, or more receiver classes,
-  and at sites whose receivers all ran one method;
-  the percentage of all calls that were megamorphic, made at sites with more than two receiver
-  classes and more than one target;
-  and the objects that the code of the library allocated per request.}
-\label{tab:dispatch}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X*{9}{>{\ttfamily}r}}
-\toprule
-Library
-    & \rotatebox{90}{\rmfamily Static calls (\%)}
-    & \rotatebox{90}{\rmfamily Special calls (\%)}
-    & \rotatebox{90}{\rmfamily Dispatched calls (\%)}
-    & \rotatebox{90}{\rmfamily One receiver (\%)}
-    & \rotatebox{90}{\rmfamily Two receivers (\%)}
-    & \rotatebox{90}{\rmfamily More receivers (\%)}
-    & \rotatebox{90}{\rmfamily One target (\%)}
-    & \rotatebox{90}{\rmfamily Megamorphic calls (\%)}
-    & \rotatebox{90}{\rmfamily Allocations per request} \\
-\midrule
-\dispatchRows
-\bottomrule
-\end{tabularx}
-\end{table*}
+\subsection{Context: Static Methods}\label{sec:context}
 
-\begin{table*}
-\caption{The bytes that each program allocated per request:
-  the requests that it served inside a window and its bytes per request,
-  with escape analysis on and off,
-  each as the mean over its \embed{tmp/runs-repeats.tex} runs of that mode;
-  the percentage of the mean bytes per request that escape analysis removed,
-  with the least and the most that any run with escape analysis and any run without it give
-  together;
-  and the objects that the code of the program outside the JDK allocated per request in the probed
-  runs, whether or not the JIT compiler removed them.}
-\label{tab:allocations}
-\begin{tabularx}{\textwidth}{X*{8}{>{\ttfamily}r}}
-\toprule
-Program Code
-    & \rotatebox{90}{\rmfamily Requests on}
-    & \rotatebox{90}{\rmfamily Bytes on}
-    & \rotatebox{90}{\rmfamily Requests off}
-    & \rotatebox{90}{\rmfamily Bytes off}
-    & \rotatebox{90}{\rmfamily Removed (\%)}
-    & \rotatebox{90}{\rmfamily Least (\%)}
-    & \rotatebox{90}{\rmfamily Most (\%)}
-    & \rotatebox{90}{\rmfamily Allocations} \\
-\midrule
-\allocationRows
-\bottomrule
-\end{tabularx}
-\end{table*}
-
-\begin{table*}
-\caption{Our numbers under five floors,
-  where a floor is the number of distinct methods of a library that its program must enter in a
-  run for the library to stay, the first row has no floor,
-  and the floor of \embed*{tmp/floor-methods.tex} is the one of this study:
-  the libraries that stay;
-  the largest percentage of megamorphic calls in a library;
-  the mean percentage of static methods among the declarations of a library;
-  the libraries where static methods outnumber all other declarations;
-  and the mean and the largest percentage of static methods among the executed calls of a
-  library.}
-\label{tab:floors}
-\begin{tabularx}{\textwidth}{X*{6}{>{\ttfamily}r}}
-\toprule
-Floor
-    & \rotatebox{90}{\rmfamily Libraries}
-    & \rotatebox{90}{\rmfamily Megamorphic (\%)}
-    & \rotatebox{90}{\rmfamily Declared static (\%)}
-    & \rotatebox{90}{\rmfamily Static majority}
-    & \rotatebox{90}{\rmfamily Executed static (\%)}
-    & \rotatebox{90}{\rmfamily Most executed static (\%)} \\
-\midrule
-\floorRows
-\bottomrule
-\end{tabularx}
-\end{table*}
+\step{7}{Context}
+\Cref{tab:declarations} shows how much of the code of each library is written with objects,
+  in the three counts of \cref{step:context}:
+  the shares of declarations of each kind,
+  the share of call sites that reach static methods,
+  and the share of executed calls that reached them.
+Static methods make up between \embed{tmp/declared-static-min.tex}\%
+  and \embed{tmp/declared-static-max.tex}\% of the declarations of a library,
+  \embed{tmp/declared-static-mean.tex}\% on average,
+  and outnumber instance methods and constructors combined
+  \embed{tmp/declared-static-above-half.tex}.
+Even if private instance methods are counted as procedures, since their calls are bound statically,
+  such declarations exceed one half \embed{tmp/declared-bound-above-half.tex}.
+In the sources, \embed{tmp/sites-static-mean.tex}\% of the call sites of a library reach static
+  methods on average.
+The solver left \embed{tmp/sites-unresolved-mean.tex}\% of the call sites of a library unresolved
+  on average and \embed{tmp/sites-unresolved-max.tex}\% at most,
+  and we cannot tell how many of them reach static methods.
+At runtime, static methods take \embed{tmp/mean-static.tex}\% of the executed calls of a library
+  on average, and \embed{tmp/max-static.tex}\% at most.
+The libraries are therefore written with objects:
+  on average, static methods are the smaller part of a library in each of the three counts.
 
 \begin{table*}
 \caption{Percentage of declarations of each kind in the production sources of each library,
