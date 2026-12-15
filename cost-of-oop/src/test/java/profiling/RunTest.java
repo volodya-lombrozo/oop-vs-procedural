@@ -392,6 +392,116 @@ final class RunTest {
 
     @Test
     @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsWindowWithoutRequests(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1 + new Random().nextInt(2000);
+        MatcherAssert.assertThat(
+            "The run did not fail, though the load recorded no request inside its window",
+            RunTest.loaded(
+                dir, 0, 1, opened, span,
+                Stream.concat(
+                    RunTest.recorded(
+                        Stream.of(
+                            RunTest.sample(opened - 1L - new Random().nextInt(1000), "Приём", "true"),
+                            RunTest.sample(opened + span + 1L + new Random().nextInt(1000), "Приём", "true")
+                        )
+                    ),
+                    Stream.of("sleep 600")
+                )
+            ),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void explainsWindowWithoutRequests(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1 + new Random().nextInt(2000);
+        RunTest.loaded(
+            dir, 0, 1, opened, span,
+            Stream.concat(
+                RunTest.recorded(
+                    Stream.of(
+                        RunTest.sample(opened - 1L - new Random().nextInt(1000), "Приём", "true"),
+                        RunTest.sample(opened + span + 1L + new Random().nextInt(1000), "Приём", "true")
+                    )
+                ),
+                Stream.of("sleep 600")
+            )
+        );
+        MatcherAssert.assertThat(
+            "The run did not say that the load recorded no request inside its window",
+            new String(Files.readAllBytes(dir.resolve("run.log")), StandardCharsets.UTF_8).trim(),
+            Matchers.equalTo(
+                String.format(
+                    "JMeter recorded no request inside the window of %s, see %s",
+                    dir.resolve("start.sh"), dir.resolve("probed.jtl")
+                )
+            )
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsLoadThatStoppedBeforeWindow(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1 + new Random().nextInt(2000);
+        RunTest.loaded(
+            dir, 6, 1, opened, span,
+            Stream.concat(
+                RunTest.recorded(
+                    Stream.of(
+                        RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Приём", "true"),
+                        RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Приём", "true")
+                    )
+                ),
+                Stream.of("sleep 3")
+            )
+        );
+        MatcherAssert.assertThat(
+            "The run did not say that the load stopped before its window opened",
+            new String(Files.readAllBytes(dir.resolve("run.log")), StandardCharsets.UTF_8).trim(),
+            Matchers.equalTo(
+                String.format(
+                    "JMeter stopped before the window of %s opened, see %s",
+                    dir.resolve("start.sh"), dir.resolve("probed.jmeter.log")
+                )
+            )
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsLoadThatStoppedInsideWindow(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1 + new Random().nextInt(2000);
+        RunTest.loaded(
+            dir, 0, 1, opened, span,
+            Stream.concat(
+                RunTest.recorded(
+                    Stream.of(
+                        RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Приём", "true"),
+                        RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Приём", "true")
+                    )
+                ),
+                Stream.of("for _ in $(seq 1 600); do [ -e \"${jtl%.jtl}.start\" ] && break; sleep 0.1; done")
+            )
+        );
+        MatcherAssert.assertThat(
+            "The run did not say that the load stopped before its window closed",
+            new String(Files.readAllBytes(dir.resolve("run.log")), StandardCharsets.UTF_8).trim(),
+            Matchers.equalTo(
+                String.format(
+                    "JMeter stopped before the window of %s closed, see %s",
+                    dir.resolve("start.sh"), dir.resolve("probed.jmeter.log")
+                )
+            )
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
     void startsProgramOnJavaOfGraal(@TempDir final Path dir) throws Exception {
         final Path java = RunTest.script(
             dir.resolve(String.format("grààl-%d/bin/java", new Random().nextInt(1000))), "#!/usr/bin/env bash\n"
@@ -614,6 +724,38 @@ final class RunTest {
 
     private static int status(final Path dir, final int window, final long opened, final long span,
         final String... samples) throws Exception {
+        return RunTest.loaded(
+            dir, 0, window, opened, span,
+            Stream.concat(
+                RunTest.recorded(
+                    Stream.concat(
+                        Stream.of(
+                            RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Приём", "true"),
+                            RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Приём", "true")
+                        ),
+                        Arrays.stream(samples)
+                    )
+                ),
+                Stream.of("sleep 600")
+            )
+        );
+    }
+
+    private static Stream<String> recorded(final Stream<String> samples) {
+        return Stream.concat(
+            Stream.concat(
+                Stream.of(
+                    "cat > \"${jtl}\" << 'EOF'",
+                    "timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect"
+                ),
+                samples
+            ),
+            Stream.of("EOF")
+        );
+    }
+
+    private static int loaded(final Path dir, final int warmup, final int window, final long opened,
+        final long span, final Stream<String> load) throws Exception {
         final int port;
         try (ServerSocket socket = new ServerSocket(0)) {
             port = socket.getLocalPort();
@@ -621,15 +763,14 @@ final class RunTest {
         final Path jmeter = RunTest.script(
             dir.resolve("jmeter/bin/jmeter"),
             Stream.concat(
-                Stream.of(
-                    "#!/usr/bin/env bash",
-                    "while [ $# -gt 0 ]; do [ \"$1\" = -l ] && jtl=$2; shift; done",
-                    "cat > \"${jtl}\" << 'EOF'",
-                    "timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect",
-                    RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Приём", "true"),
-                    RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Приём", "true")
+                Stream.concat(
+                    Stream.of(
+                        "#!/usr/bin/env bash",
+                        "while [ $# -gt 0 ]; do [ \"$1\" = -l ] && jtl=$2; shift; done"
+                    ),
+                    load
                 ),
-                Stream.concat(Arrays.stream(samples), Stream.of("EOF", "sleep 600", ""))
+                Stream.of("")
             ).collect(Collectors.joining("\n"))
         );
         final Path start = RunTest.script(
@@ -661,7 +802,7 @@ final class RunTest {
             prefix.toString()
         ).redirectErrorStream(true).redirectOutput(dir.resolve("run.log").toFile());
         builder.environment().put("JMETER", jmeter.getParent().getParent().toString());
-        builder.environment().put("WARMUP", "0");
+        builder.environment().put("WARMUP", Integer.toString(warmup));
         builder.environment().put("WINDOW", Integer.toString(window));
         builder.environment().put("FLAGS", prefix.toString());
         final Process process = builder.start();

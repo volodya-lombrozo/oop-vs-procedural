@@ -18,6 +18,8 @@
 ## is inside the window. JMeter writes a sample when its request ends, so a request that
 ## started inside the window and is still in flight when the script reads the file is not in
 ## it yet; the script does not wait for it, and its failure is left to Run.requests().
+## It fails too when no sample is inside that window, which Run.requests() refuses as well, and
+## when JMeter is not alive at the start or at the end of the window, since the load stopped then.
 ## When GRAALVM holds the home of a GraalVM, the start script, and nothing else, finds the
 ## java of that home first in its path and in JAVA_HOME, with two more flags ahead of FLAGS:
 ## one that a JVM without Graal refuses, and one that makes Graal say, in the log of the
@@ -130,9 +132,17 @@ if ! looped; then
   exit 1
 fi
 sleep "${WARMUP}"
+if ! kill -0 "${load}" 2> /dev/null; then
+  echo "JMeter stopped before the window of ${start} opened, see ${prefix}.jmeter.log" >&2
+  exit 1
+fi
 touch "${prefix}.start"
 sleep "${WINDOW}"
 touch "${prefix}.stop"
+if ! kill -0 "${load}" 2> /dev/null; then
+  echo "JMeter stopped before the window of ${start} closed, see ${prefix}.jmeter.log" >&2
+  exit 1
+fi
 for _ in $(seq 1 600); do
   if [ -e "${prefix}.window.csv" ]; then
     break
@@ -179,11 +189,15 @@ awk -F, -v script="${start}" '
     if (stamp !~ /^[0-9]+$/) {
       printf "The sample in line %d of %s has no time stamp, so we cannot check the window of %s\n",
         line, FILENAME, script
+      refused = 1
       exit 1
     }
-    if (stamp + 0 >= start && stamp + 0 <= stop && cell[column["success"]] != "true") {
+    if (stamp + 0 < start || stamp + 0 > stop) return
+    inside++
+    if (cell[column["success"]] != "true") {
       printf "The request \047%s\047 failed inside the window of %s, see line %d of %s\n",
         cell[column["label"]], script, line, FILENAME
+      refused = 1
       exit 1
     }
   }
@@ -204,5 +218,12 @@ awk -F, -v script="${start}" '
     pending = (pending + gsub(/"/, "&")) % 2
     if (!pending) judge(record, line)
   }
-  END { if (pending) judge(record, line) }
+  END {
+    if (refused) exit 1
+    if (pending) judge(record, line)
+    if (!inside) {
+      printf "JMeter recorded no request inside the window of %s, see %s\n", script, ARGV[2]
+      exit 1
+    }
+  }
 ' "${prefix}.window.csv" "${prefix}.jtl" >&2

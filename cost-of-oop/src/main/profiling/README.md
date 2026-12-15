@@ -9,7 +9,9 @@ Both scripts fail a run whose window, as the agent wrote it, is more than a
 second longer or shorter than `WINDOW`; the window is longer when the machine
 is suspended in the middle of it.
 The script `run.sh` also fails a run when JMeter recorded a failed request
-inside the window, so that Make stops at that run and not after the last one.
+inside the window, when it recorded no request there, and when it is not alive
+at the start or at the end of the window, so that Make stops at that run and
+not after the last one.
 When `GRAALVM` holds the home of a GraalVM, `run.sh` starts the program, and
 only the program, on the JVM of that home, and fails the run as soon as the
 port is open unless the log of the program says that Graal compiles it from
