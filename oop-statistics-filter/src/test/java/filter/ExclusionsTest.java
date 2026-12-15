@@ -7,6 +7,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 final class ExclusionsTest {
@@ -133,6 +134,18 @@ final class ExclusionsTest {
                 .filter(claim -> "kafka".equals(claim.profile()))
                 .anyMatch(claim -> claim.covers("scalaz.Ŵ.run()V")),
             Matchers.is(false)
+        );
+    }
+
+    @Test
+    void namesNothingThatCoversNothing() {
+        Assertions.assertDoesNotThrow(
+            () -> new Exclusions().forEach(
+                claim -> claim.covers(
+                    String.format("ŋowhere.Ǩlass%d.run()V", ThreadLocalRandom.current().nextInt(1, 9999))
+                )
+            ),
+            "holds a claim with a name that is empty or ends with a dot and thus covers nothing"
         );
     }
 }
