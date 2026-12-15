@@ -84,9 +84,11 @@ C2 and Graal ran on two builds of the same Java release,
   whose class libraries and defaults may differ.
 Each share of removed bytes therefore compares two modes of one build,
   and only the bytes per request under Graal as a share of those under C2 compare the two builds.
-Every other optimization of a compiler stayed on in all modes,
-  so a share tells what its escape analysis removed after them, not what the compiler removed in
-  total.
+Every other optimization of C2 stayed on in all modes.
+The flag of Graal also turned off early read elimination, which runs in the same phase,
+  so a share under Graal tells what the two removed together.
+Under either compiler, a share tells what was removed after the optimizations that stayed on,
+  not what the compiler removed in total.
 Both compilers belong to HotSpot;
   another JVM may remove more or fewer bytes.
 

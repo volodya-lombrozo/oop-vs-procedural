@@ -14,6 +14,10 @@ When `GRAALVM` holds the home of a GraalVM, `run.sh` starts the program, and
 only the program, on the JVM of that home, and fails the run as soon as the
 port is open unless the log of the program says that Graal compiles it from
 its native library.
+The script [jdk.sh](jdk.sh) fails unless `JAVA_HOME` holds the JDK that the
+`java` of the path starts and `JRE_HOME` is not set, since the launchers of
+Kafka and Tomcat take their JVM from these variables, while the other start
+scripts call the `java` of the path; Make runs it before the runs.
 
 The [Makefile](../../../../Makefile) downloads or builds every program and runs
 it.

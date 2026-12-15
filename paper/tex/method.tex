@@ -77,7 +77,7 @@ Graal has one escape analysis, the partial one~\cite{stadler2014partial},
   together with the early read elimination that Graal runs in the same phase.
 A run of these two modes counted only if the JVM of the program itself reported that Graal
   was its compiler, loaded from a native library,
-  so that the compiler allocated nothing on the heap that we measured.
+  so that the compiler kept its own data off the heap that we measured.
 The modes had to be separate runs, since a probe that receives an object lets it escape,
   and the runs of the four modes took turns, so that whatever changed on the machine
   while a program was measured touched all of them alike.

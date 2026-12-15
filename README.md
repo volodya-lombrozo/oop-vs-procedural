@@ -44,7 +44,10 @@ measure the programs under Graal, its JIT compiler; its license is GPLv2 with
 the Classpath Exception, and we run GraalVM CE 24.0.2 next to OpenJDK 24.0.2.
 Nothing has to be installed: `GRAALVM_HOME` tells Make where its home is, the
 directory that holds `bin/java`, and no other mode and no other command runs
-on it. Then run:
+on it.
+`JAVA_HOME` must hold the JDK of the `java` of your path, and `JRE_HOME` must
+not be set, since the launchers of Kafka and Tomcat take their JVM from these
+variables and not from the path. Then run:
 
 ```bash
 make GRAALVM_HOME=/path/to/graalvm
@@ -89,10 +92,12 @@ off, under C2 on the `java` of the path (`plain` and `noescape`) and under
 Graal on the JVM of `GRAALVM_HOME` (`graal` and `graal-noescape`).
 Graal has one escape analysis, the partial one, and `graal-noescape` turns it
 off with `-Djdk.graal.PartialEscapeAnalysis=false`.
-Make refuses a GraalVM of another Java release than the `java` of the path.
+Before anything else, Make stops when `GRAALVM_HOME` is not set, when its
+GraalVM is of another Java release than the `java` of the path, when
+`JAVA_HOME` does not hold the JDK that this `java` starts, or when `JRE_HOME`
+is set, so that no program runs on a third JDK.
 A run in these two modes fails as soon as its program has started unless the
-log of the program says that Graal compiles it from its native library, and
-Make stops at the first such run when `GRAALVM_HOME` is not set.
+log of the program says that Graal compiles it from its native library.
 It also runs the three verification programs of
 [cost-of-oop](cost-of-oop/README.md) once each, alone, with the agent counting
 the entries into their methods.
@@ -108,8 +113,9 @@ and each program runs 5 times in each mode,
 which is enough to check the pipeline, and Git ignores all its files.
 The numbers of the final copy of the paper come from longer runs, which take
 about twenty-five hours, since each program serves its load for five minutes
-before we measure it, so that the JIT compiler has compiled its request path
-with C2 or with Graal.
+before we measure it: in a trial with Spring, C2 had not compiled the request
+path after 30 seconds of load, and we give Graal the same time without having
+tried it.
 A change of `WARMUP`, `WINDOW`, or `REPEATS` starts these runs again, and so
 does a plain `make` after them, which measures again with the short defaults:
 
