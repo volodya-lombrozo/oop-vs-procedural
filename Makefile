@@ -234,6 +234,10 @@ $(call series,plain): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.
 	$(call run,$(*D),$(*F),bytes,)
 	$(summary)
 
+# The flag below turns off the escape analysis of C2 and, with it, the aggressive elimination
+# of boxing (AggressiveUnboxing), which HotSpot allows only with escape analysis; no other flag
+# of C2 changes, though without escape analysis C2 also inlines constructors, boxing methods,
+# and methods that return an iterator less readily:
 $(call series,noescape): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
 	$(call run,$(*D),$(*F),bytes,-XX:-DoEscapeAnalysis)
 	$(summary)
@@ -252,9 +256,10 @@ graalvm:
 $(call series,graal) $(call series,graal-noescape) paper/tmp/runs-graal.tex: | graalvm
 
 # Graal has one escape analysis, the partial one, which also removes the objects that escape
-# on no branch, so the flag below leaves every object on the heap, as -XX:-DoEscapeAnalysis
-# does under C2; it also turns off the early read elimination that Graal runs in the same
-# phase; run.sh adds the flags that prove that Graal compiles the program:
+# on no branch, so the flag below turns off all escape analysis of the methods that Graal
+# compiles, as -XX:-DoEscapeAnalysis does under C2; it also turns off the early read
+# elimination that Graal runs in the same phase, and it does not reach the snippets of Graal
+# itself; run.sh adds the flags that prove that Graal compiles the program:
 $(call series,graal): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
 	$(call run,$(*D),$(*F),bytes,,$(abspath $(GRAALVM_HOME)))
 	$(summary)

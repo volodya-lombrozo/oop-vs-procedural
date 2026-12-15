@@ -66,14 +66,16 @@ The counter of a \texttt{new} instruction counts every object that the bytecode 
 In them, the agent rewrote no class and only read the bytes that all threads had allocated,
   at the start and at the end of the window.
 Two modes ran the program on the JVM of \cref{step:dispatch}, where C2 compiles the hot methods,
-  one with escape analysis on and the other with the flag \texttt{-XX:-DoEscapeAnalysis}.
+  one with escape analysis on and the other with the flag \texttt{-XX:-DoEscapeAnalysis},
+  which turns off escape analysis together with the aggressive elimination of boxing
+  that HotSpot allows only with it.
 The other two ran it on \embed*{tmp/runs-graal.tex}, a build of the same Java release
   where Graal compiles them instead of C2,
   one with the defaults of Graal and the other with the flag
   \texttt{-Djdk.graal.PartialEscapeAnalysis=false}.
 Graal has one escape analysis, the partial one~\cite{stadler2014partial},
   which also removes the objects that escape on no branch,
-  so this flag turns off all escape analysis of Graal,
+  so this flag turns off all escape analysis of the methods that Graal compiles,
   together with the early read elimination that Graal runs in the same phase.
 A run of these two modes counted only if the JVM of the program itself reported that Graal
   was its compiler, loaded from a native library,

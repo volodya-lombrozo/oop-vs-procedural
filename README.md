@@ -92,10 +92,15 @@ off, under C2 on the `java` of the path (`plain` and `noescape`) and under
 Graal on the JVM of `GRAALVM_HOME` (`graal` and `graal-noescape`).
 Graal has one escape analysis, the partial one, and `graal-noescape` turns it
 off with `-Djdk.graal.PartialEscapeAnalysis=false`.
+Neither flag turns off escape analysis alone: `-XX:-DoEscapeAnalysis` of
+`noescape` also turns off the aggressive elimination of boxing of C2
+(`AggressiveUnboxing`), and the flag of Graal also turns off its early read
+elimination.
 Before anything else, Make stops when `GRAALVM_HOME` is not set, when its
 GraalVM is of another Java release than the `java` of the path, when
-`JAVA_HOME` does not hold the JDK that this `java` starts, or when `JRE_HOME`
-is set, so that no program runs on a third JDK.
+`JAVA_HOME` does not hold the JDK that this `java` starts, when `JRE_HOME`
+is set, or when this `java` compiles with Graal by default, so that no program
+runs on a third JDK and the modes of C2 measure C2.
 A run in these two modes fails as soon as its program has started unless the
 log of the program says that Graal compiles it from its native library.
 It also runs the three verification programs of
