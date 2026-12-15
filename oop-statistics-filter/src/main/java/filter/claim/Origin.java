@@ -10,11 +10,11 @@ package filter.claim;
  * not a dot, and the JDK generates neither nested classes nor lambdas for a proxy, so a
  * name that goes on after the number is not that of a proxy.
  */
-public final class Owner {
+public final class Origin {
 
     private final String text;
 
-    public Owner(final String text) {
+    public Origin(final String text) {
         this.text = text;
     }
 

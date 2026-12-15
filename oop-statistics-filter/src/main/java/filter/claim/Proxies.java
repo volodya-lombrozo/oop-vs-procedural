@@ -27,6 +27,6 @@ public final class Proxies implements Claim {
 
     @Override
     public boolean covers(final String method) {
-        return new Owner(method).proxy();
+        return new Origin(method).proxy();
     }
 }

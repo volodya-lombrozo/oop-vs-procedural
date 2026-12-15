@@ -34,7 +34,7 @@ public final class Names {
                     );
                 }
             );
-        return !new Owner(name).proxy() && Arrays.stream(this.all).anyMatch(
+        return !new Origin(name).proxy() && Arrays.stream(this.all).anyMatch(
             prefix -> name.equals(prefix) || name.startsWith(prefix + ".") || name.startsWith(prefix + "$")
         );
     }

@@ -5,8 +5,8 @@ package filter.claim;
  * recognized by the packages and the classes that their methods belong to, named in full.
  * A package that only starts with one of these names stays in the profile, since the names
  * mean here the same classes that they mean to a library that the study analyzes.
- * A proxy that the JDK generates in one of these packages stays out as well, since the
- * study leaves all proxies out for a reason of their own.
+ * A proxy that the JDK generates in one of these packages stays out as well, since it
+ * belongs to none of the parts that packages name.
  */
 public final class Excluded implements Claim {
 
