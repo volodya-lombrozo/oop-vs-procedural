@@ -12,7 +12,7 @@ import java.util.Iterator;
  * the profile of another program, the APIs of Jakarta EE, which the servers implement, the
  * classes of the applications, which are not libraries, with the pages that Jetty
  * compiles for one of them, and the proxies that the JDK generates while the program runs,
- * which have no sources.
+ * which have no sources and belong to no library, whatever package holds them.
  * The classes of the JDK need no reason, since the agent counts none of their methods.
  */
 final class Exclusions implements Iterable<Claim> {

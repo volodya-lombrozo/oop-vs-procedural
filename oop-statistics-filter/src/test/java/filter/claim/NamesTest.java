@@ -74,6 +74,59 @@ final class NamesTest {
     }
 
     @Test
+    void skipsMethodOfProxyInNamedPackage() {
+        MatcherAssert.assertThat(
+            "covers a method of a proxy that the JDK put into a package that it names",
+            new Names("ŏrg.hib").covers(
+                String.format("ŏrg.hib.$Proxy%d.hashCode()I", ThreadLocalRandom.current().nextInt(0, 9999))
+            ),
+            Matchers.is(false)
+        );
+    }
+
+    @Test
+    void skipsProxyInSubpackageOfNamedPackage() {
+        MatcherAssert.assertThat(
+            "covers a proxy that the JDK put into a subpackage of a package that it names",
+            new Names("żu.ķel").covers(
+                String.format("żu.ķel.internal.$Proxy%d", ThreadLocalRandom.current().nextInt(0, 9999))
+            ),
+            Matchers.is(false)
+        );
+    }
+
+    @Test
+    void coversNestedClassNamedLikeProxy() {
+        MatcherAssert.assertThat(
+            "does not cover a nested class of a named package that is only named like a proxy",
+            new Names("ŏrg.hib").covers(
+                String.format("ŏrg.hib.Ŏuter$Proxy%d.run()V", ThreadLocalRandom.current().nextInt(0, 9999))
+            ),
+            Matchers.is(true)
+        );
+    }
+
+    @Test
+    void coversClassNamedLikeProxyWithoutNumber() {
+        MatcherAssert.assertThat(
+            "does not cover a class of a named package that is named like a proxy without a number",
+            new Names("ŏrg.hib").covers("ŏrg.hib.$Proxy.run()V"),
+            Matchers.is(true)
+        );
+    }
+
+    @Test
+    void coversMethodNamedLikeProxy() {
+        MatcherAssert.assertThat(
+            "does not cover a method of a named class because the method is named like a proxy",
+            new Names("ŏrg.hib.Çache").covers(
+                String.format("ŏrg.hib.Çache.$Proxy%d()V", ThreadLocalRandom.current().nextInt(0, 9999))
+            ),
+            Matchers.is(true)
+        );
+    }
+
+    @Test
     void rejectsNameThatEndsWithDot() {
         final Names names = new Names("żu.ķel", "kåfka.");
         Assertions.assertThrows(

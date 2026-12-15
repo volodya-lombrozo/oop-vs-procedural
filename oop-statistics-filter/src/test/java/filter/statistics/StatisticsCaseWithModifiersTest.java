@@ -77,24 +77,50 @@ final class StatisticsCaseWithModifiersTest {
     }
 
     @Test
-    void countsCallsOfProxyAsNotFound(@TempDir final Path dir) throws IOException {
+    void skipsCallsOfProxyInPackageOfLibrary(@TempDir final Path dir) throws IOException {
         final int count = ThreadLocalRandom.current().nextInt(1, 100_000);
         MatcherAssert.assertThat(
-            "does not count the calls of a proxy that the JDK generated as not found",
+            "counts the calls of a proxy that the JDK put into a package of the library",
             new StatisticsCaseWithModifiers(
                 "Вяз 0.8",
                 () -> new StringReader(
                     String.format(
                         Locale.ROOT,
-                        "class,method,descriptor,calls%nvz.$Proxy%d,grow,()V,%d%n",
+                        "class,method,descriptor,calls%nvz.Elm,grow,()V,%d%nvz.$Proxy%d,grow,()V,%d%n",
+                        count,
                         ThreadLocalRandom.current().nextInt(0, 1000),
-                        count
+                        ThreadLocalRandom.current().nextInt(1, 100_000)
                     )
                 ),
                 Collections.singletonList(
                     new CompiledJar(dir, "vz/Elm", "package vz; class Elm { void grow() {} }").path()
                 ),
                 "vz"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Total=%d", count))
+        );
+    }
+
+    @Test
+    void countsCallsOfClassThatDerbyCompilesAsNotFound(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 100_000);
+        MatcherAssert.assertThat(
+            "does not count the calls of a class that Derby compiled from an SQL statement as not found",
+            new StatisticsCaseWithModifiers(
+                "Вяз 0.9",
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "class,method,descriptor,calls%norg.apache.derby.exe.ac3b9e0c1dx07f4x8a20x4d1ex0000a9c27e410,e0,()Ljava/lang/Object;,%d%n",
+                        count
+                    )
+                ),
+                Collections.singletonList(
+                    new CompiledJar(dir, "vz/Elm", "package vz; class Elm { void grow() {} }").path()
+                ),
+                "org.apache.derby"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
                 .collect(Collectors.toList()),
@@ -130,22 +156,23 @@ final class StatisticsCaseWithModifiersTest {
     @Test
     void countsNoCallsOfGeneratedClassesAsStray(@TempDir final Path dir) throws IOException {
         MatcherAssert.assertThat(
-            "counts the calls of a compiled method or of a proxy that the JDK generated as stray",
+            "counts the calls of a compiled method or of a class that Derby compiled as stray",
             new StatisticsCaseWithModifiers(
                 "Клён 1.4",
                 () -> new StringReader(
                     String.format(
                         Locale.ROOT,
-                        "class,method,descriptor,calls%nkl.Maple,grow,()V,%d%nkl.$Proxy%d,grow,()V,%d%n",
+                        "class,method,descriptor,calls%nkl.Maple,grow,()V,%d%norg.apache.derby.exe.ac51c07e3bx02d9x7be4x1f60x00003c5a8e9%02x,e0,()V,%d%n",
                         ThreadLocalRandom.current().nextInt(1, 50_000),
-                        ThreadLocalRandom.current().nextInt(0, 1000),
+                        ThreadLocalRandom.current().nextInt(0, 256),
                         ThreadLocalRandom.current().nextInt(1, 50_000)
                     )
                 ),
                 Collections.singletonList(
                     new CompiledJar(dir, "kl/Maple", "package kl; class Maple { void grow() {} }").path()
                 ),
-                "kl"
+                "kl",
+                "org.apache.derby.exe"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
                 .collect(Collectors.toList()),
@@ -271,7 +298,7 @@ final class StatisticsCaseWithModifiersTest {
                         new StatisticsCaseWithModifiers(
                             "Ольха 2.6",
                             () -> new StringReader(
-                                "class,method,descriptor,calls\nnk.Cup,size,()I,37\nnk.Cup,get,()Ljava/lang/String;,81\nnk.Cup,<init>,()V,22\nnk.Cup,get,()Ljava/lang/Object;,13\nnk.$Proxy7,get,()V,7\n"
+                                "class,method,descriptor,calls\nnk.Cup,size,()I,37\nnk.Cup,get,()Ljava/lang/String;,81\nnk.Cup,<init>,()V,22\nnk.Cup,get,()Ljava/lang/Object;,13\norg.apache.derby.exe.ac6f02b7d4x0e15x93a8x2c7bx00005d1f04a26,get,()V,7\n"
                             ),
                             Collections.singletonList(
                                 new CompiledJar(
@@ -280,7 +307,8 @@ final class StatisticsCaseWithModifiersTest {
                                     "package nk; final class Cup implements java.util.function.Supplier<String> { Cup() { } static int size() { return 1; } public String get() { return \"\"; } }"
                                 ).path()
                             ),
-                            "nk"
+                            "nk",
+                            "org.apache.derby.exe"
                         )
                     )
                 )
@@ -297,7 +325,7 @@ final class StatisticsCaseWithModifiersTest {
                     new StatisticsCaseWithModifiers(
                         "Ольха 2.6",
                         () -> new StringReader(
-                            "class,method,descriptor,calls\nnk.Cup,size,()I,37\nnk.Cup,get,()Ljava/lang/String;,81\nnk.Cup,<init>,()V,22\nnk.Cup,get,()Ljava/lang/Object;,13\nnk.$Proxy7,get,()V,4\nnk.Mug,fill,()V,3\n"
+                            "class,method,descriptor,calls\nnk.Cup,size,()I,37\nnk.Cup,get,()Ljava/lang/String;,81\nnk.Cup,<init>,()V,22\nnk.Cup,get,()Ljava/lang/Object;,13\norg.apache.derby.exe.ac6f02b7d4x0e15x93a8x2c7bx00005d1f04a26,get,()V,4\nnk.Mug,fill,()V,3\n"
                         ),
                         Collections.singletonList(
                             new CompiledJar(
@@ -306,7 +334,8 @@ final class StatisticsCaseWithModifiersTest {
                                 "package nk; final class Cup implements java.util.function.Supplier<String> { Cup() { } static int size() { return 1; } public String get() { return \"\"; } }"
                             ).path()
                         ),
-                        "nk"
+                        "nk",
+                        "org.apache.derby.exe"
                     )
                 )
             ),

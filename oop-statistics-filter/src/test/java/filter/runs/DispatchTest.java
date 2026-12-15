@@ -82,6 +82,35 @@ final class DispatchTest {
     }
 
     @Test
+    void skipsCallsThatProxyInPackageOfLibraryMakes(@TempDir final Path dir) throws IOException {
+        DispatchTest.write(
+            dir,
+            "0,static,ĥ.G,m()V,ĥ.H,f,()V,,,7",
+            "1,interface,ĥ.$Proxy41,hashCode()I,java.lang.reflect.InvocationHandler,invoke,()V,ĥ.H,ĥ.H,19",
+            "2,virtual,ĥ.$Proxy41,hashCode()I,java.lang.Integer,intValue,()I,java.lang.Integer,java.lang.Integer,23"
+        );
+        MatcherAssert.assertThat(
+            "does not skip the calls that a proxy in a package of the library makes",
+            new Cell(new Dispatch("Ĥ 9", new Run(dir, "probed"), "ĥ").cells(), "Calls").value(),
+            Matchers.equalTo(7L)
+        );
+    }
+
+    @Test
+    void keepsCallsThatLibraryMakesOnProxy(@TempDir final Path dir) throws IOException {
+        DispatchTest.write(
+            dir,
+            "0,static,ĵ.G,m()V,ĵ.H,f,()V,,,5",
+            "1,interface,ĵ.G,m()V,ĵ.I,k,()V,ĵ.$Proxy6,ĵ.$Proxy6,11"
+        );
+        MatcherAssert.assertThat(
+            "does not keep the calls that a class of the library makes on a proxy",
+            new Cell(new Dispatch("Ĵ 2", new Run(dir, "probed"), "ĵ").cells(), "Calls").value(),
+            Matchers.equalTo(16L)
+        );
+    }
+
+    @Test
     void dividesAllocationsByRequests(@TempDir final Path dir) throws IOException {
         DispatchTest.write(
             dir,

@@ -10,8 +10,8 @@ Our research methodology, detailed in this Section, was designed in several step
 
 \step{1}{Dispatch}
 \label{step:dispatch}
-A call to an instance method costs a dynamic dispatch only where the JIT compiler cannot bind it,
-  and an object costs an allocation only where escape analysis cannot remove it.
+A call to an instance method is dispatched dynamically only where the JIT compiler cannot bind it,
+  and an object is allocated on the heap only where escape analysis cannot remove it.
 To measure how often the first happens, we ran every program of \cref{step:programs}
   under the load of \cref{step:workloads}, \embed{tmp/runs-repeats.tex} times
   on \embed*{tmp/runs-java.tex}, with a Java agent of our own.
@@ -239,10 +239,7 @@ A method that the compiler generated, such as the body of a lambda, an accessor,
   since no developer wrote them as methods.
 We counted apart the calls that matched no compiled method:
   \embed{tmp/count-unmatched.tex} calls in a run, on average,
-  all of which reach classes generated at runtime,
-  either by Apache Derby from SQL statements
-  or by the JDK as proxies of interfaces that are not public,
-  which it puts into the packages of these interfaces.
+  all of which reach classes that Apache Derby generates at runtime from SQL statements.
 Three programs of one class each, which call only static methods, only instance methods, or both,
   received for every executed call of their methods the kind that its source declares;
   they show that the pipeline labels known code correctly,
