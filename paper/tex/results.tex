@@ -5,8 +5,11 @@ We conducted the experiments according to the plan described in \cref{sec:method
   and with \embed*{tmp/runs-graal.tex} in the two modes of Graal.
 Apache JMeter~\embed*{tmp/runs-jmeter.tex} was utilized to add artificial load to the programs.
 All components were executed on the same machine.
-We compiled all programs using the OpenJDK Java compiler
-  and executed each of them \embed{tmp/runs-repeats.tex} times in each mode of our agent,
+Some programs ran from the binaries that their teams publish,
+  and \cref{sec:setup} tells which programs these are;
+  we compiled the others from their sources with the Java compiler of the JDK
+  that ran them in every mode but the two of Graal.
+We executed each program \embed{tmp/runs-repeats.tex} times in each mode of our agent,
   which the JVM loaded with the \texttt{-javaagent} option.
 
 \subsection{Dispatch and Allocation}\label{sec:dispatch}

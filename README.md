@@ -106,9 +106,10 @@ log of the program says that Graal compiles it from its native library.
 It also runs the three verification programs of
 [cost-of-oop](cost-of-oop/README.md) once each, alone, with the agent counting
 the entries into their methods.
-It downloads JMeter, Derby, Kafka, Tomcat, Jetty, and Spring PetClinic into
-`~/.cache/oop-experiment`, builds the other programs in place, writes every run
-into `runs/`, and aggregates the runs into `dispatch.csv` and
+It downloads JMeter, Jetty, and the published binaries of Derby, Kafka, Tomcat,
+and the Showcase of Struts into `~/.cache/oop-experiment`, builds the other
+programs there from their sources, writes every run into `runs/`, and
+aggregates the runs into `dispatch.csv` and
 `allocations.csv` in `oop-statistics-filter/target/`.
 Each run asks `python3` for ports that no other program holds, so the runs
 never clash with a local service or with each other.
