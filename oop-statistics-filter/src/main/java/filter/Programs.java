@@ -1045,18 +1045,6 @@ final class Programs implements Iterable<ProfiledProgram> {
                     ),
                     "org.jboss.logging"
                 )
-//                ,
-//                new Framework(
-//                    "Jakarta Servlet 5.0.0",
-//                    "dropwizard",
-//                    new CachedApp(
-//                        new AppGitHub(
-//                            "https://github.com/jakartaee/servlet.git",
-//                            "5.0.0-RELEASE"
-//                        )
-//                    ),
-//                    "jakarta.servlet"
-//                )
             )
         ).iterator();
     }
