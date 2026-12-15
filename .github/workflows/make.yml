@@ -64,10 +64,6 @@ jobs:
           texlive_version: 2026
       - id: make
         run: make REPEATS=2 GRAALVM_HOME="${RUNNER_TEMP}/graalvm"
-      # Make prints nothing of a run, so this step shows the JDK that Kafka and Tomcat ran on in
-      # each run, as their own logs name it:
-      - if: always()
-        run: grep -H -m 1 -E 'Client environment:java.home=|Java Home:' runs/kafka/*.log runs/tomcat/*.log
       - if: always() && steps.downloads.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
@@ -79,3 +75,7 @@ jobs:
         with:
           name: paper
           path: paper/main.pdf
+      # Make prints nothing of a run, so this step shows the JDK that Kafka and Tomcat ran on in
+      # each run, as their own logs name it:
+      - if: always()
+        run: grep -a -H -m 1 -E 'Client environment:java.home=|Java Home:' runs/kafka/*.log runs/tomcat/*.log

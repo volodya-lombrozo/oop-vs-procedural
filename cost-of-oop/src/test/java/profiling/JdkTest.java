@@ -47,10 +47,34 @@ final class JdkTest {
 
     @Test
     @Timeout(value = 2, unit = TimeUnit.MINUTES)
-    void refusesJavaHomeOfAnotherJdk(@TempDir final Path dir) throws Exception {
+    void acceptsJavaOfPathThatIsLauncherOfJavaHome(@TempDir final Path dir) throws Exception {
+        final Path jdk = JdkTest.jdk(dir);
+        final Path launcher = dir.resolve("launchers/java");
+        Files.createDirectories(launcher.getParent());
+        Files.write(
+            launcher,
+            String.format("#!/usr/bin/env bash\nexec '%s/bin/java' \"$@\"\n", jdk).getBytes(StandardCharsets.UTF_8)
+        );
+        Files.setPosixFilePermissions(launcher, PosixFilePermissions.fromString("rwxr-xr-x"));
         MatcherAssert.assertThat(
-            "The check did not fail, though JAVA_HOME holds another JDK than the java of the path",
-            JdkTest.status(dir, JdkTest.jdk(dir).resolve("bin"), JdkTest.jdk(dir).toString(), ""),
+            "The check failed, though the java of the path is a launcher that starts the JDK of JAVA_HOME",
+            JdkTest.status(dir, launcher.getParent(), jdk.toString(), ""),
+            Matchers.equalTo(0)
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void refusesJavaHomeOfAnotherBuildOfSameRelease(@TempDir final Path dir) throws Exception {
+        final int release = new Random().nextInt(30);
+        MatcherAssert.assertThat(
+            "The check did not fail, though JAVA_HOME holds another build of the Java release of the path",
+            JdkTest.status(
+                dir,
+                JdkTest.jdk(dir, release).resolve("bin"),
+                JdkTest.jdk(dir, release).toString(),
+                ""
+            ),
             Matchers.not(Matchers.equalTo(0))
         );
     }
@@ -92,6 +116,10 @@ final class JdkTest {
     }
 
     private static Path jdk(final Path dir) throws Exception {
+        return JdkTest.jdk(dir, new Random().nextInt(30));
+    }
+
+    private static Path jdk(final Path dir, final int release) throws Exception {
         final Path java = dir.resolve(String.format("jdk-%d/bin/java", new Random().nextInt(1_000_000)));
         Files.createDirectories(java.getParent());
         Files.write(
@@ -101,7 +129,7 @@ final class JdkTest {
                 "#!/usr/bin/env bash",
                 "echo 'Property settings:' >&2",
                 "echo \"    java.home = $(cd -P \"$(dirname \"$(realpath \"$0\")\")/..\" && pwd -P)\" >&2",
-                String.format("echo '    java.version = %d.0.2' >&2", new Random().nextInt(30)),
+                String.format("echo '    java.version = %d.0.2' >&2", release),
                 ""
             ).getBytes(StandardCharsets.UTF_8)
         );
