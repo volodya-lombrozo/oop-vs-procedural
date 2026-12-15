@@ -15,17 +15,19 @@ import org.junit.jupiter.api.io.TempDir;
 final class AllocationTest {
 
     @Test
-    void sharesBytesThatEscapeAnalysisRemoves(@TempDir final Path dir) throws IOException {
+    void keepsShareOfFirstCompilerApartFromSecond(@TempDir final Path dir) throws IOException {
         AllocationTest.write(dir, "plain-1", 600, 3);
         AllocationTest.write(dir, "noescape-1", 1000, 4);
+        AllocationTest.write(dir, "graal-1", 780, 6);
+        AllocationTest.write(dir, "graal-noescape-1", 2600, 5);
         AllocationTest.write(dir, "probed-1", 5, 1);
         AllocationTest.sites(dir, "probed-1", "0,new,a.B,m()V,a.C,,,,,9\n");
         MatcherAssert.assertThat(
-            "does not share the bytes per request that escape analysis removes",
+            "does not keep the share that the first compiler removed apart from the runs of the second",
             new Cell(new Allocation(
-                "quiet-fox",
-                new Series(dir, "plain", 1),
-                new Series(dir, "noescape", 1),
+                "loud-owl",
+                new Removal("", new Series(dir, "plain", 1), new Series(dir, "noescape", 1)),
+                new Removal("Graal ", new Series(dir, "graal", 1), new Series(dir, "graal-noescape", 1)),
                 new Series(dir, "probed", 1)
             ).cells(), "Removed Bytes, %").value(),
             Matchers.equalTo("20.0000")
@@ -33,62 +35,42 @@ final class AllocationTest {
     }
 
     @Test
-    void sharesRemovedBytesBetweenMeansOfRuns(@TempDir final Path dir) throws IOException {
+    void sharesBytesThatSecondCompilerRemoves(@TempDir final Path dir) throws IOException {
         AllocationTest.write(dir, "plain-1", 600, 3);
-        AllocationTest.write(dir, "plain-2", 1400, 5);
-        AllocationTest.write(dir, "noescape-1", 1200, 4);
-        AllocationTest.write(dir, "noescape-2", 680, 2);
+        AllocationTest.write(dir, "noescape-1", 1000, 4);
+        AllocationTest.write(dir, "graal-1", 780, 6);
+        AllocationTest.write(dir, "graal-noescape-1", 2600, 5);
         AllocationTest.write(dir, "probed-1", 5, 1);
         AllocationTest.sites(dir, "probed-1", "0,new,a.B,m()V,a.C,,,,,9\n");
         MatcherAssert.assertThat(
-            "does not compare the mean bytes per request of the runs with escape analysis and without it",
+            "does not share the bytes per request that the escape analysis of the second compiler removes",
             new Cell(new Allocation(
-                "pale-ibis",
-                new Series(dir, "plain", 2),
-                new Series(dir, "noescape", 2),
+                "loud-owl",
+                new Removal("", new Series(dir, "plain", 1), new Series(dir, "noescape", 1)),
+                new Removal("Graal ", new Series(dir, "graal", 1), new Series(dir, "graal-noescape", 1)),
                 new Series(dir, "probed", 1)
-            ).cells(), "Removed Bytes, %").value(),
-            Matchers.equalTo("25.0000")
+            ).cells(), "Graal Removed Bytes, %").value(),
+            Matchers.equalTo("75.0000")
         );
     }
 
     @Test
-    void findsLeastThatRunsAllowEscapeAnalysisToRemove(@TempDir final Path dir) throws IOException {
+    void comparesBytesThatTwoCompilersKeep(@TempDir final Path dir) throws IOException {
         AllocationTest.write(dir, "plain-1", 600, 3);
-        AllocationTest.write(dir, "plain-2", 1400, 5);
-        AllocationTest.write(dir, "noescape-1", 1200, 4);
-        AllocationTest.write(dir, "noescape-2", 680, 2);
+        AllocationTest.write(dir, "noescape-1", 1000, 4);
+        AllocationTest.write(dir, "graal-1", 780, 6);
+        AllocationTest.write(dir, "graal-noescape-1", 2600, 5);
         AllocationTest.write(dir, "probed-1", 5, 1);
         AllocationTest.sites(dir, "probed-1", "0,new,a.B,m()V,a.C,,,,,9\n");
         MatcherAssert.assertThat(
-            "does not compare the heaviest run with escape analysis with the lightest run without it",
+            "does not give the bytes per request that the second compiler kept as a share of those that the first kept",
             new Cell(new Allocation(
-                "pale-ibis",
-                new Series(dir, "plain", 2),
-                new Series(dir, "noescape", 2),
+                "loud-owl",
+                new Removal("", new Series(dir, "plain", 1), new Series(dir, "noescape", 1)),
+                new Removal("Graal ", new Series(dir, "graal", 1), new Series(dir, "graal-noescape", 1)),
                 new Series(dir, "probed", 1)
-            ).cells(), "Least Removed Bytes, %").value(),
-            Matchers.equalTo("6.6667")
-        );
-    }
-
-    @Test
-    void findsMostThatRunsAllowEscapeAnalysisToRemove(@TempDir final Path dir) throws IOException {
-        AllocationTest.write(dir, "plain-1", 600, 3);
-        AllocationTest.write(dir, "plain-2", 1400, 5);
-        AllocationTest.write(dir, "noescape-1", 1200, 4);
-        AllocationTest.write(dir, "noescape-2", 680, 2);
-        AllocationTest.write(dir, "probed-1", 5, 1);
-        AllocationTest.sites(dir, "probed-1", "0,new,a.B,m()V,a.C,,,,,9\n");
-        MatcherAssert.assertThat(
-            "does not compare the lightest run with escape analysis with the heaviest run without it",
-            new Cell(new Allocation(
-                "pale-ibis",
-                new Series(dir, "plain", 2),
-                new Series(dir, "noescape", 2),
-                new Series(dir, "probed", 1)
-            ).cells(), "Most Removed Bytes, %").value(),
-            Matchers.equalTo("41.1765")
+            ).cells(), "Graal Relative Bytes, %").value(),
+            Matchers.equalTo("65.0000")
         );
     }
 
@@ -96,17 +78,16 @@ final class AllocationTest {
     void dividesAllocationsOfProgramByRequests(@TempDir final Path dir) throws IOException {
         AllocationTest.write(dir, "plain-1", 600, 3);
         AllocationTest.write(dir, "noescape-1", 1000, 4);
+        AllocationTest.write(dir, "graal-1", 780, 6);
+        AllocationTest.write(dir, "graal-noescape-1", 2600, 5);
         AllocationTest.write(dir, "probed-1", 5, 2);
-        AllocationTest.sites(
-            dir, "probed-1",
-            "0,new,a.B,m()V,a.C,,,,,9\n1,new,ж.B,m()V,a.C,,,,,13\n2,static,a.B,m()V,a.C,f,()V,,,50\n"
-        );
+        AllocationTest.sites(dir, "probed-1", "0,new,a.B,m()V,a.C,,,,,9\n1,new,ж.B,m()V,a.C,,,,,13\n2,static,a.B,m()V,a.C,f,()V,,,50\n");
         MatcherAssert.assertThat(
             "does not divide all allocations of the program by the requests that it served",
             new Cell(new Allocation(
                 "loud-owl",
-                new Series(dir, "plain", 1),
-                new Series(dir, "noescape", 1),
+                new Removal("", new Series(dir, "plain", 1), new Series(dir, "noescape", 1)),
+                new Removal("Graal ", new Series(dir, "graal", 1), new Series(dir, "graal-noescape", 1)),
                 new Series(dir, "probed", 1)
             ).cells(), "Allocations per Request").value(),
             Matchers.equalTo(11L)
@@ -117,16 +98,18 @@ final class AllocationTest {
     void averagesAllocationsOverProbedRuns(@TempDir final Path dir) throws IOException {
         AllocationTest.write(dir, "plain-1", 600, 3);
         AllocationTest.write(dir, "noescape-1", 1000, 4);
+        AllocationTest.write(dir, "graal-1", 780, 6);
+        AllocationTest.write(dir, "graal-noescape-1", 2600, 5);
         AllocationTest.write(dir, "probed-1", 5, 2);
-        AllocationTest.sites(dir, "probed-1", "0,new,a.B,m()V,a.C,,,,,22\n");
         AllocationTest.write(dir, "probed-2", 5, 3);
+        AllocationTest.sites(dir, "probed-1", "0,new,a.B,m()V,a.C,,,,,22\n");
         AllocationTest.sites(dir, "probed-2", "0,new,a.B,m()V,a.C,,,,,57\n");
         MatcherAssert.assertThat(
             "does not average the allocations per request over the probed runs",
             new Cell(new Allocation(
                 "loud-owl",
-                new Series(dir, "plain", 1),
-                new Series(dir, "noescape", 1),
+                new Removal("", new Series(dir, "plain", 1), new Series(dir, "noescape", 1)),
+                new Removal("Graal ", new Series(dir, "graal", 1), new Series(dir, "graal-noescape", 1)),
                 new Series(dir, "probed", 2)
             ).cells(), "Allocations per Request").value(),
             Matchers.equalTo(15L)
@@ -139,6 +122,10 @@ final class AllocationTest {
         AllocationTest.write(dir, "plain-2", 1400, 5);
         AllocationTest.write(dir, "noescape-1", 1200, 4);
         AllocationTest.write(dir, "noescape-2", 680, 2);
+        AllocationTest.write(dir, "graal-1", 780, 6);
+        AllocationTest.write(dir, "graal-2", 910, 5);
+        AllocationTest.write(dir, "graal-noescape-1", 2600, 5);
+        AllocationTest.write(dir, "graal-noescape-2", 1440, 3);
         AllocationTest.write(dir, "probed-1", 5, 2);
         AllocationTest.sites(dir, "probed-1", "0,new,a.B,m()V,a.C,,,,,34\n");
         MatcherAssert.assertThat(
@@ -148,14 +135,16 @@ final class AllocationTest {
                     new Sheet(
                         new Allocation(
                             "mossy-ørn",
-                            new Series(dir, "plain", 2),
-                            new Series(dir, "noescape", 2),
+                            new Removal("", new Series(dir, "plain", 2), new Series(dir, "noescape", 2)),
+                            new Removal("Graal ", new Series(dir, "graal", 2), new Series(dir, "graal-noescape", 2)),
                             new Series(dir, "probed", 1)
                         )
                     )
                 )
             ).text(),
-            Matchers.containsString("mossy-ørn & 4 & 240 & 3 & 320 & 25.0 & 6.7 & 41.2 & 17 \\\\")
+            Matchers.containsString(
+                "mossy-ørn & 4 & 240 & 3 & 320 & 25.0 & 6.7 & 41.2 & 68.8 & 62.1 & 75.0 & 17 \\\\"
+            )
         );
     }
 

@@ -6,8 +6,14 @@ Dynamic dispatch hardly does:
   since nearly all of them go through sites that see one or two receiver classes or one target.
 Allocation does:
   escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
-  and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that the programs allocated,
+  and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that the programs allocated
+  under C2,
+  and between \embed{tmp/allocation-graal-removed-bytes-min.tex}\%
+  and \embed{tmp/allocation-graal-removed-bytes-max.tex}\% under Graal,
+  whose partial escape analysis was designed to remove the objects that escape only on some
+  branches~\cite{stadler2014partial},
   and the rest stayed on the heap.
+This half of the answer therefore does not rest on the escape analysis of one compiler.
 If these objects cost time that procedures would save,
   they cost it through the objects that a design creates
   rather than through the calls that it dispatches.

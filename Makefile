@@ -25,7 +25,7 @@ PREMISED := $(addprefix paper/tmp/,$(addsuffix .tex,$(sort $(shell grep -E '^ *[
 WARMUP := 5
 # How many seconds we measure each program, in each of its runs:
 WINDOW := 5
-# How many times we run each program in each of its four modes:
+# How many times we run each program in each of its six modes:
 REPEATS := 5
 
 AGENT := agent/target/agent.jar
@@ -35,12 +35,17 @@ JMETER_VERSION := 5.6.3
 JMETER := $(CACHE)/apache-jmeter-$(JMETER_VERSION)
 GROOVY := groovy groovy-datetime groovy-dateutil groovy-jmx groovy-json groovy-jsr223 groovy-sql groovy-templates groovy-xml
 APPS := derby kafka tomcat spring-mvc struts micronaut vertx dropwizard
-MODES := probed plain noescape
+MODES := probed plain noescape graal graal-noescape
+# The home of the GraalVM whose JVM runs the programs in the modes "graal" and "graal-noescape",
+# so that Graal compiles them instead of C2; every other mode and every other command stays on
+# the java of the path, whatever this variable holds:
+GRAALVM_HOME ?=
 TURNS := $(shell seq 1 $(REPEATS))
 # The runs of every program in the mode $(1), one for each turn:
 series = $(foreach app,$(APPS),$(foreach turn,$(TURNS),$(RUNS)/$(app)/$(1)-$(turn).window.csv))
-# The runs with escape analysis and the runs without it take turns, so that whatever changes
-# on the machine while a program is measured touches both kinds of runs alike:
+# The runs with escape analysis and the runs without it, under C2 and under Graal, take turns,
+# so that whatever changes on the machine while a program is measured touches all kinds of
+# runs alike:
 MEASURES := $(foreach app,$(APPS),$(foreach turn,$(TURNS),$(foreach mode,$(MODES),$(RUNS)/$(app)/$(mode)-$(turn).window.csv)))
 TRACED := $(call series,traced)
 VERIFIED := $(foreach kind,half instances statics,$(RUNS)/verification-$(kind)/traced-1.window.csv)
@@ -68,7 +73,7 @@ place = $(foreach i,$(shell seq 1 $(words $(EXPERIMENTS))),$(if $(filter $(1),$(
 
 all: profiling experiments aggregation paper
 
-# The measurements that the final copy of the paper reports, which take about seventeen hours.
+# The measurements that the final copy of the paper reports, which take about twenty-five hours.
 # The warm-up is long because escape analysis acts only in methods that C2 has compiled,
 # and the request path of Spring had not reached C2 after 30 seconds of its load:
 ultimate:
@@ -206,8 +211,9 @@ $(foreach app,$(APPS),$(eval $(foreach mode,$(MODES) traced,$(foreach turn,$(TUR
 
 # Runs the program $(1) once under the agent in the mode $(3), with the extra JVM flags
 # $(4), on a port that no other program holds, and writes the files of the run under the
-# prefix $(2):
-run = mkdir -p $(RUNS)/$(1) && JMETER=$(JMETER) FLAGS="$(4) -javaagent:$(abspath $(AGENT))=$(3),$(abspath $(RUNS)/$(1)/$(2))" $(PROFILING)/run.sh $(abspath $(PROFILING)/$(1)/start.sh) $(abspath $(wildcard $(PROFILING)/$(1)/*.jmx)) "$$($(PROFILING)/port.sh)" $(abspath $(RUNS)/$(1)/$(2))
+# prefix $(2). The program runs on the JVM of the GraalVM whose home is $(5), and on the java
+# of the path when $(5) is empty, whatever GRAALVM the environment holds:
+run = mkdir -p $(RUNS)/$(1) && JMETER=$(JMETER) GRAALVM="$(5)" FLAGS="$(4) -javaagent:$(abspath $(AGENT))=$(3),$(abspath $(RUNS)/$(1)/$(2))" $(PROFILING)/run.sh $(abspath $(PROFILING)/$(1)/start.sh) $(abspath $(wildcard $(PROFILING)/$(1)/*.jmx)) "$$($(PROFILING)/port.sh)" $(abspath $(RUNS)/$(1)/$(2))
 
 $(call series,probed): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
 	$(call run,$(*D),$(*F),sites,)
@@ -219,6 +225,22 @@ $(call series,plain): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.
 
 $(call series,noescape): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
 	$(call run,$(*D),$(*F),bytes,-XX:-DoEscapeAnalysis)
+	$(summary)
+
+# Stops a recipe that needs Graal while nobody has said where its GraalVM is:
+graalvm = test -n "$(GRAALVM_HOME)" || { echo "The variable GRAALVM_HOME is not set, so we cannot make $@ on Graal" >&2; exit 1; }
+
+# Graal has one escape analysis, the partial one, which also removes the objects that escape
+# on no branch, so the flag below leaves every object on the heap, as -XX:-DoEscapeAnalysis
+# does under C2; run.sh adds the flags that prove that Graal compiles the program:
+$(call series,graal): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
+	$(graalvm)
+	$(call run,$(*D),$(*F),bytes,,$(abspath $(GRAALVM_HOME)))
+	$(summary)
+
+$(call series,graal-noescape): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
+	$(graalvm)
+	$(call run,$(*D),$(*F),bytes,-Djdk.graal.PartialEscapeAnalysis=false,$(abspath $(GRAALVM_HOME)))
 	$(summary)
 
 $(TRACED): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
@@ -331,6 +353,13 @@ paper/tmp/runs-jmeter.tex: $(JMETER)/bin/ApacheJMeter.jar
 paper/tmp/runs-java.tex: $(MEASURES) $(TRACED)
 	mkdir -p paper/tmp
 	java -XshowSettings:properties -version 2>&1 | sed -n -e 's/^ *java.vm.name = //p' -e 's/^ *java.vm.version = //p' | paste -sd ' ' - | sed 's/$$/%/' > $@
+	$(summary)
+
+paper/tmp/runs-graal.tex: $(MEASURES)
+	mkdir -p paper/tmp
+	$(graalvm)
+	"$(GRAALVM_HOME)/bin/java" -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.vendor.version = //p' | sed 's/$$/%/' > $@
+	test -s $@
 	$(summary)
 
 paper/tmp/runs-os.tex: $(MEASURES) $(TRACED)

@@ -13,14 +13,17 @@ It picks \embed{tmp/selection-count.tex} open-source Java frameworks by hand,
   and observes \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
   profiles, one per source repository.
 The agent counted the receiver classes and the target methods that every call site of these
-  libraries saw, and the bytes that the programs allocated with escape analysis on and off.
+  libraries saw, and the bytes that the programs allocated with escape analysis on and off,
+  under two JIT compilers of HotSpot, C2 and Graal.
 Little dispatch remains:
   megamorphic calls, which the JIT compiler cannot bind, make up
   \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the calls of a library on average
   and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% at most.
 Allocation remains:
-  escape analysis removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes that a program
-  allocated on average and \embed{tmp/allocation-removed-bytes-max.tex}\% at most.
+  the escape analysis of C2 removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
+  that a program allocated on average and \embed{tmp/allocation-removed-bytes-max.tex}\% at most,
+  and that of Graal \embed{tmp/allocation-graal-removed-bytes-mean.tex}\%
+  and \embed{tmp/allocation-graal-removed-bytes-max.tex}\%.
 These libraries are written with objects:
   static methods make up between \embed{tmp/declared-static-min.tex}\%
   and \embed{tmp/declared-static-max.tex}\% of the methods that developers declared in a library,

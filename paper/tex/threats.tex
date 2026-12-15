@@ -69,7 +69,7 @@ The bytes include the JDK and every library of a program, not only the libraries
   so the share that escape analysis removed belongs to the program, not to one library.
 
 \emph{Warm-up.}
-Escape analysis acts only in the methods that C2, the optimizing compiler of HotSpot,
+Escape analysis acts only in the methods that the optimizing compiler, C2 or Graal,
   has compiled, and a method that runs once per request needs many requests to get there.
 In a trial with Spring, the method that dispatches each request had not reached C2
   after 30 seconds of load,
@@ -77,6 +77,18 @@ In a trial with Spring, the method that dispatches each request had not reached 
 A warm-up that is too short therefore understates the share of bytes that escape analysis removes,
   which touches only the allocation half of our answer:
   the counts of calls, receivers, and targets do not depend on the JIT compiler.
+
+\emph{Two compilers.}
+C2 and Graal ran on two builds of the same Java release,
+  \embed*{tmp/runs-java.tex} and \embed*{tmp/runs-graal.tex},
+  whose class libraries and defaults may differ.
+Each share of removed bytes therefore compares two modes of one build,
+  and only the bytes per request under Graal as a share of those under C2 compare the two builds.
+Every other optimization of a compiler stayed on in all modes,
+  so a share tells what its escape analysis removed after them, not what the compiler removed in
+  total.
+Both compilers belong to HotSpot;
+  another JVM may remove more or fewer bytes.
 
 \emph{Repeated runs.}
 A statistically rigorous evaluation of Java programs repeats each run to see how much its results

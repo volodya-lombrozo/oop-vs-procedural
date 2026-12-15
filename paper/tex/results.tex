@@ -1,7 +1,8 @@
 \section{Results}\label{sec:results}
 
 We conducted the experiments according to the plan described in \cref{sec:method},
-  on \embed*{tmp/runs-os.tex}, with \embed*{tmp/runs-java.tex}.
+  on \embed*{tmp/runs-os.tex}, with \embed*{tmp/runs-java.tex},
+  and with \embed*{tmp/runs-graal.tex} in the two modes of Graal.
 Apache JMeter~\embed*{tmp/runs-jmeter.tex} was utilized to add artificial load to the programs.
 All components were executed on the same machine.
 We compiled all programs using the OpenJDK Java compiler
@@ -38,16 +39,26 @@ Between its probed runs, the megamorphic share of a library moved by at most
 
 \step{2}{Allocation}
 \Cref{tab:allocations} shows what the programs allocated.
-Escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
+Under C2, escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
   and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that a program allocated per
   request, \embed{tmp/allocation-removed-bytes-mean.tex}\% on average.
+Under Graal, it removed between \embed{tmp/allocation-graal-removed-bytes-min.tex}\%
+  and \embed{tmp/allocation-graal-removed-bytes-max.tex}\%,
+  \embed{tmp/allocation-graal-removed-bytes-mean.tex}\% on average.
+With escape analysis on, a program allocated under Graal
+  between \embed{tmp/allocation-graal-relative-bytes-min.tex}\%
+  and \embed{tmp/allocation-graal-relative-bytes-max.tex}\%
+  of the bytes per request that it allocated under C2.
 For allocation, our hypothesis does not hold:
-  escape analysis removed less than half of the allocated bytes in every program,
+  under either compiler, escape analysis removed less than half of the allocated bytes in every
+  program,
   so most of the bytes that a program allocates without escape analysis stay on the heap with it.
 The share of removed bytes of each program carries the range that \cref{tab:allocations} lists,
   from the least to the most that any two of its runs allow:
   this range stays above zero in \embed{tmp/allocation-least-removed-bytes-positive.tex}
-  of the \embed{tmp/workload-programs.tex} programs, and below one half in all of them.
+  of the \embed{tmp/workload-programs.tex} programs under C2
+  and in \embed{tmp/allocation-graal-least-removed-bytes-positive.tex} under Graal,
+  and below one half in all of them under both.
 Both halves of our answer rest on \embed{tmp/runs-repeats.tex} runs of each program in each mode.
 
 \begin{table*}
@@ -107,16 +118,19 @@ Floor
 \begin{table*}
 \caption{The bytes that each program allocated per request:
   the requests that it served inside a window and its bytes per request,
-  with escape analysis on and off,
+  with the escape analysis of C2 on and off,
   each as the mean over its \embed{tmp/runs-repeats.tex} runs of that mode;
   the percentage of the mean bytes per request that escape analysis removed,
   with the least and the most that any run with escape analysis and any run without it give
   together;
+  the same three percentages for the escape analysis of Graal, from the runs on GraalVM;
   and the objects that the code of the program outside the JDK allocated per request in the probed
   runs, whether or not the JIT compiler removed them.
 \Cref{table:programs_libraries} explains the codes of the programs.}
 \label{tab:allocations}
-\begin{tabularx}{\textwidth}{X*{8}{>{\ttfamily}r}}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{X*{11}{>{\ttfamily}r}}
 \toprule
 Program Code
     & \rotatebox{90}{\rmfamily Requests on}
@@ -126,6 +140,9 @@ Program Code
     & \rotatebox{90}{\rmfamily Removed (\%)}
     & \rotatebox{90}{\rmfamily Least (\%)}
     & \rotatebox{90}{\rmfamily Most (\%)}
+    & \rotatebox{90}{\rmfamily Graal removed (\%)}
+    & \rotatebox{90}{\rmfamily Graal least (\%)}
+    & \rotatebox{90}{\rmfamily Graal most (\%)}
     & \rotatebox{90}{\rmfamily Allocations} \\
 \midrule
 \allocationRows

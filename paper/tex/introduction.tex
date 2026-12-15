@@ -41,12 +41,13 @@ We hypothesize that little of either remains,
 In order to answer the question, we picked \embed{tmp/selection-count.tex} open source Java
   frameworks by hand,
   and ran programs built on them under a Java agent of our own,
-  \embed{tmp/runs-repeats.tex} times in each of its four modes.
+  \embed{tmp/runs-repeats.tex} times in each of six modes.
 With probes at every call site, the agent counted the receiver classes and the target methods
   that each site of these libraries saw;
   without probes, it measured the bytes that each program allocated,
-  in one mode with escape analysis on and in another with it off;
-  and in the fourth mode, it counted every entry into every method outside the JDK,
+  with escape analysis on and with it off,
+  under C2, the optimizing compiler of HotSpot, and under Graal, which takes its place in GraalVM;
+  and in the last mode, it counted every entry into every method outside the JDK,
   which gave us a profile of each program and told us what libraries it used.
 We observed \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
   profiles, counting each source repository once.
@@ -56,7 +57,9 @@ We found that little dynamic dispatch remains in the libraries:
   and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% at most.
 Allocation remains:
   escape analysis removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
-  that the programs allocated on average, and less than half of them in every program.
+  that the programs allocated on average under C2
+  and \embed{tmp/allocation-graal-removed-bytes-mean.tex}\% under Graal,
+  and less than half of them in every program under both.
 We measured no times, so our data show how much of the two overheads the JIT compiler leaves,
   but not what the rest costs.
 

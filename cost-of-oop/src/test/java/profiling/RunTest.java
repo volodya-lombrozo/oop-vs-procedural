@@ -390,6 +390,224 @@ final class RunTest {
         );
     }
 
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void startsProgramOnJavaOfGraal(@TempDir final Path dir) throws Exception {
+        final Path java = RunTest.script(
+            dir.resolve(String.format("grààl-%d/bin/java", new Random().nextInt(1000))), "#!/usr/bin/env bash\n"
+        );
+        RunTest.graal(
+            dir, java.getParent().getParent().toString(),
+            "echo 'Using \"Graal Community compiler\" loaded from a Native Image shared library'"
+        );
+        MatcherAssert.assertThat(
+            "The program did not start on the java of Graal",
+            new String(Files.readAllBytes(dir.resolve("graal.java")), StandardCharsets.UTF_8).trim(),
+            Matchers.equalTo(java.toString())
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void pointsHomeOfJavaAtGraal(@TempDir final Path dir) throws Exception {
+        final Path java = RunTest.script(
+            dir.resolve(String.format("grààl-%d/bin/java", new Random().nextInt(1000))), "#!/usr/bin/env bash\n"
+        );
+        RunTest.graal(
+            dir, java.getParent().getParent().toString(),
+            "echo 'Using \"Graal Community compiler\" loaded from a Native Image shared library'"
+        );
+        MatcherAssert.assertThat(
+            "The program did not find Graal in the home of Java",
+            new String(Files.readAllBytes(dir.resolve("graal.home")), StandardCharsets.UTF_8).trim(),
+            Matchers.equalTo(java.getParent().getParent().toString())
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void leavesLoadOnJavaOfPath(@TempDir final Path dir) throws Exception {
+        final Path java = RunTest.script(
+            dir.resolve(String.format("grààl-%d/bin/java", new Random().nextInt(1000))), "#!/usr/bin/env bash\n"
+        );
+        RunTest.graal(
+            dir, java.getParent().getParent().toString(),
+            "echo 'Using \"Graal Community compiler\" loaded from a Native Image shared library'"
+        );
+        MatcherAssert.assertThat(
+            "The load moved to the java of Graal together with the program",
+            new String(Files.readAllBytes(dir.resolve("graal.jtl.java")), StandardCharsets.UTF_8).trim(),
+            Matchers.not(Matchers.equalTo(java.toString()))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void asksJvmToCompileWithGraal(@TempDir final Path dir) throws Exception {
+        RunTest.graal(
+            dir,
+            RunTest.script(
+                dir.resolve(String.format("grààl-%d/bin/java", new Random().nextInt(1000))), "#!/usr/bin/env bash\n"
+            ).getParent().getParent().toString(),
+            "echo 'Using \"Graal Community compiler\" loaded from a Native Image shared library'"
+        );
+        MatcherAssert.assertThat(
+            "The flags of the program did not ask its JVM to compile with Graal and to say so",
+            new String(Files.readAllBytes(dir.resolve("graal.flags")), StandardCharsets.UTF_8),
+            Matchers.startsWith("-XX:+UseJVMCICompiler -Djdk.graal.ShowConfiguration=info ")
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void acceptsProgramWhoseJvmCompilesWithGraal(@TempDir final Path dir) throws Exception {
+        MatcherAssert.assertThat(
+            "The run failed, though the JVM of the program said that it compiles with Graal",
+            RunTest.graal(
+                dir,
+                RunTest.script(
+                    dir.resolve(String.format("grààl-%d/bin/java", new Random().nextInt(1000))), "#!/usr/bin/env bash\n"
+                ).getParent().getParent().toString(),
+                "echo 'Using \"Graal Community compiler\" loaded from a Native Image shared library'"
+            ),
+            Matchers.equalTo(0)
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsProgramWhoseJvmDoesNotCompileWithGraal(@TempDir final Path dir) throws Exception {
+        MatcherAssert.assertThat(
+            "The run did not fail, though the JVM of the program never said that it compiles with Graal",
+            RunTest.graal(
+                dir,
+                RunTest.script(
+                    dir.resolve(String.format("grààl-%d/bin/java", new Random().nextInt(1000))), "#!/usr/bin/env bash\n"
+                ).getParent().getParent().toString(),
+                "echo 'OpenJDK 64-Bit Server VM warning: nothing to say'"
+            ),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsGraalThatCompilesOnHeapOfProgram(@TempDir final Path dir) throws Exception {
+        MatcherAssert.assertThat(
+            "The run did not fail, though Graal ran as Java code that allocates on the heap of the program",
+            RunTest.graal(
+                dir,
+                RunTest.script(
+                    dir.resolve(String.format("grààl-%d/bin/java", new Random().nextInt(1000))), "#!/usr/bin/env bash\n"
+                ).getParent().getParent().toString(),
+                "echo 'Using \"Graal Community compiler\" loaded from class files'"
+            ),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsHomeOfGraalWithoutJava(@TempDir final Path dir) throws Exception {
+        MatcherAssert.assertThat(
+            "The run did not fail, though the home of Graal holds no java",
+            RunTest.graal(
+                dir, dir.resolve(String.format("grààl-%d", new Random().nextInt(1000))).toString(),
+                "echo 'Using \"Graal Community compiler\" loaded from a Native Image shared library'"
+            ),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void keepsProgramOnJavaOfPathWithoutGraal(@TempDir final Path dir) throws Exception {
+        RunTest.graal(dir, "", "echo 'OpenJDK 64-Bit Server VM warning: nothing to say'");
+        MatcherAssert.assertThat(
+            "The program left the java of the path, though nobody asked for Graal",
+            new String(Files.readAllBytes(dir.resolve("graal.java")), StandardCharsets.UTF_8),
+            Matchers.equalTo(new String(Files.readAllBytes(dir.resolve("graal.jtl.java")), StandardCharsets.UTF_8))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void keepsFlagsOfProgramWithoutGraal(@TempDir final Path dir) throws Exception {
+        RunTest.graal(dir, "", "echo 'OpenJDK 64-Bit Server VM warning: nothing to say'");
+        MatcherAssert.assertThat(
+            "The flags of the program changed, though nobody asked for Graal",
+            new String(Files.readAllBytes(dir.resolve("graal.flags")), StandardCharsets.UTF_8).trim(),
+            Matchers.equalTo(dir.resolve("graal").toString())
+        );
+    }
+
+    private static int graal(final Path dir, final String home, final String says) throws Exception {
+        final int port;
+        try (ServerSocket socket = new ServerSocket(0)) {
+            port = socket.getLocalPort();
+        }
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final Path jmeter = RunTest.script(
+            dir.resolve("jmeter/bin/jmeter"),
+            String.join(
+                "\n",
+                "#!/usr/bin/env bash",
+                "while [ $# -gt 0 ]; do [ \"$1\" = -l ] && jtl=$2; shift; done",
+                "command -v java > \"${jtl}.java\"",
+                "cat > \"${jtl}\" << 'EOF'",
+                "timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect",
+                RunTest.sample(opened + ThreadLocalRandom.current().nextLong(1000L), "Приём", "true"),
+                RunTest.sample(opened + ThreadLocalRandom.current().nextLong(1000L), "Приём", "true"),
+                "EOF",
+                "sleep 600",
+                ""
+            )
+        );
+        final Path start = RunTest.script(
+            dir.resolve("start.sh"),
+            String.join(
+                "\n",
+                "#!/usr/bin/env bash",
+                "prefix=\"${FLAGS##* }\"",
+                "echo \"${FLAGS}\" > \"${prefix}.flags\"",
+                "echo \"${JAVA_HOME}\" > \"${prefix}.home\"",
+                "command -v java > \"${prefix}.java\"",
+                says,
+                String.format(
+                    "python3 -c 'import socket,time; s=socket.socket(); s.bind((\"127.0.0.1\", %d)); s.listen(); time.sleep(600)' &",
+                    port
+                ),
+                "while [ ! -e \"${prefix}.stop\" ]; do sleep 0.1; done",
+                String.format(
+                    "printf 'start,stop,bytes\\n%d,%d,%d\\n' > \"${prefix}.window.csv.tmp\"",
+                    opened, opened + 1000L, new Random().nextInt(1_000_000)
+                ),
+                "mv \"${prefix}.window.csv.tmp\" \"${prefix}.window.csv\"",
+                "wait",
+                ""
+            )
+        );
+        final Path prefix = dir.resolve("graal");
+        final ProcessBuilder builder = new ProcessBuilder(
+            Paths.get("src/main/profiling/run.sh").toAbsolutePath().toString(),
+            start.toString(),
+            dir.resolve("plan.jmx").toString(),
+            Integer.toString(port),
+            prefix.toString()
+        ).redirectErrorStream(true).redirectOutput(dir.resolve("run.log").toFile());
+        builder.environment().put("JMETER", jmeter.getParent().getParent().toString());
+        builder.environment().put("WARMUP", "0");
+        builder.environment().put("WINDOW", "1");
+        builder.environment().put("FLAGS", prefix.toString());
+        builder.environment().put("GRAALVM", home);
+        final Process process = builder.start();
+        if (!process.waitFor(90L, TimeUnit.SECONDS)) {
+            process.destroy();
+            throw new IllegalStateException("The script run.sh did not stop in 90 seconds");
+        }
+        return process.exitValue();
+    }
+
     private static int status(final Path dir, final int window, final long span) throws Exception {
         return RunTest.status(dir, window, 1_796_611_367_837L + new Random().nextInt(1_000_000), span);
     }

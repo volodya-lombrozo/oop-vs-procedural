@@ -10,7 +10,9 @@ Little dispatch remains:
   a library on average and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% at most.
 Allocation remains:
   escape analysis removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
-  that the programs allocated on average, and less than half of them in every program.
+  that the programs allocated on average under C2
+  and \embed{tmp/allocation-graal-removed-bytes-mean.tex}\% under Graal,
+  and less than half of them in every program under both.
 The libraries are written with objects:
   static methods make up only \embed{tmp/declared-static-mean.tex}\% of declarations on average,
   and outnumber instance methods and constructors \embed{tmp/declared-static-above-half.tex}.
