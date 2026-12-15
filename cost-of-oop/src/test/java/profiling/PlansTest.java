@@ -53,7 +53,7 @@ final class PlansTest {
         MatcherAssert.assertThat(
             "Some JDBC samplers dont fail a sample that took more than thirty seconds",
             PlansTest.samplers(
-                "//JDBCSampler[not(following-sibling::hashTree[1]/DurationAssertion[stringProp[@name='DurationAssertion.duration']='30000'])]"
+                "//JDBCSampler[not(following-sibling::hashTree[1]/DurationAssertion[@enabled='true'][stringProp[@name='DurationAssertion.duration']='30000'])]"
             ),
             Matchers.empty()
         );
