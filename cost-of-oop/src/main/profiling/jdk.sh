@@ -10,6 +10,8 @@
 ## picks a JDK by itself, as /usr/bin/java of macOS does, and the JVM alone knows which JDK has
 ## started. It does not compare versions either, since two builds of one Java release, from
 ## two vendors, are two JDKs.
+## It also fails when that JDK compiles with Graal by default, as a GraalVM does, since the
+## modes that measure C2 would then measure Graal, where -XX:-DoEscapeAnalysis does nothing.
 ## Usage: jdk.sh, with no arguments.
 set -e -o pipefail
 if [ -n "${JRE_HOME}" ]; then
@@ -38,5 +40,9 @@ path=$(home java)
 kept=$(home "${JAVA_HOME}/bin/java")
 if [ "${path}" != "${kept}" ]; then
   echo "The java of the path starts the JDK in ${path}, while JAVA_HOME holds the JDK in ${kept}, so the programs would run on two JDKs" >&2
+  exit 1
+fi
+if [ -n "$(java -XX:+UnlockExperimentalVMOptions -XX:+PrintFlagsFinal -version 2>&1 | sed -n '/UseJVMCICompiler *= *true/p')" ]; then
+  echo "The java of the path starts the JDK in ${path}, which compiles with Graal by default, so the modes of C2 would measure Graal" >&2
   exit 1
 fi

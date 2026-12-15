@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
@@ -111,6 +112,23 @@ final class JdkTest {
         MatcherAssert.assertThat(
             "The check did not fail, though JRE_HOME is set",
             JdkTest.status(dir, jdk.resolve("bin"), jdk.toString(), jdk.toString()),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void refusesJavaOfPathThatCompilesWithGraal(@TempDir final Path dir) throws Exception {
+        final Path jdk = JdkTest.jdk(dir);
+        Files.write(
+            jdk.resolve("bin/java"),
+            "echo '     bool UseJVMCICompiler      = true      {JVMCI product} {default}'\n"
+                .getBytes(StandardCharsets.UTF_8),
+            StandardOpenOption.APPEND
+        );
+        MatcherAssert.assertThat(
+            "The check did not fail, though the java of the path compiles with Graal",
+            JdkTest.status(dir, jdk.resolve("bin"), jdk.toString(), ""),
             Matchers.not(Matchers.equalTo(0))
         );
     }
