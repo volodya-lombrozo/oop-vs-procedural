@@ -10,6 +10,16 @@ second longer or shorter than `WINDOW`; the window is longer when the machine
 is suspended in the middle of it.
 The script `run.sh` also fails a run when JMeter recorded a failed request
 inside the window, so that Make stops at that run and not after the last one.
+When `GRAALVM` holds the home of a GraalVM, `run.sh` starts the program, and
+only the program, on the JVM of that home, and fails the run as soon as the
+port is open unless the log of the program says that Graal compiles it from
+its native library.
+The script [jdk.sh](jdk.sh) fails unless `JAVA_HOME` holds the JDK that the
+`java` of the path starts and `JRE_HOME` is not set, since the launchers of
+Kafka and Tomcat take their JVM from these variables, while the other start
+scripts call the `java` of the path; it also fails when that `java` compiles
+with Graal by default, as a GraalVM does, since the modes of C2 would then
+measure Graal; Make runs it before the runs.
 
 The [Makefile](../../../../Makefile) downloads or builds every program and runs
 it.

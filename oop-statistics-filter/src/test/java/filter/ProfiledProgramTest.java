@@ -42,7 +42,7 @@ final class ProfiledProgramTest {
     void listsRunsOfEveryMode(@TempDir final Path dir) {
         final int repeats = new Random().nextInt(9) + 1;
         MatcherAssert.assertThat(
-            "does not list the runs of the program in each of its four modes",
+            "does not list the runs of the program in each of its six modes",
             new ProfiledProgram(
                 "plum-ŏtter",
                 "Ẃritten by hand",
@@ -53,7 +53,7 @@ final class ProfiledProgramTest {
                     "org.fŏo"
                 )
             ).runs(dir, repeats),
-            Matchers.hasSize(4 * repeats)
+            Matchers.hasSize(6 * repeats)
         );
     }
 
@@ -77,7 +77,7 @@ final class ProfiledProgramTest {
                     new Release(new AppGitHub("https://example.com/foo.git", "v1.2.3"), Collections.emptyList()),
                     "org.fŏo"
                 )
-            ).runs(dir, traces).get(4 * traces - 1).bytes(),
+            ).runs(dir, traces).get(6 * traces - 1).bytes(),
             Matchers.equalTo(bytes)
         );
     }

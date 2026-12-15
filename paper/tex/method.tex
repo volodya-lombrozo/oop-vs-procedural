@@ -60,19 +60,32 @@ The agent and the scripts that run every program under it are part of our replic
 \label{step:allocation}
 The counter of a \texttt{new} instruction counts every object that the bytecode allocates,
   including those that the JIT compiler later removes,
-  so two more modes of the agent measured what the JVM really allocated,
+  so four more modes measured what the JVM really allocated,
   in \embed{tmp/runs-repeats.tex} runs each,
   under the same JMeter plan, with the same warm-up and the same window.
 In them, the agent rewrote no class and only read the bytes that all threads had allocated,
-  at the start and at the end of the window,
-  in one mode with escape analysis on and in the other with the flag
-  \texttt{-XX:-DoEscapeAnalysis}.
-They had to be separate runs, since a probe that receives an object lets it escape,
-  and the runs of the two modes took turns, so that whatever changed on the machine
-  while a program was measured touched both alike.
+  at the start and at the end of the window.
+Two modes ran the program on the JVM of \cref{step:dispatch}, where C2 compiles the hot methods,
+  one with escape analysis on and the other with the flag \texttt{-XX:-DoEscapeAnalysis},
+  which turns off escape analysis together with the aggressive elimination of boxing
+  that HotSpot allows only with it.
+The other two ran it on \embed*{tmp/runs-graal.tex}, a build of the same Java release
+  where Graal compiles them instead of C2,
+  one with the defaults of Graal and the other with the flag
+  \texttt{-Djdk.graal.PartialEscapeAnalysis=false}.
+Graal has one escape analysis, the partial one~\cite{stadler2014partial},
+  which also removes the objects that escape on no branch,
+  so this flag turns off all escape analysis of the methods that Graal compiles,
+  together with the early read elimination that Graal runs in the same phase.
+A run of these two modes counted only if the JVM of the program itself reported that Graal
+  was its compiler, loaded from a native library,
+  so that the compiler kept its own data off the heap that we measured.
+The modes had to be separate runs, since a probe that receives an object lets it escape,
+  and the runs of the four modes took turns, so that whatever changed on the machine
+  while a program was measured touched all of them alike.
 We averaged the bytes per request of a program over its runs of each mode.
-The share of the mean bytes per request that disappears when escape analysis is on is the share
-  of allocated bytes that it removed, in the whole program, the JDK included.
+The share of the mean bytes per request that disappears when the escape analysis of a compiler
+  is on is the share of allocated bytes that it removed, in the whole program, the JDK included.
 No run with escape analysis is paired with a run without it, so we give this share a range,
   the widest that any two of these runs allow:
   its low end compares the run that allocated the most bytes per request with escape analysis on
@@ -161,7 +174,7 @@ Furthermore, there are some studies that also underscore better results provided
 \step{6}{Libraries}
 \label{step:libraries}
 To learn what libraries a program used, we ran it \embed{tmp/runs-repeats.tex} more times
-  in a fourth mode of the agent, under the same plan, with the same warm-up and the same window.
+  in one more mode of the agent, under the same plan, with the same warm-up and the same window.
 In this mode, the agent rewrote every class that the JVM loaded outside the JDK
   so that every method with code counted every entry into it,
   whoever called it: another method of the program, the JDK, reflection, or the JVM itself.

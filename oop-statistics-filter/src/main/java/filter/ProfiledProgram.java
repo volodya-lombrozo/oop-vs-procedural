@@ -2,6 +2,7 @@ package filter;
 
 import filter.program.Program;
 import filter.runs.Allocation;
+import filter.runs.Removal;
 import filter.runs.Run;
 import filter.runs.Series;
 import java.nio.file.Path;
@@ -48,15 +49,15 @@ final class ProfiledProgram implements Program {
         final Path dir = runs.resolve(this.frameworks[0].program());
         return new Allocation(
             this.code,
-            new Series(dir, "plain", repeats),
-            new Series(dir, "noescape", repeats),
+            new Removal("", new Series(dir, "plain", repeats), new Series(dir, "noescape", repeats)),
+            new Removal("Graal ", new Series(dir, "graal", repeats), new Series(dir, "graal-noescape", repeats)),
             new Series(dir, "probed", repeats)
         );
     }
 
     List<Run> runs(final Path runs, final int repeats) {
         final Path dir = runs.resolve(this.frameworks[0].program());
-        return Stream.of("plain", "noescape", "probed", "traced")
+        return Stream.of("plain", "noescape", "graal", "graal-noescape", "probed", "traced")
             .flatMap(mode -> StreamSupport.stream(new Series(dir, mode, repeats).spliterator(), false))
             .collect(Collectors.toList());
     }

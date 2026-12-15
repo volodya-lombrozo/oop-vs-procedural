@@ -18,6 +18,14 @@
 ## is inside the window. JMeter writes a sample when its request ends, so a request that
 ## started inside the window and is still in flight when the script reads the file is not in
 ## it yet; the script does not wait for it, and its failure is left to Run.requests().
+## When GRAALVM holds the home of a GraalVM, the start script, and nothing else, finds the
+## java of that home first in its path and in JAVA_HOME, with two more flags ahead of FLAGS:
+## one that a JVM without Graal refuses, and one that makes Graal say, in the log of the
+## program, which compiler it is and where it was loaded from. The run fails as soon as the
+## port is open unless that log says that Graal compiles from its native library, since Graal
+## as Java code would allocate on the heap that we measure; the line that says so is printed.
+## A JVM that is not Graal ignores the properties that set the options of Graal, so without
+## this check a run on a wrong JVM would look like a run on Graal.
 ## Usage: run.sh <start script> <plan> <port> <prefix>, all paths absolute.
 ## The environment must hold JMETER, the home of JMeter, and WARMUP, WINDOW, and FLAGS.
 set -e -o pipefail -m
@@ -46,11 +54,22 @@ case "${prefix}" in
     exit 1
     ;;
 esac
+jvm=(PORT="${port}")
+if [ -n "${GRAALVM}" ]; then
+  if [ ! -x "${GRAALVM}/bin/java" ]; then
+    echo "There is no ${GRAALVM}/bin/java, so we cannot run ${start} on Graal" >&2
+    exit 1
+  fi
+  jvm+=(
+    JAVA_HOME="${GRAALVM}" PATH="${GRAALVM}/bin:${PATH}"
+    FLAGS="-XX:+UseJVMCICompiler -Djdk.graal.ShowConfiguration=info ${FLAGS}"
+  )
+fi
 rm -rf "${prefix}.work"
 rm -f "${prefix}".{log,jtl,jmeter.log,start,stop,window.csv,sites.csv,methods.csv}
 mkdir -p "${prefix}.work"
 cd "${prefix}.work"
-PORT="${port}" "${start}" > "${prefix}.log" 2>&1 &
+env "${jvm[@]}" "${start}" > "${prefix}.log" 2>&1 &
 app=$!
 load=
 halt() {
@@ -78,6 +97,10 @@ for _ in $(seq 1 300); do
 done
 if ! (echo > "/dev/tcp/127.0.0.1/${port}") 2> /dev/null; then
   echo "The program of ${start} did not open the port ${port} in 300 seconds, see ${prefix}.log" >&2
+  exit 1
+fi
+if [ -n "${GRAALVM}" ] && ! grep -m 1 'Using "Graal .*" loaded from a Native Image shared library' "${prefix}.log"; then
+  echo "The JVM of ${start} does not compile with the Graal of ${GRAALVM}, see ${prefix}.log" >&2
   exit 1
 fi
 "${JMETER}/bin/jmeter" -n -t "${plan}" -l "${prefix}.jtl" -j "${prefix}.jmeter.log" \

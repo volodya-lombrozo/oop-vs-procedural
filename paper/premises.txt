@@ -16,13 +16,15 @@ floor-0-megamorphic > 10
 # results.tex: "For allocation, our hypothesis does not hold:
 #   escape analysis removed less than half of the allocated bytes in every program",
 #   with "Allocation remains" (abstract.tex, introduction.tex, and conclusion.tex),
-#   "less than half of them in every program" (introduction.tex and conclusion.tex),
-#   "and below one half in all of them" (results.tex),
+#   "less than half of them in every program under both" (introduction.tex and conclusion.tex),
+#   "under either compiler" and "and below one half in all of them under both" (results.tex),
+#   "does not rest on the escape analysis of one compiler" (discussion.tex),
 #   "holds at the top of every range" (threats.tex),
 #   "escape analysis left most of the allocated bytes on the heap in every program of ours"
 #   (discussion.tex),
 #   and "Mostly on the Heap" in the title (main.tex)
 allocation-most-removed-bytes-max < 50
+allocation-graal-most-removed-bytes-max < 50
 # discussion.tex: "In every library, each of the three shares that [the table] takes from
 #   Dufour et al. stays inside the range of their benchmarks",
 #   with "Our two findings therefore agree with earlier work" (discussion.tex),

@@ -7,8 +7,14 @@ Dynamic dispatch hardly does:
   since nearly all of them go through sites that see one or two receiver classes or one target.
 Allocation does:
   escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
-  and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that the programs allocated,
+  and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that the programs allocated
+  under C2,
+  and between \embed{tmp/allocation-graal-removed-bytes-min.tex}\%
+  and \embed{tmp/allocation-graal-removed-bytes-max.tex}\% under Graal,
+  whose partial escape analysis was designed to remove the objects that escape only on some
+  branches~\cite{stadler2014partial},
   and the rest stayed on the heap.
+This half of the answer therefore does not rest on the escape analysis of one compiler.
 What the JIT compiler leaves of an object-oriented design is thus
   the objects that the design creates, and hardly the calls that it dispatches.
 How long the remaining calls and allocations take, and whether procedures would take less,
@@ -54,11 +60,12 @@ For allocation, the closest measure is that of Stadler et al.,
   4.9\% fewer on average over the 14 benchmarks of DaCapo,
   between 0.8\% and 25.7\% fewer in the seven of them that their table lists,
   and 15.2\% fewer on average over 12 Scala benchmarks.
-Their compiler is another one and its analysis is stronger,
-  while we switched the escape analysis of C2 on and off,
+Their compiler is the Graal of their time;
+  we switched on and off the escape analysis of C2 and that of the Graal of today,
   and their benchmarks ran iterations where our programs served requests.
 Still, escape analysis left most of the allocated bytes on the heap
-  in every program of ours and in all but one of the 20 benchmarks that their table lists.
+  in every program of ours under both compilers
+  and in all but one of the 20 benchmarks that their table lists.
 Other evaluations count objects, not bytes, and are not comparable with ours:
   Choi et al.\ state in their abstract that a median of 19\% of the objects that ten benchmarks
   created
@@ -109,7 +116,13 @@ Bytes that escape analysis removed
       under Graal
     & 0.8 to 25.7 (4.9 over all 14)
     & \embed*{tmp/allocation-removed-bytes-min.tex} to \embed*{tmp/allocation-removed-bytes-max.tex}
-      (\embed*{tmp/allocation-removed-bytes-mean.tex}) \\
+      (\embed*{tmp/allocation-removed-bytes-mean.tex}) under C2 \\
+Bytes that escape analysis removed
+    & the same
+    & the same
+    & \embed*{tmp/allocation-graal-removed-bytes-min.tex}
+      to \embed*{tmp/allocation-graal-removed-bytes-max.tex}
+      (\embed*{tmp/allocation-graal-removed-bytes-mean.tex}) under Graal \\
 \bottomrule
 \end{tabularx}
 \end{table}
