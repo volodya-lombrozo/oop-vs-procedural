@@ -25,10 +25,10 @@ floor-0-megamorphic > 10
 allocation-most-removed-bytes-max < 50
 # discussion.tex: "In every library, each of the three shares that [the table] takes from
 #   Dufour et al. stays inside the range of their benchmarks",
-#   with "Our two findings therefore confirm earlier work" (discussion.tex),
-#   "Both findings confirm what earlier studies report" (abstract.tex),
+#   with "Our two findings therefore agree with earlier work" (discussion.tex),
+#   "Both findings agree with what earlier studies report" (abstract.tex),
 #   "both agree with the numbers of the earlier studies" (introduction.tex),
-#   and "Both findings confirm, library by library" (conclusion.tex);
+#   and "Both findings agree, library by library" (conclusion.tex);
 #   the numbers on the right are the ends of the ranges in Table 6 of Dufour et al.,
 #   whose other ends are 100 and 0
 dispatch-one-receiver-min >= 36.9

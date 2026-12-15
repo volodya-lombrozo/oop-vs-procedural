@@ -30,7 +30,7 @@ Most escape analyses give up on an object as soon as it escapes on a single bran
   however unlikely that branch is at runtime;
   partial escape analysis in Graal, a just-in-time compiler for HotSpot,
   lifts this limit and reduces allocated memory by up to 58.5\% in one Scala benchmark
-  and by 4.9\% on average in the Java benchmarks of DaCapo~\cite{stadler2014partial}.
+  and by 4.9\% on average in the Java benchmarks of DaCapo~\cite[Table~1]{stadler2014partial}.
 Graal also explores the call graph incrementally and alternates inlining with other
   optimizations, since inlining widens their scope~\cite{prokopec2019optimization}.
 \Cref{sec:example} shows, for two small programs,
