@@ -44,11 +44,33 @@ final class ProxiesTest {
     }
 
     @Test
-    void ignoresProxyInPackageOfLibrary() {
+    void coversProxyInPackageOfLibrary() {
         MatcherAssert.assertThat(
-            "covers a proxy that the JDK put into a package of a library",
+            "does not cover a proxy that the JDK put into a package of a library",
             new Proxies("ŝpring/p.csv").covers(
                 String.format("org.ŝpring.core.$Proxy%d.hashCode()I", ThreadLocalRandom.current().nextInt(1, 999))
+            ),
+            Matchers.is(true)
+        );
+    }
+
+    @Test
+    void ignoresClassOfLibraryNamedLikeProxy() {
+        MatcherAssert.assertThat(
+            "covers a nested class of a library that is named like a proxy",
+            new Proxies("ĥeron-3").covers(
+                String.format("org.ŝpring.aop.Ŏuter$Proxy%d.run()V", ThreadLocalRandom.current().nextInt(1, 999))
+            ),
+            Matchers.is(false)
+        );
+    }
+
+    @Test
+    void ignoresOrdinaryClassInNumberedPackageOfJdk() {
+        MatcherAssert.assertThat(
+            "covers a class in a numbered package of the JDK that is not named as a proxy",
+            new Proxies("ĉrow").covers(
+                String.format("jdk.proxy%d.Ŵ.run()V", ThreadLocalRandom.current().nextInt(1, 99))
             ),
             Matchers.is(false)
         );

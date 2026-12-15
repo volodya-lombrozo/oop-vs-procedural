@@ -10,8 +10,10 @@ import java.util.Arrays;
  * brings its subpackages and their classes, and a named class brings its methods and the
  * classes nested in it, while a name that only starts with the same letters, such as that
  * of a sibling class, stays out. The executed calls, the declarations, and the call sites
- * of a library all ask this one object, so that they count the same classes. A name that
- * is empty or ends with a dot would cover nothing, so the object rejects it when asked.</p>
+ * of a library all ask this one object, so that they count the same classes. A proxy that
+ * the JDK generates stays out even in a named package, since it belongs to no library.
+ * A name that is empty or ends with a dot would cover nothing, so the object rejects it
+ * when asked.</p>
  */
 public final class Names {
 
@@ -32,7 +34,7 @@ public final class Names {
                     );
                 }
             );
-        return Arrays.stream(this.all).anyMatch(
+        return !new Owner(name).proxy() && Arrays.stream(this.all).anyMatch(
             prefix -> name.equals(prefix) || name.startsWith(prefix + ".") || name.startsWith(prefix + "$")
         );
     }
