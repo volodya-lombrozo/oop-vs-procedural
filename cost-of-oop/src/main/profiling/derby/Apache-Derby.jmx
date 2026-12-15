@@ -62,7 +62,12 @@
             <stringProp name="resultVariable"></stringProp>
             <stringProp name="variableNames"></stringProp>
           </JDBCSampler>
-          <hashTree/>
+          <hashTree>
+            <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="Duration Assertion" enabled="true">
+              <stringProp name="DurationAssertion.duration">30000</stringProp>
+            </DurationAssertion>
+            <hashTree/>
+          </hashTree>
           <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="Select row" enabled="true">
             <stringProp name="dataSource">derby-pool</stringProp>
             <stringProp name="queryType">Prepared Select Statement</stringProp>
@@ -75,7 +80,12 @@
             <stringProp name="resultSetMaxRows"></stringProp>
             <stringProp name="resultSetHandler">Store as String</stringProp>
           </JDBCSampler>
-          <hashTree/>
+          <hashTree>
+            <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="Duration Assertion" enabled="true">
+              <stringProp name="DurationAssertion.duration">30000</stringProp>
+            </DurationAssertion>
+            <hashTree/>
+          </hashTree>
           <ResultCollector guiclass="SummaryReport" testclass="ResultCollector" testname="Summary Report" enabled="true">
             <boolProp name="ResultCollector.error_logging">false</boolProp>
             <objProp>
