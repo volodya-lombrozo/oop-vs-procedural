@@ -1,6 +1,6 @@
 \begin{abstract}
-Objects in Java carry two overheads that static methods avoid:
-  a call to an instance method may be dispatched at runtime by the class of its receiver,
+Objects in Java need two things at runtime that static methods do not:
+  a call to an instance method may be dispatched by the class of its receiver,
   and the receiver must be allocated first.
 Just-in-time compilers remove both where they can,
   by binding the calls whose sites see few receiver classes
@@ -21,6 +21,9 @@ Little dispatch remains:
 Allocation remains:
   escape analysis removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes that a program
   allocated on average and \embed{tmp/allocation-removed-bytes-max.tex}\% at most.
+Both findings confirm what earlier studies report for benchmark programs,
+  and the study adds to them the view by library;
+  it counts calls and bytes and measures no time.
 These libraries are written with objects:
   static methods make up between \embed{tmp/declared-static-min.tex}\%
   and \embed{tmp/declared-static-max.tex}\% of the methods that developers declared in a library,

@@ -9,25 +9,29 @@ On the other hand, classes may be used as namespaces for globally accessible pro
 Because of this duality, Java may be considered as a hybrid programming language that mixes objects
   and procedures.
 
-The two halves of this mix differ in what a call may cost.
+The two halves of this mix differ in what a call needs at runtime.
 A call to a static method is bound when the program is compiled,
   while a call to an instance method needs an object, which must be allocated first,
   and may be dispatched at runtime by the class of that object.
-Dynamic dispatch along with object allocations are the two primary sources of performance
-  inefficiencies~\cite{driesen1996direct,budimlic1999cost}.
+Earlier work names dynamic dispatch and object allocation as the two primary sources of
+  inefficiency in object-oriented programs~\cite{driesen1996direct,budimlic1999cost}.
 Static methods avoid both, and some object-oriented design patterns,
   such as Singleton~\cite{gamma1995elements} and Static Factory Method~\cite{bloch2008effective},
   rely on them.
-A just-in-time (JIT) compiler, however, removes both overheads where it can:
+A just-in-time (JIT) compiler, however, removes both where it can:
   it binds a call whose site sees one or two receiver
   classes~\cite{holzle1991optimizing,ishizaki2000study},
   and its escape analysis removes the objects that do not
   escape~\cite{choi1999escape,kotzmann2005escape}.
-How much of the two overheads remains thus depends on the code that runs, not on the language.
-Earlier studies report the polymorphism of call sites and the density of allocations for whole
-  benchmark programs~\cite{dufour2003dynamic,blackburn2006dacapo,prokopec2019renaissance}.
-To the best of our knowledge, no study has reported, library by library,
-  how much dynamic dispatch remains in the libraries that Java applications are built on.
+How much dispatch and allocation remains thus depends on the code that runs, not on the language.
+Earlier studies have measured both in benchmark programs:
+  in most of them, most calls go through sites with one receiver class or one target
+  method~\cite{dufour2003dynamic,sewe2011capo},
+  and escape analysis removes a small part of the bytes that most of them
+  allocate~\cite{stadler2014partial}.
+They report these numbers for a benchmark as a whole, or for all of its application code.
+To the best of our knowledge, no study has reported them for each of the libraries
+  that Java applications are built on.
 
 We ask one research question:
   how much dynamic dispatch and allocation remains at runtime in these libraries?
@@ -57,8 +61,14 @@ We found that little dynamic dispatch remains in the libraries:
 Allocation remains:
   escape analysis removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
   that the programs allocated on average, and less than half of them in every program.
-We measured no times, so our data show how much of the two overheads the JIT compiler leaves,
-  but not what the rest costs.
+Neither finding is new for Java programs as a whole:
+  both agree with the numbers of the earlier studies, as \cref{sec:comparison} shows.
+What our study adds is the view by library:
+  the share of megamorphic calls ranges from \embed{tmp/dispatch-megamorphic-calls-min.tex}\%
+  to \embed{tmp/dispatch-megamorphic-calls-max.tex}\% between the libraries of one sample,
+  which a number for a whole program hides.
+We measured no times, so our data show how many calls and bytes the JIT compiler leaves,
+  but not how long they take.
 
 To tell how much of the code these numbers concern,
   we also counted the methods that developers declared in the sources of these libraries,
@@ -69,8 +79,8 @@ The libraries are written with objects:
   and exceed one half \embed{tmp/declared-static-above-half.tex}.
 
 The rest of the paper has the following structure:
-\Cref{sec:example} presents a motivating example to demonstrate the performance effect of
-  object-orientation in Java.
+\Cref{sec:example} presents a motivating example of two small programs,
+  one with objects and one without, and the time that each takes.
 \Cref{sec:related} offers a review of existing studies that assess the impact of the object-oriented
   approach.
 In \cref{sec:method}, we detail the method used to collect statistics from Java applications.

@@ -10,8 +10,8 @@ Our research methodology, detailed in this Section, was designed in several step
 
 \step{1}{Dispatch}
 \label{step:dispatch}
-A call to an instance method costs a dynamic dispatch only where the JIT compiler cannot bind it,
-  and an object costs an allocation only where escape analysis cannot remove it.
+A call to an instance method is dispatched dynamically only where the JIT compiler cannot bind it,
+  and an object is allocated on the heap only where escape analysis cannot remove it.
 To measure how often the first happens, we ran every program of \cref{step:programs}
   under the load of \cref{step:workloads}, \embed{tmp/runs-repeats.tex} times
   on \embed*{tmp/runs-java.tex}, with a Java agent of our own.
