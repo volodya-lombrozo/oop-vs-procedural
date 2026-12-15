@@ -55,7 +55,8 @@ if (producer == null) {
     producer = new KafkaProducer(props)
     vars.putObject(&apos;producer&apos;, producer)
 }
-producer.send(new ProducerRecord(&apos;quickstart-events&apos;, &apos;{&quot;messageId&quot;:&quot;1&quot;}&apos;)).get(30L, TimeUnit.SECONDS)
+def deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30L)
+producer.send(new ProducerRecord(&apos;quickstart-events&apos;, &apos;{&quot;messageId&quot;:&quot;1&quot;}&apos;)).get(deadline - System.nanoTime(), TimeUnit.NANOSECONDS)
 SampleResult.setResponseOK()</stringProp>
           </JSR223Sampler>
           <hashTree/>

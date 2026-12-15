@@ -75,7 +75,18 @@ final class PlansTest {
         MatcherAssert.assertThat(
             "Some scripted samplers dont give up on the answer of the broker after thirty seconds",
             PlansTest.samplers(
-                "//JSR223Sampler[not(contains(stringProp[@name='script'], '.get(30L, TimeUnit.SECONDS)'))]"
+                "//JSR223Sampler[not(contains(stringProp[@name='script'], 'def deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30L)'))]"
+            ),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void spendsOneLimitOnMetadataAndAnswerInEveryScriptedSampler() throws Exception {
+        MatcherAssert.assertThat(
+            "Some scripted samplers dont wait for the answer of the broker only as long as the wait for its metadata left of the limit",
+            PlansTest.samplers(
+                "//JSR223Sampler[not(contains(stringProp[@name='script'], '.get(deadline - System.nanoTime(), TimeUnit.NANOSECONDS)'))]"
             ),
             Matchers.empty()
         );
