@@ -40,10 +40,10 @@ final class PlansTest {
     }
 
     @Test
-    void limitsQueryInEveryJdbcSampler() throws Exception {
+    void sendsNoQueryTimeoutToServerInEveryJdbcSampler() throws Exception {
         MatcherAssert.assertThat(
-            "Some JDBC samplers dont give up on a query after thirty seconds",
-            PlansTest.samplers("//JDBCSampler[not(stringProp[@name='queryTimeout']='30')]"),
+            "Some JDBC samplers send a query timeout to the server, which then does work that the load does not ask for",
+            PlansTest.samplers("//JDBCSampler[normalize-space(stringProp[@name='queryTimeout'])]"),
             Matchers.empty()
         );
     }
