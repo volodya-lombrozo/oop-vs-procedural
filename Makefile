@@ -227,12 +227,21 @@ $(call series,noescape): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMet
 	$(call run,$(*D),$(*F),bytes,-XX:-DoEscapeAnalysis)
 	$(summary)
 
-# Stops a recipe that needs Graal while nobody has said where its GraalVM is:
-graalvm = test -n "$(GRAALVM_HOME)" || { echo "The variable GRAALVM_HOME is not set, so we cannot make $@ on Graal" >&2; exit 1; }
+# The Java release of the JVM that the command $(1) starts, such as 24.0.2:
+release = $(1) -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.version = //p'
+
+# Stops a recipe that needs Graal while nobody has said where its GraalVM is, or while that
+# GraalVM is of another Java release than the java of the path, on which C2 runs, since the
+# paper compares the two compilers on one release:
+define graalvm
+test -n "$(GRAALVM_HOME)" || { echo "The variable GRAALVM_HOME is not set, so we cannot make $@ on Graal" >&2; exit 1; }
+test "$$($(call release,java))" = "$$($(call release,"$(GRAALVM_HOME)/bin/java"))" || { echo "The java of the path and the java of $(GRAALVM_HOME) are not of one Java release, so we cannot make $@ on Graal" >&2; exit 1; }
+endef
 
 # Graal has one escape analysis, the partial one, which also removes the objects that escape
 # on no branch, so the flag below leaves every object on the heap, as -XX:-DoEscapeAnalysis
-# does under C2; run.sh adds the flags that prove that Graal compiles the program:
+# does under C2; it also turns off the early read elimination that Graal runs in the same
+# phase; run.sh adds the flags that prove that Graal compiles the program:
 $(call series,graal): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
 	$(graalvm)
 	$(call run,$(*D),$(*F),bytes,,$(abspath $(GRAALVM_HOME)))

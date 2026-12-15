@@ -49,6 +49,7 @@ jobs:
           rm "${RUNNER_TEMP}/${archive}"
           "${RUNNER_TEMP}/graalvm/bin/java" -Djdk.graal.ShowConfiguration=info -version
           java -version
+          echo "JAVA_HOME=${JAVA_HOME:-}"
       - uses: zauguin/install-texlive@v4.5.1
         with:
           packages: scheme-basic latexmk aliascnt amscls amsfonts amsmath appendix babel-english booktabs caption catchfile cleveref cm-super colorprofiles colortbl comment debate ec environ epstopdf-pkg etoolbox everyshi fancyvrb ffcode float fontawesome5 fontname href-ul hyperref hyperxmp ifmtarg lineno listings listingsutf8 lm mathtools microtype mnsymbol multirow pdfcol pgf pgfopts pgfplots refcount soul tcolorbox thmtools threeparttable tikzfill to-be-determined tools totpages trimspaces ulem uniquecounter url urlbst xcolor xkeyval xstring

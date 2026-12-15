@@ -73,7 +73,8 @@ The other two ran it on \embed*{tmp/runs-graal.tex}, a build of the same Java re
   \texttt{-Djdk.graal.PartialEscapeAnalysis=false}.
 Graal has one escape analysis, the partial one~\cite{stadler2014partial},
   which also removes the objects that escape on no branch,
-  so this flag turns off all escape analysis of Graal and nothing else.
+  so this flag turns off all escape analysis of Graal,
+  together with the early read elimination that Graal runs in the same phase.
 A run of these two modes counted only if the JVM of the program itself reported that Graal
   was its compiler, loaded from a native library,
   so that the compiler allocated nothing on the heap that we measured.

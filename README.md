@@ -89,6 +89,7 @@ off, under C2 on the `java` of the path (`plain` and `noescape`) and under
 Graal on the JVM of `GRAALVM_HOME` (`graal` and `graal-noescape`).
 Graal has one escape analysis, the partial one, and `graal-noescape` turns it
 off with `-Djdk.graal.PartialEscapeAnalysis=false`.
+Make refuses a GraalVM of another Java release than the `java` of the path.
 A run in these two modes fails as soon as its program has started unless the
 log of the program says that Graal compiles it from its native library, and
 Make stops at the first such run when `GRAALVM_HOME` is not set.
