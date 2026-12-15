@@ -119,9 +119,16 @@ $(KNOBS):
 	touch $@
 	$(summary)
 
+# Downloads the archive at the URL $(1) into the cache and unpacks it there. The archive goes
+# to a file first, since a retry into a pipe would hand "tar" the same bytes twice. The largest
+# archive has 106 megabytes and "archive.apache.org" is slow, so a try may take 20 minutes,
+# while a connection that does not open in 30 seconds, or is slower than 10 kilobytes per
+# second for a minute, ends its try at once; all tries of one archive end within 40 minutes:
+fetch = curl -sSfL --retry 3 --retry-all-errors --retry-max-time 1200 --connect-timeout 30 --speed-limit 10240 --speed-time 60 --max-time 1200 -o $(CACHE)/$(notdir $(1)) $(1); tar xzf $(CACHE)/$(notdir $(1)) -C $(CACHE); rm $(CACHE)/$(notdir $(1))
+
 $(JMETER)/bin/ApacheJMeter.jar:
 	mkdir -p $(CACHE)
-	curl -sSfL https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-$(JMETER_VERSION).tgz | tar xz -C $(CACHE)
+	$(call fetch,https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-$(JMETER_VERSION).tgz)
 	touch $@
 	$(summary)
 
@@ -150,7 +157,7 @@ $(JMETER)/lib/derbyclient-10.16.1.1.jar: $(JMETER)/bin/ApacheJMeter.jar
 define unpack
 $(CACHE)/$(1):
 	mkdir -p $(CACHE)
-	curl -sSfL $(2) | tar xz -C $(CACHE)
+	$(call fetch,$(2))
 	touch $$@
 	$$(summary)
 endef
