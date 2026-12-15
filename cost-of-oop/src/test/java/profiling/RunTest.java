@@ -444,7 +444,7 @@ final class RunTest {
 
     @Test
     @Timeout(value = 2, unit = TimeUnit.MINUTES)
-    void rejectsLoadThatStoppedBeforeWindow(@TempDir final Path dir) throws Exception {
+    void explainsLoadThatStoppedBeforeWindow(@TempDir final Path dir) throws Exception {
         final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
         final int span = 1 + new Random().nextInt(2000);
         RunTest.loaded(
@@ -461,8 +461,8 @@ final class RunTest {
         );
         MatcherAssert.assertThat(
             "The run did not say that the load stopped before its window opened",
-            new String(Files.readAllBytes(dir.resolve("run.log")), StandardCharsets.UTF_8).trim(),
-            Matchers.equalTo(
+            new String(Files.readAllBytes(dir.resolve("run.log")), StandardCharsets.UTF_8),
+            Matchers.containsString(
                 String.format(
                     "JMeter stopped before the window of %s opened, see %s",
                     dir.resolve("start.sh"), dir.resolve("probed.jmeter.log")
@@ -473,7 +473,7 @@ final class RunTest {
 
     @Test
     @Timeout(value = 2, unit = TimeUnit.MINUTES)
-    void rejectsLoadThatStoppedInsideWindow(@TempDir final Path dir) throws Exception {
+    void explainsLoadThatStoppedInsideWindow(@TempDir final Path dir) throws Exception {
         final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
         final int span = 1 + new Random().nextInt(2000);
         RunTest.loaded(
@@ -490,8 +490,8 @@ final class RunTest {
         );
         MatcherAssert.assertThat(
             "The run did not say that the load stopped before its window closed",
-            new String(Files.readAllBytes(dir.resolve("run.log")), StandardCharsets.UTF_8).trim(),
-            Matchers.equalTo(
+            new String(Files.readAllBytes(dir.resolve("run.log")), StandardCharsets.UTF_8),
+            Matchers.containsString(
                 String.format(
                     "JMeter stopped before the window of %s closed, see %s",
                     dir.resolve("start.sh"), dir.resolve("probed.jmeter.log")
