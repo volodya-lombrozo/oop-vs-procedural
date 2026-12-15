@@ -2,11 +2,10 @@ package filter.claim;
 
 /**
  * Calls of one profile that the study leaves out because they enter the proxies that the
- * JDK generates while the program runs, recognized by the packages of these proxies.
- * The JDK numbers such a package right after the letters "jdk.proxy", as in jdk.proxy1 or
- * jdk.proxy2, so no name of a package stands for all of them, and this is the one part of
- * a profile that the study recognizes by the first letters of a name, not by a name in full.
- * A proxy that the JDK puts into any other package stays out of this part.
+ * JDK generates while the program runs, recognized by the names of their classes.
+ * A proxy belongs to no library, wherever the JDK puts it: into a package that it numbers,
+ * such as jdk.proxy2, or into the package of an interface that is not public, which may be
+ * a package of a library.
  */
 public final class Proxies implements Claim {
 
@@ -28,6 +27,6 @@ public final class Proxies implements Claim {
 
     @Override
     public boolean covers(final String method) {
-        return method.startsWith("jdk.proxy");
+        return new Origin(method).proxy();
     }
 }

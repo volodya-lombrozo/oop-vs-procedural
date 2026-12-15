@@ -1,6 +1,9 @@
 package filter;
 
+import filter.claim.Claim;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -25,6 +28,65 @@ final class ExclusionsTest {
                     )
                 ),
             Matchers.is(true)
+        );
+    }
+
+    @Test
+    void leavesOutProxyInPackageOfSpringFramework() {
+        MatcherAssert.assertThat(
+            "does not leave out a proxy that the JDK put into a package of Spring Framework",
+            StreamSupport.stream(new Exclusions().spliterator(), false)
+                .filter(claim -> "proxy".equals(claim.kind()))
+                .filter(claim -> "spring-mvc".equals(claim.profile()))
+                .anyMatch(
+                    claim -> claim.covers(
+                        String.format(
+                            "org.springframework.core.$Proxy%d.getRawType()Ljava/lang/reflect/Type;",
+                            ThreadLocalRandom.current().nextInt(1, 999)
+                        )
+                    )
+                ),
+            Matchers.is(true)
+        );
+    }
+
+    @Test
+    void leavesProxyInPackageOfSpringFrameworkToOneClaim() {
+        final String method = String.format(
+            "org.springframework.core.$Proxy%d.hashCode()I",
+            ThreadLocalRandom.current().nextInt(1, 999)
+        );
+        MatcherAssert.assertThat(
+            "does not leave a proxy in a package of Spring Framework to the proxies alone",
+            Stream.concat(
+                StreamSupport.stream(new Frameworks().spliterator(), false),
+                StreamSupport.stream(new Exclusions().spliterator(), false)
+            )
+                .filter(claim -> "spring-mvc".equals(claim.profile()))
+                .filter(claim -> claim.covers(method))
+                .map(Claim::kind)
+                .collect(Collectors.toList()),
+            Matchers.contains("proxy")
+        );
+    }
+
+    @Test
+    void leavesProxyInPackageOfApplicationToOneClaim() {
+        final String method = String.format(
+            "org.springframework.samples.petclinic.owner.$Proxy%d.findById(I)Ljava/lang/Object;",
+            ThreadLocalRandom.current().nextInt(1, 999)
+        );
+        MatcherAssert.assertThat(
+            "does not leave a proxy in a package of the application to the proxies alone",
+            Stream.concat(
+                StreamSupport.stream(new Frameworks().spliterator(), false),
+                StreamSupport.stream(new Exclusions().spliterator(), false)
+            )
+                .filter(claim -> "spring-mvc".equals(claim.profile()))
+                .filter(claim -> claim.covers(method))
+                .map(Claim::kind)
+                .collect(Collectors.toList()),
+            Matchers.contains("proxy")
         );
     }
 

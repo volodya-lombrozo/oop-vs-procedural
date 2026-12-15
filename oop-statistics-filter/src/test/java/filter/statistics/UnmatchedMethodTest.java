@@ -39,9 +39,9 @@ final class UnmatchedMethodTest {
     }
 
     @Test
-    void explainsMethodOfProxyThatJdkPutsIntoPackageOfLibrary() {
+    void leavesMethodOfProxyStray() {
         MatcherAssert.assertThat(
-            "does not explain a method of a proxy that the JDK puts into a package of a library",
+            "explains a method of a proxy, which belongs to no library and must not reach the methods of one",
             new UnmatchedMethod(
                 String.format(
                     Locale.ROOT,
@@ -49,21 +49,16 @@ final class UnmatchedMethodTest {
                     ThreadLocalRandom.current().nextInt(0, 100_000)
                 )
             ).modifiers().isStray(),
-            Matchers.is(false)
+            Matchers.is(true)
         );
     }
 
     @Test
     void keepsExplainedMethodNotFound() {
         MatcherAssert.assertThat(
-            "does not keep a method of a proxy among the methods that no JAR compiles",
-            new UnmatchedMethod(
-                String.format(
-                    Locale.ROOT,
-                    "ŝi.kern.$Proxy%d.hashCode()I",
-                    ThreadLocalRandom.current().nextInt(0, 100_000)
-                )
-            ).modifiers().isNotFound(),
+            "does not keep a method of a class that Derby compiles among the methods that no JAR compiles",
+            new UnmatchedMethod("org.apache.derby.exe.ac7d1e4a09x0b3fx91c2x0aa7x00002f81c6d55.e3()Ljava/lang/Object;")
+                .modifiers().isNotFound(),
             Matchers.is(true)
         );
     }
@@ -73,69 +68,6 @@ final class UnmatchedMethodTest {
         MatcherAssert.assertThat(
             "does not keep a method of an ordinary class among the methods that no JAR compiles",
             new UnmatchedMethod("ĉu.Tilia.bloom(I)V").modifiers().isNotFound(),
-            Matchers.is(true)
-        );
-    }
-
-    @Test
-    void leavesMethodOfClassThatOnlyEndsLikeProxyStray() {
-        MatcherAssert.assertThat(
-            "explains a method of a class whose name only ends like that of a proxy",
-            new UnmatchedMethod("cy.Moss$$Proxy.grow()V").modifiers().isStray(),
-            Matchers.is(true)
-        );
-    }
-
-    @Test
-    void leavesMethodOfNestedClassNamedLikeProxyStray() {
-        MatcherAssert.assertThat(
-            "explains a method of a nested class that is named like a proxy",
-            new UnmatchedMethod(
-                String.format(
-                    Locale.ROOT,
-                    "ĵo.Outer$Proxy%d.run()V",
-                    ThreadLocalRandom.current().nextInt(0, 100_000)
-                )
-            ).modifiers().isStray(),
-            Matchers.is(true)
-        );
-    }
-
-    @Test
-    void leavesMethodOfProxyWithoutNumberStray() {
-        MatcherAssert.assertThat(
-            "explains a method of a class that is named like a proxy without a number",
-            new UnmatchedMethod("ĥa.$Proxy.run()V").modifiers().isStray(),
-            Matchers.is(true)
-        );
-    }
-
-    @Test
-    void leavesMethodOfClassThatOnlyStartsLikeProxyStray() {
-        MatcherAssert.assertThat(
-            "explains a method of a class whose name only starts like that of a proxy",
-            new UnmatchedMethod(
-                String.format(
-                    Locale.ROOT,
-                    "ĝi.$Proxy%dFactory.make()Ljava/lang/Object;",
-                    ThreadLocalRandom.current().nextInt(0, 100_000)
-                )
-            ).modifiers().isStray(),
-            Matchers.is(true)
-        );
-    }
-
-    @Test
-    void leavesMethodNamedLikeProxyStray() {
-        MatcherAssert.assertThat(
-            "explains a method of an ordinary class because the method is named like a proxy",
-            new UnmatchedMethod(
-                String.format(
-                    Locale.ROOT,
-                    "qw.Real.$Proxy%d()V",
-                    ThreadLocalRandom.current().nextInt(0, 100_000)
-                )
-            ).modifiers().isStray(),
             Matchers.is(true)
         );
     }

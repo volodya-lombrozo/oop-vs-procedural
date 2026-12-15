@@ -40,8 +40,8 @@ The columns of the CSV file are:
 - **Not Found Methods** - total number of calls whose text in the profile
   matched no method compiled into the JARs of the library
 - **Stray Methods** - total number of calls among the Not Found Methods whose
-  class is neither one that Apache Derby compiles from an SQL statement nor a
-  proxy that the JDK generates, as the name of the class tells
+  class is not one that Apache Derby compiles from an SQL statement, as the
+  name of the class tells
 - **Instance Private Methods, %** - percent of private instance methods
   (Instance Private Methods / Total)
 - **Instance Package-Private Methods, %** - percent of package-private instance
