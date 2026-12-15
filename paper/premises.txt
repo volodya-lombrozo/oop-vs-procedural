@@ -28,7 +28,7 @@ allocation-most-removed-bytes-max < 50
 #   with "Our two findings therefore agree with earlier work" (discussion.tex),
 #   "Both findings agree with what earlier studies report" (abstract.tex),
 #   "both agree with the numbers of the earlier studies" (introduction.tex),
-#   and "Both findings agree, library by library" (conclusion.tex);
+#   and "The findings on dispatch and on allocation agree" (conclusion.tex);
 #   the numbers on the right are the ends of the ranges in Table 6 of Dufour et al.,
 #   whose other ends are 100 and 0
 dispatch-one-receiver-min >= 36.9
@@ -67,7 +67,8 @@ workload-drift < 2
 peak-stray == 0
 
 # example.tex: "This is why the two programs run at almost the same speed with the default
-#   flags"
-example-ratio < 1.5
+#   flags", with "and in this example HotSpot removes it"
+example-ratio > 0.8
+example-ratio < 1.2
 # example.tex: "and why the gap reappears once escape analysis is off"
 example-ratio-noescape > 2

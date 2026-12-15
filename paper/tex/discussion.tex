@@ -1,6 +1,6 @@
 \section{Discussion}\label{sec:discussion}
 
-The answer to our question shows which of the two remains in these libraries.
+The answer to our question shows which of the two, dispatch or allocation, remains.
 Dynamic dispatch hardly does:
   the JIT compiler can bind almost every call of the libraries,
   since nearly all of them go through sites that see one or two receiver classes or one target.
@@ -8,10 +8,10 @@ Allocation does:
   escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
   and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that the programs allocated,
   and the rest stayed on the heap.
-What the JIT compiler leaves of an object-oriented design in these libraries is thus
+What the JIT compiler leaves of an object-oriented design is thus
   the objects that the design creates, and hardly the calls that it dispatches.
-We measured no times, however, so this study cannot tell how long the remaining calls and
-  allocations take, nor whether procedures would take less.
+How long the remaining calls and allocations take, and whether procedures would take less,
+  this study cannot tell (see \cref{sec:threats}).
 
 The counts of \cref{sec:context} show how much of the code these numbers concern.
 Developers declared more static methods than other methods
@@ -122,7 +122,7 @@ First, it shows where the polymorphism of a program sits:
   and \cref{tab:dispatch} names the libraries at both ends,
   which one number for a program cannot do.
 Second, it separates the code of each library from the code of the application that uses it,
-  which the earlier numbers mix.
+  which the earlier numbers do not tell apart.
 The comparison cannot tell whether libraries are more or less polymorphic than applications:
   the programs, the loads, and the JVMs differ between the studies,
   and our loads repeat few kinds of requests (see \cref{sec:threats}).

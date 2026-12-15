@@ -30,8 +30,8 @@ Earlier studies have measured both in benchmark programs:
   and escape analysis removes a small part of the bytes that most of them
   allocate~\cite{stadler2014partial}.
 They report these numbers for a benchmark as a whole, or for all of its application code.
-To the best of our knowledge, no study has reported them for each of the libraries
-  that Java applications are built on.
+To the best of our knowledge, no study has reported the polymorphism of call sites for each of
+  the libraries that Java applications are built on.
 
 We ask one research question:
   how much dynamic dispatch and allocation remains at runtime in these libraries?
@@ -63,12 +63,11 @@ Allocation remains:
   that the programs allocated on average, and less than half of them in every program.
 Neither finding is new for Java programs as a whole:
   both agree with the numbers of the earlier studies, as \cref{sec:comparison} shows.
-What our study adds is the view by library:
+What our study adds is the view of dispatch by library:
   the share of megamorphic calls ranges from \embed{tmp/dispatch-megamorphic-calls-min.tex}\%
   to \embed{tmp/dispatch-megamorphic-calls-max.tex}\% between the libraries of one sample,
   which a number for a whole program hides.
-We measured no times, so our data show how many calls and bytes the JIT compiler leaves,
-  but not how long they take.
+Our data show how many calls and bytes the JIT compiler leaves, not how long they take.
 
 To tell how much of the code these numbers concern,
   we also counted the methods that developers declared in the sources of these libraries,

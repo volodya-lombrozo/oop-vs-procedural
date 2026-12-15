@@ -18,7 +18,7 @@ The receiver classes and the targets that a site saw tell whether HotSpot could 
   compiler has already inlined.
 A target counts as one when all receivers that the site saw run one method,
   while class hierarchy analysis considers every class that the JVM has loaded.
-We measured no times at all,
+We measured no times in the libraries,
   so our counts tell what the JIT compiler can bind and what escape analysis removes,
   not what a program gains or loses:
   a megamorphic call may take little time next to the work of its callee,
@@ -155,7 +155,7 @@ Plans ran one thread in \embed{tmp/workload-single.tex} of the \embed{tmp/worklo
 Every plan repeats a fixed list of requests, as \cref{tab:workloads} reports,
   and an application that serves more kinds of requests may call its libraries differently.
 We checked that the responses of every program kept their size through a window,
-  but not that a request took the program the same work at both ends of it.
+  but not that a request needed the same work from the program at both ends of it.
 Our answer therefore holds for our workloads only.
 This weighs most on dispatch:
   a program that repeats a few kinds of requests sends few receiver classes through each site,
