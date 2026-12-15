@@ -1,0 +1,117 @@
+package profiling;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.xpath.XPathConstants;
+import javax.xml.xpath.XPathFactory;
+import org.hamcrest.MatcherAssert;
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Test;
+import org.w3c.dom.NodeList;
+
+final class PlansTest {
+
+    @Test
+    void limitsWaitForConnectionInEveryHttpSampler() throws Exception {
+        MatcherAssert.assertThat(
+            "Some HTTP samplers dont give up on a connection after five seconds",
+            PlansTest.samplers(
+                "//HTTPSamplerProxy[not(stringProp[@name='HTTPSampler.connect_timeout']='5000')]"
+            ),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void limitsWaitForResponseInEveryHttpSampler() throws Exception {
+        MatcherAssert.assertThat(
+            "Some HTTP samplers dont give up on a response after thirty seconds",
+            PlansTest.samplers(
+                "//HTTPSamplerProxy[not(stringProp[@name='HTTPSampler.response_timeout']='30000')]"
+            ),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void limitsQueryInEveryJdbcSampler() throws Exception {
+        MatcherAssert.assertThat(
+            "Some JDBC samplers dont give up on a query after thirty seconds",
+            PlansTest.samplers("//JDBCSampler[not(stringProp[@name='queryTimeout']='30')]"),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void limitsWaitForMetadataInEveryScriptedSampler() throws Exception {
+        MatcherAssert.assertThat(
+            "Some scripted samplers dont give up on the metadata of the broker after thirty seconds",
+            PlansTest.samplers(
+                "//JSR223Sampler[not(contains(stringProp[@name='script'], \"props.put('max.block.ms', '30000')\"))]"
+            ),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void limitsWaitForAnswerInEveryScriptedSampler() throws Exception {
+        MatcherAssert.assertThat(
+            "Some scripted samplers dont give up on the answer of the broker after thirty seconds",
+            PlansTest.samplers(
+                "//JSR223Sampler[not(contains(stringProp[@name='script'], '.get(30L, TimeUnit.SECONDS)'))]"
+            ),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void holdsNoSamplerOfKindWithoutRuleForItsTimeout() throws Exception {
+        MatcherAssert.assertThat(
+            "Some samplers are of a kind that no test checks for a timeout",
+            PlansTest.samplers(
+                "//*[contains(local-name(), 'Sampler')][not(self::HTTPSamplerProxy or self::JDBCSampler or self::JSR223Sampler)]"
+            ),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void findsSamplersInPlans() throws Exception {
+        MatcherAssert.assertThat(
+            "The plans hold no samplers, so no test here checks anything",
+            PlansTest.samplers("//*[contains(local-name(), 'Sampler')]"),
+            Matchers.hasSize(Matchers.greaterThan(8))
+        );
+    }
+
+    private static List<String> samplers(final String query) throws Exception {
+        final List<Path> plans;
+        try (Stream<Path> files = Files.walk(Paths.get("src/main/profiling"))) {
+            plans = files.filter(file -> file.toString().endsWith(".jmx")).sorted().collect(Collectors.toList());
+        }
+        final List<String> found = new ArrayList<>(0);
+        for (final Path plan : plans) {
+            final NodeList nodes = (NodeList) XPathFactory.newInstance().newXPath().evaluate(
+                query,
+                DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(plan.toFile()),
+                XPathConstants.NODESET
+            );
+            for (int index = 0; index < nodes.getLength(); index += 1) {
+                found.add(
+                    String.format(
+                        "%s in %s",
+                        nodes.item(index).getAttributes().getNamedItem("testname").getNodeValue(),
+                        plan.getFileName()
+                    )
+                );
+            }
+        }
+        return found;
+    }
+}

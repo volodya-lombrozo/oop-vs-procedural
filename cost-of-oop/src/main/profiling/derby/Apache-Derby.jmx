@@ -55,7 +55,7 @@
             <stringProp name="query">UPDATE TEST SET NAME = ? WHERE ID = ?</stringProp>
             <stringProp name="queryArguments">${__RandomString(10,abcdefghijklmnopqrstuvwxyz)},${__Random(1,1000)}</stringProp>
             <stringProp name="queryArgumentsTypes">VARCHAR,INTEGER</stringProp>
-            <stringProp name="queryTimeout"></stringProp>
+            <stringProp name="queryTimeout">30</stringProp>
             <stringProp name="queryType">Prepared Update Statement</stringProp>
             <stringProp name="resultSetHandler">Store as String</stringProp>
             <stringProp name="resultSetMaxRows"></stringProp>
@@ -71,7 +71,7 @@
             <stringProp name="queryArgumentsTypes">INTEGER</stringProp>
             <stringProp name="variableNames"></stringProp>
             <stringProp name="resultVariable"></stringProp>
-            <stringProp name="queryTimeout"></stringProp>
+            <stringProp name="queryTimeout">30</stringProp>
             <stringProp name="resultSetMaxRows"></stringProp>
             <stringProp name="resultSetHandler">Store as String</stringProp>
           </JDBCSampler>
