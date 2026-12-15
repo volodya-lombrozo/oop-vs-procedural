@@ -8,12 +8,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.xpath.XPathConstants;
 import javax.xml.xpath.XPathFactory;
+import javax.xml.xpath.XPathNodes;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
-import org.w3c.dom.NodeList;
+import org.w3c.dom.Node;
 
 final class PlansTest {
 
@@ -44,6 +44,17 @@ final class PlansTest {
         MatcherAssert.assertThat(
             "Some JDBC samplers dont give up on a query after thirty seconds",
             PlansTest.samplers("//JDBCSampler[not(stringProp[@name='queryTimeout']='30')]"),
+            Matchers.empty()
+        );
+    }
+
+    @Test
+    void failsEveryJdbcSampleThatOutlastsLimit() throws Exception {
+        MatcherAssert.assertThat(
+            "Some JDBC samplers dont fail a sample that took more than thirty seconds",
+            PlansTest.samplers(
+                "//JDBCSampler[not(following-sibling::hashTree[1]/DurationAssertion[stringProp[@name='DurationAssertion.duration']='30000'])]"
+            ),
             Matchers.empty()
         );
     }
@@ -97,16 +108,16 @@ final class PlansTest {
         }
         final List<String> found = new ArrayList<>(0);
         for (final Path plan : plans) {
-            final NodeList nodes = (NodeList) XPathFactory.newInstance().newXPath().evaluate(
+            final XPathNodes nodes = XPathFactory.newInstance().newXPath().evaluateExpression(
                 query,
                 DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(plan.toFile()),
-                XPathConstants.NODESET
+                XPathNodes.class
             );
-            for (int index = 0; index < nodes.getLength(); index += 1) {
+            for (final Node node : nodes) {
                 found.add(
                     String.format(
                         "%s in %s",
-                        nodes.item(index).getAttributes().getNamedItem("testname").getNodeValue(),
+                        node.getAttributes().getNamedItem("testname").getNodeValue(),
                         plan.getFileName()
                     )
                 );
