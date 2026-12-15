@@ -6,20 +6,25 @@ We group the threats to our answer into construct, internal, and external ones,
 
 \subsection{Construct Validity}
 
-\emph{A call as a cost.}
+\emph{Counts instead of times.}
 An instance method is not always dynamically dispatched:
   private methods and constructors are bound statically,
   and the JIT compiler devirtualizes many monomorphic calls.
-The counts of \cref{sec:context} therefore do not measure what the calls cost;
+The counts of \cref{sec:context} therefore do not tell how the calls are bound;
   they concern the style that developers chose.
-The counts of \cref{sec:dispatch} come closer to the cost, but through proxies.
+The counts of \cref{sec:dispatch} tell more, but through proxies.
 The receiver classes and the targets that a site saw tell whether HotSpot could bind its calls,
   not whether it did, since inlining also depends on the size of the callee and on how deep the
   compiler has already inlined.
 A target counts as one when all receivers that the site saw run one method,
   while class hierarchy analysis considers every class that the JVM has loaded.
-The bytes that escape analysis removed say nothing about the time that allocation and garbage
-  collection take, and we measured no times at all.
+We measured no times in the libraries,
+  so our counts tell what the JIT compiler can bind and what escape analysis removes,
+  not what a program gains or loses:
+  a megamorphic call may take little time next to the work of its callee,
+  and the bytes that stay on the heap say nothing about the time that allocation and garbage
+  collection take.
+Whether a library would run faster with fewer objects, this study cannot tell.
 
 \emph{Counts of the context.}
 We read a static method as a procedure and every other declaration as a part of an object,
@@ -30,7 +35,7 @@ Both effects raise the share of instance methods.
 Neither is likely to decide what \cref{sec:context} shows:
   a method that cannot be static exists because a developer chose a class hierarchy or an interface,
   which is itself a choice of objects,
-  and a static method costs one keyword, which developers did spend
+  and a static method takes one keyword, which developers did write
   in \embed{tmp/declared-static-mean.tex}\% of their declarations on average.
 Even if every private instance method is counted as a procedure,
   the share of such declarations exceeds one half \embed{tmp/declared-bound-above-half.tex}.
@@ -150,7 +155,7 @@ Plans ran one thread in \embed{tmp/workload-single.tex} of the \embed{tmp/worklo
 Every plan repeats a fixed list of requests, as \cref{tab:workloads} reports,
   and an application that serves more kinds of requests may call its libraries differently.
 We checked that the responses of every program kept their size through a window,
-  but not that a request cost the program the same at both ends of it.
+  but not that a request needed the same work from the program at both ends of it.
 Our answer therefore holds for our workloads only.
 This weighs most on dispatch:
   a program that repeats a few kinds of requests sends few receiver classes through each site,
