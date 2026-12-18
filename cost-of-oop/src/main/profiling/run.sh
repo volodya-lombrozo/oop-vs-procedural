@@ -3,9 +3,9 @@
 ## It starts the program, with the JVM flags in FLAGS and the port in PORT, inside a fresh
 ## working directory, waits for the port, starts JMeter with the port in its property "port",
 ## waits until JMeter has gone once through its plan, which it knows when the label of the
-## first sample comes back, then waits WARMUP seconds more, marks the start of the window,
-## waits WINDOW seconds, marks its end, waits for the agent to write its files, and stops
-## both processes.
+## first sample comes back (a JTL file whose header has no column label stops the run), then
+## waits WARMUP seconds more, marks the start of the window, waits WINDOW seconds, marks its
+## end, waits for the agent to write its files, and stops both processes.
 ## It fails when the window that the agent wrote is more than a second longer or shorter than
 ## WINDOW: it is longer when the machine was suspended in the middle of it, since the timer of
 ## sleep stands still while the machine is suspended.

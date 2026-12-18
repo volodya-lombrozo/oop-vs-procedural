@@ -449,7 +449,7 @@ final class RunTest {
         MatcherAssert.assertThat(
             "The run did not fail, though nobody can tell when a load without labels went once through its plan",
             RunTest.loaded(
-                dir, 0, 1, opened, 1L + new Random().nextInt(2000),
+                dir, 1, 0, 1, opened, 1L + new Random().nextInt(2000),
                 Stream.of(
                     "cat > \"${jtl}\" << 'EOF'",
                     "timeStamp,elapsed,success,threadName",
@@ -468,7 +468,7 @@ final class RunTest {
     void explainsLoadThatRecordsNoLabels(@TempDir final Path dir) throws Exception {
         final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
         RunTest.loaded(
-            dir, 0, 1, opened, 1L + new Random().nextInt(2000),
+            dir, 1, 0, 1, opened, 1L + new Random().nextInt(2000),
             Stream.of(
                 "cat > \"${jtl}\" << 'EOF'",
                 "timeStamp,elapsed,success,threadName",
