@@ -120,12 +120,25 @@ fi
   -Jjmeter.save.saveservice.autoflush=true > /dev/null 2>&1 &
 load=$!
 looped() {
-  [ -e "${prefix}.jtl" ] && awk -F, '
+  [ -e "${prefix}.jtl" ] || return 1
+  awk -F, -v script="${start}" '
     NR == 1 { for (i = 1; i <= NF; i++) if ($i == "label") column = i; next }
+    NR == 2 && !column {
+      printf "The header of %s has no column label, so we cannot tell when JMeter went once through the plan of %s\n",
+        FILENAME, script
+      refused = 1
+      exit 2
+    }
     NR == 2 { first = $column }
     $column == first { seen++ }
-    END { exit !(seen > 1) }
-  ' "${prefix}.jtl"
+    END {
+      if (refused) exit 2
+      exit !(seen > 1)
+    }
+  ' "${prefix}.jtl" >&2 || {
+    [ $? -eq 1 ] || exit 1
+    return 1
+  }
 }
 for _ in $(seq 1 600); do
   if looped; then
