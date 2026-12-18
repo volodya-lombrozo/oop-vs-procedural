@@ -24,7 +24,7 @@ case "${prefix}" in
     exit 1
     ;;
 esac
-folder=$(cd "$(dirname "$0")" && pwd)
+folder=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 rm -rf "${prefix}.work"
 rm -f "${prefix}".{log,start,stop,window.csv,sites.csv,methods.csv}
 mkdir -p "${prefix}.work"
@@ -32,13 +32,18 @@ cd "${prefix}.work"
 read -r -a options <<< "${FLAGS}"
 java "${options[@]}" -jar "${jar}" > "${prefix}.log" 2>&1 &
 app=$!
+check=
 halt() {
-  kill -TERM -- "-${app}" 2> /dev/null || true
+  for pid in ${check} ${app}; do
+    kill -TERM -- "-${pid}" 2> /dev/null || true
+  done
   for _ in $(seq 1 30); do
     kill -0 "${app}" 2> /dev/null || break
     sleep 1
   done
-  kill -KILL -- "-${app}" 2> /dev/null || true
+  for pid in ${check} ${app}; do
+    kill -KILL -- "-${pid}" 2> /dev/null || true
+  done
 }
 trap halt EXIT
 sleep "${WARMUP}"
@@ -49,4 +54,6 @@ fi
 touch "${prefix}.start"
 sleep "${WINDOW}"
 touch "${prefix}.stop"
-"${folder}/window.sh" "${prefix}" "${jar}"
+"${folder}/window.sh" "${prefix}" "${jar}" &
+check=$!
+wait "${check}"

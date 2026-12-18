@@ -77,7 +77,7 @@ if [ -n "${GRAALVM}" ]; then
     FLAGS="-XX:+UseJVMCICompiler -Djdk.graal.ShowConfiguration=info ${FLAGS}"
   )
 fi
-folder=$(cd "$(dirname "$0")" && pwd)
+folder=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 rm -rf "${prefix}.work"
 rm -f "${prefix}".{log,jtl,jmeter.log,start,stop,window.csv,sites.csv,methods.csv}
 mkdir -p "${prefix}.work"
@@ -85,15 +85,16 @@ cd "${prefix}.work"
 env "${jvm[@]}" "${start}" > "${prefix}.log" 2>&1 &
 app=$!
 load=
+check=
 halt() {
-  for pid in ${load} ${app}; do
+  for pid in ${check} ${load} ${app}; do
     kill -TERM -- "-${pid}" 2> /dev/null || true
   done
   for _ in $(seq 1 30); do
     kill -0 "${app}" 2> /dev/null || break
     sleep 1
   done
-  for pid in ${load} ${app}; do
+  for pid in ${check} ${load} ${app}; do
     kill -KILL -- "-${pid}" 2> /dev/null || true
   done
 }
@@ -167,7 +168,10 @@ if ! kill -0 "${load}" 2> /dev/null; then
   echo "JMeter stopped before the window of ${start} closed, see ${prefix}.jmeter.log" >&2
   exit 1
 fi
-"${folder}/window.sh" "${prefix}" "${start}"
+"${folder}/window.sh" "${prefix}" "${start}" &
+check=$!
+wait "${check}"
+check=
 judged() {
   awk -F, -v script="${start}" -v threads="${threads}" '
     function judge(record, line,    cell, count, quoted, at, char, stamp) {

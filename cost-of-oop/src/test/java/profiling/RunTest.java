@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
@@ -949,19 +950,82 @@ final class RunTest {
         final long span = 1500L + new Random().nextInt(1000);
         MatcherAssert.assertThat(
             "The run failed, though only the path that started it was relative",
-            RunTest.loaded(
-                "src/main/profiling/run.sh", dir, 1, 0, 2, opened, span,
-                Stream.concat(
-                    RunTest.recorded(
-                        Stream.of(
-                            RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Приём", "true"),
-                            RunTest.sample(opened + span + 1L + new Random().nextInt(1000), "Приём", "true")
-                        )
-                    ),
-                    Stream.of("sleep 600")
+            RunTest.status(
+                RunTest.builder(
+                    "src/main/profiling/run.sh", dir, 1, 0, 2, RunTest.written(opened, span),
+                    Stream.concat(
+                        RunTest.recorded(
+                            Stream.of(
+                                RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Приём", "true"),
+                                RunTest.sample(opened + span + 1L + new Random().nextInt(1000), "Приём", "true")
+                            )
+                        ),
+                        Stream.of("sleep 600")
+                    )
                 )
             ),
             Matchers.equalTo(0)
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void acceptsWindowWhenStartedByRelativePathThatCdpathAlsoFinds(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final long span = 1500L + new Random().nextInt(1000);
+        final ProcessBuilder builder = RunTest.builder(
+            "src/main/profiling/run.sh", dir, 1, 0, 2, RunTest.written(opened, span),
+            Stream.concat(
+                RunTest.recorded(
+                    Stream.of(
+                        RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Заказ", "true"),
+                        RunTest.sample(opened + span + 1L + new Random().nextInt(1000), "Заказ", "true")
+                    )
+                ),
+                Stream.of("sleep 600")
+            )
+        );
+        builder.environment().put("CDPATH", ".");
+        MatcherAssert.assertThat(
+            "The run failed, though only the path that started it was relative and CDPATH held the current folder",
+            RunTest.status(builder),
+            Matchers.equalTo(0)
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void leavesNoProcessBehindWhenStoppedWhileWaitingForAgent(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final Process process = RunTest.builder(
+            Paths.get("src/main/profiling/run.sh").toAbsolutePath().toString(), dir, 1, 0, 2 + new Random().nextInt(2), "",
+            Stream.concat(
+                RunTest.recorded(
+                    Stream.of(
+                        RunTest.sample(opened, "Корзина", "true"),
+                        RunTest.sample(opened + 1L + new Random().nextInt(1000), "Корзина", "true")
+                    )
+                ),
+                Stream.of("sleep 600")
+            )
+        ).start();
+        final long marked = System.nanoTime() + TimeUnit.SECONDS.toNanos(60L);
+        while (!Files.exists(dir.resolve("probed.stop")) && System.nanoTime() < marked) {
+            Thread.sleep(100L);
+        }
+        Thread.sleep(1500L + new Random().nextInt(1000));
+        final List<ProcessHandle> descendants = process.descendants().collect(Collectors.toList());
+        process.destroy();
+        final long ended = System.nanoTime() + TimeUnit.SECONDS.toNanos(20L);
+        while (descendants.stream().anyMatch(ProcessHandle::isAlive) && System.nanoTime() < ended) {
+            Thread.sleep(100L);
+        }
+        final List<ProcessHandle> alive = descendants.stream().filter(ProcessHandle::isAlive).collect(Collectors.toList());
+        alive.forEach(ProcessHandle::destroyForcibly);
+        MatcherAssert.assertThat(
+            "A process that run.sh started was still alive 20 seconds after run.sh was stopped",
+            alive,
+            Matchers.empty()
         );
     }
 
@@ -1004,14 +1068,27 @@ final class RunTest {
 
     private static int loaded(final Path dir, final int threads, final int warmup, final int window,
         final long opened, final long span, final Stream<String> load) throws Exception {
-        return RunTest.loaded(
-            Paths.get("src/main/profiling/run.sh").toAbsolutePath().toString(),
-            dir, threads, warmup, window, opened, span, load
+        return RunTest.status(
+            RunTest.builder(
+                Paths.get("src/main/profiling/run.sh").toAbsolutePath().toString(),
+                dir, threads, warmup, window, RunTest.written(opened, span), load
+            )
         );
     }
 
-    private static int loaded(final String script, final Path dir, final int threads, final int warmup,
-        final int window, final long opened, final long span, final Stream<String> load) throws Exception {
+    private static String written(final long opened, final long span) {
+        return String.join(
+            "\n",
+            String.format(
+                "printf 'start,stop,bytes\\n%d,%d,%d\\n' > \"${prefix}.window.csv.tmp\"",
+                opened, opened + span, new Random().nextInt(1_000_000)
+            ),
+            "mv \"${prefix}.window.csv.tmp\" \"${prefix}.window.csv\""
+        );
+    }
+
+    private static ProcessBuilder builder(final String script, final Path dir, final int threads, final int warmup,
+        final int window, final String agent, final Stream<String> load) throws IOException {
         final int port;
         try (ServerSocket socket = new ServerSocket(0)) {
             port = socket.getLocalPort();
@@ -1040,11 +1117,7 @@ final class RunTest {
                     port
                 ),
                 "while [ ! -e \"${prefix}.stop\" ]; do sleep 0.1; done",
-                String.format(
-                    "printf 'start,stop,bytes\\n%d,%d,%d\\n' > \"${prefix}.window.csv.tmp\"",
-                    opened, opened + span, new Random().nextInt(1_000_000)
-                ),
-                "mv \"${prefix}.window.csv.tmp\" \"${prefix}.window.csv\"",
+                agent,
                 "wait",
                 ""
             )
@@ -1061,6 +1134,10 @@ final class RunTest {
         builder.environment().put("WARMUP", Integer.toString(warmup));
         builder.environment().put("WINDOW", Integer.toString(window));
         builder.environment().put("FLAGS", prefix.toString());
+        return builder;
+    }
+
+    private static int status(final ProcessBuilder builder) throws Exception {
         final Process process = builder.start();
         if (!process.waitFor(90L, TimeUnit.SECONDS)) {
             process.destroy();

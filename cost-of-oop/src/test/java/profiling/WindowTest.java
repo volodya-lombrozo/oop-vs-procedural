@@ -45,7 +45,7 @@ final class WindowTest {
     @Timeout(value = 2, unit = TimeUnit.MINUTES)
     void rejectsWindowThatLastedLongerThanAsked(@TempDir final Path dir) throws Exception {
         final int window = 2 + new Random().nextInt(50);
-        WindowTest.written(dir, window * 1000L + 1001L + new Random().nextInt(100_000));
+        WindowTest.written(dir, window * 1000L + 1001L + new Random().nextInt(999));
         MatcherAssert.assertThat(
             "The window was not refused, though it lasted longer than asked",
             WindowTest.status(WindowTest.builder(dir, "/home/ö/vertx/start.sh", window)),
@@ -57,7 +57,7 @@ final class WindowTest {
     @Timeout(value = 2, unit = TimeUnit.MINUTES)
     void rejectsWindowThatLastedShorterThanAsked(@TempDir final Path dir) throws Exception {
         final int window = 2 + new Random().nextInt(50);
-        WindowTest.written(dir, new Random().nextInt(window * 1000 - 1000));
+        WindowTest.written(dir, window * 1000L - 1001L - new Random().nextInt(999));
         MatcherAssert.assertThat(
             "The window was not refused, though it lasted shorter than asked",
             WindowTest.status(WindowTest.builder(dir, "/tmp/kafka 3/start.sh", window)),
