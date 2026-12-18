@@ -12,6 +12,10 @@ The script `run.sh` also fails a run when JMeter recorded a failed request
 inside the window, when it recorded no request there, and when it is not alive
 at the start or at the end of the window, so that Make stops at that run and
 not after the last one.
+Since JMeter records a request only when it ends, `run.sh` judges the window
+only after every thread of the plan has ended the request it was making when
+the window closed, and fails the run when one of them has not ended it 30
+seconds later.
 When `GRAALVM` holds the home of a GraalVM, `run.sh` starts the program, and
 only the program, on the JVM of that home, and fails the run as soon as the
 port is open unless the log of the program says that Graal compiles it from
