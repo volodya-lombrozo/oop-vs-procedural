@@ -62,7 +62,7 @@ final class RunTest {
         final ProcessBuilder builder = new ProcessBuilder(
             Paths.get("src/main/profiling/run.sh").toAbsolutePath().toString(),
             start.toString(),
-            dir.resolve("plan.jmx").toString(),
+            RunTest.plan(dir, 1).toString(),
             Integer.toString(port),
             prefix.toString()
         ).redirectErrorStream(true).redirectOutput(dir.resolve("run.log").toFile());
@@ -125,7 +125,7 @@ final class RunTest {
         final ProcessBuilder builder = new ProcessBuilder(
             Paths.get("src/main/profiling/run.sh").toAbsolutePath().toString(),
             start.toString(),
-            dir.resolve("plan.jmx").toString(),
+            RunTest.plan(dir, 1).toString(),
             Integer.toString(port),
             prefix.toString()
         ).redirectErrorStream(true).redirectOutput(dir.resolve("run.log").toFile());
@@ -398,7 +398,7 @@ final class RunTest {
         MatcherAssert.assertThat(
             "The run did not fail, though the load recorded no request inside its window",
             RunTest.loaded(
-                dir, 0, 1, opened, span,
+                dir, 1, 0, 1, opened, span,
                 Stream.concat(
                     RunTest.recorded(
                         Stream.of(
@@ -419,7 +419,7 @@ final class RunTest {
         final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
         final int span = 1 + new Random().nextInt(2000);
         RunTest.loaded(
-            dir, 0, 1, opened, span,
+            dir, 1, 0, 1, opened, span,
             Stream.concat(
                 RunTest.recorded(
                     Stream.of(
@@ -448,7 +448,7 @@ final class RunTest {
         final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
         final int span = 1 + new Random().nextInt(2000);
         RunTest.loaded(
-            dir, 6, 1, opened, span,
+            dir, 1, 6, 1, opened, span,
             Stream.concat(
                 RunTest.recorded(
                     Stream.of(
@@ -477,7 +477,7 @@ final class RunTest {
         final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
         final int span = 1 + new Random().nextInt(2000);
         RunTest.loaded(
-            dir, 0, 1, opened, span,
+            dir, 1, 0, 1, opened, span,
             Stream.concat(
                 RunTest.recorded(
                     Stream.of(
@@ -497,6 +497,181 @@ final class RunTest {
                     dir.resolve("start.sh"), dir.resolve("probed.jmeter.log")
                 )
             )
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsThreadWhoseRequestNeverEndsAfterWindow(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1000 + new Random().nextInt(1000);
+        MatcherAssert.assertThat(
+            "The run did not fail, though one thread of the load never ended the request it made when its window closed",
+            RunTest.loaded(
+                dir, 2, 0, 1, opened, span,
+                Stream.concat(
+                    RunTest.recorded(
+                        Stream.of(
+                            RunTest.sample(opened + new Random().nextInt(span / 2), 3L, "Выборка", "true", "Single User 1-1"),
+                            RunTest.sample(opened + span + 1L + new Random().nextInt(1000), 7L, "Выборка", "true", "Single User 1-1"),
+                            RunTest.sample(
+                                opened + new Random().nextInt(span / 2), new Random().nextInt(span / 2),
+                                "Обновление", "true", "Single User 1-2"
+                            )
+                        )
+                    ),
+                    Stream.of("sleep 600")
+                )
+            ),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsThreadThatNeverWroteSample(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1000 + new Random().nextInt(1000);
+        MatcherAssert.assertThat(
+            "The run did not fail, though one thread of the load never wrote a sample",
+            RunTest.loaded(
+                dir, 3, 0, 1, opened, span,
+                Stream.concat(
+                    RunTest.recorded(
+                        Stream.of(
+                            RunTest.sample(opened + new Random().nextInt(span), 3L, "Выборка", "true", "Single User 1-1"),
+                            RunTest.sample(opened + span + 1L + new Random().nextInt(1000), 7L, "Выборка", "true", "Single User 1-1"),
+                            RunTest.sample(opened + new Random().nextInt(span), 5L, "Выборка", "true", "Single User 1-3"),
+                            RunTest.sample(opened + span + 1L + new Random().nextInt(1000), 9L, "Выборка", "true", "Single User 1-3")
+                        )
+                    ),
+                    Stream.of("sleep 600")
+                )
+            ),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void explainsRequestThatNeverEndsAfterWindow(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1000 + new Random().nextInt(1000);
+        RunTest.loaded(
+            dir, 1, 0, 1, opened, span,
+            Stream.concat(
+                RunTest.recorded(
+                    Stream.of(
+                        RunTest.sample(opened + new Random().nextInt(span / 4), 3L, "Обновление", "true", "Single User 1-1"),
+                        RunTest.sample(
+                            opened + span / 4 + new Random().nextInt(span / 4), new Random().nextInt(span / 2),
+                            "Обновление", "true", "Single User 1-1"
+                        )
+                    )
+                ),
+                Stream.of("sleep 600")
+            )
+        );
+        MatcherAssert.assertThat(
+            "The run did not say that a request of the load never ended after its window",
+            new String(Files.readAllBytes(dir.resolve("run.log")), StandardCharsets.UTF_8).trim(),
+            Matchers.equalTo(
+                String.format(
+                    "A request of JMeter did not end in 30 seconds after the window of %s closed, see %s",
+                    dir.resolve("start.sh"), dir.resolve("probed.jtl")
+                )
+            )
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsRequestOfWindowThatFailedAfterWindowClosed(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1000 + new Random().nextInt(1000);
+        MatcherAssert.assertThat(
+            "The run did not fail, though a request that started inside its window failed after the window closed",
+            RunTest.loaded(
+                dir, 1, 0, 1, opened, span,
+                Stream.concat(
+                    RunTest.recorded(
+                        Stream.of(
+                            RunTest.sample(opened + new Random().nextInt(span / 4), 3L, "Оплата", "true", "Single User 1-1"),
+                            RunTest.sample(opened + span / 4 + new Random().nextInt(span / 4), 5L, "Оплата", "true", "Single User 1-1")
+                        )
+                    ),
+                    Stream.of(
+                        "for _ in $(seq 1 600); do [ -e \"${jtl%.jtl}.window.csv\" ] && break; sleep 0.1; done",
+                        "sleep 3",
+                        String.format(
+                            "echo '%s' >> \"${jtl}\"",
+                            RunTest.sample(
+                                opened + span - new Random().nextInt(span / 2), 30_000L + new Random().nextInt(50),
+                                "Оплата", "false", "Single User 1-1"
+                            )
+                        ),
+                        "sleep 600"
+                    )
+                )
+            ),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void acceptsRequestOfWindowThatEndedAfterWindowClosed(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1000 + new Random().nextInt(1000);
+        MatcherAssert.assertThat(
+            "The run failed, though the request that started inside its window ended well after the window closed",
+            RunTest.loaded(
+                dir, 1, 0, 1, opened, span,
+                Stream.concat(
+                    RunTest.recorded(
+                        Stream.of(
+                            RunTest.sample(opened + new Random().nextInt(span / 4), 3L, "Оплата", "true", "Single User 1-1"),
+                            RunTest.sample(opened + span / 4 + new Random().nextInt(span / 4), 5L, "Оплата", "true", "Single User 1-1")
+                        )
+                    ),
+                    Stream.of(
+                        "for _ in $(seq 1 600); do [ -e \"${jtl%.jtl}.window.csv\" ] && break; sleep 0.1; done",
+                        "sleep 3",
+                        String.format(
+                            "echo '%s' >> \"${jtl}\"",
+                            RunTest.sample(
+                                opened + span - new Random().nextInt(span / 2), 3000L + new Random().nextInt(5000),
+                                "Оплата", "true", "Single User 1-1"
+                            )
+                        ),
+                        "sleep 600"
+                    )
+                )
+            ),
+            Matchers.equalTo(0)
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsPlanThatStartsNoThreads(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final int span = 1000 + new Random().nextInt(1000);
+        MatcherAssert.assertThat(
+            "The run did not fail, though its plan starts no thread of the load",
+            RunTest.loaded(
+                dir, 0, 0, 1, opened, span,
+                Stream.concat(
+                    RunTest.recorded(
+                        Stream.of(
+                            RunTest.sample(opened + new Random().nextInt(span), 3L, "Выборка", "true", "Single User 1-1"),
+                            RunTest.sample(opened + span + 1L + new Random().nextInt(1000), 7L, "Выборка", "true", "Single User 1-1")
+                        )
+                    ),
+                    Stream.of("sleep 600")
+                )
+            ),
+            Matchers.not(Matchers.equalTo(0))
         );
     }
 
@@ -668,6 +843,7 @@ final class RunTest {
                 "timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect",
                 RunTest.sample(opened + ThreadLocalRandom.current().nextLong(1000L), "Приём", "true"),
                 RunTest.sample(opened + ThreadLocalRandom.current().nextLong(1000L), "Приём", "true"),
+                RunTest.sample(opened + 1001L + new Random().nextInt(1000), "Приём", "true"),
                 "EOF",
                 "sleep 600",
                 ""
@@ -701,7 +877,7 @@ final class RunTest {
         final ProcessBuilder builder = new ProcessBuilder(
             Paths.get("src/main/profiling/run.sh").toAbsolutePath().toString(),
             start.toString(),
-            dir.resolve("plan.jmx").toString(),
+            RunTest.plan(dir, 1).toString(),
             Integer.toString(port),
             prefix.toString()
         ).redirectErrorStream(true).redirectOutput(dir.resolve("run.log").toFile());
@@ -725,13 +901,14 @@ final class RunTest {
     private static int status(final Path dir, final int window, final long opened, final long span,
         final String... samples) throws Exception {
         return RunTest.loaded(
-            dir, 0, window, opened, span,
+            dir, 1, 0, window, opened, span,
             Stream.concat(
                 RunTest.recorded(
                     Stream.concat(
                         Stream.of(
                             RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Приём", "true"),
-                            RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Приём", "true")
+                            RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Приём", "true"),
+                            RunTest.sample(opened + span + 1L + new Random().nextInt(1000), "Приём", "true")
                         ),
                         Arrays.stream(samples)
                     )
@@ -754,8 +931,8 @@ final class RunTest {
         );
     }
 
-    private static int loaded(final Path dir, final int warmup, final int window, final long opened,
-        final long span, final Stream<String> load) throws Exception {
+    private static int loaded(final Path dir, final int threads, final int warmup, final int window,
+        final long opened, final long span, final Stream<String> load) throws Exception {
         final int port;
         try (ServerSocket socket = new ServerSocket(0)) {
             port = socket.getLocalPort();
@@ -797,7 +974,7 @@ final class RunTest {
         final ProcessBuilder builder = new ProcessBuilder(
             Paths.get("src/main/profiling/run.sh").toAbsolutePath().toString(),
             start.toString(),
-            dir.resolve("plan.jmx").toString(),
+            RunTest.plan(dir, threads).toString(),
             Integer.toString(port),
             prefix.toString()
         ).redirectErrorStream(true).redirectOutput(dir.resolve("run.log").toFile());
@@ -814,11 +991,37 @@ final class RunTest {
     }
 
     private static String sample(final long stamp, final String label, final String success) {
+        return RunTest.sample(stamp, new Random().nextInt(100), label, success, "Single User 1-1");
+    }
+
+    private static String sample(final long stamp, final long elapsed, final String label, final String success,
+        final String thread) {
         return String.format(
-            "%d,%d,%s,200,OK,Single User 1-1,text,%s,,%d,%d,1,1,http://localhost/,%d,0,0",
-            stamp, new Random().nextInt(100), label, success,
+            "%d,%d,%s,200,OK,%s,text,%s,,%d,%d,1,1,http://localhost/,%d,0,0",
+            stamp, elapsed, label, thread, success,
             new Random().nextInt(10_000), new Random().nextInt(1000), new Random().nextInt(100)
         );
+    }
+
+    private static Path plan(final Path dir, final int threads) throws IOException {
+        final Path path = dir.resolve("plan.jmx");
+        Files.write(
+            path,
+            String.join(
+                "\n",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+                "<jmeterTestPlan version=\"1.2\" properties=\"5.0\" jmeter=\"5.6.3\">",
+                "  <hashTree>",
+                "    <ThreadGroup guiclass=\"ThreadGroupGui\" testclass=\"ThreadGroup\" testname=\"Покупатели\" enabled=\"true\">",
+                String.format("      <stringProp name=\"ThreadGroup.num_threads\">%d</stringProp>", threads),
+                "      <stringProp name=\"ThreadGroup.ramp_time\">1</stringProp>",
+                "    </ThreadGroup>",
+                "  </hashTree>",
+                "</jmeterTestPlan>",
+                ""
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        return path;
     }
 
     private static Path script(final Path path, final String text) throws IOException {

@@ -15,9 +15,14 @@
 ## included, and it failed when its "success" is anything but "true". The samples are CSV
 ## records, where quotes may hold commas, quotes, and line breaks, as the messages of failed
 ## samples do. A sample without a time stamp fails the run, since nobody can tell whether it
-## is inside the window. JMeter writes a sample when its request ends, so a request that
-## started inside the window and is still in flight when the script reads the file is not in
-## it yet; the script does not wait for it, and its failure is left to Run.requests().
+## is inside the window. JMeter writes a sample when its request ends, so before it judges the
+## samples the script waits until each of the threads that the plan starts, as its elements
+## ThreadGroup.num_threads count them, has written a sample that ended after the window: a
+## thread makes one request at a time, so every request that it started inside the window has
+## then ended and is in the file. The plans give up on a request after 30 seconds, but nothing
+## ends a request to Derby when the server stops answering, so the script fails when a thread
+## has still not ended its request after 35 checks of the file, a second apart, and fails at
+## once when the plan starts no thread.
 ## It fails too when no sample is inside that window, which Run.requests() refuses as well, and
 ## when JMeter is not alive at the start or at the end of the window, since the load stopped then.
 ## When GRAALVM holds the home of a GraalVM, the start script, and nothing else, finds the
@@ -56,6 +61,11 @@ case "${prefix}" in
     exit 1
     ;;
 esac
+threads=$(awk -F '[<>]' '/"ThreadGroup.num_threads"/ { sum += $3 } END { print sum + 0 }' "${plan}")
+if [ "${threads}" -eq 0 ]; then
+  echo "The plan ${plan} of ${start} starts no thread of JMeter" >&2
+  exit 1
+fi
 jvm=(PORT="${port}")
 if [ -n "${GRAALVM}" ]; then
   if [ ! -x "${GRAALVM}/bin/java" ]; then
@@ -161,69 +171,88 @@ if [ -n "${length}" ]; then
   echo "The window of ${start} lasted ${length} seconds instead of ${WINDOW}" >&2
   exit 1
 fi
-awk -F, -v script="${start}" '
-  function judge(record, line,    cell, count, quoted, at, char, stamp) {
-    if (record ~ /"/) {
-      count = 1
-      for (at = 1; at <= length(record); at++) {
-        char = substr(record, at, 1)
-        if (char == "\"" && quoted && substr(record, at + 1, 1) == "\"") {
-          cell[count] = cell[count] char
-          at++
-        } else if (char == "\"") {
-          quoted = !quoted
-        } else if (char == "," && !quoted) {
-          count++
-        } else {
-          cell[count] = cell[count] char
+judged() {
+  awk -F, -v script="${start}" -v threads="${threads}" '
+    function judge(record, line,    cell, count, quoted, at, char, stamp) {
+      if (record ~ /"/) {
+        count = 1
+        for (at = 1; at <= length(record); at++) {
+          char = substr(record, at, 1)
+          if (char == "\"" && quoted && substr(record, at + 1, 1) == "\"") {
+            cell[count] = cell[count] char
+            at++
+          } else if (char == "\"") {
+            quoted = !quoted
+          } else if (char == "," && !quoted) {
+            count++
+          } else {
+            cell[count] = cell[count] char
+          }
         }
+      } else {
+        count = split(record, cell, ",")
       }
-    } else {
-      count = split(record, cell, ",")
+      if (line == 1) {
+        for (at = 1; at <= count; at++) column[cell[at]] = at
+        return
+      }
+      stamp = cell[column["timeStamp"]]
+      if (stamp !~ /^[0-9]+$/) {
+        printf "The sample in line %d of %s has no time stamp, so we cannot check the window of %s\n",
+          line, FILENAME, script
+        refused = 1
+        exit 1
+      }
+      if (stamp + cell[column["elapsed"]] > stop && !(cell[column["threadName"]] in ended)) {
+        ended[cell[column["threadName"]]] = 1
+        settled++
+      }
+      if (stamp + 0 < start || stamp + 0 > stop) return
+      inside++
+      if (cell[column["success"]] != "true") {
+        printf "The request \047%s\047 failed inside the window of %s, see line %d of %s\n",
+          cell[column["label"]], script, line, FILENAME
+        refused = 1
+        exit 1
+      }
     }
-    if (line == 1) {
-      for (at = 1; at <= count; at++) column[cell[at]] = at
-      return
+    FILENAME == ARGV[1] {
+      if (FNR == 2) {
+        start = $1 + 0
+        stop = $2 + 0
+      }
+      next
     }
-    stamp = cell[column["timeStamp"]]
-    if (stamp !~ /^[0-9]+$/) {
-      printf "The sample in line %d of %s has no time stamp, so we cannot check the window of %s\n",
-        line, FILENAME, script
-      refused = 1
-      exit 1
+    {
+      if (pending) {
+        record = record "\n" $0
+      } else {
+        record = $0
+        line = FNR
+      }
+      pending = (pending + gsub(/"/, "&")) % 2
+      if (!pending) judge(record, line)
     }
-    if (stamp + 0 < start || stamp + 0 > stop) return
-    inside++
-    if (cell[column["success"]] != "true") {
-      printf "The request \047%s\047 failed inside the window of %s, see line %d of %s\n",
-        cell[column["label"]], script, line, FILENAME
-      refused = 1
-      exit 1
+    END {
+      if (refused) exit 1
+      if (pending) judge(record, line)
+      if (settled < threads) exit 3
+      if (!inside) {
+        printf "JMeter recorded no request inside the window of %s, see %s\n", script, ARGV[2]
+        exit 1
+      }
     }
-  }
-  FILENAME == ARGV[1] {
-    if (FNR == 2) {
-      start = $1 + 0
-      stop = $2 + 0
-    }
-    next
-  }
-  {
-    if (pending) {
-      record = record "\n" $0
-    } else {
-      record = $0
-      line = FNR
-    }
-    pending = (pending + gsub(/"/, "&")) % 2
-    if (!pending) judge(record, line)
-  }
-  END {
-    if (refused) exit 1
-    if (pending) judge(record, line)
-    if (!inside) {
-      printf "JMeter recorded no request inside the window of %s, see %s\n", script, ARGV[2]
-      exit 1
-    }
-  }
-' "${prefix}.window.csv" "${prefix}.jtl" >&2
+  ' "${prefix}.window.csv" "${prefix}.jtl" >&2
+}
+for attempt in $(seq 1 35); do
+  verdict=0
+  judged || verdict=$?
+  if [ "${verdict}" -ne 3 ]; then
+    exit "${verdict}"
+  fi
+  if [ "${attempt}" -eq 35 ]; then
+    echo "A request of JMeter did not end in 30 seconds after the window of ${start} closed, see ${prefix}.jtl" >&2
+    exit 1
+  fi
+  sleep 1
+done
