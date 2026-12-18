@@ -56,7 +56,22 @@ final class SoloTest {
         );
     }
 
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void acceptsWindowWhenStartedByRelativePath(@TempDir final Path dir) throws Exception {
+        MatcherAssert.assertThat(
+            "The run failed, though only the path that started it was relative",
+            SoloTest.status(dir, "src/main/profiling/solo.sh", 2, 1500L + new Random().nextInt(1000)),
+            Matchers.equalTo(0)
+        );
+    }
+
     private static int status(final Path dir, final int window, final long span) throws Exception {
+        return SoloTest.status(dir, Paths.get("src/main/profiling/solo.sh").toAbsolutePath().toString(), window, span);
+    }
+
+    private static int status(final Path dir, final String script, final int window, final long span)
+        throws Exception {
         final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
         final Path java = dir.resolve("bin/java");
         Files.createDirectories(java.getParent());
@@ -79,7 +94,7 @@ final class SoloTest {
         Files.setPosixFilePermissions(java, PosixFilePermissions.fromString("rwxr-xr-x"));
         final Path prefix = dir.resolve("traced");
         final ProcessBuilder builder = new ProcessBuilder(
-            Paths.get("src/main/profiling/solo.sh").toAbsolutePath().toString(),
+            script,
             dir.resolve("program.jar").toString(),
             prefix.toString()
         ).redirectErrorStream(true).redirectOutput(dir.resolve("solo.log").toFile());

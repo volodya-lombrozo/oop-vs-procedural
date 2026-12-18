@@ -5,9 +5,10 @@ flags in `FLAGS` on the port in `PORT`, and the JMeter plan that loads it.
 The script [run.sh](run.sh) runs one program under its plan and marks the
 window in which the [agent](../../../../agent/README.md) measures it, while
 [solo.sh](solo.sh) runs a verification program alone, with no load.
-Both scripts fail a run whose window, as the agent wrote it, is more than a
-second longer or shorter than `WINDOW`; the window is longer when the machine
-is suspended in the middle of it.
+Both scripts wait for the agent with [window.sh](window.sh), which fails a run
+whose window, as the agent wrote it, is more than a second longer or shorter
+than `WINDOW`; the window is longer when the machine is suspended in the middle
+of it.
 The script `run.sh` also fails a run when JMeter recorded a failed request
 inside the window, when it recorded no request there, and when it is not alive
 at the start or at the end of the window, so that Make stops at that run and

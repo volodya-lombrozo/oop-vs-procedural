@@ -942,6 +942,29 @@ final class RunTest {
         return process.exitValue();
     }
 
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void acceptsWindowWhenStartedByRelativePath(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        final long span = 1500L + new Random().nextInt(1000);
+        MatcherAssert.assertThat(
+            "The run failed, though only the path that started it was relative",
+            RunTest.loaded(
+                "src/main/profiling/run.sh", dir, 1, 0, 2, opened, span,
+                Stream.concat(
+                    RunTest.recorded(
+                        Stream.of(
+                            RunTest.sample(opened + ThreadLocalRandom.current().nextLong(span + 1L), "Приём", "true"),
+                            RunTest.sample(opened + span + 1L + new Random().nextInt(1000), "Приём", "true")
+                        )
+                    ),
+                    Stream.of("sleep 600")
+                )
+            ),
+            Matchers.equalTo(0)
+        );
+    }
+
     private static int status(final Path dir, final int window, final long span) throws Exception {
         return RunTest.status(dir, window, 1_796_611_367_837L + new Random().nextInt(1_000_000), span);
     }
@@ -981,6 +1004,14 @@ final class RunTest {
 
     private static int loaded(final Path dir, final int threads, final int warmup, final int window,
         final long opened, final long span, final Stream<String> load) throws Exception {
+        return RunTest.loaded(
+            Paths.get("src/main/profiling/run.sh").toAbsolutePath().toString(),
+            dir, threads, warmup, window, opened, span, load
+        );
+    }
+
+    private static int loaded(final String script, final Path dir, final int threads, final int warmup,
+        final int window, final long opened, final long span, final Stream<String> load) throws Exception {
         final int port;
         try (ServerSocket socket = new ServerSocket(0)) {
             port = socket.getLocalPort();
@@ -1020,7 +1051,7 @@ final class RunTest {
         );
         final Path prefix = dir.resolve("probed");
         final ProcessBuilder builder = new ProcessBuilder(
-            Paths.get("src/main/profiling/run.sh").toAbsolutePath().toString(),
+            script,
             start.toString(),
             RunTest.plan(dir, threads).toString(),
             Integer.toString(port),

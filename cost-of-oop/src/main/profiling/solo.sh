@@ -3,9 +3,9 @@
 ## It starts the JAR of the program, with the JVM flags in FLAGS, inside a fresh working
 ## directory, waits WARMUP seconds, marks the start of the window, waits WINDOW seconds, marks
 ## its end, waits for the agent to write its files, and stops the program.
-## It fails when the window that the agent wrote is more than a second longer or shorter than
-## WINDOW: it is longer when the machine was suspended in the middle of it, since the timer of
-## sleep stands still while the machine is suspended.
+## It waits for the agent and checks the length of the window with window.sh, as run.sh does,
+## so it fails when the window that the agent wrote is more than a second longer or shorter
+## than WINDOW.
 ## Usage: solo.sh <jar> <prefix>, both paths absolute.
 ## The environment must hold WARMUP, WINDOW, and FLAGS.
 set -e -o pipefail -m
@@ -24,6 +24,7 @@ case "${prefix}" in
     exit 1
     ;;
 esac
+folder=$(cd "$(dirname "$0")" && pwd)
 rm -rf "${prefix}.work"
 rm -f "${prefix}".{log,start,stop,window.csv,sites.csv,methods.csv}
 mkdir -p "${prefix}.work"
@@ -48,21 +49,4 @@ fi
 touch "${prefix}.start"
 sleep "${WINDOW}"
 touch "${prefix}.stop"
-for _ in $(seq 1 600); do
-  if [ -e "${prefix}.window.csv" ]; then
-    break
-  fi
-  sleep 1
-done
-if [ ! -e "${prefix}.window.csv" ]; then
-  echo "The agent did not write ${prefix}.window.csv in 600 seconds, see ${prefix}.log" >&2
-  exit 1
-fi
-length=$(awk -F, -v window="${WINDOW}" '
-  NR == 2 { span = ($2 - $1) / 1000 }
-  END { if (span < window - 1 || span > window + 1) printf "%.3f\n", span }
-' "${prefix}.window.csv")
-if [ -n "${length}" ]; then
-  echo "The window of ${jar} lasted ${length} seconds instead of ${WINDOW}" >&2
-  exit 1
-fi
+"${folder}/window.sh" "${prefix}" "${jar}"

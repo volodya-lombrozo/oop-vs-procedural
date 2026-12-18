@@ -233,11 +233,11 @@ $(foreach app,$(APPS),$(eval $(foreach mode,$(MODES) traced,$(foreach turn,$(TUR
 # of the path when $(5) is empty, whatever GRAALVM the environment holds:
 run = mkdir -p $(RUNS)/$(1) && JMETER=$(JMETER) GRAALVM="$(5)" FLAGS="$(4) -javaagent:$(abspath $(AGENT))=$(3),$(abspath $(RUNS)/$(1)/$(2))" $(PROFILING)/run.sh $(abspath $(PROFILING)/$(1)/start.sh) $(abspath $(wildcard $(PROFILING)/$(1)/*.jmx)) "$$($(PROFILING)/port.sh)" $(abspath $(RUNS)/$(1)/$(2))
 
-$(call series,probed): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
+$(call series,probed): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(PROFILING)/window.sh $(KNOBS)
 	$(call run,$(*D),$(*F),sites,)
 	$(summary)
 
-$(call series,plain): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
+$(call series,plain): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(PROFILING)/window.sh $(KNOBS)
 	$(call run,$(*D),$(*F),bytes,)
 	$(summary)
 
@@ -245,7 +245,7 @@ $(call series,plain): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.
 # of boxing (AggressiveUnboxing), which HotSpot allows only with escape analysis; no other flag
 # of C2 changes, though without escape analysis C2 also inlines constructors, boxing methods,
 # and methods that return an iterator less readily:
-$(call series,noescape): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
+$(call series,noescape): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(PROFILING)/window.sh $(KNOBS)
 	$(call run,$(*D),$(*F),bytes,-XX:-DoEscapeAnalysis)
 	$(summary)
 
@@ -267,20 +267,20 @@ $(call series,graal) $(call series,graal-noescape) paper/tmp/runs-graal.tex: | g
 # compiles, as -XX:-DoEscapeAnalysis does under C2; it also turns off the early read
 # elimination that Graal runs in the same phase, and it does not reach the snippets of Graal
 # itself; run.sh adds the flags that prove that Graal compiles the program:
-$(call series,graal): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
+$(call series,graal): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(PROFILING)/window.sh $(KNOBS)
 	$(call run,$(*D),$(*F),bytes,,$(abspath $(GRAALVM_HOME)))
 	$(summary)
 
-$(call series,graal-noescape): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
+$(call series,graal-noescape): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(PROFILING)/window.sh $(KNOBS)
 	$(call run,$(*D),$(*F),bytes,-Djdk.graal.PartialEscapeAnalysis=false,$(abspath $(GRAALVM_HOME)))
 	$(summary)
 
-$(TRACED): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(KNOBS)
+$(TRACED): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(PROFILING)/window.sh $(KNOBS)
 	$(call run,$(*D),$(*F),methods,)
 	$(summary)
 
 # The verification programs need no load, so they run once each, alone, under the agent:
-$(RUNS)/verification-%/traced-1.window.csv: cost-of-oop/target/verification-half.jar $(AGENT) $(PROFILING)/solo.sh $(KNOBS)
+$(RUNS)/verification-%/traced-1.window.csv: cost-of-oop/target/verification-half.jar $(AGENT) $(PROFILING)/solo.sh $(PROFILING)/window.sh $(KNOBS)
 	mkdir -p $(RUNS)/verification-$*
 	FLAGS="-javaagent:$(abspath $(AGENT))=methods,$(abspath $(RUNS)/verification-$*/traced-1)" $(PROFILING)/solo.sh $(abspath cost-of-oop/target/verification-$*.jar) $(abspath $(RUNS)/verification-$*/traced-1)
 	$(summary)
