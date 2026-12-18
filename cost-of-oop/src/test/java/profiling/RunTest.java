@@ -34,9 +34,9 @@ final class RunTest {
                 "\n",
                 "#!/usr/bin/env bash",
                 "while [ $# -gt 0 ]; do [ \"$1\" = -l ] && jtl=$2; shift; done",
-                "echo 'timeStamp,elapsed' > \"${jtl}\"",
+                "echo 'timeStamp,elapsed,label' > \"${jtl}\"",
                 "sleep 4",
-                "while true; do echo '1796611367837,7' >> \"${jtl}\"; sleep 0.1; done",
+                "while true; do echo '1796611367837,7,Приём' >> \"${jtl}\"; sleep 0.1; done",
                 ""
             )
         );
@@ -437,6 +437,54 @@ final class RunTest {
                 String.format(
                     "JMeter recorded no request inside the window of %s, see %s",
                     dir.resolve("start.sh"), dir.resolve("probed.jtl")
+                )
+            )
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void rejectsLoadThatRecordsNoLabels(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        MatcherAssert.assertThat(
+            "The run did not fail, though nobody can tell when a load without labels went once through its plan",
+            RunTest.loaded(
+                dir, 0, 1, opened, 1L + new Random().nextInt(2000),
+                Stream.of(
+                    "cat > \"${jtl}\" << 'EOF'",
+                    "timeStamp,elapsed,success,threadName",
+                    String.format("%d,%d,true,Пользователь 1-1", opened, new Random().nextInt(100)),
+                    String.format("%d,%d,true,Пользователь 1-1", opened + 1L, new Random().nextInt(100)),
+                    "EOF",
+                    "sleep 600"
+                )
+            ),
+            Matchers.not(Matchers.equalTo(0))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void explainsLoadThatRecordsNoLabels(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        RunTest.loaded(
+            dir, 0, 1, opened, 1L + new Random().nextInt(2000),
+            Stream.of(
+                "cat > \"${jtl}\" << 'EOF'",
+                "timeStamp,elapsed,success,threadName",
+                String.format("%d,%d,true,Пользователь 1-1", opened, new Random().nextInt(100)),
+                String.format("%d,%d,true,Пользователь 1-1", opened + 1L, new Random().nextInt(100)),
+                "EOF",
+                "sleep 600"
+            )
+        );
+        MatcherAssert.assertThat(
+            "The run did not say that the load recorded no labels",
+            new String(Files.readAllBytes(dir.resolve("run.log")), StandardCharsets.UTF_8).trim(),
+            Matchers.equalTo(
+                String.format(
+                    "The header of %s has no column label, so we cannot tell when JMeter went once through the plan of %s",
+                    dir.resolve("probed.jtl"), dir.resolve("start.sh")
                 )
             )
         );
