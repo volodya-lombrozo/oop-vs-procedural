@@ -6,9 +6,9 @@
 ## first sample comes back (a JTL file whose header has no column label stops the run), then
 ## waits WARMUP seconds more, marks the start of the window, waits WINDOW seconds, marks its
 ## end, waits for the agent to write its files, and stops both processes.
-## It waits for the agent and checks the length of the window with window.sh, as solo.sh does,
-## so it fails when the window that the agent wrote is more than a second longer or shorter
-## than WINDOW.
+## It sources window.sh, as solo.sh does, to wait for the agent and check the length of the
+## window, so it fails when the window that the agent wrote is more than a second longer or
+## shorter than WINDOW.
 ## It fails as well when a request failed inside that window, by the rule of Run.requests() in
 ## oop-statistics-filter, which refuses such a window too, but only after the last run: a sample
 ## is inside the window when its time stamp is between the two stamps of the window, both
@@ -85,16 +85,15 @@ cd "${prefix}.work"
 env "${jvm[@]}" "${start}" > "${prefix}.log" 2>&1 &
 app=$!
 load=
-check=
 halt() {
-  for pid in ${check} ${load} ${app}; do
+  for pid in ${load} ${app}; do
     kill -TERM -- "-${pid}" 2> /dev/null || true
   done
   for _ in $(seq 1 30); do
     kill -0 "${app}" 2> /dev/null || break
     sleep 1
   done
-  for pid in ${check} ${load} ${app}; do
+  for pid in ${load} ${app}; do
     kill -KILL -- "-${pid}" 2> /dev/null || true
   done
 }
@@ -168,10 +167,7 @@ if ! kill -0 "${load}" 2> /dev/null; then
   echo "JMeter stopped before the window of ${start} closed, see ${prefix}.jmeter.log" >&2
   exit 1
 fi
-"${folder}/window.sh" "${prefix}" "${start}" &
-check=$!
-wait "${check}"
-check=
+. "${folder}/window.sh" "${prefix}" "${start}"
 judged() {
   awk -F, -v script="${start}" -v threads="${threads}" '
     function judge(record, line,    cell, count, quoted, at, char, stamp) {

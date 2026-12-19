@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
@@ -61,6 +62,22 @@ final class SoloTest {
 
     @Test
     @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void reportsLongWindowOnTerminalThatStopsBackgroundJobsWhenTheyWrite(@TempDir final Path dir) throws Exception {
+        final ProcessBuilder builder = SoloTest.builder(
+            dir, Paths.get("src/main/profiling/solo.sh").toAbsolutePath().toString(), 2,
+            SoloTest.written(3001L + new Random().nextInt(1000))
+        );
+        builder.command().addAll(0, Arrays.asList("python3", "-c", SoloTest.terminal()));
+        SoloTest.status(builder);
+        MatcherAssert.assertThat(
+            "The run did not report its long window and fail with exit code 1 on a terminal with tostop",
+            new String(Files.readAllBytes(dir.resolve("solo.log")), StandardCharsets.UTF_8),
+            Matchers.allOf(Matchers.containsString(" seconds instead of 2\r\n"), Matchers.endsWith("exit 1\n"))
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
     void acceptsWindowWhenStartedByRelativePath(@TempDir final Path dir) throws Exception {
         MatcherAssert.assertThat(
             "The run failed, though only the path that started it was relative",
@@ -98,6 +115,10 @@ final class SoloTest {
             Thread.sleep(100L);
         }
         Thread.sleep(1500L + new Random().nextInt(1000));
+        if (!Files.exists(dir.resolve("traced.stop")) || !process.isAlive()) {
+            process.destroy();
+            throw new IllegalStateException("The script solo.sh was not waiting for the agent after the end of its window");
+        }
         final List<ProcessHandle> descendants = process.descendants().collect(Collectors.toList());
         process.destroy();
         final long ended = System.nanoTime() + TimeUnit.SECONDS.toNanos(20L);
@@ -165,6 +186,39 @@ final class SoloTest {
         builder.environment().put("WINDOW", Integer.toString(window));
         builder.environment().put("FLAGS", prefix.toString());
         return builder;
+    }
+
+    private static String terminal() {
+        return String.join(
+            "\n",
+            "import os, pty, select, signal, sys, time",
+            "pid, fd = pty.fork()",
+            "if pid == 0:",
+            "    os.execvp('bash', ['bash', '-c', 'stty tostop && exec \"$@\"', 'bash'] + sys.argv[1:])",
+            "out = b''",
+            "done = 0",
+            "deadline = time.monotonic() + 80",
+            "while not done and time.monotonic() < deadline:",
+            "    if select.select([fd], [], [], 0.1)[0]:",
+            "        try:",
+            "            out += os.read(fd, 4096)",
+            "        except OSError:",
+            "            pass",
+            "    done, status = os.waitpid(pid, os.WNOHANG)",
+            "if not done:",
+            "    os.kill(pid, signal.SIGKILL)",
+            "    done, status = os.waitpid(pid, 0)",
+            "while select.select([fd], [], [], 0.2)[0]:",
+            "    try:",
+            "        chunk = os.read(fd, 4096)",
+            "    except OSError:",
+            "        break",
+            "    if not chunk:",
+            "        break",
+            "    out += chunk",
+            "sys.stdout.buffer.write(out + b'\\nexit %d\\n' % os.waitstatus_to_exitcode(status))",
+            ""
+        );
     }
 
     private static int status(final ProcessBuilder builder) throws Exception {
