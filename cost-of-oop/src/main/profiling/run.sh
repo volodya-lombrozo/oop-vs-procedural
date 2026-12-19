@@ -6,9 +6,9 @@
 ## first sample comes back (a JTL file whose header has no column label stops the run), then
 ## waits WARMUP seconds more, marks the start of the window, waits WINDOW seconds, marks its
 ## end, waits for the agent to write its files, and stops both processes.
-## It fails when the window that the agent wrote is more than a second longer or shorter than
-## WINDOW: it is longer when the machine was suspended in the middle of it, since the timer of
-## sleep stands still while the machine is suspended.
+## It sources window.sh, as solo.sh does, to wait for the agent and check the length of the
+## window, so it fails when the window that the agent wrote is more than a second longer or
+## shorter than WINDOW.
 ## It fails as well when a request failed inside that window, by the rule of Run.requests() in
 ## oop-statistics-filter, which refuses such a window too, but only after the last run: a sample
 ## is inside the window when its time stamp is between the two stamps of the window, both
@@ -77,6 +77,7 @@ if [ -n "${GRAALVM}" ]; then
     FLAGS="-XX:+UseJVMCICompiler -Djdk.graal.ShowConfiguration=info ${FLAGS}"
   )
 fi
+folder=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 rm -rf "${prefix}.work"
 rm -f "${prefix}".{log,jtl,jmeter.log,start,stop,window.csv,sites.csv,methods.csv}
 mkdir -p "${prefix}.work"
@@ -166,24 +167,7 @@ if ! kill -0 "${load}" 2> /dev/null; then
   echo "JMeter stopped before the window of ${start} closed, see ${prefix}.jmeter.log" >&2
   exit 1
 fi
-for _ in $(seq 1 600); do
-  if [ -e "${prefix}.window.csv" ]; then
-    break
-  fi
-  sleep 1
-done
-if [ ! -e "${prefix}.window.csv" ]; then
-  echo "The agent did not write ${prefix}.window.csv in 600 seconds, see ${prefix}.log" >&2
-  exit 1
-fi
-length=$(awk -F, -v window="${WINDOW}" '
-  NR == 2 { span = ($2 - $1) / 1000 }
-  END { if (span < window - 1 || span > window + 1) printf "%.3f\n", span }
-' "${prefix}.window.csv")
-if [ -n "${length}" ]; then
-  echo "The window of ${start} lasted ${length} seconds instead of ${WINDOW}" >&2
-  exit 1
-fi
+. "${folder}/window.sh" "${prefix}" "${start}"
 judged() {
   awk -F, -v script="${start}" -v threads="${threads}" '
     function judge(record, line,    cell, count, quoted, at, char, stamp) {
