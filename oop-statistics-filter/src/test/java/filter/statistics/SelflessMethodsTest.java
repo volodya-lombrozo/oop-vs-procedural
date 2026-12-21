@@ -1,0 +1,364 @@
+package filter.statistics;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Collections;
+import java.util.concurrent.ThreadLocalRandom;
+import org.hamcrest.MatcherAssert;
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+final class SelflessMethodsTest {
+
+    @Test
+    void labelsInstanceMethodThatNeverLoadsThisAsSelfless(@TempDir final Path dir) throws IOException {
+        final String name = String.format("join%d", ThreadLocalRandom.current().nextInt(1, 1000));
+        MatcherAssert.assertThat(
+            "does not label an instance method that never loads this as selfless",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "ёж/Шов",
+                        String.format(
+                            "package ёж; public final class Шов { public String %s(String a, String b) { return a + \",\" + b; } }",
+                            name
+                        )
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "ёж"
+            ).methods().get(String.format("ёж.Шов.%s(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;", name)),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
+
+    @Test
+    void labelsMethodThatReadsFieldAsBound(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label an instance method that reads a field of its object as bound",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qa/Jug",
+                        "package qa; final class Jug { private int water = 7; int pour() { return this.water; } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qa"
+            ).methods().get("qa.Jug.pour()I"),
+            Matchers.is(Selflessness.BOUND)
+        );
+    }
+
+    @Test
+    void labelsSynchronizedMethodAsBound(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a synchronized method, which locks its object, as bound",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qb/Lock",
+                        "package qb; final class Lock { synchronized int tick(int x) { return x + 1; } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qb"
+            ).methods().get("qb.Lock.tick(I)I"),
+            Matchers.is(Selflessness.BOUND)
+        );
+    }
+
+    @Test
+    void leavesOutStaticMethods(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not leave out a static method",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qc/Sum",
+                        "package qc; final class Sum { static int add(int a, int b) { return a + b; } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qc"
+            ).methods(),
+            Matchers.not(Matchers.hasKey("qc.Sum.add(II)I"))
+        );
+    }
+
+    @Test
+    void leavesOutConstructors(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not leave out a constructor that never loads this",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qd/Box",
+                        "package qd; final class Box { Box(int size) { } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qd"
+            ).methods(),
+            Matchers.not(Matchers.hasKey("qd.Box.<init>(I)V"))
+        );
+    }
+
+    @Test
+    void leavesOutAbstractMethods(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not leave out an abstract method, which has no body",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qe/Shape",
+                        "package qe; abstract class Shape { abstract double area(double side); }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qe"
+            ).methods(),
+            Matchers.not(Matchers.hasKey("qe.Shape.area(D)D"))
+        );
+    }
+
+    @Test
+    void leavesOutLambdaBodies(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not leave out the synthetic method of a lambda",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qf/Lamp",
+                        "package qf; final class Lamp { private int glow = 3; Runnable on() { return () -> System.out.println(this.glow); } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qf"
+            ).methods().keySet(),
+            Matchers.everyItem(Matchers.not(Matchers.containsString("lambda$")))
+        );
+    }
+
+    @Test
+    void leavesOutClassesOfOtherLibraries(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not leave out the methods of classes outside the packages of the library",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qg/shaded/Pipe",
+                        "package qg.shaded; public final class Pipe { public int flow(int x) { return x; } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qg.own"
+            ).methods(),
+            Matchers.anEmptyMap()
+        );
+    }
+
+    @Test
+    void labelsImplementationOfJdkInterfaceAsOverriding(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a method that implements an interface of the JDK as overriding",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qh/Job",
+                        "package qh; final class Job implements Runnable { public void run() { System.out.println(1); } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qh"
+            ).methods().get("qh.Job.run()V"),
+            Matchers.is(Selflessness.OVERRIDING)
+        );
+    }
+
+    @Test
+    void labelsOverrideOfObjectMethodAsOverriding(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a method that overrides a method of Object as overriding",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qi/Tag",
+                        "package qi; final class Tag { @Override public String toString() { return \"tag\"; } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qi"
+            ).methods().get("qi.Tag.toString()Ljava/lang/String;"),
+            Matchers.is(Selflessness.OVERRIDING)
+        );
+    }
+
+    @Test
+    void labelsGenericImplementationAsOverriding(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a method that implements a generic interface through a bridge as overriding",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qj/Rank",
+                        "package qj; final class Rank implements Comparable<Rank> { public int compareTo(Rank other) { return 0; } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qj"
+            ).methods().get("qj.Rank.compareTo(Lqj/Rank;)I"),
+            Matchers.is(Selflessness.OVERRIDING)
+        );
+    }
+
+    @Test
+    void labelsOverrideOfSuperclassInDependencyAsOverriding(@TempDir final Path dir) throws IOException {
+        final Path base = new CompiledJar(
+            dir,
+            "qk/dep/Base",
+            "package qk.dep; public class Base { public int size(int x) { return x * 2; } }"
+        ).path();
+        MatcherAssert.assertThat(
+            "does not label a method that overrides a method of a superclass in a dependency as overriding",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qk/own/Sub",
+                        "package qk.own; public final class Sub extends qk.dep.Base { @Override public int size(int x) { return x; } }",
+                        Collections.singletonList(base)
+                    ).path()
+                ),
+                Collections.singletonList(base),
+                "qk.own"
+            ).methods().get("qk.own.Sub.size(I)I"),
+            Matchers.is(Selflessness.OVERRIDING)
+        );
+    }
+
+    @Test
+    void labelsMethodUnderMissingSuperclassAsUnresolved(@TempDir final Path dir) throws IOException {
+        final Path base = new CompiledJar(
+            dir,
+            "ql/dep/Base",
+            "package ql.dep; public class Base { public int size(int x) { return x * 2; } }"
+        ).path();
+        MatcherAssert.assertThat(
+            "does not label a method whose superclass no JAR holds as unresolved",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "ql/own/Sub",
+                        "package ql.own; public final class Sub extends ql.dep.Base { public int half(int x) { return x / 2; } }",
+                        Collections.singletonList(base)
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "ql.own"
+            ).methods().get("ql.own.Sub.half(I)I"),
+            Matchers.is(Selflessness.UNRESOLVED)
+        );
+    }
+
+    @Test
+    void labelsPrivateMethodUnderMissingSuperclassAsSelfless(@TempDir final Path dir) throws IOException {
+        final Path base = new CompiledJar(
+            dir,
+            "qm/dep/Base",
+            "package qm.dep; public class Base { }"
+        ).path();
+        MatcherAssert.assertThat(
+            "does not label a private method, which overrides nothing, as selfless under a missing superclass",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qm/own/Sub",
+                        "package qm.own; public final class Sub extends qm.dep.Base { private int half(int x) { return x / 2; } }",
+                        Collections.singletonList(base)
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qm.own"
+            ).methods().get("qm.own.Sub.half(I)I"),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
+
+    @Test
+    void labelsPackagePrivateNamesakeInOtherPackageAsSelfless(@TempDir final Path dir) throws IOException {
+        final Path base = new CompiledJar(
+            dir,
+            "qn/dep/Base",
+            "package qn.dep; public class Base { int size(int x) { return x * 2; } }"
+        ).path();
+        MatcherAssert.assertThat(
+            "does not label a method as selfless when its namesake in a superclass of another package is package-private",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qn/own/Sub",
+                        "package qn.own; public final class Sub extends qn.dep.Base { int size(int x) { return x; } }",
+                        Collections.singletonList(base)
+                    ).path()
+                ),
+                Collections.singletonList(base),
+                "qn.own"
+            ).methods().get("qn.own.Sub.size(I)I"),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
+
+    @Test
+    void labelsMethodThatSubclassOverridesAsOverridden(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a method that a class of the library overrides as overridden",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qo/Hook",
+                        "package qo; class Hook { boolean on() { return false; } static final class Live extends Hook { private final boolean flag = true; @Override boolean on() { return this.flag; } } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qo"
+            ).methods().get("qo.Hook.on()Z"),
+            Matchers.is(Selflessness.OVERRIDDEN)
+        );
+    }
+
+    @Test
+    void labelsMethodThatGenericSubclassOverridesAsOverridden(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a method that a generic subclass overrides through a bridge as overridden",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qp/Sink",
+                        "package qp; class Sink<T> { void put(T item) { } static final class Words extends Sink<String> { private int all; @Override void put(String item) { this.all += item.length(); } } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qp"
+            ).methods().get("qp.Sink.put(Ljava/lang/Object;)V"),
+            Matchers.is(Selflessness.OVERRIDDEN)
+        );
+    }
+}

@@ -1,0 +1,99 @@
+package filter.tex;
+
+import java.io.StringReader;
+import java.util.Locale;
+import java.util.concurrent.ThreadLocalRandom;
+import org.hamcrest.MatcherAssert;
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+final class TexSelflessNumberTest {
+
+    @Test
+    void printsMeanShareOfSelflessDeclarations() {
+        MatcherAssert.assertThat(
+            "does not print the mean share of declared instance methods that never use their object",
+            new TexSelflessNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Declared Selfless,\"Declared Selfless, %\",\"Executed Selfless, %\"\nA 1,3,4.0,1.0\nB 2,9,9.0,2.0\n"
+                    )
+                ),
+                "selfless-declared-mean"
+            ).text(),
+            Matchers.equalTo("6.5%\n")
+        );
+    }
+
+    @Test
+    void printsLargestShareOfSelflessCalls() {
+        MatcherAssert.assertThat(
+            "does not print the largest share of executed calls that reach selfless methods, averaged over runs",
+            new TexSelflessNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Declared Selfless,\"Declared Selfless, %\",\"Executed Selfless, %\"\nA 1,3,4.0,1.0\nA 1,3,4.0,3.0\nB 2,9,9.0,1.5\n"
+                    )
+                ),
+                "selfless-executed-max"
+            ).text(),
+            Matchers.equalTo("2.0%\n")
+        );
+    }
+
+    @Test
+    void sumsSelflessDeclarationsOverLibraries() {
+        final int first = ThreadLocalRandom.current().nextInt(1000, 5000);
+        final int second = ThreadLocalRandom.current().nextInt(1000, 5000);
+        MatcherAssert.assertThat(
+            "does not sum the selfless declarations of all libraries",
+            new TexSelflessNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        String.format(
+                            Locale.ROOT,
+                            "Application,Declared Selfless,\"Declared Selfless, %%\",\"Executed Selfless, %%\"%nA 1,%d,4.0,1.0%nB 2,%d,9.0,2.0%n",
+                            first,
+                            second
+                        )
+                    )
+                ),
+                "selfless-count"
+            ).text(),
+            Matchers.equalTo(String.format(Locale.ROOT, "%,d%%%n", first + second))
+        );
+    }
+
+    @Test
+    void printsSelflessCallsOfOneLibrary() {
+        MatcherAssert.assertThat(
+            "does not print the share of selfless calls of one library under its name",
+            new TexSelflessNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Declared Selfless,\"Declared Selfless, %\",\"Executed Selfless, %\"\nЁлка Ultra 1,3,4.0,1.25\nB 2,9,9.0,2.0\n"
+                    )
+                ),
+                "selfless-ёлка-ultra-1-executed"
+            ).text(),
+            Matchers.equalTo("1.3%\n")
+        );
+    }
+
+    @Test
+    void refusesUnknownName() {
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> new TexSelflessNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Declared Selfless,\"Declared Selfless, %\",\"Executed Selfless, %\"\nA 1,3,4.0,1.0\n"
+                    )
+                ),
+                "selfless-nothing"
+            ).text(),
+            "prints a number that the selfless CSV does not have"
+        );
+    }
+}

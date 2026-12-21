@@ -1,0 +1,313 @@
+package filter.statistics;
+
+import filter.claim.Names;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
+import java.util.logging.Logger;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodNode;
+
+/**
+ * The instance methods with a body that the classes of a library compile, each under the
+ * text with which the agent names it in a profile, labelled by what their bytecode tells
+ * about their need for an object, so that the paper can count the methods that never load
+ * this and could have been declared static without any other change.
+ *
+ * <p>Constructors, static initializers, static, abstract, and native methods, and the
+ * synthetic and bridge methods that the compiler writes, are not decisions of a developer
+ * about an object, so they stay out. A method that loads this, which is local variable zero
+ * of an instance method, uses its object, and so does a synchronized method, which locks it
+ * without loading it.</p>
+ *
+ * <p>A method that never loads this may still need its object to be dispatched. It overrides
+ * or implements another method when a proper superclass or superinterface of its class, at
+ * any depth, declares an instance method that is not private, with the same name and the same
+ * descriptor, which is how the JVM selects methods, and a method that is package-private
+ * counts only from a class of the same package. A generic or covariant override has another
+ * descriptor than the method it overrides, but the compiler then writes a bridge in the same
+ * class that calls it, so a method that a bridge of its class calls overrides another as
+ * well. A method that a class of the library overrides, by the same rules, must also stay an
+ * instance method, such as an empty hook that a subclass fills. Classes outside the library
+ * may override its methods too, but no bytecode of ours tells which, so they do not count.</p>
+ *
+ * <p>The ancestors of a class are looked up in the JARs of the library first, then in the
+ * JARs of its dependencies, and then in the JDK that runs the filter, which is the JDK that
+ * ran the profiles, never in the classpath of the filter itself. When an ancestor is missing
+ * from all of them, a method that is not private and overrides nothing that was found may
+ * still override a method of the missing class, so it counts as unresolved, apart from the
+ * selfless ones, and a warning names the missing class. A private method overrides nothing,
+ * so it needs no ancestors.</p>
+ */
+public final class SelflessMethods {
+
+    private final Iterable<Path> jars;
+
+    private final Iterable<Path> dependencies;
+
+    private final String[] filters;
+
+    public SelflessMethods(final Iterable<Path> jars, final Iterable<Path> dependencies, final String... filters) {
+        this.jars = jars;
+        this.dependencies = dependencies;
+        this.filters = filters.clone();
+    }
+
+    public Map<String, Selflessness> methods() {
+        final List<JarFile> files = new ArrayList<>(0);
+        try {
+            final Map<String, JarEntry> entries = new LinkedHashMap<>(0);
+            final Map<String, JarFile> owners = new HashMap<>(0);
+            final List<String> own = new ArrayList<>(0);
+            for (final Path jar : this.jars) {
+                own.addAll(this.index(this.open(jar, files), entries, owners));
+            }
+            for (final Path jar : this.dependencies) {
+                this.index(this.open(jar, files), entries, owners);
+            }
+            own.removeIf(name -> !new Names(this.filters).covers(name.replace('/', '.')));
+            final Map<String, Optional<ClassNode>> headers = new HashMap<>(0);
+            final Set<String> overridden = new HashSet<>(0);
+            for (final String name : own) {
+                final ClassNode child = this.header(name, entries, owners, headers).get();
+                for (final ClassNode ancestor : this.ancestors(child, entries, owners, headers, new HashSet<>(0))) {
+                    for (final MethodNode method : ancestor.methods) {
+                        if (this.overrides(child, ancestor, method)) {
+                            overridden.add(new CompiledMethod(ancestor.name, method.access, method.name, method.desc).signature());
+                        }
+                    }
+                }
+            }
+            final Map<String, Selflessness> all = new HashMap<>(0);
+            for (final String name : own) {
+                final ClassNode node = this.read(entries.get(name), owners.get(name), ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+                final Set<String> bridged = this.bridged(node);
+                for (final MethodNode method : node.methods) {
+                    if (this.candidate(method)) {
+                        final String signature = new CompiledMethod(node.name, method.access, method.name, method.desc).signature();
+                        all.put(signature, this.label(node, method, bridged, overridden.contains(signature), entries, owners, headers));
+                    }
+                }
+            }
+            return all;
+        } finally {
+            for (final JarFile file : files) {
+                try {
+                    file.close();
+                } catch (final IOException ex) {
+                    throw new UncheckedIOException(String.format("Cannot close the JAR '%s'", file.getName()), ex);
+                }
+            }
+        }
+    }
+
+    private Selflessness label(
+        final ClassNode node,
+        final MethodNode method,
+        final Set<String> bridged,
+        final boolean overridden,
+        final Map<String, JarEntry> entries,
+        final Map<String, JarFile> owners,
+        final Map<String, Optional<ClassNode>> headers
+    ) {
+        final Selflessness label;
+        if ((method.access & Opcodes.ACC_SYNCHRONIZED) != 0 || this.loads(method)) {
+            label = Selflessness.BOUND;
+        } else if ((method.access & Opcodes.ACC_PRIVATE) != 0) {
+            label = Selflessness.SELFLESS;
+        } else {
+            final Set<String> missing = new HashSet<>(0);
+            final boolean overriding = bridged.contains(method.name + method.desc)
+                || this.ancestors(node, entries, owners, headers, missing).stream().anyMatch(
+                    ancestor -> ancestor.methods.stream().anyMatch(
+                        other -> other.name.equals(method.name) && other.desc.equals(method.desc)
+                            && this.overrides(node, ancestor, other)
+                    )
+                );
+            if (overriding) {
+                label = Selflessness.OVERRIDING;
+            } else if (overridden) {
+                label = Selflessness.OVERRIDDEN;
+            } else if (!missing.isEmpty()) {
+                label = Selflessness.UNRESOLVED;
+            } else {
+                label = Selflessness.SELFLESS;
+            }
+        }
+        return label;
+    }
+
+    private boolean candidate(final MethodNode method) {
+        return (method.access & (Opcodes.ACC_STATIC | Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE
+            | Opcodes.ACC_SYNTHETIC | Opcodes.ACC_BRIDGE)) == 0
+            && !"<init>".equals(method.name) && !"<clinit>".equals(method.name);
+    }
+
+    private boolean loads(final MethodNode method) {
+        final Instructions body = new Instructions();
+        method.accept(body);
+        return body.self();
+    }
+
+    private Set<String> bridged(final ClassNode node) {
+        final Set<String> bridged = new HashSet<>(0);
+        for (final MethodNode bridge : node.methods) {
+            if ((bridge.access & Opcodes.ACC_BRIDGE) != 0) {
+                final Instructions body = new Instructions();
+                bridge.accept(body);
+                body.invoked().stream()
+                    .filter(call -> call.startsWith(String.format("%s.%s(", node.name, bridge.name)))
+                    .map(call -> call.substring(node.name.length() + 1))
+                    .forEach(bridged::add);
+            }
+        }
+        return bridged;
+    }
+
+    private boolean overrides(final ClassNode child, final ClassNode ancestor, final MethodNode method) {
+        final boolean accessible;
+        if ((method.access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED)) != 0) {
+            accessible = true;
+        } else {
+            accessible = this.pkg(child.name).equals(this.pkg(ancestor.name));
+        }
+        return accessible
+            && (method.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) == 0
+            && !"<init>".equals(method.name) && !"<clinit>".equals(method.name)
+            && child.methods.stream().anyMatch(
+                own -> own.name.equals(method.name) && own.desc.equals(method.desc)
+                    && (own.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) == 0
+            );
+    }
+
+    private String pkg(final String name) {
+        return name.substring(0, Math.max(name.lastIndexOf('/'), 0));
+    }
+
+    private List<ClassNode> ancestors(
+        final ClassNode node,
+        final Map<String, JarEntry> entries,
+        final Map<String, JarFile> owners,
+        final Map<String, Optional<ClassNode>> headers,
+        final Set<String> missing
+    ) {
+        final List<ClassNode> found = new ArrayList<>(0);
+        final Set<String> seen = new HashSet<>(0);
+        final Deque<String> queue = new ArrayDeque<>(0);
+        if (node.superName != null) {
+            queue.add(node.superName);
+        }
+        queue.addAll(node.interfaces);
+        while (!queue.isEmpty()) {
+            final String name = queue.poll();
+            if (!seen.add(name)) {
+                continue;
+            }
+            final Optional<ClassNode> header = this.header(name, entries, owners, headers);
+            if (header.isPresent()) {
+                found.add(header.get());
+                if (header.get().superName != null) {
+                    queue.add(header.get().superName);
+                }
+                queue.addAll(header.get().interfaces);
+            } else {
+                missing.add(name);
+            }
+        }
+        return found;
+    }
+
+    private Optional<ClassNode> header(
+        final String name,
+        final Map<String, JarEntry> entries,
+        final Map<String, JarFile> owners,
+        final Map<String, Optional<ClassNode>> headers
+    ) {
+        if (!headers.containsKey(name)) {
+            final int flags = ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES;
+            Optional<ClassNode> header = Optional.empty();
+            if (entries.containsKey(name)) {
+                header = Optional.of(this.read(entries.get(name), owners.get(name), flags));
+            } else {
+                try (InputStream input = ClassLoader.getPlatformClassLoader().getResourceAsStream(name + ".class")) {
+                    if (input != null) {
+                        final ClassNode node = new ClassNode();
+                        new ClassReader(input).accept(node, flags);
+                        header = Optional.of(node);
+                    }
+                } catch (final IOException ex) {
+                    throw new UncheckedIOException(String.format("Cannot read the class '%s' of the JDK", name), ex);
+                }
+            }
+            if (!header.isPresent()) {
+                Logger.getLogger(SelflessMethods.class.getName()).warning(
+                    () -> String.format(
+                        "No JAR of the library under %s, of its dependencies, or of the JDK holds the ancestor class %s",
+                        this.filters[0], name
+                    )
+                );
+            }
+            headers.put(name, header);
+        }
+        return headers.get(name);
+    }
+
+    private ClassNode read(final JarEntry entry, final JarFile file, final int flags) {
+        final ClassNode node = new ClassNode();
+        try (InputStream input = file.getInputStream(entry)) {
+            new ClassReader(input).accept(node, flags);
+        } catch (final IOException ex) {
+            throw new UncheckedIOException(
+                String.format("Cannot read the class '%s' of '%s'", entry.getName(), file.getName()), ex
+            );
+        }
+        return node;
+    }
+
+    private List<String> index(
+        final JarFile file,
+        final Map<String, JarEntry> entries,
+        final Map<String, JarFile> owners
+    ) {
+        final List<String> names = new ArrayList<>(0);
+        try {
+            for (final JarEntry entry : new ClassEntries(file, Runtime.version().feature()).all()) {
+                final String name = entry.getName().replaceFirst("^META-INF/versions/\\d+/", "")
+                    .replaceFirst("\\.class$", "");
+                if (!entries.containsKey(name)) {
+                    entries.put(name, entry);
+                    owners.put(name, file);
+                    names.add(name);
+                }
+            }
+        } catch (final IOException ex) {
+            throw new UncheckedIOException(String.format("Cannot list the classes of '%s'", file.getName()), ex);
+        }
+        return names;
+    }
+
+    private JarFile open(final Path jar, final List<JarFile> files) {
+        try {
+            final JarFile file = new JarFile(jar.toFile());
+            files.add(file);
+            return file;
+        } catch (final IOException ex) {
+            throw new UncheckedIOException(String.format("Cannot open the JAR '%s'", jar), ex);
+        }
+    }
+}

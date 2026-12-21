@@ -64,6 +64,10 @@ final class Framework implements Claim {
         return this.release.declarations(this.title, this.filters);
     }
 
+    Stream<StatisticsCase> selfless(final Path runs, final int count) {
+        return this.release.selfless(this.title, new Traces(runs.resolve(this.program), count), this.filters);
+    }
+
     StatisticsCase sites() {
         return this.release.sites(this.title, this.filters);
     }

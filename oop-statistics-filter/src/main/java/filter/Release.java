@@ -3,9 +3,15 @@ package filter;
 import filter.maven.Modules;
 import filter.statistics.StatisticsCaseCallSites;
 import filter.statistics.StatisticsCaseDeclarations;
+import filter.statistics.StatisticsCaseSelfless;
+import filter.statistics.Selflessness;
+import filter.statistics.SelflessMethods;
 import filter.statistics.StatisticsCaseWithModifiers;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.Map;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 /**
  * One release of a library: its source code, where developers declare and call methods,
@@ -44,6 +50,12 @@ final class Release {
 
     StatisticsCase declarations(final String title, final String... filters) {
         return new StatisticsCaseDeclarations(title, this.sources, filters);
+    }
+
+    Stream<StatisticsCase> selfless(final String title, final Iterable<CSV> runs, final String... filters) {
+        final Map<String, Selflessness> methods = new SelflessMethods(this.jars, this.dependencies, filters).methods();
+        return StreamSupport.stream(runs.spliterator(), false)
+            .map(run -> new StatisticsCaseSelfless(title, run, methods, filters));
     }
 
     StatisticsCase sites(final String title, final String... filters) {
