@@ -27,9 +27,9 @@ This mono-repository contains the following modules:
   Apache JMeter plans.
 - [agent](agent/README.md) - a Java agent that counts the entries into every
   method of a program outside the JDK, or counts, at every call site, the calls
-  by the class of their receiver and the method that they reach, and the objects
-  that every site allocates, and measures the bytes that the program allocates
-  in a window of time.
+  by the class of their receiver and the method that they reach, how many
+  distinct receivers made them, and the objects that every site allocates, and
+  measures the bytes that the program allocates in a window of time.
 - [oop-statistics-filter](oop-statistics-filter/README.md) - the module that
   aggregates the runs of the programs into final CSV files that might be used
   for further analysis.

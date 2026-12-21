@@ -20,7 +20,7 @@ final class SitesTest {
         MatcherAssert.assertThat(
             "does not forget the calls made before a reset",
             sites.rows(),
-            Matchers.contains("0,static,a.B,c()V,d.E,f,()V,,,1")
+            Matchers.contains("0,static,a.B,c()V,d.E,f,()V,,,,,1")
         );
     }
 

@@ -46,7 +46,7 @@ final class Watch implements Runnable {
         final long stop = System.currentTimeMillis();
         final long after = threads.getTotalThreadAllocatedBytes();
         final List<String> rows = new ArrayList<>(this.sites.rows());
-        rows.add(0, "site,kind,caller,method,owner,name,descriptor,receiver,target,calls");
+        rows.add(0, "site,kind,caller,method,owner,name,descriptor,receiver,target,instances,reuses,calls");
         this.write("sites.csv", rows);
         final List<String> methods = new ArrayList<>(this.entries.rows());
         methods.add(0, "class,method,descriptor,calls");
