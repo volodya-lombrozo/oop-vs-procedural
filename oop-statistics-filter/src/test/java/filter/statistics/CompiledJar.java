@@ -1,5 +1,6 @@
 package filter.statistics;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.net.URI;
@@ -17,8 +18,8 @@ import javax.tools.SimpleJavaFileObject;
 import javax.tools.ToolProvider;
 
 /**
- * A JAR that holds the classes compiled from one Java source file,
- * written into a temporary directory, as a fixture for the bytecode tests.
+ * A JAR that holds the classes compiled from one Java source file against the classes of
+ * some other JARs, written into a temporary directory, as a fixture for the bytecode tests.
  */
 final class CompiledJar {
 
@@ -28,10 +29,17 @@ final class CompiledJar {
 
     private final String source;
 
+    private final List<Path> classpath;
+
     CompiledJar(final Path dir, final String name, final String source) {
+        this(dir, name, source, Collections.emptyList());
+    }
+
+    CompiledJar(final Path dir, final String name, final String source, final List<Path> classpath) {
         this.dir = dir;
         this.name = name;
         this.source = source;
+        this.classpath = classpath;
     }
 
     Path path() throws IOException {
@@ -49,7 +57,10 @@ final class CompiledJar {
             }
         );
         if (!ToolProvider.getSystemJavaCompiler().getTask(
-            errors, null, null, Arrays.asList("--release", "17", "-d", classes.toString()), null, units
+            errors, null, null, Arrays.asList(
+                "--release", "17", "-d", classes.toString(), "-cp",
+                this.classpath.stream().map(Path::toString).collect(Collectors.joining(File.pathSeparator))
+            ), null, units
         ).call()) {
             throw new IllegalStateException(String.format("Cannot compile '%s': %s", this.name, errors));
         }

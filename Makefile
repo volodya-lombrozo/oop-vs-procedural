@@ -56,6 +56,7 @@ EXPERIMENTS := $(MEASURES) $(TRACED) $(VERIFIED)
 KNOBS := $(RUNS)/knobs-$(WARMUP)-$(WINDOW)-$(REPEATS)
 DISPATCH := $(FILTER)/target/dispatch.csv
 ALLOCATIONS := $(FILTER)/target/allocations.csv
+SELFLESS := $(FILTER)/target/selfless.csv
 
 export CACHE WARMUP WINDOW
 # A shell that points this variable at Homebrew makes Java load the libzip of Homebrew instead
@@ -285,7 +286,7 @@ $(RUNS)/verification-%/traced-1.window.csv: cost-of-oop/target/verification-half
 	FLAGS="-javaagent:$(abspath $(AGENT))=methods,$(abspath $(RUNS)/verification-$*/traced-1)" $(PROFILING)/solo.sh $(abspath cost-of-oop/target/verification-$*.jar) $(abspath $(RUNS)/verification-$*/traced-1)
 	$(summary)
 
-aggregation: $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION) $(DISPATCH) $(ALLOCATIONS)
+aggregation: $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION) $(DISPATCH) $(ALLOCATIONS) $(SELFLESS)
 
 $(CLASSPATH): $(FILTER)/pom.xml $(shell find $(FILTER)/src -name '*.java')
 	mvn -f $(FILTER)/pom.xml -B -q test dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
@@ -325,6 +326,12 @@ $(ALLOCATIONS): $(MEASURES) $(CLASSPATH)
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterAllocations $(RUNS) $(REPEATS) $@
 	$(summary)
 
+# The instance methods of every library that never load "this", next to the calls of the
+# traced runs that reached them:
+$(SELFLESS): $(TRACED) $(CLASSPATH)
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterSelfless $(RUNS) $(REPEATS) $@
+	$(summary)
+
 $(SITES): $(CLASSPATH)
 	java -XX:+UnlockExperimentalVMOptions -XX:hashCode=2 -Xss16m -Xmx8g -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterCallSites $@
 	$(summary)
@@ -339,6 +346,11 @@ paper/tmp/declared-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(CLASSPATH)
 paper/tmp/sites-%.tex: $(DECLARATIONS) $(LIBRARIES) $(SITES) $(CLASSPATH)
 	mkdir -p paper/tmp
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperDeclarations sites-$* $(DECLARATIONS) $(LIBRARIES) $(SITES) $@
+	$(summary)
+
+paper/tmp/selfless-%.tex: $(SELFLESS) $(LIBRARIES) $(CLASSPATH)
+	mkdir -p paper/tmp
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.PaperSelfless selfless-$* $(SELFLESS) $(LIBRARIES) $@
 	$(summary)
 
 paper/tmp/workload-%.tex: $(wildcard $(PROFILING)/*/*.jmx) $(TRACED) $(MEASURES) $(CLASSPATH)
@@ -455,7 +467,7 @@ paper/main.pdf: paper/main.tex $(wildcard paper/tex/*.tex) paper/main.bib paper/
 
 clean:
 	latexmk -cd -C paper/main.tex
-	rm -rf paper/tmp paper/main.vtc paper/latexmk.log $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION) $(DISPATCH) $(ALLOCATIONS) runs
+	rm -rf paper/tmp paper/main.vtc paper/latexmk.log $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION) $(DISPATCH) $(ALLOCATIONS) $(SELFLESS) runs
 	mvn -f cost-of-oop/pom.xml -B -q clean
 	mvn -f $(FILTER)/pom.xml -B -q clean
 	mvn -f agent/pom.xml -B -q clean

@@ -1,0 +1,87 @@
+package filter.tex;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
+
+/**
+ * One number from the selfless CSV, found by its name, that the paper may input in its text:
+ * how many instance methods of the libraries never use their object and could have been
+ * declared static, how many instance methods with a body they declare, how many never use
+ * their object but a class of the library overrides them, and how many could not be decided
+ * since an ancestor of their class is missing, all summed over the libraries; the mean, the
+ * smallest, and the largest share of selfless methods among the instance methods of a library,
+ * and of the executed calls of a library that reached them, averaged over the runs; and the
+ * count and the two shares of one library, under its name.
+ */
+public final class TexSelflessNumber implements Tex {
+
+    private final Iterable<Library> libraries;
+
+    private final String name;
+
+    public TexSelflessNumber(final Iterable<Library> libraries, final String name) {
+        this.libraries = libraries;
+        this.name = name;
+    }
+
+    @Override
+    public String text() {
+        final List<Library> all = StreamSupport.stream(this.libraries.spliterator(), false)
+            .collect(Collectors.toList());
+        final Function<Double, String> brief = value -> String.format(Locale.ROOT, "%.1f", value);
+        final Function<String, String> sum = column -> String.format(
+            Locale.ROOT, "%,d", all.stream().mapToLong(lib -> lib.count(column)).sum()
+        );
+        final Map<String, Supplier<String>> numbers = new LinkedHashMap<>(0);
+        numbers.put("selfless-count", () -> sum.apply("Declared Selfless"));
+        numbers.put("selfless-instance", () -> sum.apply("Declared Instance"));
+        numbers.put("selfless-overridden", () -> sum.apply("Declared Overridden"));
+        numbers.put("selfless-unresolved", () -> sum.apply("Declared Unresolved"));
+        final Map<String, String> kinds = new LinkedHashMap<>(0);
+        kinds.put("declared", "Declared Selfless");
+        kinds.put("executed", "Executed Selfless");
+        kinds.forEach(
+            (kind, column) -> {
+                numbers.put(
+                    String.format("selfless-%s-mean", kind),
+                    () -> brief.apply(all.stream().mapToDouble(lib -> lib.share(column)).average().getAsDouble())
+                );
+                numbers.put(
+                    String.format("selfless-%s-min", kind),
+                    () -> brief.apply(all.stream().mapToDouble(lib -> lib.share(column)).min().getAsDouble())
+                );
+                numbers.put(
+                    String.format("selfless-%s-max", kind),
+                    () -> brief.apply(all.stream().mapToDouble(lib -> lib.share(column)).max().getAsDouble())
+                );
+            }
+        );
+        all.forEach(
+            lib -> {
+                final String slug = lib.name().toLowerCase(Locale.ROOT).replace(' ', '-');
+                numbers.put(
+                    String.format("selfless-%s-count", slug),
+                    () -> String.format(Locale.ROOT, "%,d", lib.count("Declared Selfless"))
+                );
+                kinds.forEach(
+                    (kind, column) -> numbers.put(
+                        String.format("selfless-%s-%s", slug, kind),
+                        () -> brief.apply(lib.share(column))
+                    )
+                );
+            }
+        );
+        if (!numbers.containsKey(this.name)) {
+            throw new IllegalArgumentException(
+                String.format("There is no number '%s' in the selfless CSV", this.name)
+            );
+        }
+        return String.format("%s%%%n", numbers.get(this.name).get());
+    }
+}
