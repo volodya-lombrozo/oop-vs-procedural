@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.logging.Logger;
@@ -43,8 +44,17 @@ import org.objectweb.asm.tree.MethodNode;
  * descriptor than the method it overrides, but the compiler then writes a bridge in the same
  * class that calls it, so a method that a bridge of its class calls overrides another as
  * well. A method that a class of the library overrides, by the same rules, must also stay an
- * instance method, such as an empty hook that a subclass fills. Classes outside the library
+ * instance method, such as an empty hook that a subclass fills. So must a method that a class
+ * of the library inherits from a proper superclass, at any depth, and that implements for that
+ * class an instance method of one of its superinterfaces, at any depth, with the same name and
+ * descriptor, or that a bridge of that class calls, since the class needs it to be dispatched,
+ * and only the nearest declaration up the superclasses counts. Classes outside the library
  * may override its methods too, but no bytecode of ours tells which, so they do not count.</p>
+ *
+ * <p>A default method of an interface counts like a method of a class, so it is selfless when
+ * it never loads this and no class of the library overrides it, even though a static method of
+ * an interface cannot be called through an instance and so its callers would have to name the
+ * interface.</p>
  *
  * <p>The ancestors of a class are looked up in the JARs of the library first, then in the
  * JARs of its dependencies, and then in the JDK that runs the filter, which is the JDK that
@@ -84,14 +94,16 @@ public final class SelflessMethods {
             final Map<String, Optional<ClassNode>> headers = new HashMap<>(0);
             final Set<String> overridden = new HashSet<>(0);
             for (final String name : own) {
-                final ClassNode child = this.header(name, entries, owners, headers).get();
-                for (final ClassNode ancestor : this.ancestors(child, entries, owners, headers, new HashSet<>(0))) {
+                final ClassNode child = this.read(entries.get(name), owners.get(name), ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+                final List<ClassNode> ancestors = this.ancestors(child, entries, owners, headers, new HashSet<>(0));
+                for (final ClassNode ancestor : ancestors) {
                     for (final MethodNode method : ancestor.methods) {
                         if (this.overrides(child, ancestor, method)) {
                             overridden.add(new CompiledMethod(ancestor.name, method.access, method.name, method.desc).signature());
                         }
                     }
                 }
+                overridden.addAll(this.inherited(child, ancestors, entries, owners, headers));
             }
             final Map<String, Selflessness> all = new HashMap<>(0);
             for (final String name : own) {
@@ -177,6 +189,60 @@ public final class SelflessMethods {
             }
         }
         return bridged;
+    }
+
+    private Set<String> inherited(
+        final ClassNode child,
+        final List<ClassNode> ancestors,
+        final Map<String, JarEntry> entries,
+        final Map<String, JarFile> owners,
+        final Map<String, Optional<ClassNode>> headers
+    ) {
+        final Set<String> wanted = new HashSet<>(0);
+        if ((child.access & Opcodes.ACC_INTERFACE) == 0) {
+            for (final ClassNode ancestor : ancestors) {
+                if ((ancestor.access & Opcodes.ACC_INTERFACE) != 0) {
+                    ancestor.methods.stream()
+                        .filter(method -> (method.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) == 0)
+                        .forEach(method -> wanted.add(method.name + method.desc));
+                }
+            }
+            for (final MethodNode bridge : child.methods) {
+                if ((bridge.access & Opcodes.ACC_BRIDGE) != 0) {
+                    final Instructions body = new Instructions();
+                    bridge.accept(body);
+                    body.invoked().stream()
+                        .map(call -> call.substring(call.indexOf('.') + 1))
+                        .filter(call -> call.startsWith(String.format("%s(", bridge.name)))
+                        .forEach(wanted::add);
+                }
+            }
+            child.methods.forEach(method -> wanted.remove(method.name + method.desc));
+        }
+        final Set<String> found = new HashSet<>(0);
+        for (final String method : wanted) {
+            final Predicate<MethodNode> same = other -> method.equals(other.name + other.desc)
+                && (other.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) == 0;
+            Optional<ClassNode> parent = this.parent(child, entries, owners, headers);
+            while (parent.isPresent() && parent.get().methods.stream().noneMatch(same)) {
+                parent = this.parent(parent.get(), entries, owners, headers);
+            }
+            parent.ifPresent(
+                owner -> owner.methods.stream().filter(same).forEach(
+                    other -> found.add(new CompiledMethod(owner.name, other.access, other.name, other.desc).signature())
+                )
+            );
+        }
+        return found;
+    }
+
+    private Optional<ClassNode> parent(
+        final ClassNode node,
+        final Map<String, JarEntry> entries,
+        final Map<String, JarFile> owners,
+        final Map<String, Optional<ClassNode>> headers
+    ) {
+        return Optional.ofNullable(node.superName).flatMap(name -> this.header(name, entries, owners, headers));
     }
 
     private boolean overrides(final ClassNode child, final ClassNode ancestor, final MethodNode method) {

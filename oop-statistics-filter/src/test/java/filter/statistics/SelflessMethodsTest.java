@@ -361,4 +361,99 @@ final class SelflessMethodsTest {
             Matchers.is(Selflessness.OVERRIDDEN)
         );
     }
+
+    @Test
+    void labelsInheritedImplementationOfInterfaceAsOverridden(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a method that a subclass inherits to implement an interface as overridden",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qq/Base",
+                        "package qq; class Base { public int size() { return 1; } } interface Sized { int size(); } final class Kid extends Base implements Sized { }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qq"
+            ).methods().get("qq.Base.size()I"),
+            Matchers.is(Selflessness.OVERRIDDEN)
+        );
+    }
+
+    @Test
+    void labelsImplementationThatDeepSubclassInheritsForDeepInterfaceAsOverridden(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a method that a grandchild inherits to implement a superinterface of its interface as overridden",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qr/Root",
+                        "package qr; class Root { public long weight(int scale) { return scale * 3L; } } class Mid extends Root { } interface Heavy { long weight(int scale); } interface Load extends Heavy { } final class Leaf extends Mid implements Load { }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qr"
+            ).methods().get("qr.Root.weight(I)J"),
+            Matchers.is(Selflessness.OVERRIDDEN)
+        );
+    }
+
+    @Test
+    void labelsCovariantImplementationThatSubclassInheritsThroughBridgeAsOverridden(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a method that a bridge of a subclass calls to implement a generic interface as overridden",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qs/Cup",
+                        "package qs; class Cup { public String brew() { return \"tea\"; } } class Mug extends Cup { } interface Pot<T> { T brew(); } final class Kettle extends Mug implements Pot<String> { }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qs"
+            ).methods().get("qs.Cup.brew()Ljava/lang/String;"),
+            Matchers.is(Selflessness.OVERRIDDEN)
+        );
+    }
+
+    @Test
+    void labelsInheritedMethodThatNoInterfaceDeclaresAsSelfless(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label an inherited method that no interface of the subclass declares as selfless",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qt/Coin",
+                        "package qt; class Coin { public int flip(int seed) { return seed % 2; } } final class Penny extends Coin implements Runnable { public void run() { System.out.println(7); } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qt"
+            ).methods().get("qt.Coin.flip(I)I"),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
+
+    @Test
+    void labelsDefaultMethodThatNeverLoadsThisAsSelfless(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a default method of an interface that never loads this as selfless",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qu/Face",
+                        "package qu; interface Face { default int one() { return 41 + 1; } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qu"
+            ).methods().get("qu.Face.one()I"),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
 }
