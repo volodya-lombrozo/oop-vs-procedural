@@ -48,8 +48,11 @@ import org.objectweb.asm.tree.MethodNode;
  * of the library inherits from a proper superclass, at any depth, and that implements for that
  * class an instance method of one of its superinterfaces, at any depth, with the same name and
  * descriptor, or that a bridge of that class calls, since the class needs it to be dispatched,
- * and only the nearest declaration up the superclasses counts. Classes outside the library
- * may override its methods too, but no bytecode of ours tells which, so they do not count.</p>
+ * and only the nearest declaration up the superclasses counts. A bridge that calls a method
+ * with its own name and descriptor, which the compiler writes into a public class for a public
+ * method that it inherits from a package-private superclass, only widens access, so it neither
+ * overrides nor needs that method. Classes outside the library may override its methods too,
+ * but no bytecode of ours tells which, so they do not count.</p>
  *
  * <p>A default method of an interface counts like a method of a class, so it is selfless when
  * it never loads this and no class of the library overrides it, even though a static method of
@@ -61,8 +64,11 @@ import org.objectweb.asm.tree.MethodNode;
  * ran the profiles, never in the classpath of the filter itself. When an ancestor is missing
  * from all of them, a method that is not private and overrides nothing that was found may
  * still override a method of the missing class, so it counts as unresolved, apart from the
- * selfless ones, and a warning names the missing class. A private method overrides nothing,
- * so it needs no ancestors.</p>
+ * selfless ones, and a warning names the missing class. For the same reason, when an ancestor
+ * of a class of the library is missing, a public instance method that the class inherits from
+ * a proper superclass, by its nearest declaration, may implement a method of the missing class
+ * for it, so it counts as unresolved too. A private method overrides nothing, so it needs no
+ * ancestors.</p>
  */
 public final class SelflessMethods {
 
@@ -93,9 +99,11 @@ public final class SelflessMethods {
             own.removeIf(name -> !new Names(this.filters).covers(name.replace('/', '.')));
             final Map<String, Optional<ClassNode>> headers = new HashMap<>(0);
             final Set<String> overridden = new HashSet<>(0);
+            final Set<String> exposed = new HashSet<>(0);
             for (final String name : own) {
                 final ClassNode child = this.read(entries.get(name), owners.get(name), ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
-                final List<ClassNode> ancestors = this.ancestors(child, entries, owners, headers, new HashSet<>(0));
+                final Set<String> missing = new HashSet<>(0);
+                final List<ClassNode> ancestors = this.ancestors(child, entries, owners, headers, missing);
                 for (final ClassNode ancestor : ancestors) {
                     for (final MethodNode method : ancestor.methods) {
                         if (this.overrides(child, ancestor, method)) {
@@ -104,6 +112,9 @@ public final class SelflessMethods {
                     }
                 }
                 overridden.addAll(this.inherited(child, ancestors, entries, owners, headers));
+                if (!missing.isEmpty() && (child.access & Opcodes.ACC_INTERFACE) == 0) {
+                    exposed.addAll(this.exposed(child, entries, owners, headers));
+                }
             }
             final Map<String, Selflessness> all = new HashMap<>(0);
             for (final String name : own) {
@@ -112,7 +123,7 @@ public final class SelflessMethods {
                 for (final MethodNode method : node.methods) {
                     if (this.candidate(method)) {
                         final String signature = new CompiledMethod(node.name, method.access, method.name, method.desc).signature();
-                        all.put(signature, this.label(node, method, bridged, overridden.contains(signature), entries, owners, headers));
+                        all.put(signature, this.label(node, method, bridged, overridden.contains(signature), exposed.contains(signature), entries, owners, headers));
                     }
                 }
             }
@@ -133,6 +144,7 @@ public final class SelflessMethods {
         final MethodNode method,
         final Set<String> bridged,
         final boolean overridden,
+        final boolean exposed,
         final Map<String, JarEntry> entries,
         final Map<String, JarFile> owners,
         final Map<String, Optional<ClassNode>> headers
@@ -155,7 +167,7 @@ public final class SelflessMethods {
                 label = Selflessness.OVERRIDING;
             } else if (overridden) {
                 label = Selflessness.OVERRIDDEN;
-            } else if (!missing.isEmpty()) {
+            } else if (exposed || !missing.isEmpty()) {
                 label = Selflessness.UNRESOLVED;
             } else {
                 label = Selflessness.SELFLESS;
@@ -236,6 +248,29 @@ public final class SelflessMethods {
         return found;
     }
 
+    private Set<String> exposed(
+        final ClassNode child,
+        final Map<String, JarEntry> entries,
+        final Map<String, JarFile> owners,
+        final Map<String, Optional<ClassNode>> headers
+    ) {
+        final Set<String> seen = new HashSet<>(0);
+        child.methods.forEach(method -> seen.add(method.name + method.desc));
+        final Set<String> found = new HashSet<>(0);
+        Optional<ClassNode> parent = this.parent(child, entries, owners, headers);
+        while (parent.isPresent()) {
+            final ClassNode owner = parent.get();
+            for (final MethodNode method : owner.methods) {
+                if (seen.add(method.name + method.desc)
+                    && (method.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PUBLIC)) == Opcodes.ACC_PUBLIC) {
+                    found.add(new CompiledMethod(owner.name, method.access, method.name, method.desc).signature());
+                }
+            }
+            parent = this.parent(owner, entries, owners, headers);
+        }
+        return found;
+    }
+
     private Optional<ClassNode> parent(
         final ClassNode node,
         final Map<String, JarEntry> entries,
@@ -258,7 +293,15 @@ public final class SelflessMethods {
             && child.methods.stream().anyMatch(
                 own -> own.name.equals(method.name) && own.desc.equals(method.desc)
                     && (own.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) == 0
+                    && !this.relays(own)
             );
+    }
+
+    private boolean relays(final MethodNode method) {
+        final Instructions body = new Instructions();
+        method.accept(body);
+        return (method.access & Opcodes.ACC_BRIDGE) != 0
+            && body.invoked().stream().anyMatch(call -> call.endsWith(String.format(".%s%s", method.name, method.desc)));
     }
 
     private String pkg(final String name) {

@@ -456,4 +456,48 @@ final class SelflessMethodsTest {
             Matchers.is(Selflessness.SELFLESS)
         );
     }
+
+    @Test
+    void labelsMethodThatSubclassInheritsUnderMissingInterfaceAsUnresolved(@TempDir final Path dir) throws IOException {
+        final Path face = new CompiledJar(
+            dir,
+            "qv/dep/Sized",
+            "package qv.dep; public interface Sized { int size(); }"
+        ).path();
+        MatcherAssert.assertThat(
+            "does not label a method that a subclass inherits under an interface that no JAR holds as unresolved",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qv/own/Base",
+                        "package qv.own; class Base { public int size() { return 5; } } final class Kid extends Base implements qv.dep.Sized { }",
+                        Collections.singletonList(face)
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qv.own"
+            ).methods().get("qv.own.Base.size()I"),
+            Matchers.is(Selflessness.UNRESOLVED)
+        );
+    }
+
+    @Test
+    void labelsMethodThatPublicSubclassInheritsThroughVisibilityBridgeAsSelfless(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a method that a public subclass inherits from a package-private superclass as selfless",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qw/Shown",
+                        "package qw; abstract class Hidden { public int size() { return 3; } } public class Shown extends Hidden { }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qw"
+            ).methods().get("qw.Hidden.size()I"),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
 }
