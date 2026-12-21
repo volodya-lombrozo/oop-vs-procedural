@@ -147,13 +147,29 @@ final class ReceiverTest {
     }
 
     @Test
-    void neverReportsMoreInstancesAndReusesThanCalls() {
+    void keepsInstancesAndReusesWithinCallsWhileOneThreadCalls() {
         MatcherAssert.assertThat(
             "does not keep the instances and reuses of a row within its calls while a thread calls on",
             new Race(
+                1,
                 ThreadLocalRandom.current().nextInt(20_000, 40_000),
                 ThreadLocalRandom.current().ints().distinct().limit(ThreadLocalRandom.current().nextInt(1, 9)).toArray()
             ).apply(new Receiver(ThreadLocalRandom.current().nextInt(16, 32))).stream()
+                .map(row -> row.split(","))
+                .filter(cells -> Long.parseLong(cells[1]) + Long.parseLong(cells[2]) > Long.parseLong(cells[3]))
+                .map(cells -> String.join(",", cells))
+                .toList(),
+            Matchers.emptyIterable()
+        );
+    }
+
+    @Test
+    void keepsInstancesAndReusesWithinCallsWhileThreadsInsertTogether() {
+        final int threads = ThreadLocalRandom.current().nextInt(4, 9);
+        final int[] codes = ThreadLocalRandom.current().ints().distinct().limit(ThreadLocalRandom.current().nextInt(20_000, 40_000)).toArray();
+        MatcherAssert.assertThat(
+            "does not keep the instances and reuses of a row within its calls while threads insert the same codes",
+            new Race(threads, 1, codes).apply(new Receiver(codes.length + threads)).stream()
                 .map(row -> row.split(","))
                 .filter(cells -> Long.parseLong(cells[1]) + Long.parseLong(cells[2]) > Long.parseLong(cells[3]))
                 .map(cells -> String.join(",", cells))
