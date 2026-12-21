@@ -8,7 +8,7 @@ import java.util.stream.StreamSupport;
  * Macro with rows of the table that puts the allocation sites of each library next to the
  * ones that create an object which serves one call and is dropped, and next to the shares of
  * the executed allocations of the library that such disposable sites made, that sites whose
- * one call returns the class of their object made, and that sites which could not be matched
+ * one call returns a class of their object made, and that sites which could not be matched
  * with the bytecode made, averaged over the runs.
  */
 public final class TexDisposableRows implements Tex {

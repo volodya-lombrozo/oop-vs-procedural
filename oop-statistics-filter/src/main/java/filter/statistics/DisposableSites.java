@@ -7,11 +7,9 @@ import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.logging.Logger;
@@ -44,12 +42,16 @@ import org.objectweb.asm.tree.analysis.AnalyzerException;
  * the read of one of its fields. So is a site whose object reaches no call, such as one created
  * for its constructor alone and dropped with a pop.</p>
  *
- * <p>A site is chained instead when its one call returns the class of the object or the class
- * that the call names, since such a call may return the object itself and pass it on to further
- * calls, as a fluent builder does in {@code new Builder().a().b()} and as the string builder does
- * that the compiler writes for a concatenation of strings before Java 9. This rule also catches
- * calls that return a new object of the same class, such as {@code new BigDecimal(text).add(one)},
- * so it leans towards fewer disposable sites.</p>
+ * <p>A site is chained instead when its one call returns a class that the object belongs to:
+ * its own class, one of its superclasses or superinterfaces at any depth, or Object, which the
+ * erasure of a generic type often leaves. Such a call may return the object itself and pass it
+ * on to further calls, as a fluent builder does in {@code new Builder().a().b()}, as a node of
+ * a tree does when it returns this from {@code optimize()}, and as the string builder does that
+ * the compiler writes for a concatenation of strings before Java 9. The ancestors are looked up
+ * in the JARs of the library and of its dependencies, and then in the JDK that runs the filter,
+ * and a class that none of them holds ends the search. The rule also catches calls that return
+ * another object, such as {@code new BigDecimal(text).add(one)} or a generic {@code get()}, so it
+ * leans towards fewer disposable sites.</p>
  *
  * <p>The bytecode of the site cannot tell what the constructor or the call do with the object
  * inside: a constructor that registers this somewhere, or a call that stores it, keeps it alive
@@ -65,37 +67,93 @@ public final class DisposableSites {
 
     private final Iterable<Path> jars;
 
+    private final Iterable<Path> dependencies;
+
     private final String[] filters;
 
-    public DisposableSites(final Iterable<Path> jars, final String... filters) {
+    public DisposableSites(final Iterable<Path> jars, final Iterable<Path> dependencies, final String... filters) {
         this.jars = jars;
+        this.dependencies = dependencies;
         this.filters = filters.clone();
     }
 
     public Map<String, ProbedBody> sites() {
-        final Map<String, ProbedBody> all = new LinkedHashMap<>(0);
-        final Set<String> seen = new HashSet<>(0);
-        for (final Path jar : this.jars) {
-            try (JarFile file = new JarFile(jar.toFile())) {
-                for (final JarEntry entry : new ClassEntries(file, Runtime.version().feature()).all()) {
+        final List<JarFile> files = new ArrayList<>(0);
+        try {
+            final Map<String, JarEntry> entries = new LinkedHashMap<>(0);
+            final Map<String, JarFile> owners = new HashMap<>(0);
+            final List<String> own = new ArrayList<>(0);
+            for (final Path jar : this.jars) {
+                own.addAll(this.index(this.open(jar, files), entries, owners));
+            }
+            for (final Path jar : this.dependencies) {
+                this.index(this.open(jar, files), entries, owners);
+            }
+            final Lineage lineage = new Lineage(entries, owners, new HashMap<>(0));
+            final Map<String, ProbedBody> all = new LinkedHashMap<>(0);
+            for (final String name : own) {
+                if (new Names(this.filters).covers(name.replace('/', '.'))) {
                     final ClassNode node = new ClassNode();
-                    try (InputStream input = file.getInputStream(entry)) {
+                    try (InputStream input = owners.get(name).getInputStream(entries.get(name))) {
                         new ClassReader(input).accept(node, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+                    } catch (final IOException ex) {
+                        throw new UncheckedIOException(String.format("Cannot read the class '%s'", name), ex);
                     }
-                    if (seen.add(node.name) && new Names(this.filters).covers(node.name.replace('/', '.'))) {
-                        for (final MethodNode method : node.methods) {
-                            this.label(node, method, all);
-                        }
+                    for (final MethodNode method : node.methods) {
+                        this.label(node, method, lineage, all);
                     }
                 }
-            } catch (final IOException ex) {
-                throw new UncheckedIOException(String.format("Cannot read the classes of the JAR '%s'", jar), ex);
+            }
+            return all;
+        } finally {
+            for (final JarFile file : files) {
+                try {
+                    file.close();
+                } catch (final IOException ex) {
+                    throw new UncheckedIOException(String.format("Cannot close the JAR '%s'", file.getName()), ex);
+                }
             }
         }
-        return all;
     }
 
-    private void label(final ClassNode node, final MethodNode method, final Map<String, ProbedBody> all) {
+    private List<String> index(
+        final JarFile file,
+        final Map<String, JarEntry> entries,
+        final Map<String, JarFile> owners
+    ) {
+        final List<String> names = new ArrayList<>(0);
+        try {
+            for (final JarEntry entry : new ClassEntries(file, Runtime.version().feature()).all()) {
+                final String name = entry.getName().replaceFirst("^META-INF/versions/\\d+/", "")
+                    .replaceFirst("\\.class$", "");
+                if (!entries.containsKey(name)) {
+                    entries.put(name, entry);
+                    owners.put(name, file);
+                    names.add(name);
+                }
+            }
+        } catch (final IOException ex) {
+            throw new UncheckedIOException(String.format("Cannot list the classes of '%s'", file.getName()), ex);
+        }
+        return names;
+    }
+
+    private JarFile open(final Path jar, final List<JarFile> files) {
+        try {
+            final JarFile file = new JarFile(jar.toFile());
+            files.add(file);
+            return file;
+        } catch (final IOException ex) {
+            throw new UncheckedIOException(String.format("Cannot open the JAR '%s'", jar), ex);
+        }
+    }
+
+    private void label(
+        final ClassNode node,
+        final MethodNode method,
+        final Lineage lineage,
+        final Map<String, ProbedBody> all
+    ) {
         final List<String> heads = new ArrayList<>(0);
         final Map<Integer, Disposal> labels = new HashMap<>(0);
         final Uses uses = new Uses();
@@ -105,7 +163,7 @@ public final class DisposableSites {
             }
             for (final AbstractInsnNode insn : method.instructions) {
                 if (insn.getOpcode() == Opcodes.NEW) {
-                    labels.put(heads.size(), uses.disposal((TypeInsnNode) insn));
+                    labels.put(heads.size(), uses.disposal((TypeInsnNode) insn, lineage));
                     heads.add(String.format("new,%s,,", ((TypeInsnNode) insn).desc.replace('/', '.')));
                 } else if (insn.getType() == AbstractInsnNode.METHOD_INSN) {
                     final MethodInsnNode call = (MethodInsnNode) insn;

@@ -12,9 +12,9 @@ import java.util.stream.StreamSupport;
 /**
  * One number from the disposable CSV, found by its name, that the paper may input in its text:
  * how many allocation sites the libraries compile, how many of them create an object that
- * serves one call and is dropped, how many create an object whose one call returns its own
- * class, and how many sites of the probed runs could not be matched with the bytecode, all
- * summed over the libraries; the mean, the smallest, and the largest share of disposable sites
+ * serves one call and is dropped, how many create an object whose one call returns a class
+ * of that object, and how many sites of the probed runs could not be matched with the bytecode,
+ * all summed over the libraries; the mean, the smallest, and the largest share of disposable sites
  * among the allocation sites of a library, and of the executed allocations of a library that
  * disposable sites, chained sites, and unmatched sites made, averaged over the runs; and the
  * count and the shares of one library, under its name.

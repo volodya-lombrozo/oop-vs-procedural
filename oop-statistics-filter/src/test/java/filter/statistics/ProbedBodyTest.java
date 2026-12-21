@@ -96,4 +96,28 @@ final class ProbedBodyTest {
             Matchers.is(Optional.of(Disposal.CHAINED))
         );
     }
+
+    @Test
+    void leavesRowUnmatchedWhenAnotherRowOfItsWindowDoesNotFit() {
+        final int base = ThreadLocalRandom.current().nextInt(1, 100_000);
+        final Map<Integer, Disposal> labels = new HashMap<>(0);
+        labels.put(0, Disposal.DISPOSABLE);
+        labels.put(3, Disposal.KEPT);
+        final List<CSVRecord> rows = new ProbedRows(
+            String.format("%d,new,на.Use,run()V,на.Fmt,,,,,5", base + 3),
+            String.format("%d,virtual,на.Use,run()V,на.Fmt,show,()V,на.Fmt,на.Fmt,5", base + 2),
+            String.format("%d,virtual,на.Use,run()V,на.Fmt,show,()V,на.Fmt,на.Fmt,5", base + 1)
+        ).all();
+        MatcherAssert.assertThat(
+            "does not leave a row unmatched when another row inside the window of its base does not fit",
+            new ProbedBody(
+                Arrays.asList(
+                    "new,на.Fmt,,", "special,на.Fmt,<init>,()V", "virtual,на.Fmt,show,()V",
+                    "new,на.Fmt,,", "special,на.Fmt,<init>,()V"
+                ),
+                labels
+            ).label(rows.get(0), rows),
+            Matchers.is(Optional.empty())
+        );
+    }
 }

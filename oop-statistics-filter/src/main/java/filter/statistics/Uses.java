@@ -101,7 +101,7 @@ final class Uses extends SourceInterpreter {
         super.returnOperation(insn, value, expected);
     }
 
-    Disposal disposal(final TypeInsnNode site) {
+    Disposal disposal(final TypeInsnNode site, final Lineage lineage) {
         final Set<Map.Entry<AbstractInsnNode, Integer>> taken = this.all.getOrDefault(site, Collections.emptySet());
         final long inits = taken.stream()
             .filter(use -> use.getValue() == 0 && use.getKey().getOpcode() == Opcodes.INVOKESPECIAL)
@@ -119,8 +119,7 @@ final class Uses extends SourceInterpreter {
         Disposal disposal = Disposal.KEPT;
         if (taken.size() == 2 && inits == 1 && calls.length == 1) {
             final Type result = Type.getReturnType(calls[0].desc);
-            if (result.getSort() == Type.OBJECT
-                && (result.getInternalName().equals(calls[0].owner) || result.getInternalName().equals(site.desc))) {
+            if (result.getSort() == Type.OBJECT && lineage.descends(site.desc, result.getInternalName())) {
                 disposal = Disposal.CHAINED;
             } else {
                 disposal = Disposal.DISPOSABLE;

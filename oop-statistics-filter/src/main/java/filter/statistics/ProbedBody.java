@@ -15,13 +15,20 @@ import org.apache.commons.csv.CSVRecord;
  * descriptor, with the label of every allocation site among them.
  *
  * <p>The agent numbers the sites of a class one after another, in the order of the bytecode,
- * when a class loader loads the class, so the sites of one method body get consecutive
+ * when a class loader loads the class, so the sites of one method body usually get consecutive
  * numbers from a base that differs from run to run and from loader to loader. A row of an
  * allocation names only the class it allocates, so when the body allocates that class at
- * several sites whose labels differ, another row of the same body whose name fits only one
- * site tells the base, and the base tells which site the row is. Since the numbers of one
- * load never overlap those of another, a base from another load never fits. A row that no
- * base settles stays unmatched.</p>
+ * several sites whose labels differ, each of these sites gives the row a possible base. A base
+ * holds when at least one other row of the body falls inside the numbers that it spans and
+ * every row there names the site at its place. The numbers of one load never overlap those of
+ * another, so rows of another load stay outside. The row takes the label of the sites whose
+ * base holds, and stays unmatched when no base holds or the labels still differ.</p>
+ *
+ * <p>The agent counts sites under one lock for each site, not for each class, so when two
+ * threads load two classes at once their numbers may interleave and leave gaps in a body. A row
+ * of such a body then usually stays unmatched, since the rows around it no longer fit, but a
+ * row whose window holds only rows that happen to fit may take the label of a wrong site of the
+ * same class.</p>
  */
 public final class ProbedBody {
 
@@ -46,12 +53,8 @@ public final class ProbedBody {
         final List<Integer> places = this.places(this.head(row));
         Set<Disposal> found = places.stream().map(this.labels::get).collect(Collectors.toSet());
         if (found.size() > 1) {
-            final Set<Long> bases = group.stream()
-                .filter(other -> this.places(this.head(other)).size() == 1)
-                .map(other -> Long.parseLong(other.get("site")) - this.places(this.head(other)).get(0))
-                .collect(Collectors.toSet());
             found = places.stream()
-                .filter(place -> bases.contains(Long.parseLong(row.get("site")) - place))
+                .filter(place -> this.fits(Long.parseLong(row.get("site")) - place, row, group))
                 .map(this.labels::get)
                 .collect(Collectors.toSet());
         }
@@ -60,6 +63,17 @@ public final class ProbedBody {
             label = Optional.of(found.iterator().next());
         }
         return label;
+    }
+
+    private boolean fits(final long base, final CSVRecord row, final Collection<CSVRecord> group) {
+        final List<CSVRecord> inside = group.stream()
+            .filter(other -> Long.parseLong(other.get("site")) - base >= 0)
+            .filter(other -> Long.parseLong(other.get("site")) - base < this.heads.size())
+            .collect(Collectors.toList());
+        return inside.stream().anyMatch(other -> !other.get("site").equals(row.get("site")))
+            && inside.stream().allMatch(
+                other -> this.heads.get((int) (Long.parseLong(other.get("site")) - base)).equals(this.head(other))
+            );
     }
 
     private List<Integer> places(final String head) {

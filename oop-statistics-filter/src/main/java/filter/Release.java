@@ -63,7 +63,7 @@ final class Release {
     }
 
     Stream<StatisticsCase> disposable(final String title, final Iterable<Run> runs, final String... filters) {
-        final Map<String, ProbedBody> sites = new DisposableSites(this.jars, filters).sites();
+        final Map<String, ProbedBody> sites = new DisposableSites(this.jars, this.dependencies, filters).sites();
         return StreamSupport.stream(runs.spliterator(), false)
             .map(run -> new StatisticsCaseDisposable(title, run, sites, filters));
     }
