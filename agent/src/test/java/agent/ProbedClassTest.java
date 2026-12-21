@@ -75,6 +75,44 @@ final class ProbedClassTest {
     }
 
     @Test
+    void countsReusedReceiverAsOneInstance() {
+        final long count = ThreadLocalRandom.current().nextLong(5, 50);
+        final Probed probed = new Probed(Mono.class);
+        probed.applyAsLong(count);
+        MatcherAssert.assertThat(
+            "does not count the calls on one reused receiver as one instance and its reuses",
+            Tally.sites().rows(),
+            Matchers.hasItem(
+                Matchers.endsWith(
+                    String.format(
+                        ",interface,%s,applyAsLong(J)J,agent.fixture.Shape,area,(J)J,agent.fixture.Square,agent.fixture.Square,1,%d,%d",
+                        probed.caller(), count - 1, count
+                    )
+                )
+            )
+        );
+    }
+
+    @Test
+    void countsFreshReceiverOfEveryCall() {
+        final long count = ThreadLocalRandom.current().nextLong(5, 50);
+        final Probed probed = new Probed(Litter.class);
+        probed.applyAsLong(count);
+        MatcherAssert.assertThat(
+            "does not count the fresh receiver of every call as an instance of its own",
+            Tally.sites().rows(),
+            Matchers.hasItem(
+                Matchers.endsWith(
+                    String.format(
+                        ",virtual,%s,applyAsLong(J)J,agent.fixture.Square,area,(J)J,agent.fixture.Square,agent.fixture.Square,%d,0,%d",
+                        probed.caller(), count, count
+                    )
+                )
+            )
+        );
+    }
+
+    @Test
     void countsStaticCalls() {
         final long count = ThreadLocalRandom.current().nextLong(5, 50);
         final Probed probed = new Probed(Statics.class);
@@ -84,7 +122,7 @@ final class ProbedClassTest {
             Tally.sites().rows(),
             Matchers.hasItem(
                 Matchers.endsWith(
-                    String.format(",static,%s,applyAsLong(J)J,java.lang.Long,sum,(JJ)J,,,%d", probed.caller(), count)
+                    String.format(",static,%s,applyAsLong(J)J,java.lang.Long,sum,(JJ)J,,,,,%d", probed.caller(), count)
                 )
             )
         );
@@ -100,7 +138,7 @@ final class ProbedClassTest {
             Tally.sites().rows(),
             Matchers.hasItem(
                 Matchers.endsWith(
-                    String.format(",new,%s,applyAsLong(J)J,agent.fixture.Square,,,,,%d", probed.caller(), count)
+                    String.format(",new,%s,applyAsLong(J)J,agent.fixture.Square,,,,,,,%d", probed.caller(), count)
                 )
             )
         );

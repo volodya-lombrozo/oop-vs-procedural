@@ -41,7 +41,7 @@ final class WatchTest {
         MatcherAssert.assertThat(
             "does not write the header of the sites",
             Files.readAllLines(dir.resolve("empty.sites.csv")),
-            Matchers.contains("site,kind,caller,method,owner,name,descriptor,receiver,target,calls")
+            Matchers.contains("site,kind,caller,method,owner,name,descriptor,receiver,target,instances,reuses,calls")
         );
     }
 

@@ -18,7 +18,7 @@ public final class Tally {
 
     public static void receiver(final Object receiver, final int site) {
         if (receiver != null) {
-            Tally.SITES.site(site).count(receiver.getClass());
+            Tally.SITES.site(site).count(receiver.getClass(), System.identityHashCode(receiver));
         }
     }
 
