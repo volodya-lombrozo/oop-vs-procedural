@@ -19,7 +19,8 @@ import javax.tools.ToolProvider;
 
 /**
  * A JAR that holds the classes compiled from one Java source file against the classes of
- * some other JARs, written into a temporary directory, as a fixture for the bytecode tests.
+ * some other JARs, or with other options of the compiler, written into a temporary directory,
+ * as a fixture for the bytecode tests.
  */
 final class CompiledJar {
 
@@ -29,17 +30,24 @@ final class CompiledJar {
 
     private final String source;
 
-    private final List<Path> classpath;
+    private final String[] options;
 
     CompiledJar(final Path dir, final String name, final String source) {
         this(dir, name, source, Collections.emptyList());
     }
 
     CompiledJar(final Path dir, final String name, final String source, final List<Path> classpath) {
+        this(
+            dir, name, source, "--release", "17", "-cp",
+            classpath.stream().map(Path::toString).collect(Collectors.joining(File.pathSeparator))
+        );
+    }
+
+    CompiledJar(final Path dir, final String name, final String source, final String... options) {
         this.dir = dir;
         this.name = name;
         this.source = source;
-        this.classpath = classpath;
+        this.options = options.clone();
     }
 
     Path path() throws IOException {
@@ -57,10 +65,10 @@ final class CompiledJar {
             }
         );
         if (!ToolProvider.getSystemJavaCompiler().getTask(
-            errors, null, null, Arrays.asList(
-                "--release", "17", "-d", classes.toString(), "-cp",
-                this.classpath.stream().map(Path::toString).collect(Collectors.joining(File.pathSeparator))
-            ), null, units
+            errors, null, null,
+            Stream.concat(Stream.of("-d", classes.toString()), Arrays.stream(this.options))
+                .collect(Collectors.toList()),
+            null, units
         ).call()) {
             throw new IllegalStateException(String.format("Cannot compile '%s': %s", this.name, errors));
         }

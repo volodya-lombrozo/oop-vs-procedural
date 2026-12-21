@@ -1,0 +1,150 @@
+package filter.statistics;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import org.hamcrest.MatcherAssert;
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+final class StatisticsCaseDisposableTest {
+
+    @Test
+    void countsDeclaredDisposableSites(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 50);
+        MatcherAssert.assertThat(
+            "does not count the declared allocation sites whose object serves one call",
+            new StatisticsCaseDisposable(
+                "Ось 1.0",
+                new ProbedRun(dir).run(),
+                IntStream.range(0, count).boxed().collect(
+                    Collectors.toMap(
+                        index -> String.format("ре.Ось,m%d()V", index),
+                        index -> new ProbedBody(
+                            Arrays.asList("new,ре.Fmt,,", "new,ре.Pad,,"),
+                            new HashMap<>(
+                                Collections.singletonMap(0, Disposal.DISPOSABLE)
+                            )
+                        )
+                    )
+                ),
+                "ре"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Declared Disposable=%d", count))
+        );
+    }
+
+    @Test
+    void countsExecutedAllocationsOfDisposableSites(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 100_000);
+        MatcherAssert.assertThat(
+            "does not count the executed allocations of the sites whose object serves one call",
+            new StatisticsCaseDisposable(
+                "Mill 3.1",
+                new ProbedRun(
+                    dir,
+                    String.format(Locale.ROOT, "17,new,fb.Mill,grind(I)I,fb.Fmt,,,,,%d", count),
+                    String.format(
+                        Locale.ROOT, "18,special,fb.Mill,grind(I)I,fb.Fmt,<init>,()V,,,%d", count
+                    )
+                ).run(),
+                Collections.singletonMap(
+                    "fb.Mill,grind(I)I",
+                    new ProbedBody(
+                        Arrays.asList("new,fb.Fmt,,", "special,fb.Fmt,<init>,()V"),
+                        Collections.singletonMap(0, Disposal.DISPOSABLE)
+                    )
+                ),
+                "fb"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Executed Disposable=%d", count))
+        );
+    }
+
+    @Test
+    void sharesDisposableAllocationsAmongAllAllocationsOfLibrary(@TempDir final Path dir) throws IOException {
+        final Map<Integer, Disposal> labels = new HashMap<>(0);
+        labels.put(0, Disposal.DISPOSABLE);
+        labels.put(1, Disposal.KEPT);
+        MatcherAssert.assertThat(
+            "does not share the disposable allocations among all allocations of the library, the unmatched ones included",
+            new StatisticsCaseDisposable(
+                "Kiln 0.3",
+                new ProbedRun(
+                    dir,
+                    "4,new,fc.Kiln,fire()V,fc.Coal,,,,,1",
+                    "5,new,fc.Kiln,fire()V,fc.Ash,,,,,2",
+                    "9,new,fc.Kiln$$Proxy,fire()V,fc.Ash,,,,,5",
+                    "11,new,zz.Other,fire()V,zz.Ash,,,,,40",
+                    "12,static,fc.Kiln,fire()V,fc.Kiln,heat,()V,,,100"
+                ).run(),
+                Collections.singletonMap(
+                    "fc.Kiln,fire()V",
+                    new ProbedBody(Arrays.asList("new,fc.Coal,,", "new,fc.Ash,,", "static,fc.Kiln,heat,()V"), labels)
+                ),
+                "fc"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Executed Disposable, %=12.5000")
+        );
+    }
+
+    @Test
+    void countsAllocationsOfUnmatchedSitesApart(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 100_000);
+        MatcherAssert.assertThat(
+            "does not count the allocations of the sites that no JAR of the library compiles apart",
+            new StatisticsCaseDisposable(
+                "Loom 7.7",
+                new ProbedRun(
+                    dir, String.format(Locale.ROOT, "3,new,fd.Loom$$Generated,weave()V,fd.Yarn,,,,,%d", count)
+                ).run(),
+                Collections.emptyMap(),
+                "fd"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Executed Unmatched=%d", count))
+        );
+    }
+
+    @Test
+    void countsUnmatchedSites(@TempDir final Path dir) throws IOException {
+        final Map<Integer, Disposal> labels = new HashMap<>(0);
+        labels.put(0, Disposal.DISPOSABLE);
+        labels.put(1, Disposal.KEPT);
+        MatcherAssert.assertThat(
+            "does not count the rows of allocation sites that stay unmatched",
+            new StatisticsCaseDisposable(
+                "Vat 2.2",
+                new ProbedRun(
+                    dir,
+                    "21,new,fe.Vat,brew()V,fe.Hop,,,,,3",
+                    "70,new,fe.Vat$$Lambda,run()V,fe.Hop,,,,,6",
+                    "71,new,fe.Vat,stir()V,fe.Malt,,,,,9"
+                ).run(),
+                Collections.singletonMap(
+                    "fe.Vat,brew()V",
+                    new ProbedBody(Arrays.asList("new,fe.Hop,,", "new,fe.Hop,,"), labels)
+                ),
+                "fe"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Unmatched Sites=3")
+        );
+    }
+}

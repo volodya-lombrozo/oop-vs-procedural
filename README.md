@@ -61,7 +61,9 @@ This builds [cost-of-oop](cost-of-oop/README.md), runs its programs under the
 `libraries.csv` and `verification.csv`, counts the methods declared in the
 sources of all libraries into `declarations.csv` and the calls written in them
 into `call-sites.csv`, counts the instance methods that never load `this`
-and their calls into `selfless.csv`, measures the picked frameworks against
+and their calls into `selfless.csv`, counts the allocation sites whose object
+serves one call and is dropped, and their allocations, into `disposable.csv`,
+measures the picked frameworks against
 the criteria of the paper into `selection.csv`, all of them in `oop-statistics-filter/target/`,
 generates the tables, the histogram, and the numbers of the paper as LaTeX
 files in `paper/tmp/`, checks them against the premises in
