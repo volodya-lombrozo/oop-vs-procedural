@@ -3,6 +3,7 @@ package agent;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * All call sites and allocation sites that the agent has probed, each found by the number
@@ -38,12 +39,12 @@ final class Sites {
         }
     }
 
-    List<String> rows() {
+    Snapshot snapshot() {
         final Site[] sites = this.all;
-        final List<String> rows = new ArrayList<>(sites.length);
+        final List<Supplier<String>> rows = new ArrayList<>(sites.length);
         for (int idx = 0; idx < sites.length; ++idx) {
-            rows.addAll(sites[idx].rows(idx));
+            rows.addAll(sites[idx].snapshot(idx));
         }
-        return rows;
+        return new Snapshot(rows);
     }
 }

@@ -16,7 +16,7 @@ final class CountedClassTest {
         probed.applyAsLong(count);
         MatcherAssert.assertThat(
             "does not count the entries into a static method",
-            Tally.entries().rows(),
+            Tally.entries().snapshot().rows(),
             Matchers.hasItem(String.format("%s,half,(J)J,%d", probed.caller(), count))
         );
     }
@@ -27,7 +27,7 @@ final class CountedClassTest {
         probed.applyAsLong(ThreadLocalRandom.current().nextLong(5, 50));
         MatcherAssert.assertThat(
             "does not count the entry into a constructor",
-            Tally.entries().rows(),
+            Tally.entries().snapshot().rows(),
             Matchers.hasItem(String.format("%s,<init>,()V,1", probed.caller()))
         );
     }

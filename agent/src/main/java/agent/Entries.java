@@ -3,6 +3,7 @@ package agent;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * All methods that the agent has counted, each found by the number that its probe passes,
@@ -38,12 +39,12 @@ final class Entries {
         }
     }
 
-    List<String> rows() {
+    Snapshot snapshot() {
         final Entry[] entries = this.all;
-        final List<String> rows = new ArrayList<>(entries.length);
+        final List<Supplier<String>> rows = new ArrayList<>(entries.length);
         for (final Entry entry : entries) {
-            rows.addAll(entry.rows());
+            rows.addAll(entry.snapshot());
         }
-        return rows;
+        return new Snapshot(rows);
     }
 }
