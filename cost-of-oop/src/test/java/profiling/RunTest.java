@@ -1060,6 +1060,37 @@ final class RunTest {
         );
     }
 
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void explainsProgramThatStoppedBeforeAgentWroteWindow(@TempDir final Path dir) throws Exception {
+        final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
+        RunTest.status(
+            RunTest.builder(
+                Paths.get("src/main/profiling/run.sh").toAbsolutePath().toString(), dir, 1, 0,
+                2 + new Random().nextInt(2), String.format("exit %d", 1 + new Random().nextInt(100)),
+                Stream.concat(
+                    RunTest.recorded(
+                        Stream.of(
+                            RunTest.sample(opened, "Склад", "true"),
+                            RunTest.sample(opened + 1L + new Random().nextInt(1000), "Склад", "true")
+                        )
+                    ),
+                    Stream.of("sleep 600")
+                )
+            )
+        );
+        MatcherAssert.assertThat(
+            "The run did not say that its program stopped before the agent wrote the window",
+            new String(Files.readAllBytes(dir.resolve("run.log")), StandardCharsets.UTF_8),
+            Matchers.containsString(
+                String.format(
+                    "The program of %s stopped before its agent wrote %s, see %s",
+                    dir.resolve("start.sh"), dir.resolve("probed.window.csv"), dir.resolve("probed.log")
+                )
+            )
+        );
+    }
+
     private static int status(final Path dir, final int window, final long span) throws Exception {
         return RunTest.status(dir, window, 1_796_611_367_837L + new Random().nextInt(1_000_000), span);
     }

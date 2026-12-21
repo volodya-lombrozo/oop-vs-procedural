@@ -5,7 +5,7 @@
 ## its end, waits for the agent to write its files, and stops the program.
 ## It sources window.sh, as run.sh does, to wait for the agent and check the length of the
 ## window, so it fails when the window that the agent wrote is more than a second longer or
-## shorter than WINDOW.
+## shorter than WINDOW, and fails at once when the program stops before its agent writes it.
 ## Usage: solo.sh <jar> <prefix>, both paths absolute.
 ## The environment must hold WARMUP, WINDOW, and FLAGS.
 set -e -o pipefail -m
@@ -49,4 +49,4 @@ fi
 touch "${prefix}.start"
 sleep "${WINDOW}"
 touch "${prefix}.stop"
-. "${folder}/window.sh" "${prefix}" "${jar}"
+. "${folder}/window.sh" "${prefix}" "${jar}" "${app}"
