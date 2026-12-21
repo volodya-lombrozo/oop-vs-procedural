@@ -134,6 +134,27 @@ final class SoloTest {
         );
     }
 
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void explainsProgramThatStoppedBeforeAgentWroteWindow(@TempDir final Path dir) throws Exception {
+        SoloTest.status(
+            SoloTest.builder(
+                dir, Paths.get("src/main/profiling/solo.sh").toAbsolutePath().toString(), 2 + new Random().nextInt(2),
+                String.format("exit %d", 1 + new Random().nextInt(100))
+            )
+        );
+        MatcherAssert.assertThat(
+            "The run did not say that its program stopped before the agent wrote the window",
+            new String(Files.readAllBytes(dir.resolve("solo.log")), StandardCharsets.UTF_8),
+            Matchers.containsString(
+                String.format(
+                    "The program of %s stopped before its agent wrote %s, see %s",
+                    dir.resolve("program.jar"), dir.resolve("traced.window.csv"), dir.resolve("traced.log")
+                )
+            )
+        );
+    }
+
     private static int status(final Path dir, final int window, final long span) throws Exception {
         return SoloTest.status(
             SoloTest.builder(

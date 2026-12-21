@@ -167,7 +167,7 @@ if ! kill -0 "${load}" 2> /dev/null; then
   echo "JMeter stopped before the window of ${start} closed, see ${prefix}.jmeter.log" >&2
   exit 1
 fi
-. "${folder}/window.sh" "${prefix}" "${start}"
+. "${folder}/window.sh" "${prefix}" "${start}" "${app}"
 judged() {
   awk -F, -v script="${start}" -v threads="${threads}" '
     function judge(record, line,    cell, count, quoted, at, char, stamp) {

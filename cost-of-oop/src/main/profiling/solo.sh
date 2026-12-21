@@ -49,4 +49,4 @@ fi
 touch "${prefix}.start"
 sleep "${WINDOW}"
 touch "${prefix}.stop"
-. "${folder}/window.sh" "${prefix}" "${jar}"
+. "${folder}/window.sh" "${prefix}" "${jar}" "${app}"

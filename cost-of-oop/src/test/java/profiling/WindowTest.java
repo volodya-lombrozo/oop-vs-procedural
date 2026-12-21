@@ -116,6 +116,45 @@ final class WindowTest {
         );
     }
 
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void explainsProgramThatStoppedBeforeAgentWroteWindow(@TempDir final Path dir) throws Exception {
+        WindowTest.status(
+            WindowTest.builder(dir, "/opt/derby — 10/start.sh", 2 + new Random().nextInt(50), WindowTest.stopped())
+        );
+        MatcherAssert.assertThat(
+            "The refusal did not say that the program stopped before its agent wrote the window",
+            new String(Files.readAllBytes(dir.resolve("window.log")), StandardCharsets.UTF_8).trim(),
+            Matchers.equalTo(
+                String.format(
+                    "The program of /opt/derby — 10/start.sh stopped before its agent wrote %s, see %s",
+                    dir.resolve("traced.window.csv"), dir.resolve("traced.log")
+                )
+            )
+        );
+    }
+
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.MINUTES)
+    void acceptsWindowThatAgentWroteBeforeProgramStopped(@TempDir final Path dir) throws Exception {
+        final int window = 2 + new Random().nextInt(50);
+        WindowTest.written(dir, window * 1000L + new Random().nextInt(500));
+        MatcherAssert.assertThat(
+            "The window was refused, though the agent wrote it before the program stopped",
+            WindowTest.status(WindowTest.builder(dir, "/srv/micronaut/start.sh", window, WindowTest.stopped())),
+            Matchers.equalTo(0)
+        );
+    }
+
+    private static long stopped() throws Exception {
+        final Process process = new ProcessBuilder("true").start();
+        if (!process.waitFor(30L, TimeUnit.SECONDS)) {
+            process.destroyForcibly();
+            throw new IllegalStateException("The command true did not stop in 30 seconds");
+        }
+        return process.pid();
+    }
+
     private static void written(final Path dir, final long span) throws IOException {
         final long opened = 1_796_611_367_837L + new Random().nextInt(1_000_000);
         final Path temp = dir.resolve("traced.window.csv.tmp");
@@ -129,10 +168,15 @@ final class WindowTest {
     }
 
     private static ProcessBuilder builder(final Path dir, final String name, final int window) {
+        return WindowTest.builder(dir, name, window, ProcessHandle.current().pid());
+    }
+
+    private static ProcessBuilder builder(final Path dir, final String name, final int window, final long pid) {
         final ProcessBuilder builder = new ProcessBuilder(
             Paths.get("src/main/profiling/window.sh").toAbsolutePath().toString(),
             dir.resolve("traced").toString(),
-            name
+            name,
+            Long.toString(pid)
         ).redirectErrorStream(true).redirectOutput(dir.resolve("window.log").toFile());
         builder.environment().put("WINDOW", Integer.toString(window));
         return builder;
