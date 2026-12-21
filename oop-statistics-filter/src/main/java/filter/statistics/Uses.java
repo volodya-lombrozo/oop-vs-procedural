@@ -101,12 +101,14 @@ final class Uses extends SourceInterpreter {
         super.returnOperation(insn, value, expected);
     }
 
-    Disposal disposal(final TypeInsnNode site, final Lineage lineage) {
+    Disposal disposal(final TypeInsnNode site, final Lineage lineage, final Escapes escapes) {
         final Set<Map.Entry<AbstractInsnNode, Integer>> taken = this.all.getOrDefault(site, Collections.emptySet());
-        final long inits = taken.stream()
+        final MethodInsnNode[] inits = taken.stream()
             .filter(use -> use.getValue() == 0 && use.getKey().getOpcode() == Opcodes.INVOKESPECIAL)
-            .filter(use -> "<init>".equals(((MethodInsnNode) use.getKey()).name))
-            .count();
+            .map(Map.Entry::getKey)
+            .map(MethodInsnNode.class::cast)
+            .filter(insn -> "<init>".equals(insn.name))
+            .toArray(MethodInsnNode[]::new);
         final MethodInsnNode[] calls = taken.stream()
             .filter(use -> use.getValue() == 0)
             .map(Map.Entry::getKey)
@@ -117,12 +119,12 @@ final class Uses extends SourceInterpreter {
             .map(MethodInsnNode.class::cast)
             .toArray(MethodInsnNode[]::new);
         Disposal disposal = Disposal.KEPT;
-        if (taken.size() == 2 && inits == 1 && calls.length == 1) {
+        if (taken.size() == 2 && inits.length == 1 && calls.length == 1) {
             final Type result = Type.getReturnType(calls[0].desc);
             if (result.getSort() == Type.OBJECT && lineage.descends(site.desc, result.getInternalName())) {
                 disposal = Disposal.CHAINED;
             } else {
-                disposal = Disposal.DISPOSABLE;
+                disposal = escapes.disposal(site.desc, inits[0], calls[0]);
             }
         }
         return disposal;

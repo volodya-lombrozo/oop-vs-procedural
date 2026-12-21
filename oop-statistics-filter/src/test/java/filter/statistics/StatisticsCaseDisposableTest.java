@@ -147,4 +147,56 @@ final class StatisticsCaseDisposableTest {
             Matchers.hasItem("Unmatched Sites=3")
         );
     }
+
+    @Test
+    void countsDeclaredUnresolvedSites(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 50);
+        MatcherAssert.assertThat(
+            "does not count the declared allocation sites whose constructor or call the analysis cannot follow",
+            new StatisticsCaseDisposable(
+                "Брод 4.2",
+                new ProbedRun(dir).run(),
+                IntStream.range(0, count).boxed().collect(
+                    Collectors.toMap(
+                        index -> String.format("бр.Брод,w%d()V", index),
+                        index -> new ProbedBody(
+                            Arrays.asList("new,бр.Ford,,", "new,бр.Raft,,"),
+                            Collections.singletonMap(1, Disposal.UNRESOLVED)
+                        )
+                    )
+                ),
+                "бр"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Declared Unresolved=%d", count))
+        );
+    }
+
+    @Test
+    void countsExecutedAllocationsOfUnresolvedSites(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 100_000);
+        MatcherAssert.assertThat(
+            "does not count the executed allocations of the sites whose constructor or call the analysis cannot follow",
+            new StatisticsCaseDisposable(
+                "Quay 5.9",
+                new ProbedRun(
+                    dir,
+                    String.format(Locale.ROOT, "40,new,fg.Quay,dock(J)V,fg.Rope,,,,,%d", count),
+                    String.format(Locale.ROOT, "41,special,fg.Quay,dock(J)V,fg.Rope,<init>,()V,,,%d", count)
+                ).run(),
+                Collections.singletonMap(
+                    "fg.Quay,dock(J)V",
+                    new ProbedBody(
+                        Arrays.asList("new,fg.Rope,,", "special,fg.Rope,<init>,()V"),
+                        Collections.singletonMap(0, Disposal.UNRESOLVED)
+                    )
+                ),
+                "fg"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Executed Unresolved=%d", count))
+        );
+    }
 }

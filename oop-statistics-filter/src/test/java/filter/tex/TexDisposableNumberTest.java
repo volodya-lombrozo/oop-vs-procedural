@@ -96,4 +96,43 @@ final class TexDisposableNumberTest {
             "prints a number that the disposable CSV does not have"
         );
     }
+
+    @Test
+    void sumsUnresolvedSitesOverLibraries() {
+        final int first = ThreadLocalRandom.current().nextInt(1000, 5000);
+        final int second = ThreadLocalRandom.current().nextInt(1000, 5000);
+        MatcherAssert.assertThat(
+            "does not sum the declared allocation sites that the analysis cannot follow over all libraries",
+            new TexDisposableNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        String.format(
+                            Locale.ROOT,
+                            "Application,Declared Unresolved,\"Executed Unresolved, %%\"%nA 1,%d,4.0%nB 2,%d,9.0%n",
+                            first,
+                            second
+                        )
+                    )
+                ),
+                "disposable-unresolved-count"
+            ).text(),
+            Matchers.equalTo(String.format(Locale.ROOT, "%,d%%%n", first + second))
+        );
+    }
+
+    @Test
+    void printsLargestShareOfUnresolvedAllocations() {
+        MatcherAssert.assertThat(
+            "does not print the largest share of executed allocations whose site the analysis cannot follow",
+            new TexDisposableNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Declared Unresolved,\"Executed Unresolved, %\"\nA 1,3,4.5\nA 1,3,2.5\nB 2,9,1.0\n"
+                    )
+                ),
+                "disposable-unresolved-max"
+            ).text(),
+            Matchers.equalTo("3.5%\n")
+        );
+    }
 }

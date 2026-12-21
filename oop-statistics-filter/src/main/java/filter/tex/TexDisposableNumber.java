@@ -13,11 +13,12 @@ import java.util.stream.StreamSupport;
  * One number from the disposable CSV, found by its name, that the paper may input in its text:
  * how many allocation sites the libraries compile, how many of them create an object that
  * serves one call and is dropped, how many create an object whose one call returns a class
- * of that object, and how many sites of the probed runs could not be matched with the bytecode,
- * all summed over the libraries; the mean, the smallest, and the largest share of disposable sites
+ * of that object, how many create an object whose constructor or call the analysis could not
+ * follow, and how many sites of the probed runs could not be matched with the bytecode, all
+ * summed over the libraries; the mean, the smallest, and the largest share of disposable sites
  * among the allocation sites of a library, and of the executed allocations of a library that
- * disposable sites, chained sites, and unmatched sites made, averaged over the runs; and the
- * count and the shares of one library, under its name.
+ * disposable sites, chained sites, unresolved sites, and unmatched sites made, averaged over the
+ * runs; and the count and the shares of one library, under its name.
  */
 public final class TexDisposableNumber implements Tex {
 
@@ -42,11 +43,13 @@ public final class TexDisposableNumber implements Tex {
         numbers.put("disposable-sites", () -> sum.apply("Declared Sites"));
         numbers.put("disposable-count", () -> sum.apply("Declared Disposable"));
         numbers.put("disposable-chained-count", () -> sum.apply("Declared Chained"));
+        numbers.put("disposable-unresolved-count", () -> sum.apply("Declared Unresolved"));
         numbers.put("disposable-unmatched-sites", () -> sum.apply("Unmatched Sites"));
         final Map<String, String> kinds = new LinkedHashMap<>(0);
         kinds.put("declared", "Declared Disposable");
         kinds.put("executed", "Executed Disposable");
         kinds.put("chained", "Executed Chained");
+        kinds.put("unresolved", "Executed Unresolved");
         kinds.put("unmatched", "Executed Unmatched");
         kinds.forEach(
             (kind, column) -> {
