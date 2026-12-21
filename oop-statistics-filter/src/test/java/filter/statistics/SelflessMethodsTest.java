@@ -500,4 +500,48 @@ final class SelflessMethodsTest {
             Matchers.is(Selflessness.SELFLESS)
         );
     }
+
+    @Test
+    void labelsMethodThatPublicSubclassInheritsThroughVisibilityBridgeForInterfaceAsOverridden(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a method that a public subclass inherits from a package-private superclass to implement an interface as overridden",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qx/Shown",
+                        "package qx; interface Sized { int size(); } abstract class Hidden { public int size() { return 9; } } public class Shown extends Hidden implements Sized { }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qx"
+            ).methods().get("qx.Hidden.size()I"),
+            Matchers.is(Selflessness.OVERRIDDEN)
+        );
+    }
+
+    @Test
+    void labelsMethodThatPublicSubclassInheritsThroughVisibilityBridgeUnderMissingInterfaceAsUnresolved(@TempDir final Path dir) throws IOException {
+        final Path face = new CompiledJar(
+            dir,
+            "qy/dep/Sized",
+            "package qy.dep; public interface Sized { int size(); }"
+        ).path();
+        MatcherAssert.assertThat(
+            "does not label a method that a public subclass inherits through a visibility bridge under an interface that no JAR holds as unresolved",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "qy/own/Shown",
+                        "package qy.own; abstract class Hidden { public int size() { return 4; } } public class Shown extends Hidden implements qy.dep.Sized { }",
+                        Collections.singletonList(face)
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "qy.own"
+            ).methods().get("qy.own.Hidden.size()I"),
+            Matchers.is(Selflessness.UNRESOLVED)
+        );
+    }
 }

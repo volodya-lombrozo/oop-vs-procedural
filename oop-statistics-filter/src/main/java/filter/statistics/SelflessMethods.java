@@ -50,9 +50,9 @@ import org.objectweb.asm.tree.MethodNode;
  * descriptor, or that a bridge of that class calls, since the class needs it to be dispatched,
  * and only the nearest declaration up the superclasses counts. A bridge that calls a method
  * with its own name and descriptor, which the compiler writes into a public class for a public
- * method that it inherits from a package-private superclass, only widens access, so it neither
- * overrides nor needs that method. Classes outside the library may override its methods too,
- * but no bytecode of ours tells which, so they do not count.</p>
+ * method that it inherits from a package-private superclass, only widens access, so it is not
+ * a declaration of the class, and the method counts as inherited. Classes outside the library
+ * may override its methods too, but no bytecode of ours tells which, so they do not count.</p>
  *
  * <p>A default method of an interface counts like a method of a class, so it is selfless when
  * it never loads this and no class of the library overrides it, even though a static method of
@@ -220,7 +220,7 @@ public final class SelflessMethods {
                 }
             }
             for (final MethodNode bridge : child.methods) {
-                if ((bridge.access & Opcodes.ACC_BRIDGE) != 0) {
+                if ((bridge.access & Opcodes.ACC_BRIDGE) != 0 && !this.relays(bridge)) {
                     final Instructions body = new Instructions();
                     bridge.accept(body);
                     body.invoked().stream()
@@ -229,12 +229,13 @@ public final class SelflessMethods {
                         .forEach(wanted::add);
                 }
             }
-            child.methods.forEach(method -> wanted.remove(method.name + method.desc));
+            child.methods.stream().filter(method -> !this.relays(method))
+                .forEach(method -> wanted.remove(method.name + method.desc));
         }
         final Set<String> found = new HashSet<>(0);
         for (final String method : wanted) {
             final Predicate<MethodNode> same = other -> method.equals(other.name + other.desc)
-                && (other.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) == 0;
+                && (other.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE | Opcodes.ACC_BRIDGE)) == 0;
             Optional<ClassNode> parent = this.parent(child, entries, owners, headers);
             while (parent.isPresent() && parent.get().methods.stream().noneMatch(same)) {
                 parent = this.parent(parent.get(), entries, owners, headers);
@@ -255,13 +256,14 @@ public final class SelflessMethods {
         final Map<String, Optional<ClassNode>> headers
     ) {
         final Set<String> seen = new HashSet<>(0);
-        child.methods.forEach(method -> seen.add(method.name + method.desc));
+        child.methods.stream().filter(method -> !this.relays(method))
+            .forEach(method -> seen.add(method.name + method.desc));
         final Set<String> found = new HashSet<>(0);
         Optional<ClassNode> parent = this.parent(child, entries, owners, headers);
         while (parent.isPresent()) {
             final ClassNode owner = parent.get();
             for (final MethodNode method : owner.methods) {
-                if (seen.add(method.name + method.desc)
+                if ((method.access & Opcodes.ACC_BRIDGE) == 0 && seen.add(method.name + method.desc)
                     && (method.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PUBLIC)) == Opcodes.ACC_PUBLIC) {
                     found.add(new CompiledMethod(owner.name, method.access, method.name, method.desc).signature());
                 }
