@@ -30,9 +30,7 @@ With escape analysis turned off by the |-XX:-DoEscapeAnalysis| flag,
 \label{fig:oop-simple-sample}
 \end{figure}
 
-\Cref{fig:procedural-bytecode} shows Bytecode of the procedural program of
-  \cref{fig:procedural-simple-sample}, while \cref{fig:oop-bytecode} shows Bytecode of the
-  object-oriented program of \cref{fig:oop-simple-sample}.
+The bytecode of the two loops differs.
 In every iteration, the procedural program executes two |invokestatic|.
 The object-oriented one executes two |new|, two |invokespecial| of the constructors,
   each of which runs one more |invokespecial| of the constructor of |Object|, one |invokevirtual|,
@@ -43,42 +41,28 @@ Bytecode, however, is not what runs: the JIT compiler of HotSpot inlines all the
 This is why the two programs run at almost the same speed with the default flags,
   and why the gap reappears once escape analysis is off and the allocations stay.
 
-\begin{figure}
-\input{tmp/bytecode-procedural.tex}
-\caption{Bytecode for the ``procedural'' Java program of \cref{fig:procedural-simple-sample},
-  from the output of \texttt{javap} without package names,
-  showing only the body of the loop of \texttt{sum}.}
-\label{fig:procedural-bytecode}
-\end{figure}
-
-\begin{figure}
-\input{tmp/bytecode-object-oriented.tex}
-\caption{Bytecode for the object-oriented Java program of \cref{fig:oop-simple-sample},
-  from the output of \texttt{javap} without package names,
-  showing only the body of the loop of \texttt{sum} and leaving out constructors.}
-\label{fig:oop-bytecode}
-\end{figure}
-
-There are two sources of performance degradation in object-oriented programs:
+Objects differ from static methods at runtime in two ways:
   virtual calls (polymorphism) and object allocations.
 A call to an instance method compiles to |invokevirtual| or |invokeinterface|
-  and costs more than an |invokestatic| only when the JIT compiler cannot
+  and differs from an |invokestatic| in compiled code only when the JIT compiler cannot
   devirtualize and inline it~\cite{ishizaki2000study,kotzmann2008design}.
 Object allocations are implemented in Java by the |new| opcode,
   which is not required in case of a procedural approach and the use of static methods:
   no objects are allocated at all.
 Even without polymorphism and dynamic dispatch,
-  objects cost more than static methods whenever the JVM cannot remove their allocations.
+  the objects of this example take longer than static methods
+  once the JVM does not remove their allocations.
 
-The intent of this example is to show that the cost of objects in Java,
-  especially with polymorphism and dynamic dispatch,
+The intent of this example is to show that the time that objects take in Java
   depends on how well the JVM optimizes
   them~\cite{virtual-calls-lee2000reducing,prokopec2019optimization}.
 Optimizations such as object inlining~\cite{object-inlining-lhotak2002run}
   and escape analysis~\cite{choi1999escape,kotzmann2005escape,stadler2014partial}
-  can remove this cost,
-  and in this example HotSpot removes it; when escape analysis does not apply,
-  the same objects take several times as long.
+  can remove the difference,
+  and in this example HotSpot removes it; with escape analysis off,
+  the same objects take \embed{tmp/example-ratio-noescape.tex} times as long.
+Two programs of a few lines show that both outcomes exist,
+  not how much time objects take in a library, and the rest of this paper measures no time.
 Which of the two happens depends on the code that runs.
 The aim of the research was to find out how often each happens in widely used libraries:
   how many of their calls the JIT compiler cannot bind,

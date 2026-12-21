@@ -20,6 +20,7 @@ import com.github.javaparser.symbolsolver.resolution.typesolvers.JavaParserTypeS
 import com.github.javaparser.symbolsolver.resolution.typesolvers.ReflectionTypeSolver;
 import com.google.common.cache.CacheBuilder;
 import filter.Statistics;
+import filter.claim.Names;
 import filter.csv.CSVCell;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -47,8 +48,8 @@ import java.util.stream.StreamSupport;
  * developers wrote a call to them. The kind of a call is a property of its target, so every
  * call is resolved to its declaration over the JDK, all production sources of the checkout,
  * and the JARs of the dependencies, where the sources win over the JARs. Calls that reach
- * a declaration outside the packages of the library, or one that only a JAR holds, are
- * counted apart, and so are calls that cannot be resolved.</p>
+ * a declaration outside the packages and classes of the library, or one that only a JAR
+ * holds, are counted apart, and so are calls that cannot be resolved.</p>
  */
 public final class StatisticsCallSites implements Statistics {
 
@@ -152,12 +153,10 @@ public final class StatisticsCallSites implements Statistics {
             .flatMap(
                 entry -> {
                     final Stream<String> kinds;
-                    if (!entry.getValue().isPresent()) {
-                        kinds = Stream.of("Unparsed Files");
-                    } else if (this.inside(entry.getValue().get())) {
+                    if (entry.getValue().isPresent()) {
                         kinds = this.kinds(resolving, entry.getKey());
                     } else {
-                        kinds = Stream.empty();
+                        kinds = Stream.of("Unparsed Files");
                     }
                     return kinds;
                 }
@@ -214,21 +213,24 @@ public final class StatisticsCallSites implements Statistics {
     }
 
     private Stream<String> kinds(final JavaParser parser, final Path path) {
-        final CompilationUnit unit = this.parse(parser, path).getResult().get();
-        return Stream.concat(
-            unit.findAll(MethodCallExpr.class).stream()
-                .map(call -> this.kind(path, call, () -> this.kind(call.resolve()))),
-            unit.findAll(ObjectCreationExpr.class).stream()
-                .map(
-                    creation -> this.kind(
-                        path,
-                        creation,
-                        () -> this.own(creation.resolve().declaringType())
-                            ? "Constructors"
-                            : "Outside Calls"
-                    )
+        return this.parse(parser, path).getResult().get().getTypes().stream()
+            .filter(type -> type.getFullyQualifiedName().filter(new Names(this.filters)::covers).isPresent())
+            .flatMap(
+                type -> Stream.concat(
+                    type.findAll(MethodCallExpr.class).stream()
+                        .map(call -> this.kind(path, call, () -> this.kind(call.resolve()))),
+                    type.findAll(ObjectCreationExpr.class).stream()
+                        .map(
+                            creation -> this.kind(
+                                path,
+                                creation,
+                                () -> this.own(creation.resolve().declaringType())
+                                    ? "Constructors"
+                                    : "Outside Calls"
+                            )
+                        )
                 )
-        );
+            );
     }
 
     private String kind(final Path path, final Node call, final Supplier<String> resolution) {
@@ -267,11 +269,7 @@ public final class StatisticsCallSites implements Statistics {
     }
 
     private boolean own(final ResolvedReferenceTypeDeclaration type) {
-        return this.inside(type.getPackageName()) && type.toAst().isPresent();
-    }
-
-    private boolean inside(final String pkg) {
-        return Arrays.stream(this.filters).anyMatch(f -> pkg.equals(f) || pkg.startsWith(f + "."));
+        return new Names(this.filters).covers(type.getQualifiedName()) && type.toAst().isPresent();
     }
 
     private ParseResult<CompilationUnit> parse(final JavaParser parser, final Path path) {

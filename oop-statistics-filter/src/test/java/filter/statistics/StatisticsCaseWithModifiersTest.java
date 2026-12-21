@@ -1,12 +1,20 @@
 package filter.statistics;
 
+import filter.csv.Sheet;
+import filter.tex.Floor;
+import filter.tex.Libraries;
+import filter.tex.Library;
+import filter.tex.TexNumber;
+import filter.tex.TexRows;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -69,6 +77,110 @@ final class StatisticsCaseWithModifiersTest {
     }
 
     @Test
+    void skipsCallsOfProxyInPackageOfLibrary(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 100_000);
+        MatcherAssert.assertThat(
+            "counts the calls of a proxy that the JDK put into a package of the library",
+            new StatisticsCaseWithModifiers(
+                "Вяз 0.8",
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "class,method,descriptor,calls%nvz.Elm,grow,()V,%d%nvz.$Proxy%d,grow,()V,%d%n",
+                        count,
+                        ThreadLocalRandom.current().nextInt(0, 1000),
+                        ThreadLocalRandom.current().nextInt(1, 100_000)
+                    )
+                ),
+                Collections.singletonList(
+                    new CompiledJar(dir, "vz/Elm", "package vz; class Elm { void grow() {} }").path()
+                ),
+                "vz"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Total=%d", count))
+        );
+    }
+
+    @Test
+    void countsCallsOfClassThatDerbyCompilesAsNotFound(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 100_000);
+        MatcherAssert.assertThat(
+            "does not count the calls of a class that Derby compiled from an SQL statement as not found",
+            new StatisticsCaseWithModifiers(
+                "Вяз 0.9",
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "class,method,descriptor,calls%norg.apache.derby.exe.ac3b9e0c1dx07f4x8a20x4d1ex0000a9c27e410,e0,()Ljava/lang/Object;,%d%n",
+                        count
+                    )
+                ),
+                Collections.singletonList(
+                    new CompiledJar(dir, "vz/Elm", "package vz; class Elm { void grow() {} }").path()
+                ),
+                "org.apache.derby"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Not Found Methods=%d", count))
+        );
+    }
+
+    @Test
+    void countsCallsOfUnexplainedClassAsStray(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 100_000);
+        MatcherAssert.assertThat(
+            "does not count the calls of a method that neither a JAR nor a generated class explains as stray",
+            new StatisticsCaseWithModifiers(
+                "Дуб 5.2",
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "class,method,descriptor,calls%ndb.Oak,grow,()V,3%ndb.Acorn,fall,()V,%d%n",
+                        count
+                    )
+                ),
+                Collections.singletonList(
+                    new CompiledJar(dir, "db/Oak", "package db; class Oak { void grow() {} }").path()
+                ),
+                "db"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Stray Methods=%d", count))
+        );
+    }
+
+    @Test
+    void countsNoCallsOfGeneratedClassesAsStray(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "counts the calls of a compiled method or of a class that Derby compiled as stray",
+            new StatisticsCaseWithModifiers(
+                "Клён 1.4",
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "class,method,descriptor,calls%nkl.Maple,grow,()V,%d%norg.apache.derby.exe.ac51c07e3bx02d9x7be4x1f60x00003c5a8e9%02x,e0,()V,%d%n",
+                        ThreadLocalRandom.current().nextInt(1, 50_000),
+                        ThreadLocalRandom.current().nextInt(0, 256),
+                        ThreadLocalRandom.current().nextInt(1, 50_000)
+                    )
+                ),
+                Collections.singletonList(
+                    new CompiledJar(dir, "kl/Maple", "package kl; class Maple { void grow() {} }").path()
+                ),
+                "kl",
+                "org.apache.derby.exe"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Stray Methods=0")
+        );
+    }
+
+    @Test
     void countsCallsOfBridgeAsSynthetic(@TempDir final Path dir) throws IOException {
         final int bridge = ThreadLocalRandom.current().nextInt(1, 50_000);
         MatcherAssert.assertThat(
@@ -123,6 +235,30 @@ final class StatisticsCaseWithModifiersTest {
     }
 
     @Test
+    void skipsCallsOfClassThatOnlyStartsWithNameOfItsClass(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not skip the calls of a class whose name only starts with the name of a class of the library",
+            new StatisticsCaseWithModifiers(
+                "Ива 1.7",
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "class,method,descriptor,calls%ngr.Fir,grow,()V,5%ngr.FirTree,run,()V,%d%n",
+                        ThreadLocalRandom.current().nextInt(1, 50_000)
+                    )
+                ),
+                Collections.singletonList(
+                    new CompiledJar(dir, "gr/Fir", "package gr; class Fir { void grow() {} }").path()
+                ),
+                "gr.Fir"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Total=5")
+        );
+    }
+
+    @Test
     void countsEachMethodThatRunEnteredOnce(@TempDir final Path dir) throws IOException {
         final int calls = ThreadLocalRandom.current().nextInt(2, 100_000);
         MatcherAssert.assertThat(
@@ -149,6 +285,74 @@ final class StatisticsCaseWithModifiersTest {
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
                 .collect(Collectors.toList()),
             Matchers.hasItem("Distinct Methods=2")
+        );
+    }
+
+    @Test
+    void namesSharesThatTableOfLibrariesFinds(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not name its shares as the table of libraries asks for them",
+            new TexRows(
+                new Libraries(
+                    new Sheet(
+                        new StatisticsCaseWithModifiers(
+                            "Ольха 2.6",
+                            () -> new StringReader(
+                                "class,method,descriptor,calls\nnk.Cup,size,()I,37\nnk.Cup,get,()Ljava/lang/String;,81\nnk.Cup,<init>,()V,22\nnk.Cup,get,()Ljava/lang/Object;,13\norg.apache.derby.exe.ac6f02b7d4x0e15x93a8x2c7bx00005d1f04a26,get,()V,7\n"
+                            ),
+                            Collections.singletonList(
+                                new CompiledJar(
+                                    dir,
+                                    "nk/Cup",
+                                    "package nk; final class Cup implements java.util.function.Supplier<String> { Cup() { } static int size() { return 1; } public String get() { return \"\"; } }"
+                                ).path()
+                            ),
+                            "nk",
+                            "org.apache.derby.exe"
+                        )
+                    )
+                )
+            ).text(),
+            Matchers.containsString("Ольха 2.6 & 23.13 & 50.63 & 13.75 & 8.13 \\\\")
+        );
+    }
+
+    @Test
+    void namesColumnsThatNumbersOfPaperFind(@TempDir final Path dir) throws IOException {
+        final List<Library> kept = new Floor(
+            new Libraries(
+                new Sheet(
+                    new StatisticsCaseWithModifiers(
+                        "Ольха 2.6",
+                        () -> new StringReader(
+                            "class,method,descriptor,calls\nnk.Cup,size,()I,37\nnk.Cup,get,()Ljava/lang/String;,81\nnk.Cup,<init>,()V,22\nnk.Cup,get,()Ljava/lang/Object;,13\norg.apache.derby.exe.ac6f02b7d4x0e15x93a8x2c7bx00005d1f04a26,get,()V,4\nnk.Mug,fill,()V,3\n"
+                        ),
+                        Collections.singletonList(
+                            new CompiledJar(
+                                dir,
+                                "nk/Cup",
+                                "package nk; final class Cup implements java.util.function.Supplier<String> { Cup() { } static int size() { return 1; } public String get() { return \"\"; } }"
+                            ).path()
+                        ),
+                        "nk",
+                        "org.apache.derby.exe"
+                    )
+                )
+            ),
+            6L
+        ).kept();
+        MatcherAssert.assertThat(
+            "does not name its columns as the numbers of the paper ask for them",
+            Stream.of(
+                "count-static", "count-instance", "count-constructors", "count-synthetic", "count-unmatched",
+                "mean-static", "mean-instance", "mean-constructors", "mean-synthetic", "mean-unmatched",
+                "pooled-static", "peak-stray"
+            ).map(name -> new TexNumber(kept, name).text()).collect(Collectors.toList()),
+            Matchers.contains(
+                "37%\n", "81%\n", "22%\n", "13%\n", "7%\n",
+                "23.1%\n", "50.6%\n", "13.8%\n", "8.1%\n", "4.4%\n",
+                "23.1%\n", "3%\n"
+            )
         );
     }
 }

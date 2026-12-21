@@ -36,14 +36,34 @@ jobs:
         with:
           candidate: java
           version: 24.0.2-zulu
+      # The runner exports the JAVA_HOME of its own JDK, which the launchers of Kafka and Tomcat
+      # would take instead of the java that SDKMAN puts first in the path, so JAVA_HOME becomes
+      # the home that this java itself reports, for every step below:
+      - id: jdk
+        run: |
+          home=$(java -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.home = //p')
+          test -x "${home}/bin/java"
+          echo "JAVA_HOME=${home}" >> "${GITHUB_ENV}"
+      # SDKMAN lists no Community Edition of GraalVM for Java 24, and its "sdk install" would
+      # move the java of the path, on which every other mode runs, so the archive comes from
+      # the releases of GraalVM, for the Java release that SDKMAN installs above:
+      - id: graalvm
+        run: |
+          archive=graalvm-community-jdk-24.0.2_linux-x64_bin.tar.gz
+          mkdir -p "${RUNNER_TEMP}/graalvm"
+          curl -sSfL --retry 3 --max-time 300 -o "${RUNNER_TEMP}/${archive}" "https://github.com/graalvm/graalvm-ce-builds/releases/download/jdk-24.0.2/${archive}"
+          echo "6d62846c826ddb9307deec71e7661c26fa5a5e3985d7bb9005ea42163a390720  ${RUNNER_TEMP}/${archive}" | sha256sum -c -
+          tar xzf "${RUNNER_TEMP}/${archive}" --strip-components=1 -C "${RUNNER_TEMP}/graalvm"
+          rm "${RUNNER_TEMP}/${archive}"
+          "${RUNNER_TEMP}/graalvm/bin/java" -Djdk.graal.ShowConfiguration=info -version
+          java -version
+          echo "JAVA_HOME=${JAVA_HOME:-}"
       - uses: zauguin/install-texlive@v4.5.1
         with:
           packages: scheme-basic latexmk aliascnt amscls amsfonts amsmath appendix babel-english booktabs caption catchfile cleveref cm-super colorprofiles colortbl comment debate ec environ epstopdf-pkg etoolbox everyshi fancyvrb ffcode float fontawesome5 fontname href-ul hyperref hyperxmp ifmtarg lineno listings listingsutf8 lm mathtools microtype mnsymbol multirow pdfcol pgf pgfopts pgfplots refcount soul tcolorbox thmtools threeparttable tikzfill to-be-determined tools totpages trimspaces ulem uniquecounter url urlbst xcolor xkeyval xstring
           texlive_version: 2026
       - id: make
-        run: make REPEATS=2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: make REPEATS=2 GRAALVM_HOME="${RUNNER_TEMP}/graalvm"
       - if: always() && steps.downloads.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
@@ -55,3 +75,7 @@ jobs:
         with:
           name: paper
           path: paper/main.pdf
+      # Make prints nothing of a run, so this step shows the JDK that Kafka and Tomcat ran on in
+      # each run, as their own logs name it:
+      - if: always()
+        run: grep -a -H -m 1 -E 'Client environment:java.home=|Java Home:' runs/kafka/*.log runs/tomcat/*.log

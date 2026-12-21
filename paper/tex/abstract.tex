@@ -1,6 +1,6 @@
 \begin{abstract}
-Objects in Java carry two overheads that static methods avoid:
-  a call to an instance method may be dispatched at runtime by the class of its receiver,
+Objects in Java need two things at runtime that static methods do not:
+  a call to an instance method may be dispatched by the class of its receiver,
   and the receiver must be allocated first.
 Just-in-time compilers remove both where they can,
   by binding the calls whose sites see few receiver classes
@@ -9,27 +9,27 @@ This study asks how much dynamic dispatch and allocation remains, after such opt
   in widely used Java libraries.
 It picks \embed{tmp/selection-count.tex} open-source Java frameworks by hand,
   runs programs built on them under a Java agent of our own,
+  which records the entries into every method of a program as its profile,
   and observes \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
   profiles, one per source repository.
 The agent counted the receiver classes and the target methods that every call site of these
-  libraries saw, and the bytes that the programs allocated with escape analysis on and off.
+  libraries saw, and the bytes that the programs allocated with escape analysis on and off,
+  under two JIT compilers of HotSpot, C2 and Graal.
 Little dispatch remains:
   megamorphic calls, which the JIT compiler cannot bind, make up
   \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the calls of a library on average
   and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% at most.
 Allocation remains:
-  escape analysis removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes that a program
-  allocated on average and \embed{tmp/allocation-removed-bytes-max.tex}\% at most.
+  the escape analysis of C2 removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
+  that a program allocated on average and \embed{tmp/allocation-removed-bytes-max.tex}\% at most,
+  and that of Graal \embed{tmp/allocation-graal-removed-bytes-mean.tex}\%
+  and \embed{tmp/allocation-graal-removed-bytes-max.tex}\%.
+Both findings agree with what earlier studies report for benchmark programs,
+  and the study adds to them the view of dispatch by library;
+  it counts calls and bytes and measures no time in the libraries.
 These libraries are written with objects:
   static methods make up between \embed{tmp/declared-static-min.tex}\%
   and \embed{tmp/declared-static-max.tex}\% of the methods that developers declared in a library,
   \embed{tmp/declared-static-mean.tex}\% on average,
   and outnumber instance methods and constructors \embed{tmp/declared-static-above-half.tex}.
-At runtime, static methods take \embed{tmp/mean-static.tex}\% of the calls executed in a library
-  on average.
-Their share of executed calls exceeds their share of declarations in
-  \embed{tmp/declared-busier.tex} of the \embed{tmp/libraries-count.tex} libraries
-  and stays below it in \embed{tmp/declared-quieter.tex},
-  while their share of the call sites in the sources exceeds it in
-  \embed{tmp/sites-above-declared.tex}.
 \end{abstract}

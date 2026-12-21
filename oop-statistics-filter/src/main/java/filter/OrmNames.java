@@ -1,15 +1,15 @@
 package filter;
 
 /**
- * The packages and the classes right under org.hibernate that belong to Hibernate ORM, as
- * prefixes of the names of its methods.
+ * The packages and the classes right under org.hibernate that belong to Hibernate ORM, each
+ * named in full.
  * They leave out org.hibernate.validator, the package of Hibernate Validator, which is a
  * library of its own, and they serve both the program in whose profile we analyze Hibernate
  * ORM and the program whose older copy of it we leave out.
  */
 final class OrmNames {
 
-    String[] prefixes() {
+    String[] names() {
         return new String[] {
             "org.hibernate.orm",
             "org.hibernate.action",

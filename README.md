@@ -2,21 +2,21 @@
 
 [![DOI](https://zenodo.org/badge/785611469.svg)](https://zenodo.org/doi/10.5281/zenodo.11060929)
 
-In contemporary software development, the extent to which Java applications
-utilize object-oriented programming paradigms remains a subject of interest.
-Given that some studies highlight the significant overhead of OOP, it is crucial
-to examine how modern applications address this issue and determine if they tend
-to shift towards procedural approach for enhanced performance. This study
-picks eight open source Java frameworks by hand, runs a program built on each of
-them five times under a Java agent of our own that counts every entry into
-every method outside the JDK, and observes every library above 20 calls per
-request in these profiles that enters at least 50 of its methods in a run, one
-per source repository. It counts the methods
-declared in the sources of these libraries and the calls to them. Developers
-declared fewer static methods than instance methods and constructors combined
-in every library, which shows their choice of the object-oriented approach. The
-few static methods they wrote, however, take a larger share of executed calls
-than of declarations in most libraries.
+Objects in Java carry two overheads that static methods avoid: a call to an
+instance method may be dispatched at runtime by the class of its receiver, and
+the receiver must be allocated first. Just-in-time compilers remove both where
+they can. This study asks how much dynamic dispatch and allocation remains,
+after such optimizations, in widely used Java libraries. It picks open source
+Java frameworks by hand, runs a program built on each of them under a Java
+agent of our own, and observes the libraries that these programs use heavily,
+one per source repository. The agent counts the receiver classes and the target
+methods that every call site of these libraries sees, and the bytes that the
+programs allocate with escape analysis on and off, under two JIT compilers, C2
+and Graal. As context, the study also
+counts the static methods among the declarations in the sources of these
+libraries, among the calls written in these sources, and among the calls that
+the programs execute, which shows how much of this code is written with
+objects.
 
 ## Structure of the Repository
 
@@ -37,11 +37,23 @@ This mono-repository contains the following modules:
 ## How to Build
 
 You need Java 21+, Maven, Git, `curl`, `wget`, `unzip`, GNU Make 4+, and a LaTeX
-distribution with `latexmk` and `pgfplots`. Then run:
+distribution with `latexmk` and `pgfplots`.
+You also need [GraalVM Community Edition][graalvm] for the same Java release
+as the `java` of your path, unpacked anywhere, since two modes of the runs
+measure the programs under Graal, its JIT compiler; its license is GPLv2 with
+the Classpath Exception, and we run GraalVM CE 24.0.2 next to OpenJDK 24.0.2.
+Nothing has to be installed: `GRAALVM_HOME` tells Make where its home is, the
+directory that holds `bin/java`, and no other mode and no other command runs
+on it.
+`JAVA_HOME` must hold the JDK of the `java` of your path, and `JRE_HOME` must
+not be set, since the launchers of Kafka and Tomcat take their JVM from these
+variables and not from the path. Then run:
 
 ```bash
-make
+make GRAALVM_HOME=/path/to/graalvm
 ```
+
+[graalvm]: https://github.com/graalvm/graalvm-ce-builds/releases
 
 This builds [cost-of-oop](cost-of-oop/README.md), runs its programs under the
 [agent](agent/README.md), aggregates the runs with
@@ -56,23 +68,48 @@ files in `paper/tmp/`, checks them against the premises in
 `paper/main.pdf`.
 The aggregation downloads the sources and the JARs of all analyzed libraries
 into `~/.cache/oop-filter-cache`, which takes a few
-minutes the first time, and reads the stars and forks of the frameworks from
-the GitHub API, with the token in `GITHUB_TOKEN` if one is set. Git ignores all
-these CSV files, since Make generates them from the runs, the
-downloaded sources and JARs, and GitHub.
+minutes the first time. Git ignores all
+these CSV files, since Make generates them from the runs and the
+downloaded sources and JARs.
+
+No build asks GitHub for the stars and forks of the frameworks. They come from
+`oop-statistics-filter/selection-snapshot.csv`, which Git keeps together with
+the day when they were fetched, so that the same commit always gives the same
+table in the paper. Only this command refreshes that file from the GitHub API,
+with the token in `GITHUB_TOKEN` if one is set, and the new numbers reach the
+paper once the file is committed:
+
+```bash
+make snapshot
+```
 
 `make` runs each of the eight programs under its JMeter plan with the
-[agent](agent/README.md) in four modes, five times in each: with the agent
+[agent](agent/README.md) in six modes, five times in each: with the agent
 counting the entries into every method, which give the calls of the libraries,
 with the agent probing every call site and allocation, and with the agent only
 measuring the bytes the program allocates, with escape analysis on and with it
-off.
+off, under C2 on the `java` of the path (`plain` and `noescape`) and under
+Graal on the JVM of `GRAALVM_HOME` (`graal` and `graal-noescape`).
+Graal has one escape analysis, the partial one, and `graal-noescape` turns it
+off with `-Djdk.graal.PartialEscapeAnalysis=false`.
+Neither flag turns off escape analysis alone: `-XX:-DoEscapeAnalysis` of
+`noescape` also turns off the aggressive elimination of boxing of C2
+(`AggressiveUnboxing`), and the flag of Graal also turns off its early read
+elimination.
+Before anything else, Make stops when `GRAALVM_HOME` is not set, when its
+GraalVM is of another Java release than the `java` of the path, when
+`JAVA_HOME` does not hold the JDK that this `java` starts, when `JRE_HOME`
+is set, or when this `java` compiles with Graal by default, so that no program
+runs on a third JDK and the modes of C2 measure C2.
+A run in these two modes fails as soon as its program has started unless the
+log of the program says that Graal compiles it from its native library.
 It also runs the three verification programs of
 [cost-of-oop](cost-of-oop/README.md) once each, alone, with the agent counting
 the entries into their methods.
-It downloads JMeter, Derby, Kafka, Tomcat, Jetty, and Spring PetClinic into
-`~/.cache/oop-experiment`, builds the other programs in place, writes every run
-into `runs/`, and aggregates the runs into `dispatch.csv` and
+It downloads JMeter, Jetty, and the published binaries of Derby, Kafka, Tomcat,
+and the Showcase of Struts into `~/.cache/oop-experiment`, builds the other
+programs there from their sources, writes every run into `runs/`, and
+aggregates the runs into `dispatch.csv` and
 `allocations.csv` in `oop-statistics-filter/target/`.
 Each run asks `python3` for ports that no other program holds, so the runs
 never clash with a local service or with each other.
@@ -81,14 +118,15 @@ through its plan, and measures for 5 seconds,
 and each program runs 5 times in each mode,
 which is enough to check the pipeline, and Git ignores all its files.
 The numbers of the final copy of the paper come from longer runs, which take
-about seventeen hours, since each program serves its load for five minutes
-before we measure it, so that the JIT compiler has compiled its request path
-with C2.
+about twenty-five hours, since each program serves its load for five minutes
+before we measure it: in a trial with Spring, C2 had not compiled the request
+path after 30 seconds of load, and we give Graal the same time without having
+tried it.
 A change of `WARMUP`, `WINDOW`, or `REPEATS` starts these runs again, and so
 does a plain `make` after them, which measures again with the short defaults:
 
 ```bash
-make ultimate
+make ultimate GRAALVM_HOME=/path/to/graalvm
 ```
 
 ## Citation

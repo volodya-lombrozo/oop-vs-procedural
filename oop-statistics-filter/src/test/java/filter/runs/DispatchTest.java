@@ -1,5 +1,8 @@
 package filter.runs;
 
+import filter.csv.Sheet;
+import filter.tex.Libraries;
+import filter.tex.TexDispatchRows;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -23,7 +26,7 @@ final class DispatchTest {
         );
         MatcherAssert.assertThat(
             "does not share the dispatched calls made at sites that saw one receiver class",
-            new Cell(new Dispatch("A 1", new Run(dir, "probed"), "a.").cells(), "One Receiver, %").value(),
+            new Cell(new Dispatch("A 1", new Run(dir, "probed"), "a").cells(), "One Receiver, %").value(),
             Matchers.equalTo("50.0000")
         );
     }
@@ -40,7 +43,7 @@ final class DispatchTest {
         );
         MatcherAssert.assertThat(
             "does not share the dispatched calls made at sites whose receivers reach one method",
-            new Cell(new Dispatch("B 2", new Run(dir, "probed"), "b.").cells(), "One Target, %").value(),
+            new Cell(new Dispatch("B 2", new Run(dir, "probed"), "b").cells(), "One Target, %").value(),
             Matchers.equalTo("90.0000")
         );
     }
@@ -58,7 +61,7 @@ final class DispatchTest {
         );
         MatcherAssert.assertThat(
             "does not share the calls at sites with more than two receivers and more than one target",
-            new Cell(new Dispatch("C 3", new Run(dir, "probed"), "c.").cells(), "Megamorphic Calls, %").value(),
+            new Cell(new Dispatch("C 3", new Run(dir, "probed"), "c").cells(), "Megamorphic Calls, %").value(),
             Matchers.equalTo("25.0000")
         );
     }
@@ -73,8 +76,37 @@ final class DispatchTest {
         );
         MatcherAssert.assertThat(
             "does not skip the calls made outside the packages of the library",
-            new Cell(new Dispatch("D 4", new Run(dir, "probed"), "d.").cells(), "Calls").value(),
+            new Cell(new Dispatch("D 4", new Run(dir, "probed"), "d").cells(), "Calls").value(),
             Matchers.equalTo(3L)
+        );
+    }
+
+    @Test
+    void skipsCallsThatProxyInPackageOfLibraryMakes(@TempDir final Path dir) throws IOException {
+        DispatchTest.write(
+            dir,
+            "0,static,ĥ.G,m()V,ĥ.H,f,()V,,,7",
+            "1,interface,ĥ.$Proxy41,hashCode()I,java.lang.reflect.InvocationHandler,invoke,()V,ĥ.H,ĥ.H,19",
+            "2,virtual,ĥ.$Proxy41,hashCode()I,java.lang.Integer,intValue,()I,java.lang.Integer,java.lang.Integer,23"
+        );
+        MatcherAssert.assertThat(
+            "does not skip the calls that a proxy in a package of the library makes",
+            new Cell(new Dispatch("Ĥ 9", new Run(dir, "probed"), "ĥ").cells(), "Calls").value(),
+            Matchers.equalTo(7L)
+        );
+    }
+
+    @Test
+    void keepsCallsThatLibraryMakesOnProxy(@TempDir final Path dir) throws IOException {
+        DispatchTest.write(
+            dir,
+            "0,static,ĵ.G,m()V,ĵ.H,f,()V,,,5",
+            "1,interface,ĵ.G,m()V,ĵ.I,k,()V,ĵ.$Proxy6,ĵ.$Proxy6,11"
+        );
+        MatcherAssert.assertThat(
+            "does not keep the calls that a class of the library makes on a proxy",
+            new Cell(new Dispatch("Ĵ 2", new Run(dir, "probed"), "ĵ").cells(), "Calls").value(),
+            Matchers.equalTo(16L)
         );
     }
 
@@ -87,7 +119,7 @@ final class DispatchTest {
         );
         MatcherAssert.assertThat(
             "does not divide the allocations of the library by the requests that the program served",
-            new Cell(new Dispatch("F 5", new Run(dir, "probed"), "f.").cells(), "Allocations per Request").value(),
+            new Cell(new Dispatch("F 5", new Run(dir, "probed"), "f").cells(), "Allocations per Request").value(),
             Matchers.equalTo(25L)
         );
     }
@@ -95,11 +127,34 @@ final class DispatchTest {
     @Test
     void rejectsLibraryWithoutCalls(@TempDir final Path dir) throws IOException {
         DispatchTest.write(dir, "0,static,g.G,m()V,g.H,f,()V,,,3");
-        final Dispatch dispatch = new Dispatch("H 6", new Run(dir, "probed"), "h.");
+        final Dispatch dispatch = new Dispatch("H 6", new Run(dir, "probed"), "h");
         Assertions.assertThrows(
             IllegalStateException.class,
             dispatch::cells,
             "does not reject a library that made no calls in the window"
+        );
+    }
+
+    @Test
+    void namesColumnsThatTableOfDispatchFinds(@TempDir final Path dir) throws IOException {
+        DispatchTest.write(
+            dir,
+            "0,static,nj.A,m()V,nj.B,f,()V,,,41",
+            "1,special,nj.A,m()V,nj.B,<init>,()V,,,23",
+            "2,virtual,nj.A,m()V,nj.B,g,()V,nj.B,nj.B,17",
+            "3,interface,nj.A,m()V,nj.I,k,()V,nj.X,nj.I,5",
+            "3,interface,nj.A,m()V,nj.I,k,()V,nj.Y,nj.I,4",
+            "4,interface,nj.A,m()V,nj.J,h,()V,nj.X,nj.X,6",
+            "4,interface,nj.A,m()V,nj.J,h,()V,nj.Y,nj.Y,3",
+            "4,interface,nj.A,m()V,nj.J,h,()V,nj.Z,nj.Y,1",
+            "5,new,nj.A,m()V,nj.B,,,,,50"
+        );
+        MatcherAssert.assertThat(
+            "does not name its columns as the table of dispatch asks for them",
+            new TexDispatchRows(
+                new Libraries(new Sheet(new Dispatch("Ŋ 3.7", new Run(dir, "probed"), "nj")))
+            ).text(),
+            Matchers.containsString("Ŋ 3.7 & 41.0 & 23.0 & 36.0 & 47.2 & 25.0 & 27.8 & 72.2 & 10.0 & 13 \\\\")
         );
     }
 
@@ -117,7 +172,7 @@ final class DispatchTest {
         );
         Files.write(
             dir.resolve("probed.jtl"),
-            "timeStamp,elapsed\n100,1\n120,1\n150,1\n200,1\n".getBytes(StandardCharsets.UTF_8)
+            "timeStamp,success\n100,true\n120,true\n150,true\n200,true\n".getBytes(StandardCharsets.UTF_8)
         );
     }
 }

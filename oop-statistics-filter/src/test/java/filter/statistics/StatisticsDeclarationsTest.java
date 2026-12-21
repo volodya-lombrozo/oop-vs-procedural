@@ -128,6 +128,86 @@ final class StatisticsDeclarationsTest {
     }
 
     @Test
+    void countsMethodsOfClassClaimedByItsOwnName(@TempDir final Path dir) throws IOException {
+        final int total = ThreadLocalRandom.current().nextInt(1, 40);
+        Files.write(
+            Files.createDirectories(dir.resolve("core/src/main/java/org/ørn")).resolve("Vex.java"),
+            String.format(
+                "package org.ørn;%npublic class Vex {%n%s}%n",
+                IntStream.range(0, total)
+                    .mapToObj(i -> String.format("static int s%d() { return %d; }%n", i, i))
+                    .collect(Collectors.joining())
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        MatcherAssert.assertThat(
+            "does not count the methods of a class that the library claims by its own name",
+            new StatisticsDeclarations(dir, "org.ørn.dialect", "org.ørn.Vex").cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Static Methods=%d", total))
+        );
+    }
+
+    @Test
+    void countsMethodsOfClassesNestedInClaimedClass(@TempDir final Path dir) throws IOException {
+        Files.write(
+            Files.createDirectories(dir.resolve("src/main/java/org/ørn")).resolve("Vex.java"),
+            String.join(
+                "\n",
+                "package org.ørn;",
+                "public class Vex {",
+                "  void a() {}",
+                "  static class Inner { void b() {} }",
+                "  Runnable c() { return new Runnable() { public void run() {} }; }",
+                "}"
+            ).getBytes(StandardCharsets.UTF_8)
+        );
+        MatcherAssert.assertThat(
+            "does not count the methods of the classes nested in a class that the library claims",
+            new StatisticsDeclarations(dir, "org.ørn.Vex").cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Instance Other Methods=4")
+        );
+    }
+
+    @Test
+    void skipsSiblingsOfClaimedClass(@TempDir final Path dir) throws IOException {
+        Files.write(
+            Files.createDirectories(dir.resolve("src/main/java/org/ørn")).resolve("Vex.java"),
+            "package org.ørn; public class Vex { private void a() {} }".getBytes(StandardCharsets.UTF_8)
+        );
+        Files.write(
+            dir.resolve("src/main/java/org/ørn/VexTwin.java"),
+            "package org.ørn; public class VexTwin { private void b() {} private void c() {} }"
+                .getBytes(StandardCharsets.UTF_8)
+        );
+        MatcherAssert.assertThat(
+            "does not skip a class that only shares a package with a class that the library claims",
+            new StatisticsDeclarations(dir, "org.ørn.Vex").cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Instance Private Methods=1")
+        );
+    }
+
+    @Test
+    void skipsUnclaimedClassInFileOfClaimedClass(@TempDir final Path dir) throws IOException {
+        Files.write(
+            Files.createDirectories(dir.resolve("src/main/java/org/ørn")).resolve("Vex.java"),
+            "package org.ørn; public class Vex { Vex() {} } class Aux { Aux() {} Aux(int x) {} }"
+                .getBytes(StandardCharsets.UTF_8)
+        );
+        MatcherAssert.assertThat(
+            "does not skip a class that only shares a source file with a class that the library claims",
+            new StatisticsDeclarations(dir, "org.ørn.Vex").cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Constructors=1")
+        );
+    }
+
+    @Test
     void countsFilesThatDoNotParse(@TempDir final Path dir) throws IOException {
         Files.write(
             Files.createDirectories(dir.resolve("m/b")).resolve("Bad.java"),

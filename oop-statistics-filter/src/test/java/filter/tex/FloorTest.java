@@ -84,4 +84,19 @@ final class FloorTest {
             "does not refuse a library whose distinct methods the CSV does not count"
         );
     }
+
+    @Test
+    void refusesLibraryThatEnteredNoMethod() {
+        MatcherAssert.assertThat(
+            "does not name the library whose traced runs entered no method",
+            Assertions.assertThrows(
+                IllegalStateException.class,
+                () -> new Floor(
+                    new Libraries(() -> new StringReader("Application,Total,Distinct Methods\nĶ 8,512,0\n")),
+                    0L
+                ).kept()
+            ).getMessage(),
+            Matchers.equalTo("The traced runs entered no method of the library 'Ķ 8'")
+        );
+    }
 }

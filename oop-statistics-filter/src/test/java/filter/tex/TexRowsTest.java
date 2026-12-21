@@ -33,7 +33,7 @@ final class TexRowsTest {
             new TexRows(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nЁж 2,10,90\n"
+                        "Application,\"Static Public Methods, %\",\"Instance Public Methods, %\",\"Constructors, %\",\"Synthetic Methods, %\"\nЁж 2,10,84.5,3.25,2.25\n"
                     )
                 )
             ).text(),

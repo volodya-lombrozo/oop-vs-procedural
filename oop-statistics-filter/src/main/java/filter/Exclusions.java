@@ -2,6 +2,7 @@ package filter;
 
 import filter.claim.Claim;
 import filter.claim.Excluded;
+import filter.claim.Proxies;
 import java.util.Arrays;
 import java.util.Iterator;
 
@@ -11,7 +12,7 @@ import java.util.Iterator;
  * the profile of another program, the APIs of Jakarta EE, which the servers implement, the
  * classes of the applications, which are not libraries, with the pages that Jetty
  * compiles for one of them, and the proxies that the JDK generates while the program runs,
- * which have no sources.
+ * which have no sources and belong to no library, whatever package holds them.
  * The classes of the JDK need no reason, since the agent counts none of their methods.
  */
 final class Exclusions implements Iterable<Claim> {
@@ -19,7 +20,7 @@ final class Exclusions implements Iterable<Claim> {
     @Override
     public Iterator<Claim> iterator() {
         return Arrays.<Claim>asList(
-            new Excluded("scala", "kafka", "kafka.", "scala."),
+            new Excluded("scala", "kafka", "kafka", "scala"),
             new Excluded("copy", "kafka", "com.yammer.metrics"),
             new Excluded(
                 "copy",
@@ -33,7 +34,7 @@ final class Exclusions implements Iterable<Claim> {
                 "ch.qos.logback",
                 "org.jboss.logging"
             ),
-            new Excluded("copy", "spring-mvc", new OrmNames().prefixes()),
+            new Excluded("copy", "spring-mvc", new OrmNames().names()),
             new Excluded("copy", "struts", "org.eclipse.jetty", "org.apache.jasper", "org.springframework"),
             new Excluded(
                 "copy",
@@ -60,7 +61,7 @@ final class Exclusions implements Iterable<Claim> {
             new Excluded("application", "micronaut", "io.micronaut.starter"),
             new Excluded("application", "vertx", "io.vertx.examples"),
             new Excluded("application", "dropwizard", "com.example.helloworld"),
-            new Excluded("proxy", "spring-mvc", "jdk.proxy")
+            new Proxies("spring-mvc")
         ).iterator();
     }
 }

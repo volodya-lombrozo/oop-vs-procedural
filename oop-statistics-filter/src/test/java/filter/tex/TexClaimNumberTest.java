@@ -182,6 +182,60 @@ final class TexClaimNumberTest {
     }
 
     @Test
+    void rejectsClassesOfShortPackageThatTogetherPassThreshold() {
+        final TexClaimNumber number = new TexClaimNumber(
+            Arrays.asList(new FakeClaim("library", "ĝ", "ĝ.")),
+            name -> new Profile(() -> new StringReader(
+                "class,method,descriptor,calls\nĝ.A,b,()V,50000\njdk.pŕoxy2.$Proxy17,hashCode,()I,11003\njdk.pŕoxy2.$Proxy94,size,()I,9871\n"
+            )),
+            name -> 1000L,
+            20,
+            "threshold"
+        );
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            number::text,
+            "does not reject a package of two components whose classes pass the threshold only together"
+        );
+    }
+
+    @Test
+    void rejectsMethodsOfBriefPackageThatTogetherPassThreshold() {
+        final TexClaimNumber number = new TexClaimNumber(
+            Arrays.asList(new FakeClaim("library", "ł", "ł.")),
+            name -> new Profile(() -> new StringReader(
+                "class,method,descriptor,calls\nł.A,b,()V,50000\nœgnl.Ŋode,read,()V,13207\nœgnl.Ŋode,write,()V,7919\n"
+            )),
+            name -> 1000L,
+            20,
+            "threshold"
+        );
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            number::text,
+            "does not reject a package of one component whose methods pass the threshold only together"
+        );
+    }
+
+    @Test
+    void rejectsClassesWithoutPackageThatTogetherPassThreshold() {
+        final TexClaimNumber number = new TexClaimNumber(
+            Arrays.asList(new FakeClaim("library", "ń", "ń.")),
+            name -> new Profile(() -> new StringReader(
+                "class,method,descriptor,calls\nń.A,b,()V,50000\nŤop,spin,()V,10411\nĒnd,halt,()V,9593\n"
+            )),
+            name -> 1000L,
+            20,
+            "threshold"
+        );
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            number::text,
+            "does not reject classes without a package that pass the threshold only together"
+        );
+    }
+
+    @Test
     void rejectsMethodInTwoClaims() {
         final TexClaimNumber number = new TexClaimNumber(
             Arrays.asList(

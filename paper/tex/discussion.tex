@@ -1,47 +1,142 @@
 \section{Discussion}\label{sec:discussion}
 
-The answer to RQ1 shows which of the two overheads of objects remains in these libraries.
+The answer to our question shows which of the two, dispatch or allocation, remains in these
+  libraries.
 Dynamic dispatch hardly does:
   the JIT compiler can bind almost every call of the libraries,
   since nearly all of them go through sites that see one or two receiver classes or one target.
 Allocation does:
   escape analysis removed between \embed{tmp/allocation-removed-bytes-min.tex}\%
-  and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that the programs allocated,
+  and \embed{tmp/allocation-removed-bytes-max.tex}\% of the bytes that the programs allocated
+  under C2,
+  and between \embed{tmp/allocation-graal-removed-bytes-min.tex}\%
+  and \embed{tmp/allocation-graal-removed-bytes-max.tex}\% under Graal,
+  whose partial escape analysis was designed to remove the objects that escape only on some
+  branches~\cite{stadler2014partial},
   and the rest stayed on the heap.
-If these objects cost time that procedures would save,
-  they cost it through the objects that a design creates
-  rather than through the calls that it dispatches.
-We measured no times, however, so this study cannot tell how much the remaining allocations cost.
+This half of the answer therefore does not rest on the escape analysis of one compiler.
+What the JIT compiler leaves of an object-oriented design is thus
+  the objects that the design creates, and hardly the calls that it dispatches.
+How long the remaining calls and allocations take, and whether procedures would take less,
+  this study cannot tell (see \cref{sec:threats}).
 
-The answers to the other three questions show how much of the code these numbers concern.
+The counts of \cref{sec:context} show how much of the code these numbers concern.
 Developers declared more static methods than other methods
-  \embed{tmp/declared-static-above-half.tex}, so the libraries are written with objects,
-  and performance, if it mattered to their developers, rarely turned them into collections of
-  procedures.
-Nor do the data show that the few static methods that they wrote gather where the code runs:
-  static methods take a larger share of executed calls than of declarations in
-  \embed{tmp/declared-busier.tex} libraries and a smaller one in \embed{tmp/declared-quieter.tex},
-  with no direction that a signed-rank test can tell from chance.
-The data thus do not show that developers write static methods where they expect speed to matter.
-A few static helpers, such as string and buffer utilities, may still be called from many places,
-  and the count of call sites agrees with that:
-  developers do call static methods from more places than other methods.
-In \embed{tmp/sites-covered-between.tex} of the \embed{tmp/sites-covered-busy.tex} well
-  resolved libraries whose static methods take a larger share of executed calls than of
-  declarations, the workloads run these calls more often still.
-Whether developers placed these calls on hot paths for speed, no count can tell.
-Why developers make either choice cannot be answered by counting methods at all;
+  \embed{tmp/declared-static-above-half.tex}, so the libraries are written with objects.
+Why developers chose objects cannot be answered by counting methods at all;
   it requires asking the developers.
 
-Neither count would have shown this alone.
-The count of declarations shows what developers wrote, independently of any workload,
-  while the runtime count detects the frequency of calls in, for example,
-  loops and recursive calls, which static analysis falls short of detecting.
-Only the counts together showed that the share of static methods among executed calls departs
-  from their share among declarations widely in single libraries, but in no one direction,
-  and the count of call sites, which is static as well,
-  showed that developers call static methods from more places than their number among
-  declarations suggests.
-It would be interesting, in future research,
-  to analyze libraries that make much heavier use of static (or instance) methods than the average,
-  and to ask their developers why they chose one or the other.
+\subsection{Comparison with Earlier Studies}\label{sec:comparison}
+
+That most calls of Java programs are monomorphic is not new,
+  and neither is the small effect of escape analysis on the bytes that they allocate.
+\Cref{tab:comparison} sets our shares beside those of three earlier studies.
+
+Dufour et al.\ counted the calls that the application code of eight benchmarks made by
+  \texttt{invokevirtual} and \texttt{invokeinterface}, without the call sites of the JDK,
+  at sites with one, two, and more receiver types,
+  and again by the target methods of the sites~\cite[Table~6]{dufour2003dynamic}.
+Sewe et al.\ counted the same calls by the targets of their sites in the 14 benchmarks of
+  DaCapo~9.12, the code of the JRE included,
+  and did not count receiver types~\cite[Section~4.2]{sewe2011capo}.
+Our shares of dispatched calls are the same quotients, taken over the code of one library
+  instead of the code of one program.
+In every library, each of the three shares that \cref{tab:comparison} takes from Dufour et al.\
+  stays inside the range of their benchmarks,
+  and the share of calls at sites with one target is
+  \embed{tmp/dispatch-one-target-mean.tex}\% on average over our libraries,
+  next to 91.5\% on average over the benchmarks of DaCapo.
+Our megamorphic share has no counterpart in either study:
+  it is a share of all calls, the static and the special ones included,
+  and it joins two conditions, more than two receiver classes and more than one target,
+  while Sewe et al.\ speak of megamorphic sites only at 15 or more targets.
+The papers that introduce DaCapo~\cite{blackburn2006dacapo}
+  and Renaissance~\cite{prokopec2019renaissance} report no such shares,
+  so \cref{tab:comparison} has no row for them.
+
+For allocation, the closest measure is that of Stadler et al.,
+  who compared the bytes that each benchmark allocated per iteration under Graal
+  with partial escape analysis and without any~\cite[Table~1]{stadler2014partial}:
+  4.9\% fewer on average over the 14 benchmarks of DaCapo,
+  between 0.8\% and 25.7\% fewer in the seven of them that their table lists,
+  and 15.2\% fewer on average over 12 Scala benchmarks.
+Their compiler is the Graal of their time;
+  we switched on and off the escape analysis of C2 and that of the Graal of today,
+  and their benchmarks ran iterations where our programs served requests.
+Still, escape analysis left most of the allocated bytes on the heap
+  in every program of ours under both compilers
+  and in all but one of the 20 benchmarks that their table lists.
+Other evaluations count objects, not bytes, and are not comparable with ours:
+  Choi et al.\ state in their abstract that a median of 19\% of the objects that ten benchmarks
+  created
+  could be allocated on the stack by a static compiler~\cite{choi1999escape},
+  and in the compiled code of SPECjvm98 a research version of the client compiler of HotSpot
+  eliminated 17,679,091 allocations of objects, moved 2,683,179 to the stack,
+  and left 41,073,677 on the heap~\cite[Table~3]{kotzmann2005escape}.
+Shares of objects usually run higher than shares of bytes,
+  since the allocations that escape analysis leaves often hold large
+  arrays~\cite{stadler2014partial}.
+
+\begin{table}
+\caption{Our shares beside those that earlier studies report:
+  each cell holds the smallest and the largest share of a study,
+  with the average in parentheses where the study gives one.
+The shares of the earlier studies range over benchmarks;
+  ours range over libraries for calls and over programs for bytes.
+The shares of calls are percentages of the calls made by \texttt{invokevirtual}
+  and \texttt{invokeinterface};
+  the shares of bytes are percentages of the bytes allocated without escape analysis.}
+\label{tab:comparison}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xll}
+\toprule
+Share & Earlier study & Reported (\%) & Ours (\%) \\
+\midrule
+Calls at sites with one receiver class
+    & Dufour et al.~\cite[Table~6]{dufour2003dynamic}, application code of 8 benchmarks
+    & 36.9 to 100.0
+    & \embed*{tmp/dispatch-one-receiver-min.tex} to \embed*{tmp/dispatch-one-receiver-max.tex}
+      (\embed*{tmp/dispatch-one-receiver-mean.tex}) \\
+Calls at sites with more than two receiver classes
+    & the same
+    & 0.0 to 63.1
+    & \embed*{tmp/dispatch-more-receivers-min.tex} to \embed*{tmp/dispatch-more-receivers-max.tex}
+      (\embed*{tmp/dispatch-more-receivers-mean.tex}) \\
+Calls at sites with one target
+    & the same
+    & 42.8 to 100.0
+    & \embed*{tmp/dispatch-one-target-min.tex} to \embed*{tmp/dispatch-one-target-max.tex}
+      (\embed*{tmp/dispatch-one-target-mean.tex}) \\
+Calls at sites with one target
+    & Sewe et al.~\cite[Section~4.2]{sewe2011capo}, 14 benchmarks of DaCapo with the JRE
+    & 83.9 to 96.0 (91.5)
+    & the same \\
+Bytes that escape analysis removed
+    & Stadler et al.~\cite[Table~1]{stadler2014partial}, 7 of the 14 benchmarks of DaCapo,
+      under Graal
+    & 0.8 to 25.7 (4.9 over all 14)
+    & \embed*{tmp/allocation-removed-bytes-min.tex} to \embed*{tmp/allocation-removed-bytes-max.tex}
+      (\embed*{tmp/allocation-removed-bytes-mean.tex}) under C2 \\
+Bytes that escape analysis removed
+    & the same
+    & the same
+    & \embed*{tmp/allocation-graal-removed-bytes-min.tex}
+      to \embed*{tmp/allocation-graal-removed-bytes-max.tex}
+      (\embed*{tmp/allocation-graal-removed-bytes-mean.tex}) under Graal \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Our two findings therefore agree with earlier work,
+  on other programs and two decades after the first of these studies.
+The view by library adds two things.
+First, it shows where the polymorphism of a program sits:
+  megamorphic calls take between \embed{tmp/dispatch-megamorphic-calls-min.tex}\%
+  and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% of the calls of a library,
+  and \cref{tab:dispatch} names the libraries at both ends,
+  which one number for a program cannot do.
+Second, it separates the code of each library from the code of the application that uses it,
+  which the earlier numbers do not tell apart.
+The comparison cannot tell whether libraries are more or less polymorphic than applications:
+  the programs, the loads, and the JVMs differ between the studies,
+  and our loads repeat few kinds of requests (see \cref{sec:threats}).

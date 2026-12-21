@@ -7,6 +7,7 @@ import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.ConstructorDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import filter.Statistics;
+import filter.claim.Names;
 import filter.csv.CSVCell;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -95,19 +96,14 @@ public final class StatisticsDeclarations implements Statistics {
     }
 
     private Stream<String> kinds(final CompilationUnit unit) {
-        final String pkg = unit.getPackageDeclaration()
-            .map(declaration -> declaration.getNameAsString())
-            .orElse("");
-        final Stream<String> kinds;
-        if (Arrays.stream(this.filters).anyMatch(f -> pkg.equals(f) || pkg.startsWith(f + "."))) {
-            kinds = Stream.concat(
-                unit.findAll(MethodDeclaration.class).stream().map(this::kind),
-                unit.findAll(ConstructorDeclaration.class).stream().map(ctor -> "Constructors")
+        return unit.getTypes().stream()
+            .filter(type -> type.getFullyQualifiedName().filter(new Names(this.filters)::covers).isPresent())
+            .flatMap(
+                type -> Stream.concat(
+                    type.findAll(MethodDeclaration.class).stream().map(this::kind),
+                    type.findAll(ConstructorDeclaration.class).stream().map(ctor -> "Constructors")
+                )
             );
-        } else {
-            kinds = Stream.empty();
-        }
-        return kinds;
     }
 
     private String kind(final MethodDeclaration method) {

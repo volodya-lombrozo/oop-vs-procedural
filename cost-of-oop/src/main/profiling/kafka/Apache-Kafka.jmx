@@ -38,6 +38,7 @@
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="script">import org.apache.kafka.clients.producer.KafkaProducer
 import org.apache.kafka.clients.producer.ProducerRecord
+import java.util.concurrent.TimeUnit
 
 def producer = vars.getObject(&apos;producer&apos;)
 if (producer == null) {
@@ -50,10 +51,12 @@ if (producer == null) {
     props.put(&apos;linger.ms&apos;, &apos;0&apos;)
     props.put(&apos;buffer.memory&apos;, &apos;33554432&apos;)
     props.put(&apos;acks&apos;, &apos;1&apos;)
+    props.put(&apos;max.block.ms&apos;, &apos;30000&apos;)
     producer = new KafkaProducer(props)
     vars.putObject(&apos;producer&apos;, producer)
 }
-producer.send(new ProducerRecord(&apos;quickstart-events&apos;, &apos;{&quot;messageId&quot;:&quot;1&quot;}&apos;))
+def deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30L)
+producer.send(new ProducerRecord(&apos;quickstart-events&apos;, &apos;{&quot;messageId&quot;:&quot;1&quot;}&apos;)).get(deadline - System.nanoTime(), TimeUnit.NANOSECONDS)
 SampleResult.setResponseOK()</stringProp>
           </JSR223Sampler>
           <hashTree/>

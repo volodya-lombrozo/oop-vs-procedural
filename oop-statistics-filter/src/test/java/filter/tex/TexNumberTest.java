@@ -31,7 +31,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\",\"Instance Public Methods, %\",\"Constructors, %\",\"Not Found Methods, %\"\nA 1,10,70,10,10\nB 2,5,81,4,10\n"
+                        "Application,Total,\"Static Public Methods, %\",\"Instance Public Methods, %\",\"Constructors, %\",\"Not Found Methods, %\"\nA 1,613,10,70,10,10\nB 2,47,5,81,4,10\n"
                     )
                 ),
                 "mean-instance"
@@ -57,13 +57,45 @@ final class TexNumberTest {
     }
 
     @Test
+    void printsMostStrayCallsOfLibraryInRun() {
+        MatcherAssert.assertThat(
+            "does not print the most stray calls that a library made in one run",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Not Found Methods,Stray Methods\nЛуг 1,400000,3000,0\nЛуг 1,400000,3000,2\nПоле 2,9000,7000,0\nПоле 2,9000,7000,4321\nПоле 2,9000,7000,17\nСад 3,50,4,0\n"
+                    )
+                ),
+                "peak-stray"
+            ).text(),
+            Matchers.equalTo("4321%\n")
+        );
+    }
+
+    @Test
+    void printsNoStrayCallsWhenNoRunMadeThem() {
+        MatcherAssert.assertThat(
+            "does not print zero when no library made a stray call in any run",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Not Found Methods,Stray Methods\nЛуг 1,400000,3000,0\nЛуг 1,390000,2900,0\nПоле 2,50,4,0\n"
+                    )
+                ),
+                "peak-stray"
+            ).text(),
+            Matchers.equalTo("0%\n")
+        );
+    }
+
+    @Test
     void countsLibraries() {
         MatcherAssert.assertThat(
             "does not print the number of libraries",
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\",\"Instance Public Methods, %\",\"Constructors, %\",\"Not Found Methods, %\"\nA 1,10,70,10,10\nB 2,5,81,4,10\nC 3,1,1,1,97\n"
+                        "Application,Total,\"Static Public Methods, %\",\"Instance Public Methods, %\",\"Constructors, %\",\"Not Found Methods, %\"\nA 1,613,10,70,10,10\nB 2,47,5,81,4,10\nC 3,2908,1,1,1,97\n"
                     )
                 ),
                 "libraries-count"
@@ -175,7 +207,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nA 1,2.5,97.5\nB 2,31,69\nC 3,9.25,90.75\nD 4,4,96\n"
+                        "Application,Total,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nA 1,613,2.5,97.5\nB 2,47,31,69\nC 3,2908,9.25,90.75\nD 4,75,4,96\n"
                     )
                 ),
                 "median-static"
@@ -191,7 +223,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nA 1,2.5,97.5\nB 2,31,69\nC 3,9.25,90.75\nD 4,4,96\n"
+                        "Application,Total,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nA 1,613,2.5,97.5\nB 2,47,31,69\nC 3,2908,9.25,90.75\nD 4,75,4,96\n"
                     )
                 ),
                 "min-static"
@@ -207,7 +239,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nA 1,2.5,97.5\nB 2,31,69\nC 3,9.25,90.75\nD 4,4,96\n"
+                        "Application,Total,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nA 1,613,2.5,97.5\nB 2,47,31,69\nC 3,2908,9.25,90.75\nD 4,75,4,96\n"
                     )
                 ),
                 "max-static"
@@ -223,7 +255,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nĄ 1,10\nĄ 1,12.5\nĆ 2,30\nĆ 2,36.25\nĆ 2,31\n"
+                        "Application,Total,\"Static Public Methods, %\"\nĄ 1,613,10\nĄ 1,47,12.5\nĆ 2,2908,30\nĆ 2,75,36.25\nĆ 2,613,31\n"
                     )
                 ),
                 "spread-static"
@@ -236,7 +268,7 @@ final class TexNumberTest {
     void rejectsSpreadOfSingleRun() {
         final TexNumber number = new TexNumber(
             new Libraries(
-                () -> new StringReader("Application,\"Static Public Methods, %\"\nĘ 1,10\nĘ 1,12\nŃ 2,30\n")
+                () -> new StringReader("Application,Total,\"Static Public Methods, %\"\nĘ 1,613,10\nĘ 1,47,12\nŃ 2,2908,30\n")
             ),
             "spread-static"
         );

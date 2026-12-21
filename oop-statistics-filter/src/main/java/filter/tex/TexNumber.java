@@ -17,6 +17,8 @@ import java.util.stream.StreamSupport;
  * calls pooled across libraries, or the widest spread of a share over the runs of a library.
  * The library that made the most calls has names of its own, so that the paper never names
  * it by hand.
+ * The most stray calls that a library made in one run come without a separator of thousands,
+ * since a premise of the paper reads them as a number.
  */
 public final class TexNumber implements Tex {
 
@@ -149,6 +151,10 @@ public final class TexNumber implements Tex {
                     }
                 );
             }
+        );
+        numbers.put(
+            "peak-stray",
+            () -> String.valueOf(all.stream().mapToLong(lib -> lib.peak("Stray Methods")).max().getAsLong())
         );
         if (!numbers.containsKey(this.name)) {
             throw new IllegalArgumentException(

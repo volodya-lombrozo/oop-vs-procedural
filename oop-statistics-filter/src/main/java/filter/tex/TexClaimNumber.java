@@ -182,8 +182,9 @@ public final class TexClaimNumber implements Tex {
     }
 
     private String group(final String method) {
-        return Arrays.stream(method.split("\\(")[0].split("\\."))
-            .limit(3)
+        final String[] parts = method.split("\\(")[0].split("\\.");
+        return Arrays.stream(parts)
+            .limit(Math.min(3, Math.max(0, parts.length - 2)))
             .collect(Collectors.joining("."));
     }
 

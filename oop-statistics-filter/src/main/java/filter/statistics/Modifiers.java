@@ -72,4 +72,9 @@ public final class Modifiers {
     boolean isNotFound() {
         return this.modifiers.contains(Modifier.NOT_FOUND);
     }
+
+    boolean isStray() {
+        return this.modifiers.contains(Modifier.NOT_FOUND)
+            && !this.modifiers.contains(Modifier.GENERATED);
+    }
 }

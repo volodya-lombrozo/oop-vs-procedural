@@ -1,12 +1,97 @@
 \section{Method}\label{sec:method}
 
 The intent of this research was to measure how much dynamic dispatch and allocation remains at
-  runtime in open-source Java libraries,
-  and how much of their code is written with objects.
-Our research methodology, detailed in this Section, was designed in several steps.
-\Cref{sec:results} reports the outcome of each step and answers the research questions.
+  runtime in open-source Java libraries.
+Our research methodology, detailed in this Section, was designed in several steps:
+  the first two measure dispatch and allocation,
+  the next four prepare the programs and the libraries that these two need,
+  and the last one counts how much of the code of the libraries is written with objects.
+\Cref{sec:results} reports the outcome of each step and answers the research question.
 
-\step{1}{Frameworks}
+\step{1}{Dispatch}
+\label{step:dispatch}
+A call to an instance method is dispatched dynamically only where the JIT compiler cannot bind it,
+  and an object is allocated on the heap only where escape analysis cannot remove it.
+To measure how often the first happens, we ran every program of \cref{step:programs}
+  under the load of \cref{step:workloads}, \embed{tmp/runs-repeats.tex} times
+  on \embed*{tmp/runs-java.tex}, with a Java agent of our own.
+Each run let the program serve its load for \embed{tmp/runs-warmup.tex} seconds
+  after JMeter had recorded its first request,
+  and then counted its calls for \embed{tmp/runs-window.tex} seconds.
+In these runs, which we call probed,
+  the agent rewrote with ASM every class that the JVM loaded outside the JDK
+  so that it counted calls at their sites:
+  it added a counter to every call site and every \texttt{new} instruction,
+  except the \texttt{invokedynamic} sites that link lambdas and string concatenations,
+  and before every \texttt{invokevirtual} and \texttt{invokeinterface} instruction
+  it passed the receiver to the counter of the site,
+  which counted the calls by the class of the receiver.
+The agent left alone the classes of the bootstrap and the platform class loaders,
+  so it probed no class of the JDK, and its own classes, which it loaded on the bootstrap class
+  path, stayed out of the counts as well.
+When the window closed, the agent found, for every receiver class of a site,
+  the class that declares the method which the call runs on it.
+Like Dufour et al.~\cite{dufour2003dynamic}, we thus counted, for every site,
+  the receiver classes and the target methods that it saw in the window.
+HotSpot can inline a call behind a type check when its site has seen one or two receiver classes,
+  and a site whose receivers all run one method can be bound to that method.
+Only the calls at sites with more than two receiver classes and more than one target
+  escape both, and we call them megamorphic.
+We gave each site to a library by the package of the class that holds it, as in
+  \cref{step:libraries}.
+These counts take the side of the caller: they count the calls that the code of a library makes,
+  wherever they go.
+The programs served different numbers of requests in their runs,
+  so we divided every count of a run by the requests that JMeter sent inside its window.
+We then averaged every share of a library over its probed runs.
+Each library weighs the same in the averages we report, whatever the number of its calls.
+We wrote an agent instead of using a profiler for two reasons:
+\begin{inparaenum}[a)]
+\item sampling profilers, such as async-profiler and Java Flight Recorder,
+    estimate how often a method runs instead of counting its invocations;
+and
+\item the instrumenting profilers that count invocations, such as YourKit and JProfiler,
+    are commercial, and YourKit by default stops counting short methods that run very often.
+\end{inparaenum}
+The agent and the scripts that run every program under it are part of our replication package,
+  so that anyone can repeat every run on a machine of their own.
+
+\step{2}{Allocation}
+\label{step:allocation}
+The counter of a \texttt{new} instruction counts every object that the bytecode allocates,
+  including those that the JIT compiler later removes,
+  so four more modes measured what the JVM really allocated,
+  in \embed{tmp/runs-repeats.tex} runs each,
+  under the same JMeter plan, with the same warm-up and the same window.
+In them, the agent rewrote no class and only read the bytes that all threads had allocated,
+  at the start and at the end of the window.
+Two modes ran the program on the JVM of \cref{step:dispatch}, where C2 compiles the hot methods,
+  one with escape analysis on and the other with the flag \texttt{-XX:-DoEscapeAnalysis},
+  which turns off escape analysis together with the aggressive elimination of boxing
+  that HotSpot allows only with it.
+The other two ran it on \embed*{tmp/runs-graal.tex}, a build of the same Java release
+  where Graal compiles them instead of C2,
+  one with the defaults of Graal and the other with the flag
+  \texttt{-Djdk.graal.PartialEscapeAnalysis=false}.
+Graal has one escape analysis, the partial one~\cite{stadler2014partial},
+  which also removes the objects that escape on no branch,
+  so this flag turns off all escape analysis of the methods that Graal compiles,
+  together with the early read elimination that Graal runs in the same phase.
+A run of these two modes counted only if the JVM of the program itself reported that Graal
+  was its compiler, loaded from a native library,
+  so that the compiler kept its own data off the heap that we measured.
+The modes had to be separate runs, since a probe that receives an object lets it escape,
+  and the runs of the four modes took turns, so that whatever changed on the machine
+  while a program was measured touched all of them alike.
+We averaged the bytes per request of a program over its runs of each mode.
+The share of the mean bytes per request that disappears when the escape analysis of a compiler
+  is on is the share of allocated bytes that it removed, in the whole program, the JDK included.
+No run with escape analysis is paired with a run without it, so we give this share a range,
+  the widest that any two of these runs allow:
+  its low end compares the run that allocated the most bytes per request with escape analysis on
+  with the run that allocated the fewest with it off, and its high end compares the other two.
+
+\step{3}{Frameworks}
 \label{step:frameworks}
 We picked a few well-known open-source Java frameworks by hand,
   with the following criteria in mind:
@@ -27,7 +112,8 @@ The criteria did not decide the selection, however:
   we did not apply them to any list of candidates,
   and some of the frameworks that we picked fail them, as \cref{sec:results} shows.
 
-\step{2}{Programs}
+\step{4}{Programs}
+\label{step:programs}
 We created a few Java programs that utilized selected frameworks.
 Some frameworks provided executable demo programs as examples---we opted to use them instead of
   writing our own programs.
@@ -45,6 +131,8 @@ and
 Our own loads, described in \cref{sec:results}, mostly did not escape the second weakness:
   all of them but one repeated one kind of request, so each ran one path of its program over and over
   (see \cref{sec:threats}).
+We compiled the programs developed with the frameworks
+  and obtained pre-compiled binaries for the remaining programs directly from official sources.
 We did not intend to maintain a one-to-one relationship between programs and frameworks:
   some programs used more than one framework,
   and some contributed more than one library to the analysis.
@@ -62,64 +150,41 @@ We intentionally selected these types of programs for several reasons:
     as it supports all the aforementioned protocols,
 and
 \item these programs often come with extensive documentation,
-    which accelerates the setup process for profiling.
+    which accelerates their setup.
 \end{inparaenum}
 
-\step{3}{Profiling}
-\label{step:profiling}
-We compiled the programs developed with the frameworks
-  and obtained pre-compiled binaries for the remaining programs directly from official sources.
-Then, we ran each program \embed{tmp/runs-repeats.tex} times
-  on \embed*{tmp/runs-java.tex}, under a Java agent of our own,
-  which rewrote with ASM every class that the JVM loaded outside the JDK,
-  so that every method with code counted every entry into it,
-  whoever called it: another method of the program, the JDK, reflection, or the JVM itself.
-The agent left alone the classes of the bootstrap and the platform class loaders,
-  so it counted no method of the JDK, and its own classes, which it loaded on the bootstrap class
-  path, stayed out of the counts as well.
-Each run let the program serve its load for \embed{tmp/runs-warmup.tex} seconds
-  after JMeter had recorded its first request,
-  and then counted its calls for \embed{tmp/runs-window.tex} seconds.
-We wrote an agent instead of using a profiler for two reasons:
-\begin{inparaenum}[a)]
-\item sampling profilers, such as async-profiler and Java Flight Recorder,
-    estimate how often a method runs instead of counting its invocations;
-and
-\item the instrumenting profilers that count invocations, such as YourKit and JProfiler,
-    are commercial, and YourKit by default stops counting short methods that run very often,
-    which are exactly the small static helpers whose calls we wanted to count.
-\end{inparaenum}
-The agent and the scripts that run every program under it are part of our replication package,
-  so that anyone can repeat every run on a machine of their own.
-
-\step{4}{Workloads}
+\step{5}{Workloads}
+\label{step:workloads}
 With the help of Apache JMeter\footnote{\url{https://jmeter.apache.org/}},
-  we sent a steady stream of requests to each program while the agent counted its calls.
-We collected the counts of all invoked methods,
-  including the methods of programs and of all utilized libraries.
-We needed a tool that kept sending requests to a program while the agent counted its calls.
+  we sent a steady stream of requests to each program in every run, whatever the mode of the agent.
+We needed a tool that kept sending requests to a program while the agent measured it.
 We considered several alternatives, including ApacheBench, WAPT Pro, HP LoadRunner, Siege,
   and Locust, but ultimately selected JMeter for several reasons:
 \begin{inparaenum}[a)]
 \item its open-source nature allows for cost-free usage in our research;
 \item it offers a variety of settings and plugins,
     enabling precise load configuration for different APIs, such as HTTP, JDBC, and Kafka;
-\item it features a robust command-line interface that facilitates integration into our profiling
-    scripts;
+\item it features a robust command-line interface that facilitates integration into our scripts;
 and
 \item it has extensive documentation and widespread industry adoption, simplifying its use.
 \end{inparaenum}
 Furthermore, there are some studies that also underscore better results provided by JMeter than by
   other testing tools~\cite{jmeter-abbas2017comparative}.
 
-\step{5}{Libraries}
+\step{6}{Libraries}
 \label{step:libraries}
+To learn what libraries a program used, we ran it \embed{tmp/runs-repeats.tex} more times
+  in one more mode of the agent, under the same plan, with the same warm-up and the same window.
+In this mode, the agent rewrote every class that the JVM loaded outside the JDK
+  so that every method with code counted every entry into it,
+  whoever called it: another method of the program, the JDK, reflection, or the JVM itself.
+We call these counts of a program, one number of entries for every method in every such run,
+  its profile.
 We analyzed the list of all methods that the agent counted
   and extracted from it the list of all mentioned Java packages.
 Then, we analyzed the list of dependencies (JAR libraries) of all programs
   and matched package names with dependencies and their versions.
-Thus, we discovered which particular methods from which libraries were invoked during the runs
-  of the previous step.
+Thus, we discovered which particular methods from which libraries were invoked during these runs.
 We grouped the packages by the source repository that holds them,
   so that one library is one repository: the packages of Tomcat, Catalina, and Coyote, for example,
   form one library.
@@ -136,7 +201,34 @@ A threshold of calls per request depends neither on the length of a run nor on t
 The methods that a program enters can grow in number with the window,
   when a library works on a timer, so the floor belongs to the window of our runs.
 
-\step{6}{Method kinds}
+\step{7}{Context}
+\label{step:context}
+The steps above tell how the code of a library runs, but not how much of it is written with
+  objects, so we counted the static methods of each library in three ways.
+First, we counted the declarations in its production sources,
+  which we parsed with JavaParser: methods declared static, private instance methods,
+  all other instance methods (abstract and interface methods included),
+  and explicitly declared constructors.
+We counted private instance methods apart from the others, because they cannot be overridden,
+  so the calls to them are bound statically, just like the calls to static methods.
+We counted only the classes in the packages of the library,
+  and skipped every directory whose name mentions tests, benchmarks, demos, or examples.
+Second, we counted the call sites in the same sources:
+  every method call and every object creation,
+  resolved to the declaration that it reaches by the symbol solver of JavaParser,
+  over the classes of the JDK, all production sources of the library,
+  and the JARs of its dependencies.
+We took the dependencies from the POM that Maven Central holds for each artifact of the library,
+  the optional and the provided ones included, together with everything that they depend on.
+We counted a call site by the kind of its target, in the same four kinds as the declarations,
+  if it was written in the packages of the library and reached a declaration in the sources of
+  these packages.
+Calls that reached the JDK or other libraries were left out,
+  calls that the solver could not resolve were counted apart,
+  and method references and explicit calls of \texttt{this(...)} and \texttt{super(...)}
+  were not counted.
+Third, we counted the calls that reached the methods of the library in the runs of
+  \cref{step:libraries}.
 The agent names a method by its class, its name, and its descriptor,
   but it does not record whether the method is an instance method, a static method,
   or a constructor.
@@ -154,114 +246,7 @@ Three programs of one class each, which call only static methods, only instance 
   received for every executed call of their methods the kind that its source declares;
   they show that the pipeline labels known code correctly,
   while the counts above show how much of the libraries it matched.
-
-\step{7}{Statistics}
-\label{step:statistics}
-We generated aggregated statistics for each library and visually analyzed the results.
-For each library, we took the share of each kind of method among its calls in every run
-  and averaged it over the runs of its program,
-  keeping the smallest and the largest share to see how far the runs disagree.
-Specifically, we identified the most frequently used method types
-  and visualized these using histograms and tables.
-
-\step{8}{Declarations}
-\label{step:declarations}
-A call count depends on the workload: a method inside a loop counts a million times,
-  and a method on a cold path counts zero.
-To measure what developers chose, independently of any workload,
-  we counted the declarations in the production sources of each library,
-  which we parsed with JavaParser: methods declared static, private instance methods,
-  all other instance methods (abstract and interface methods included),
-  and explicitly declared constructors.
-Each declaration is a decision of a developer between a procedure and an object.
-Not every declaration is a free decision:
-  a method that overrides another or implements an interface cannot be static.
-Such methods, however, exist only because a developer chose a class hierarchy
-  or an interface in the first place.
-We counted private instance methods apart from the others, because they cannot be overridden,
-  so the calls to them are bound statically, just like the calls to static methods.
-We counted only the classes in the packages of the library,
-  and skipped every directory whose name mentions tests, benchmarks, demos, or examples.
-We then compared the share of static methods among declarations with one half,
-  above which static methods outnumber instance methods and constructors combined,
-  and with the share of static methods among the calls of \cref{step:libraries}.
-We paired the two shares of each library and tested their differences with the exact Wilcoxon
-  signed-rank test~\cite{wilcoxon1945individual},
-  which asks whether the differences lean to one side more than chance would let them.
-
-\step{9}{Call sites}
-\label{step:sites}
-Where static methods take a larger share of executed calls than of declarations,
-  the difference has two explanations: developers may call a few static methods from many places,
-  or a few calls to static methods may sit on hot paths of the workload.
-To separate them, we counted the call sites in the same production sources:
-  every method call and every object creation,
-  resolved to the declaration that it reaches by the symbol solver of JavaParser,
-  over the classes of the JDK, all production sources of the library,
-  and the JARs of its dependencies.
-We took the dependencies from the POM that Maven Central holds for each artifact of the library,
-  the optional and the provided ones included, together with everything that they depend on.
-We counted a call site by the kind of its target, in the same four kinds as the declarations,
-  if it was written in the packages of the library and reached a declaration in the sources of
-  these packages.
-Calls that reached the JDK or other libraries were left out,
-  since neither the declarations nor the executed calls of the library include them.
-Calls that the solver could not resolve were counted apart:
-  a published POM does not declare every type that the sources name,
-  since some builds leave optional dependencies out of it,
-  and the solver itself gives up on some calls.
-Method references and explicit calls of \texttt{this(...)} and \texttt{super(...)} were not counted.
-If, in such a library, the share of static methods among call sites is close to their share among
-  executed calls,
-  the first explanation holds; if it is close to their share among declarations,
-  the second one does.
-
-\step{10}{Dispatch and allocations}
-\label{step:dispatch}
-A call to an instance method costs a dynamic dispatch only where the JIT compiler cannot bind it,
-  and an object costs an allocation only where escape analysis cannot remove it,
-  so the counts of the previous steps do not tell how much of these two costs the libraries pay.
-To measure it, we ran every program in three more modes of the same agent,
-  \embed{tmp/runs-repeats.tex} times in each,
-  under the same JMeter plan, with the same warm-up and the same window.
-In the first mode, whose runs we call probed,
-  the agent rewrote every class that the JVM loaded outside the JDK
-  so that it counted calls at their sites instead of at the entries into methods:
-  it added a counter to every call site and every \texttt{new} instruction,
-  except the \texttt{invokedynamic} sites that link lambdas and string concatenations,
-  and before every \texttt{invokevirtual} and \texttt{invokeinterface} instruction
-  it passed the receiver to the counter of the site,
-  which counted the calls by the class of the receiver.
-When the window closed, the agent found, for every receiver class of a site,
-  the class that declares the method which the call runs on it.
-Like Dufour et al.~\cite{dufour2003dynamic}, we thus counted, for every site,
-  the receiver classes and the target methods that it saw in the window.
-HotSpot can inline a call behind a type check when its site has seen one or two receiver classes,
-  and a site whose receivers all run one method can be bound to that method.
-Only the calls at sites with more than two receiver classes and more than one target
-  escape both, and we call them megamorphic.
-We gave each site to a library by the package of the class that holds it, as in
-  \cref{step:libraries}.
-These counts take the side of the caller: they count the calls that the code of a library makes,
-  wherever they go, while the runs of \cref{step:profiling} counted the calls that reach the methods
-  of a library.
-The counter of a \texttt{new} instruction counts every object that the bytecode allocates,
-  including those that the JIT compiler later removes,
-  so the other two modes measured what the JVM really allocated.
-In them, the agent rewrote no class and only read the bytes that all threads had allocated,
-  at the start and at the end of the window,
-  in one mode with escape analysis on and in the other with the flag
-  \texttt{-XX:-DoEscapeAnalysis}.
-They had to be separate runs, since a probe that receives an object lets it escape,
-  and the runs of the two modes took turns, so that whatever changed on the machine
-  while a program was measured touched both alike.
-The programs served different numbers of requests in their runs,
-  so we divided every count of a run by the requests that JMeter sent inside its window.
-We then averaged every share of a library over its probed runs,
-  and the bytes per request of a program over its runs of each mode.
-The share of the mean bytes per request that disappears when escape analysis is on is the share
-  of allocated bytes that it removed, in the whole program, the JDK included.
-No run with escape analysis is paired with a run without it, so we give this share a range,
-  the widest that any two of these runs allow:
-  its low end compares the run that allocated the most bytes per request with escape analysis on
-  with the run that allocated the fewest with it off, and its high end compares the other two.
+For each library, we took the share of static methods among all of its calls in every run,
+  where the calls to constructors, to synthetic methods, and to unmatched methods
+  are among the calls but not among those to static methods,
+  and averaged it over the runs of its program.

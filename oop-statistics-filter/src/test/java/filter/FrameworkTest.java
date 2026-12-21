@@ -15,6 +15,37 @@ import org.junit.jupiter.api.io.TempDir;
 final class FrameworkTest {
 
     @Test
+    void leavesClassThatOnlyStartsWithNameOfItsClass() {
+        MatcherAssert.assertThat(
+            "covers a method of a class whose name only starts with the name of a class of the library",
+            new Framework(
+                "Bąr 4.5.6",
+                "fig",
+                new Release(new AppGitHub("https://example.com/bar.git", "v4.5.6"), Collections.emptyList()),
+                "org.bąr.dialect",
+                "org.bąr.Çache"
+            ).covers("org.bąr.ÇacheMode.values()V"),
+            Matchers.is(false)
+        );
+    }
+
+    @Test
+    void leavesProxyThatJdkPutsIntoItsPackage() {
+        MatcherAssert.assertThat(
+            "covers a method of a proxy that the JDK put into a package of the library",
+            new Framework(
+                "Bąr 4.5.6",
+                "fig",
+                new Release(new AppGitHub("https://example.com/bar.git", "v4.5.6"), Collections.emptyList()),
+                "org.bąr"
+            ).covers(
+                String.format("org.bąr.core.$Proxy%d.hashCode()I", ThreadLocalRandom.current().nextInt(0, 9999))
+            ),
+            Matchers.is(false)
+        );
+    }
+
+    @Test
     void readsDispatchOfEveryProbedRunThatBuildAskedFor(@TempDir final Path dir) throws IOException {
         final long calls = ThreadLocalRandom.current().nextLong(1, 100_000);
         Files.createDirectories(dir.resolve("plum"));
@@ -32,7 +63,7 @@ final class FrameworkTest {
             );
             Files.write(
                 dir.resolve("plum").resolve(String.format("probed-%d.jtl", turn)),
-                "timeStamp,elapsed\n1500,1\n".getBytes(StandardCharsets.UTF_8)
+                "timeStamp,success\n1500,true\n".getBytes(StandardCharsets.UTF_8)
             );
         }
         MatcherAssert.assertThat(
