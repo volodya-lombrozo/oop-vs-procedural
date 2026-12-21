@@ -93,11 +93,32 @@ final class ReceiverTest {
     }
 
     @Test
-    void skipsReceiverThatNeverCalled() {
+    void countsSharedInstancesOnceAcrossThreads() {
+        final int threads = ThreadLocalRandom.current().nextInt(4, 9);
+        final int[] codes = ThreadLocalRandom.current().ints().distinct().limit(ThreadLocalRandom.current().nextInt(8, 40)).toArray();
+        final Receiver receiver = new Receiver(codes.length + threads + ThreadLocalRandom.current().nextInt(1, 9));
+        new Crowd(threads, codes).accept(receiver);
         MatcherAssert.assertThat(
-            "does not skip a receiver class that made no call",
-            new Receiver(ThreadLocalRandom.current().nextInt(4, 32)).rows(() -> "u"),
-            Matchers.emptyIterable()
+            "does not count the instances that several threads share once each, and their other calls as reuses",
+            receiver.rows(() -> "t"),
+            Matchers.contains(
+                String.format("t,%d,%d,%d", codes.length, codes.length * (threads - 1), codes.length * threads)
+            )
+        );
+    }
+
+    @Test
+    void stopsCountingInstancesAtBoundAcrossThreads() {
+        final int bound = ThreadLocalRandom.current().nextInt(4, 32);
+        final Receiver receiver = new Receiver(bound);
+        new Crowd(
+            ThreadLocalRandom.current().nextInt(4, 9),
+            ThreadLocalRandom.current().ints().distinct().limit(bound * 2L + ThreadLocalRandom.current().nextInt(1, 99)).toArray()
+        ).accept(receiver);
+        MatcherAssert.assertThat(
+            "does not count exactly as many instances as its bound when several threads see more",
+            receiver.rows(() -> "s"),
+            Matchers.contains(Matchers.startsWith(String.format("s,%d,", bound)))
         );
     }
 }

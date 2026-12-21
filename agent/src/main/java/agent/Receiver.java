@@ -19,6 +19,10 @@ import java.util.function.Supplier;
  * many or more, and its reuses then count only the calls on the receivers that the table
  * holds, which is zero for receivers that are fresh at every call.
  * Two receivers with one identity hash code count as one.
+ * A reset does not stop the calls that race with it, so a code that a thread inserts
+ * while the reset clears the table may stay there uncounted, and the next window may
+ * then report a few instances fewer than it saw, just as its calls may keep or lose
+ * the few that raced with the reset.
  */
 final class Receiver {
 
@@ -77,13 +81,9 @@ final class Receiver {
 
     List<String> rows(final Supplier<String> head) {
         final long sum = this.calls.sum();
-        List<String> rows = Collections.emptyList();
-        if (sum > 0) {
-            rows = Collections.singletonList(
-                String.format("%s,%d,%d,%d", head.get(), this.size.get(), this.reuses.sum(), sum)
-            );
-        }
-        return rows;
+        return sum > 0
+            ? Collections.singletonList(String.format("%s,%d,%d,%d", head.get(), this.size.get(), this.reuses.sum(), sum))
+            : Collections.emptyList();
     }
 
     private boolean reserve() {
