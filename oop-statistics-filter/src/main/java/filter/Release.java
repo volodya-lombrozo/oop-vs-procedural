@@ -1,8 +1,12 @@
 package filter;
 
 import filter.maven.Modules;
+import filter.runs.Run;
+import filter.statistics.DisposableSites;
+import filter.statistics.ProbedBody;
 import filter.statistics.StatisticsCaseCallSites;
 import filter.statistics.StatisticsCaseDeclarations;
+import filter.statistics.StatisticsCaseDisposable;
 import filter.statistics.StatisticsCaseSelfless;
 import filter.statistics.Selflessness;
 import filter.statistics.SelflessMethods;
@@ -56,6 +60,12 @@ final class Release {
         final Map<String, Selflessness> methods = new SelflessMethods(this.jars, this.dependencies, filters).methods();
         return StreamSupport.stream(runs.spliterator(), false)
             .map(run -> new StatisticsCaseSelfless(title, run, methods, filters));
+    }
+
+    Stream<StatisticsCase> disposable(final String title, final Iterable<Run> runs, final String... filters) {
+        final Map<String, ProbedBody> sites = new DisposableSites(this.jars, filters).sites();
+        return StreamSupport.stream(runs.spliterator(), false)
+            .map(run -> new StatisticsCaseDisposable(title, run, sites, filters));
     }
 
     StatisticsCase sites(final String title, final String... filters) {

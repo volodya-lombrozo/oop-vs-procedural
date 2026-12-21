@@ -1,0 +1,99 @@
+package filter.tex;
+
+import java.io.StringReader;
+import java.util.Locale;
+import java.util.concurrent.ThreadLocalRandom;
+import org.hamcrest.MatcherAssert;
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+final class TexDisposableNumberTest {
+
+    @Test
+    void printsMeanShareOfDisposableAllocations() {
+        MatcherAssert.assertThat(
+            "does not print the mean share of executed allocations whose object serves one call",
+            new TexDisposableNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Declared Disposable,\"Executed Disposable, %\",\"Executed Unmatched, %\"\nA 1,3,4.0,1.0\nB 2,9,9.0,2.0\n"
+                    )
+                ),
+                "disposable-executed-mean"
+            ).text(),
+            Matchers.equalTo("6.5%\n")
+        );
+    }
+
+    @Test
+    void printsLargestShareOfUnmatchedAllocations() {
+        MatcherAssert.assertThat(
+            "does not print the largest share of executed allocations whose site stays unmatched, averaged over runs",
+            new TexDisposableNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Declared Disposable,\"Executed Disposable, %\",\"Executed Unmatched, %\"\nA 1,3,4.0,1.0\nA 1,3,4.0,3.0\nB 2,9,9.0,1.5\n"
+                    )
+                ),
+                "disposable-unmatched-max"
+            ).text(),
+            Matchers.equalTo("2.0%\n")
+        );
+    }
+
+    @Test
+    void sumsUnmatchedSitesOverLibraries() {
+        final int first = ThreadLocalRandom.current().nextInt(1000, 5000);
+        final int second = ThreadLocalRandom.current().nextInt(1000, 5000);
+        MatcherAssert.assertThat(
+            "does not sum the unmatched allocation sites of all libraries",
+            new TexDisposableNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        String.format(
+                            Locale.ROOT,
+                            "Application,Unmatched Sites,\"Executed Disposable, %%\"%nA 1,%d,4.0%nB 2,%d,9.0%n",
+                            first,
+                            second
+                        )
+                    )
+                ),
+                "disposable-unmatched-sites"
+            ).text(),
+            Matchers.equalTo(String.format(Locale.ROOT, "%,d%%%n", first + second))
+        );
+    }
+
+    @Test
+    void printsDisposableAllocationsOfOneLibrary() {
+        MatcherAssert.assertThat(
+            "does not print the share of disposable allocations of one library under its name",
+            new TexDisposableNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Declared Disposable,\"Executed Disposable, %\"\nЁлка Ultra 1,3,1.25\nB 2,9,2.0\n"
+                    )
+                ),
+                "disposable-ёлка-ultra-1-executed"
+            ).text(),
+            Matchers.equalTo("1.3%\n")
+        );
+    }
+
+    @Test
+    void refusesUnknownName() {
+        Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> new TexDisposableNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Declared Disposable,\"Executed Disposable, %\"\nA 1,3,4.0\n"
+                    )
+                ),
+                "disposable-nothing"
+            ).text(),
+            "prints a number that the disposable CSV does not have"
+        );
+    }
+}

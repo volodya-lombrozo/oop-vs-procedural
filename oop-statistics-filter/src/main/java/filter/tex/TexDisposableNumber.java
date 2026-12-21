@@ -1,0 +1,89 @@
+package filter.tex;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
+
+/**
+ * One number from the disposable CSV, found by its name, that the paper may input in its text:
+ * how many allocation sites the libraries compile, how many of them create an object that
+ * serves one call and is dropped, how many create an object whose one call returns its own
+ * class, and how many sites of the probed runs could not be matched with the bytecode, all
+ * summed over the libraries; the mean, the smallest, and the largest share of disposable sites
+ * among the allocation sites of a library, and of the executed allocations of a library that
+ * disposable sites, chained sites, and unmatched sites made, averaged over the runs; and the
+ * count and the shares of one library, under its name.
+ */
+public final class TexDisposableNumber implements Tex {
+
+    private final Iterable<Library> libraries;
+
+    private final String name;
+
+    public TexDisposableNumber(final Iterable<Library> libraries, final String name) {
+        this.libraries = libraries;
+        this.name = name;
+    }
+
+    @Override
+    public String text() {
+        final List<Library> all = StreamSupport.stream(this.libraries.spliterator(), false)
+            .collect(Collectors.toList());
+        final Function<Double, String> brief = value -> String.format(Locale.ROOT, "%.1f", value);
+        final Function<String, String> sum = column -> String.format(
+            Locale.ROOT, "%,d", all.stream().mapToLong(lib -> lib.count(column)).sum()
+        );
+        final Map<String, Supplier<String>> numbers = new LinkedHashMap<>(0);
+        numbers.put("disposable-sites", () -> sum.apply("Declared Sites"));
+        numbers.put("disposable-count", () -> sum.apply("Declared Disposable"));
+        numbers.put("disposable-chained-count", () -> sum.apply("Declared Chained"));
+        numbers.put("disposable-unmatched-sites", () -> sum.apply("Unmatched Sites"));
+        final Map<String, String> kinds = new LinkedHashMap<>(0);
+        kinds.put("declared", "Declared Disposable");
+        kinds.put("executed", "Executed Disposable");
+        kinds.put("chained", "Executed Chained");
+        kinds.put("unmatched", "Executed Unmatched");
+        kinds.forEach(
+            (kind, column) -> {
+                numbers.put(
+                    String.format("disposable-%s-mean", kind),
+                    () -> brief.apply(all.stream().mapToDouble(lib -> lib.share(column)).average().getAsDouble())
+                );
+                numbers.put(
+                    String.format("disposable-%s-min", kind),
+                    () -> brief.apply(all.stream().mapToDouble(lib -> lib.share(column)).min().getAsDouble())
+                );
+                numbers.put(
+                    String.format("disposable-%s-max", kind),
+                    () -> brief.apply(all.stream().mapToDouble(lib -> lib.share(column)).max().getAsDouble())
+                );
+            }
+        );
+        all.forEach(
+            lib -> {
+                final String slug = lib.name().toLowerCase(Locale.ROOT).replace(' ', '-');
+                numbers.put(
+                    String.format("disposable-%s-count", slug),
+                    () -> String.format(Locale.ROOT, "%,d", lib.count("Declared Disposable"))
+                );
+                kinds.forEach(
+                    (kind, column) -> numbers.put(
+                        String.format("disposable-%s-%s", slug, kind),
+                        () -> brief.apply(lib.share(column))
+                    )
+                );
+            }
+        );
+        if (!numbers.containsKey(this.name)) {
+            throw new IllegalArgumentException(
+                String.format("There is no number '%s' in the disposable CSV", this.name)
+            );
+        }
+        return String.format("%s%%%n", numbers.get(this.name).get());
+    }
+}

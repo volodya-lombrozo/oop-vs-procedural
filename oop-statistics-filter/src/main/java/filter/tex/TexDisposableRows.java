@@ -1,0 +1,39 @@
+package filter.tex;
+
+import java.util.Locale;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
+
+/**
+ * Macro with rows of the table that puts the allocation sites of each library next to the
+ * ones that create an object which serves one call and is dropped, and next to the shares of
+ * the executed allocations of the library that such disposable sites made, that sites whose
+ * one call returns the class of their object made, and that sites which could not be matched
+ * with the bytecode made, averaged over the runs.
+ */
+public final class TexDisposableRows implements Tex {
+
+    private final Iterable<Library> libraries;
+
+    public TexDisposableRows(final Iterable<Library> libraries) {
+        this.libraries = libraries;
+    }
+
+    @Override
+    public String text() {
+        return StreamSupport.stream(this.libraries.spliterator(), false)
+            .map(
+                lib -> String.format(
+                    Locale.ROOT,
+                    "%s & %,d & %,d & %.1f & %.1f & %.1f \\\\%n",
+                    lib.name(),
+                    lib.count("Declared Sites"),
+                    lib.count("Declared Disposable"),
+                    lib.share("Executed Disposable"),
+                    lib.share("Executed Chained"),
+                    lib.share("Executed Unmatched")
+                )
+            )
+            .collect(Collectors.joining("", "\\newcommand{\\disposableRows}{%\n", "}\n"));
+    }
+}
