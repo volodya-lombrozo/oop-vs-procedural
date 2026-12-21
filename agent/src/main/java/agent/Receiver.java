@@ -22,6 +22,11 @@ import java.util.function.Supplier;
  * while the reset clears the table may stay there uncounted, and the next window may
  * then report a few instances fewer than it saw, just as its calls may keep or lose
  * the few that raced with the reset.
+ * A call counts itself among the calls before it reserves a slot or counts a reuse, and
+ * a call that loses a slot to another thread gives its reservation back before it counts
+ * a reuse, so a snapshot reads the reuses first, the instances next and the calls last:
+ * then no call counts twice, and outside a reset the instances and the reuses of a row
+ * never add up to more than its calls, even while calls race with the snapshot.
  */
 final class Receiver {
 
@@ -79,9 +84,9 @@ final class Receiver {
     }
 
     List<Supplier<String>> snapshot(final Supplier<String> head) {
-        final long sum = this.calls.sum();
-        final int instances = this.size.get();
         final long reused = this.reuses.sum();
+        final int instances = this.size.get();
+        final long sum = this.calls.sum();
         return sum > 0
             ? List.of(() -> String.format("%s,%d,%d,%d", head.get(), instances, reused, sum))
             : List.of();
