@@ -59,7 +59,7 @@ final class Site {
         for (final Map.Entry<Class<?>, Receiver> entry : this.receivers.entrySet()) {
             rows.addAll(
                 entry.getValue().rows(
-                    String.format(
+                    () -> String.format(
                         "%d,%s,%s,%s",
                         number, this.head, entry.getKey().getName(),
                         new Target(entry.getKey(), this.method).name()

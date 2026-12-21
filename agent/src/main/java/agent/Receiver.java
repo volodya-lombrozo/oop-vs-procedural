@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLongArray;
 import java.util.concurrent.atomic.LongAdder;
+import java.util.function.Supplier;
 
 /**
  * The calls that the receivers of one class made at one call site, with the number of
@@ -74,12 +75,12 @@ final class Receiver {
         this.size.set(0);
     }
 
-    List<String> rows(final String head) {
+    List<String> rows(final Supplier<String> head) {
         final long sum = this.calls.sum();
         List<String> rows = Collections.emptyList();
         if (sum > 0) {
             rows = Collections.singletonList(
-                String.format("%s,%d,%d,%d", head, this.size.get(), this.reuses.sum(), sum)
+                String.format("%s,%d,%d,%d", head.get(), this.size.get(), this.reuses.sum(), sum)
             );
         }
         return rows;

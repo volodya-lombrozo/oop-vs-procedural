@@ -17,7 +17,7 @@ final class ReceiverTest {
         }
         MatcherAssert.assertThat(
             "does not count the calls on one reused instance as one instance and its reuses",
-            receiver.rows("x"),
+            receiver.rows(() -> "x"),
             Matchers.contains(String.format("x,1,%d,%d", count - 1, count))
         );
     }
@@ -29,7 +29,7 @@ final class ReceiverTest {
         ThreadLocalRandom.current().ints().distinct().limit(count).forEach(receiver::count);
         MatcherAssert.assertThat(
             "does not count every fresh instance as an instance of its own",
-            receiver.rows("y"),
+            receiver.rows(() -> "y"),
             Matchers.contains(String.format("y,%d,0,%d", count, count))
         );
     }
@@ -42,7 +42,7 @@ final class ReceiverTest {
         ThreadLocalRandom.current().ints().distinct().limit(count).forEach(receiver::count);
         MatcherAssert.assertThat(
             "does not stop counting fresh instances at its bound",
-            receiver.rows("z"),
+            receiver.rows(() -> "z"),
             Matchers.contains(String.format("z,%d,0,%d", bound, count))
         );
     }
@@ -60,7 +60,7 @@ final class ReceiverTest {
         }
         MatcherAssert.assertThat(
             "does not tell a pool of reused instances beyond its bound from fresh instances",
-            receiver.rows("w"),
+            receiver.rows(() -> "w"),
             Matchers.contains(String.format("w,%d,%d,%d", bound, bound * (rounds - 1), rounds * (bound + 1)))
         );
     }
@@ -74,8 +74,21 @@ final class ReceiverTest {
         receiver.count(identity);
         MatcherAssert.assertThat(
             "does not forget the instances that it saw before a reset",
-            receiver.rows("v"),
+            receiver.rows(() -> "v"),
             Matchers.contains("v,1,0,1")
+        );
+    }
+
+    @Test
+    void skipsHeadOfReceiverThatNeverCalled() {
+        MatcherAssert.assertThat(
+            "does not skip the head of a receiver class that made no call",
+            new Receiver(ThreadLocalRandom.current().nextInt(4, 32)).rows(
+                () -> {
+                    throw new IllegalStateException("The head of a silent receiver is resolved");
+                }
+            ),
+            Matchers.emptyIterable()
         );
     }
 
@@ -83,7 +96,7 @@ final class ReceiverTest {
     void skipsReceiverThatNeverCalled() {
         MatcherAssert.assertThat(
             "does not skip a receiver class that made no call",
-            new Receiver(ThreadLocalRandom.current().nextInt(4, 32)).rows("u"),
+            new Receiver(ThreadLocalRandom.current().nextInt(4, 32)).rows(() -> "u"),
             Matchers.emptyIterable()
         );
     }
