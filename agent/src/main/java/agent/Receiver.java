@@ -1,6 +1,5 @@
 package agent;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLongArray;
@@ -79,11 +78,13 @@ final class Receiver {
         this.size.set(0);
     }
 
-    List<String> rows(final Supplier<String> head) {
+    List<Supplier<String>> snapshot(final Supplier<String> head) {
         final long sum = this.calls.sum();
+        final int instances = this.size.get();
+        final long reused = this.reuses.sum();
         return sum > 0
-            ? Collections.singletonList(String.format("%s,%d,%d,%d", head.get(), this.size.get(), this.reuses.sum(), sum))
-            : Collections.emptyList();
+            ? List.of(() -> String.format("%s,%d,%d,%d", head.get(), instances, reused, sum))
+            : List.of();
     }
 
     private boolean reserve() {

@@ -1,8 +1,8 @@
 package agent;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.LongAdder;
+import java.util.function.Supplier;
 
 /**
  * One method in the bytecode of a program, with the number of times the program entered it.
@@ -28,12 +28,10 @@ final class Entry {
         this.calls.reset();
     }
 
-    List<String> rows() {
+    List<Supplier<String>> snapshot() {
         final long sum = this.calls.sum();
-        List<String> rows = Collections.emptyList();
-        if (sum > 0) {
-            rows = Collections.singletonList(String.format("%s,%d", this.head, sum));
-        }
-        return rows;
+        return sum > 0
+            ? List.of(() -> String.format("%s,%d", this.head, sum))
+            : List.of();
     }
 }

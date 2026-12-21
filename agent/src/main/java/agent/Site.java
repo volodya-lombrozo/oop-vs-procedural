@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.LongAdder;
+import java.util.function.Supplier;
 
 /**
  * One call site or allocation site in the bytecode of a program, with the number of times
@@ -50,15 +51,15 @@ final class Site {
         this.receivers.values().forEach(Receiver::reset);
     }
 
-    List<String> rows(final int number) {
-        final List<String> rows = new ArrayList<>(1);
+    List<Supplier<String>> snapshot(final int number) {
+        final List<Supplier<String>> rows = new ArrayList<>(1);
         final long plain = this.calls.sum();
         if (plain > 0) {
-            rows.add(String.format("%d,%s,,,,,%d", number, this.head, plain));
+            rows.add(() -> String.format("%d,%s,,,,,%d", number, this.head, plain));
         }
         for (final Map.Entry<Class<?>, Receiver> entry : this.receivers.entrySet()) {
             rows.addAll(
-                entry.getValue().rows(
+                entry.getValue().snapshot(
                     () -> String.format(
                         "%d,%s,%s,%s",
                         number, this.head, entry.getKey().getName(),

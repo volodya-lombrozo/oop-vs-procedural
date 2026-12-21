@@ -17,7 +17,7 @@ final class ReceiverTest {
         }
         MatcherAssert.assertThat(
             "does not count the calls on one reused instance as one instance and its reuses",
-            receiver.rows(() -> "x"),
+            new Snapshot(receiver.snapshot(() -> "x")).rows(),
             Matchers.contains(String.format("x,1,%d,%d", count - 1, count))
         );
     }
@@ -29,7 +29,7 @@ final class ReceiverTest {
         ThreadLocalRandom.current().ints().distinct().limit(count).forEach(receiver::count);
         MatcherAssert.assertThat(
             "does not count every fresh instance as an instance of its own",
-            receiver.rows(() -> "y"),
+            new Snapshot(receiver.snapshot(() -> "y")).rows(),
             Matchers.contains(String.format("y,%d,0,%d", count, count))
         );
     }
@@ -42,7 +42,7 @@ final class ReceiverTest {
         ThreadLocalRandom.current().ints().distinct().limit(count).forEach(receiver::count);
         MatcherAssert.assertThat(
             "does not stop counting fresh instances at its bound",
-            receiver.rows(() -> "z"),
+            new Snapshot(receiver.snapshot(() -> "z")).rows(),
             Matchers.contains(String.format("z,%d,0,%d", bound, count))
         );
     }
@@ -60,7 +60,7 @@ final class ReceiverTest {
         }
         MatcherAssert.assertThat(
             "does not tell a pool of reused instances beyond its bound from fresh instances",
-            receiver.rows(() -> "w"),
+            new Snapshot(receiver.snapshot(() -> "w")).rows(),
             Matchers.contains(String.format("w,%d,%d,%d", bound, bound * (rounds - 1), rounds * (bound + 1)))
         );
     }
@@ -74,7 +74,7 @@ final class ReceiverTest {
         receiver.count(identity);
         MatcherAssert.assertThat(
             "does not forget the instances that it saw before a reset",
-            receiver.rows(() -> "v"),
+            new Snapshot(receiver.snapshot(() -> "v")).rows(),
             Matchers.contains("v,1,0,1")
         );
     }
@@ -83,12 +83,36 @@ final class ReceiverTest {
     void skipsHeadOfReceiverThatNeverCalled() {
         MatcherAssert.assertThat(
             "does not skip the head of a receiver class that made no call",
-            new Receiver(ThreadLocalRandom.current().nextInt(4, 32)).rows(
-                () -> {
-                    throw new IllegalStateException("The head of a silent receiver is resolved");
-                }
-            ),
+            new Snapshot(
+                new Receiver(ThreadLocalRandom.current().nextInt(4, 32)).snapshot(
+                    () -> {
+                        throw new IllegalStateException("The head of a silent receiver is resolved");
+                    }
+                )
+            ).rows(),
             Matchers.emptyIterable()
+        );
+    }
+
+    @Test
+    void keepsCountsThatItSawBeforeResolvingHead() {
+        final Receiver receiver = new Receiver(ThreadLocalRandom.current().nextInt(4, 32));
+        final int identity = ThreadLocalRandom.current().nextInt();
+        final int count = ThreadLocalRandom.current().nextInt(5, 50);
+        for (int idx = 0; idx < count; ++idx) {
+            receiver.count(identity);
+        }
+        MatcherAssert.assertThat(
+            "does not keep the counts it saw before the head resolved, while the program calls on",
+            new Snapshot(
+                receiver.snapshot(
+                    () -> {
+                        receiver.count(identity);
+                        return "u";
+                    }
+                )
+            ).rows(),
+            Matchers.contains(String.format("u,1,%d,%d", count - 1, count))
         );
     }
 
@@ -100,7 +124,7 @@ final class ReceiverTest {
         new Crowd(threads, codes).accept(receiver);
         MatcherAssert.assertThat(
             "does not count the instances that several threads share once each, and their other calls as reuses",
-            receiver.rows(() -> "t"),
+            new Snapshot(receiver.snapshot(() -> "t")).rows(),
             Matchers.contains(
                 String.format("t,%d,%d,%d", codes.length, codes.length * (threads - 1), codes.length * threads)
             )
@@ -117,7 +141,7 @@ final class ReceiverTest {
         ).accept(receiver);
         MatcherAssert.assertThat(
             "does not count exactly as many instances as its bound when several threads see more",
-            receiver.rows(() -> "s"),
+            new Snapshot(receiver.snapshot(() -> "s")).rows(),
             Matchers.contains(Matchers.startsWith(String.format("s,%d,", bound)))
         );
     }

@@ -21,7 +21,7 @@ final class ProbedClassTest {
         probed.applyAsLong(count);
         MatcherAssert.assertThat(
             "does not count the calls of the only receiver class of a call site",
-            Tally.sites().rows(),
+            Tally.sites().snapshot().rows(),
             Matchers.hasItem(
                 Matchers.allOf(
                     Matchers.containsString(
@@ -43,7 +43,7 @@ final class ProbedClassTest {
         probed.applyAsLong(count);
         MatcherAssert.assertThat(
             "does not count the calls of the third receiver class of a call site",
-            Tally.sites().rows(),
+            Tally.sites().snapshot().rows(),
             Matchers.hasItem(
                 Matchers.allOf(
                     Matchers.containsString(
@@ -62,7 +62,7 @@ final class ProbedClassTest {
         probed.applyAsLong(ThreadLocalRandom.current().nextLong(3, 30));
         MatcherAssert.assertThat(
             "does not resolve the inherited method that a receiver class runs",
-            Tally.sites().rows(),
+            Tally.sites().snapshot().rows(),
             Matchers.hasItem(
                 Matchers.containsString(
                     String.format(
@@ -81,7 +81,7 @@ final class ProbedClassTest {
         probed.applyAsLong(count);
         MatcherAssert.assertThat(
             "does not count the calls on one reused receiver as one instance and its reuses",
-            Tally.sites().rows(),
+            Tally.sites().snapshot().rows(),
             Matchers.hasItem(
                 Matchers.endsWith(
                     String.format(
@@ -100,7 +100,7 @@ final class ProbedClassTest {
         probed.applyAsLong(count);
         MatcherAssert.assertThat(
             "does not count the fresh receiver of every call as an instance of its own",
-            Tally.sites().rows(),
+            Tally.sites().snapshot().rows(),
             Matchers.hasItem(
                 Matchers.endsWith(
                     String.format(
@@ -119,7 +119,7 @@ final class ProbedClassTest {
         probed.applyAsLong(count);
         MatcherAssert.assertThat(
             "does not count the calls of a static method",
-            Tally.sites().rows(),
+            Tally.sites().snapshot().rows(),
             Matchers.hasItem(
                 Matchers.endsWith(
                     String.format(",static,%s,applyAsLong(J)J,java.lang.Long,sum,(JJ)J,,,,,%d", probed.caller(), count)
@@ -135,7 +135,7 @@ final class ProbedClassTest {
         probed.applyAsLong(count);
         MatcherAssert.assertThat(
             "does not count the objects that a site allocates",
-            Tally.sites().rows(),
+            Tally.sites().snapshot().rows(),
             Matchers.hasItem(
                 Matchers.endsWith(
                     String.format(",new,%s,applyAsLong(J)J,agent.fixture.Square,,,,,,,%d", probed.caller(), count)

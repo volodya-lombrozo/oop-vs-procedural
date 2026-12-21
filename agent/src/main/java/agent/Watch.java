@@ -17,6 +17,8 @@ import java.util.List;
  * its end, and then writes the start, the end, and the bytes that the program allocated in
  * between into one CSV file, the counts of all sites into another, and the entries into all
  * methods into a third.
+ * It freezes the counts as soon as the window ends, because the program keeps calling
+ * while the agent resolves targets and formats rows.
  */
 final class Watch implements Runnable {
 
@@ -45,10 +47,12 @@ final class Watch implements Runnable {
         this.await("stop");
         final long stop = System.currentTimeMillis();
         final long after = threads.getTotalThreadAllocatedBytes();
-        final List<String> rows = new ArrayList<>(this.sites.rows());
+        final Snapshot called = this.sites.snapshot();
+        final Snapshot entered = this.entries.snapshot();
+        final List<String> rows = new ArrayList<>(called.rows());
         rows.add(0, "site,kind,caller,method,owner,name,descriptor,receiver,target,instances,reuses,calls");
         this.write("sites.csv", rows);
-        final List<String> methods = new ArrayList<>(this.entries.rows());
+        final List<String> methods = new ArrayList<>(entered.rows());
         methods.add(0, "class,method,descriptor,calls");
         this.write("methods.csv", methods);
         this.write(
