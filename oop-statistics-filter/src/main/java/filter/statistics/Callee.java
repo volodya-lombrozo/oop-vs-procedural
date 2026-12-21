@@ -13,7 +13,7 @@ import org.objectweb.asm.tree.analysis.Analyzer;
 import org.objectweb.asm.tree.analysis.AnalyzerException;
 
 /**
- * One method, named by the class that declares it, its name, and its descriptor, that receives
+ * One method, named by the class that declares it and by its name with its descriptor, that receives
  * an object of a known class in one of its local variables, the receiver or a parameter, so that
  * its body can tell whether the object goes beyond it.
  *
@@ -28,17 +28,14 @@ final class Callee {
 
     private final String owner;
 
-    private final String name;
-
-    private final String desc;
+    private final String method;
 
     private final int slot;
 
-    Callee(final String kind, final String owner, final String name, final String desc, final int slot) {
+    Callee(final String kind, final String owner, final String method, final int slot) {
         this.kind = kind;
         this.owner = owner;
-        this.name = name;
-        this.desc = desc;
+        this.method = method;
         this.slot = slot;
     }
 
@@ -60,7 +57,7 @@ final class Callee {
     Step step(final Classpath classpath) {
         final Optional<MethodNode> method = classpath.node(this.owner).flatMap(
             node -> node.methods.stream()
-                .filter(candidate -> candidate.name.equals(this.name) && candidate.desc.equals(this.desc))
+                .filter(candidate -> this.method.equals(candidate.name + candidate.desc))
                 .findFirst()
         );
         Step step = new Step(Disposal.UNRESOLVED, Collections.emptyList());
@@ -97,6 +94,6 @@ final class Callee {
     }
 
     private String key() {
-        return String.format("%s|%s.%s%s|%d", this.kind, this.owner, this.name, this.desc, this.slot);
+        return String.format("%s|%s.%s|%d", this.kind, this.owner, this.method, this.slot);
     }
 }

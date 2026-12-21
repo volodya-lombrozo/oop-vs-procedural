@@ -21,9 +21,10 @@ import org.objectweb.asm.tree.MethodNode;
  * receiver or as one of its arguments, or nothing when they cannot be known.
  *
  * <p>A static call, a constructor, and an invokespecial of a private or a super method reach
- * the method that their owner names, looked up as the JVM resolves it. A virtual or interface
- * call whose receiver is the object dispatches by the class of the object, which the allocation
- * fixed, so the callee is the method that the JVM selects from that class up its superclasses,
+ * the method that their owner names, looked up as the JVM resolves it, and so does a virtual
+ * or interface call of a private method, which a nestmate makes since Java 11. Any other virtual
+ * or interface call whose receiver is the object dispatches by the class of the object, which the
+ * allocation fixed, so the callee is the method that the JVM selects from that class up its superclasses,
  * and then among the default methods of its superinterfaces, at any depth. A package-private
  * method that a class of another package redeclares does not override it, so when the nearest
  * method is package-private, every method further up, and every default method, counts too.
@@ -57,6 +58,8 @@ final class Dispatch {
                 found = this.declared(call.owner, call.name, call.desc, slot);
             } else if (call.getOpcode() == Opcodes.INVOKESPECIAL) {
                 found = this.special(call.owner, call.name, call.desc, slot);
+            } else if (this.secret(call.owner, call.name, call.desc)) {
+                found = this.declared(call.owner, call.name, call.desc, slot);
             } else if (position == 0 || !doubtful) {
                 found = this.selected(this.kind, call.owner, call.name, call.desc, slot);
             } else if (call.getOpcode() == Opcodes.INVOKEVIRTUAL) {
@@ -66,6 +69,15 @@ final class Dispatch {
             }
         }
         return found;
+    }
+
+    private boolean secret(final String owner, final String name, final String desc) {
+        return this.classpath.node(owner).map(
+            node -> node.methods.stream().anyMatch(
+                method -> method.name.equals(name) && method.desc.equals(desc)
+                    && (method.access & (Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC)) == Opcodes.ACC_PRIVATE
+            )
+        ).orElse(false);
     }
 
     private Optional<List<Callee>> selected(
@@ -88,7 +100,7 @@ final class Dispatch {
                     if (method.name.equals(name) && method.desc.equals(desc)
                         && (method.access & (Opcodes.ACC_STATIC | Opcodes.ACC_ABSTRACT)) == 0
                         && ((method.access & Opcodes.ACC_PRIVATE) == 0 || node.get().name.equals(owner))) {
-                        found.add(new Callee(this.kind, node.get().name, name, desc, slot));
+                        found.add(new Callee(this.kind, node.get().name, name + desc, slot));
                         done = (method.access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED | Opcodes.ACC_PRIVATE)) != 0;
                     }
                 }
@@ -131,7 +143,7 @@ final class Dispatch {
                     node.get().methods.stream()
                         .filter(method -> method.name.equals(name) && method.desc.equals(desc))
                         .filter(method -> (method.access & (Opcodes.ACC_STATIC | Opcodes.ACC_ABSTRACT | Opcodes.ACC_PRIVATE)) == 0)
-                        .forEach(method -> found.add(new Callee(this.kind, face, name, desc, slot)));
+                        .forEach(method -> found.add(new Callee(this.kind, face, name + desc, slot)));
                     queue.addAll(node.get().interfaces);
                 } else {
                     missing = true;
@@ -153,7 +165,7 @@ final class Dispatch {
         final boolean statical
     ) {
         return this.declaration(owner, name, desc, statical)
-            .map(node -> Collections.singletonList(new Callee(this.kind, node.name, name, desc, slot)));
+            .map(node -> Collections.singletonList(new Callee(this.kind, node.name, name + desc, slot)));
     }
 
     private Optional<ClassNode> declaration(
@@ -185,7 +197,7 @@ final class Dispatch {
     private Optional<List<Callee>> declared(final String owner, final String name, final String desc, final int slot) {
         return this.classpath.node(owner)
             .filter(node -> node.methods.stream().anyMatch(method -> method.name.equals(name) && method.desc.equals(desc)))
-            .map(node -> Collections.singletonList(new Callee(this.kind, owner, name, desc, slot)));
+            .map(node -> Collections.singletonList(new Callee(this.kind, owner, name + desc, slot)));
     }
 
     private Optional<List<Callee>> special(final String owner, final String name, final String desc, final int slot) {
@@ -218,7 +230,7 @@ final class Dispatch {
                                         && (method.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) == 0
                                 )
                         )
-                        .map(declarer -> Collections.singletonList(new Callee(this.kind, declarer.name, name, desc, slot)));
+                        .map(declarer -> Collections.singletonList(new Callee(this.kind, declarer.name, name + desc, slot)));
                 }
                 return found;
             }

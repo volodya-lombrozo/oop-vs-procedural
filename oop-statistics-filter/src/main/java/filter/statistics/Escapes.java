@@ -26,7 +26,8 @@ import org.objectweb.asm.tree.MethodInsnNode;
  * leans towards fewer disposable sites. A callee that cannot be known or read, and a search that
  * meets more distinct callees than its bound, make the site unresolved, unless a leak shows up
  * first. Recursion visits every callee
- * once. Each body is read once for each class of object and local variable, and the verdict of
+ * once. The VM itself may keep an object whose class has a finalizer, which no bytecode of a
+ * callee shows, so such objects are not told apart. Each body is read once for each class of object and local variable, and the verdict of
  * each start is kept, so that the sites that allocate one class share their work.</p>
  */
 final class Escapes {
@@ -58,7 +59,7 @@ final class Escapes {
     Disposal disposal(final String kind, final MethodInsnNode init, final MethodInsnNode call) {
         Disposal verdict = Disposal.DISPOSABLE;
         for (final Optional<List<Callee>> start : Arrays.asList(
-            Optional.of(Collections.singletonList(new Callee(kind, init.owner, init.name, init.desc, 0))),
+            Optional.of(Collections.singletonList(new Callee(kind, init.owner, init.name + init.desc, 0))),
             new Dispatch(this.classpath, kind).callees(call, 0, false)
         )) {
             if (start.isPresent()) {

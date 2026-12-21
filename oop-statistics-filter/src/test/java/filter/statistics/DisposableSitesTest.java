@@ -859,4 +859,28 @@ final class DisposableSitesTest {
             Matchers.is(Optional.of(Disposal.DISPOSABLE))
         );
     }
+
+    @Test
+    void labelsAllocationWhosePrivateSuperclassMethodLeaksItDespiteSubclassNamesakeAsKept(@TempDir final Path dir) throws IOException {
+        final List<CSVRecord> rows = new ProbedRows(
+            String.format(
+                "%d,new,cr.Use,run()Ljava/lang/String;,cr.Fmt,,,,,%d",
+                ThreadLocalRandom.current().nextInt(1, 100_000), ThreadLocalRandom.current().nextInt(1, 100_000)
+            )
+        ).all();
+        MatcherAssert.assertThat(
+            "does not label an allocation whose superclass constructor leaks it in a private method that a subclass method of the same name does not override as kept",
+            new DisposableSites(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir, "cr/Use",
+                        "package cr; class Base { static Object last; Base() { this.init(); } private void init() { last = this; } } final class Fmt extends Base { public void init() { } String show() { return \"\"; } } final class Use { String run() { return new Fmt().show(); } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "cr"
+            ).sites().get("cr.Use,run()Ljava/lang/String;").label(rows.get(0), rows),
+            Matchers.is(Optional.of(Disposal.KEPT))
+        );
+    }
 }
