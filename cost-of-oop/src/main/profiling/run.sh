@@ -8,7 +8,7 @@
 ## end, waits for the agent to write its files, and stops both processes.
 ## It sources window.sh, as solo.sh does, to wait for the agent and check the length of the
 ## window, so it fails when the window that the agent wrote is more than a second longer or
-## shorter than WINDOW.
+## shorter than WINDOW, and fails at once when the program stops before its agent writes it.
 ## It fails as well when a request failed inside that window, by the rule of Run.requests() in
 ## oop-statistics-filter, which refuses such a window too, but only after the last run: a sample
 ## is inside the window when its time stamp is between the two stamps of the window, both
