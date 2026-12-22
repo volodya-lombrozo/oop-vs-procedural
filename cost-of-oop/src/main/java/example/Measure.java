@@ -8,6 +8,7 @@ import java.nio.file.Paths;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
+import org.openjdk.jmh.profile.GCProfiler;
 import org.openjdk.jmh.results.RunResult;
 import org.openjdk.jmh.runner.Runner;
 import org.openjdk.jmh.runner.RunnerException;
@@ -15,9 +16,9 @@ import org.openjdk.jmh.runner.options.OptionsBuilder;
 import org.openjdk.jmh.runner.options.TimeValue;
 
 /**
- * Command line entry that times the two loops of the motivating example with JMH, once with
- * the default flags of the JVM and once without escape analysis, and saves the timings
- * together with the settings and the JVM that produced them.
+ * Command line entry that measures with JMH the bytes that one iteration of each loop of the
+ * motivating example allocates, once with the default flags of the JVM and once without escape
+ * analysis, and saves them together with the settings and the JVM that produced them.
  */
 public final class Measure {
 
@@ -26,8 +27,8 @@ public final class Measure {
         final int warmups = 5;
         final int iterations = 5;
         final int seconds = 1;
-        final Properties timings = new Properties();
-        timings.setProperty(
+        final Properties allocations = new Properties();
+        allocations.setProperty(
             "jvm",
             String.format(
                 "%s (build %s, %s)",
@@ -36,10 +37,10 @@ public final class Measure {
                 System.getProperty("os.arch")
             )
         );
-        timings.setProperty("forks", String.valueOf(forks));
-        timings.setProperty("warmups", String.valueOf(warmups));
-        timings.setProperty("iterations", String.valueOf(iterations));
-        timings.setProperty("seconds", String.valueOf(seconds));
+        allocations.setProperty("forks", String.valueOf(forks));
+        allocations.setProperty("warmups", String.valueOf(warmups));
+        allocations.setProperty("iterations", String.valueOf(iterations));
+        allocations.setProperty("seconds", String.valueOf(seconds));
         final Map<String, String[]> runs = Map.of(
             "", new String[0],
             "-noescape", new String[] {"-XX:-DoEscapeAnalysis"}
@@ -54,24 +55,29 @@ public final class Measure {
                         .warmupTime(TimeValue.seconds(seconds))
                         .measurementIterations(iterations)
                         .measurementTime(TimeValue.seconds(seconds))
+                        .addProfiler(GCProfiler.class)
                         .jvmArgsAppend(run.getValue())
                         .build()
                 ).run()
             ) {
                 final String method = result.getParams().getBenchmark()
                     .replaceAll(".*\\.", "");
-                timings.setProperty(
+                allocations.setProperty(
                     String.format(
                         "%s%s",
                         method.replaceAll("([a-z])([A-Z])", "$1-$2").toLowerCase(Locale.ROOT),
                         run.getKey()
                     ),
-                    String.valueOf(result.getPrimaryResult().getScore())
+                    String.valueOf(
+                        result.getSecondaryResults().get("gc.alloc.rate.norm").getScore()
+                    )
                 );
             }
         }
         try (Writer writer = Files.newBufferedWriter(Paths.get(args[0]), StandardCharsets.UTF_8)) {
-            timings.store(writer, "Timings of the motivating example, in milliseconds");
+            allocations.store(
+                writer, "Allocations of the motivating example, in bytes per iteration of a loop"
+            );
         }
     }
 }

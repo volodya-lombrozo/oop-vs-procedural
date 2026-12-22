@@ -16,7 +16,7 @@ SITES := $(FILTER)/target/call-sites.csv
 SELECTION := $(FILTER)/target/selection.csv
 SNAPSHOT := $(FILTER)/selection-snapshot.csv
 EXAMPLE := cost-of-oop/target/classpath.txt
-TIMINGS := cost-of-oop/target/example.properties
+BYTES := cost-of-oop/target/example.properties
 TEX := $(addprefix paper/,$(sort $(shell grep -ohE 'tmp/[a-z0-9.-]+\.(tex|java)' paper/main.tex paper/tex/*.tex)))
 PREMISES := paper/premises.txt
 PREMISED := $(addprefix paper/tmp/,$(addsuffix .tex,$(sort $(shell grep -E '^ *[-a-z0-9]' $(PREMISES) | grep -oE '[a-z][a-z0-9.-]*'))))
@@ -104,7 +104,7 @@ $(EXAMPLE): cost-of-oop/pom.xml $(shell find cost-of-oop/src/main/java cost-of-o
 	touch $@
 	$(summary)
 
-$(TIMINGS): $(EXAMPLE)
+$(BYTES): $(EXAMPLE)
 	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Measure $@
 	$(summary)
 
@@ -457,7 +457,7 @@ paper/tmp/object-oriented.java: cost-of-oop/src/main/java/example/ObjectOriented
 	sed -e '/^package /d' -e '/^\/\*\*/,/^ \*\//d' -e '/./,$$!d' $< > $@
 	$(summary)
 
-paper/tmp/example-%.tex: $(TIMINGS) $(EXAMPLE)
+paper/tmp/example-%.tex: $(BYTES) $(EXAMPLE)
 	mkdir -p paper/tmp
 	java -cp "cost-of-oop/target/classes:$$(cat $(EXAMPLE))" example.Paper $* $< $@
 	$(summary)

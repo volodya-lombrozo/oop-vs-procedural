@@ -1,21 +1,29 @@
 \section{Conclusion}\label{sec:conclusion}
 
-In this study, we measured how much dynamic dispatch and allocation remains at runtime in
-  \embed{tmp/libraries-count.tex} Java libraries,
+In this study, we asked how often programmers choose objects over static methods in their own
+  code, and what the object does that a static method could not,
+  in \embed{tmp/libraries-count.tex} Java libraries,
   observed in \embed{tmp/workload-programs.tex} Java programs that their maintainers wrote,
-  built on frameworks that we picked by hand,
-  by counting the receiver classes at their call sites and the bytes that the programs allocated.
-Little dispatch remains:
-  megamorphic calls make up only \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the calls of
-  a library on average and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% at most.
-Allocation remains:
+  built on frameworks that we picked by hand.
+The premise of the study holds in these libraries:
   escape analysis removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
   that the programs allocated on average under C2
   and \embed{tmp/allocation-graal-removed-bytes-mean.tex}\% under Graal,
-  and less than half of them in every program under both.
+  and less than half of them in every program under both,
+  while megamorphic calls make up only \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the
+  calls of a library on average and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% at most.
+What an object needs that a static method does not is thus an allocation.
 The libraries are written with objects:
   static methods make up only \embed{tmp/declared-static-mean.tex}\% of declarations on average,
   and outnumber instance methods and constructors \embed{tmp/declared-static-above-half.tex}.
-The findings on dispatch and on allocation agree with what earlier studies report for benchmark
-  programs.
-How long the remaining calls and allocations take stays open.
+On average, \embed{tmp/selfless-declared-mean.tex}\% of the instance methods of a library never
+  use their object, override no method, and are overridden by no class of the library,
+  and they receive \embed{tmp/selfless-executed-mean.tex}\% of its executed calls,
+  and the sites that create an object for a single call and then drop it
+  make \embed{tmp/disposable-executed-mean.tex}\% of its allocations.
+By the count of declarations and by these two narrow counts,
+  our answer to RQ1 is that, on average,
+  the programmers of these libraries chose objects for most of their methods,
+  and that code that did not need its object was rare.
+\placeholder{The answer to RQ2 goes here once the classification has run.}
+How long the objects take stays open, since we measured no time.

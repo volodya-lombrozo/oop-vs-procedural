@@ -8,8 +8,6 @@ authors:
 - family-names: Bugayenko
   given-names: Yegor
   orcid: "https://orcid.org/0000-0001-6370-0678"
-title: "Object-Oriented vs. Procedural: A Profiling Insight into Java Method Usage Patterns"
-journal: "todo: Journal Name"
+title: "Why Not Static? How Often Java Programmers Choose Objects over Static Methods, and What For"
 year: 2024
-publisher: "todo: Publisher"
 doi: "10.5281/zenodo.11060930"

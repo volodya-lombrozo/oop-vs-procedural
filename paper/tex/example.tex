@@ -1,19 +1,20 @@
 \section{Motivating Example}\label{sec:example}
 
 A Java program in \cref{fig:procedural-simple-sample} uses only static methods
-  and instantiates no objects.
+  and creates no objects.
 Its functionally equivalent counterpart in \cref{fig:oop-simple-sample} uses the Decorator
-  Pattern~\cite{gamma1995design} and allocates two objects in every iteration of its loop.
+  Pattern~\cite{gamma1995design} and creates two objects in every iteration of its loop.
 Both loops run 40 million iterations and return their sum, so that the compiler cannot remove them.
-We timed the |sum| method of each program with JMH on \embed{tmp/example-jvm.tex},
+We measured the bytes that one iteration of each loop allocates,
+  with the profiler of the garbage collector in JMH on \embed{tmp/example-jvm.tex},
   in \embed{tmp/example-forks.tex} fresh JVMs,
   each running \embed{tmp/example-warmups.tex} warmup and \embed{tmp/example-iterations.tex}
-  measured iterations of \embed*{tmp/example-seconds.tex}~s,
-  since a single JVM run can mislead~\cite{georges2007java-performance-evaluation}.
-With the default flags of the JVM, the object-oriented program takes \embed{tmp/example-ratio.tex}
-  times as long as the procedural one.
+  measured iterations of \embed*{tmp/example-seconds.tex}~s.
 With escape analysis turned off by the |-XX:-DoEscapeAnalysis| flag,
-  it takes \embed{tmp/example-ratio-noescape.tex} times as long.
+  one iteration of the object-oriented program allocates
+  \embed{tmp/example-bytes-object-oriented-noescape.tex}~bytes,
+  while the procedural program allocates nothing measurable.
+With the default flags of the JVM, neither program allocates anything measurable.
 
 \begin{figure}
 \ffinput{tmp/procedural.java}
@@ -35,35 +36,25 @@ In every iteration, the procedural program executes two |invokestatic|.
 The object-oriented one executes two |new|, two |invokespecial| of the constructors,
   each of which runs one more |invokespecial| of the constructor of |Object|, one |invokevirtual|,
   and one |invokeinterface|.
-Bytecode, however, is not what runs: the JIT compiler of HotSpot inlines all these calls and,
-  since neither object escapes the iteration that creates it,
-  replaces both objects with their fields~\cite{choi1999escape,kotzmann2005escape}.
-This is why the two programs run at almost the same speed with the default flags,
-  and why the gap reappears once escape analysis is off and the allocations stay.
+A static method needs no object, so the procedural loop asks for no memory.
+Each |new| of the object-oriented loop asks for an object on the heap,
+  unless the JIT compiler proves that the object does not escape
+  and replaces it with its fields~\cite{choi1999escape,kotzmann2005escape}.
+Neither object escapes the iteration that creates it,
+  so HotSpot removes both with the default flags,
+  and the allocations reappear once escape analysis is off.
+The calls are a different matter:
+  a call to an instance method differs from an |invokestatic| in compiled code
+  only when the JIT compiler cannot devirtualize and inline
+  it~\cite{ishizaki2000study,kotzmann2008design},
+  and each call site of this loop sees one receiver class.
 
-Objects differ from static methods at runtime in two ways:
-  virtual calls (polymorphism) and object allocations.
-A call to an instance method compiles to |invokevirtual| or |invokeinterface|
-  and differs from an |invokestatic| in compiled code only when the JIT compiler cannot
-  devirtualize and inline it~\cite{ishizaki2000study,kotzmann2008design}.
-Object allocations are implemented in Java by the |new| opcode,
-  which is not required in case of a procedural approach and the use of static methods:
-  no objects are allocated at all.
-Even without polymorphism and dynamic dispatch,
-  the objects of this example take longer than static methods
-  once the JVM does not remove their allocations.
-
-The intent of this example is to show that the time that objects take in Java
-  depends on how well the JVM optimizes
-  them~\cite{virtual-calls-lee2000reducing,prokopec2019optimization}.
-Optimizations such as object inlining~\cite{object-inlining-lhotak2002run}
-  and escape analysis~\cite{choi1999escape,kotzmann2005escape,stadler2014partial}
-  can remove the difference,
-  and in this example HotSpot removes it; with escape analysis off,
-  the same objects take \embed{tmp/example-ratio-noescape.tex} times as long.
-Two programs of a few lines show that both outcomes exist,
-  not how much time objects take in a library, and the rest of this paper measures no time.
-Which of the two happens depends on the code that runs.
-The aim of the research was to find out how often each happens in widely used libraries:
-  how many of their calls the JIT compiler cannot bind,
-  and how many of the bytes that their programs allocate escape analysis leaves on the heap.
+The example is the best case for escape analysis:
+  its objects live for one iteration and never leave the method that creates them.
+Objects in real code escape more often~\cite{stadler2014partial},
+  and in every program that we ran, escape analysis removed less than half of the allocated bytes,
+  as \cref{sec:dispatch} shows.
+An object that a programmer chooses thus costs memory on the heap unless the JVM removes it,
+  while a static method costs none.
+How often programmers choose objects in their own code,
+  and what these objects do that static methods could not, is what the rest of this paper asks.

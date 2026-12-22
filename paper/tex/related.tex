@@ -34,8 +34,8 @@ Most escape analyses give up on an object as soon as it escapes on a single bran
 Graal also explores the call graph incrementally and alternates inlining with other
   optimizations, since inlining widens their scope~\cite{prokopec2019optimization}.
 \Cref{sec:example} shows, for two small programs,
-  that such optimizations can make objects as fast as static methods,
-  but only as long as escape analysis applies.
+  that escape analysis can remove every allocation that the objects of one of them need,
+  but only because none of these objects escapes.
 Whether objects can match static methods in general,
   given the fundamental differences between the object-oriented and procedural paradigms,
   remains an open question~\cite{holzle1991optimizing}.

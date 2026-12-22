@@ -55,11 +55,12 @@
 }
 \newcommand{\deprecated}[1]{\textcolor{gray!50}{#1}} % Gray text for deprecation
 \newcommand{\update}[1]{\textcolor{blue!50}{#1}} % Blue text for updates
+\newcommand{\placeholder}[1]{\textcolor{red}{[#1]}}
 
 \bibliographystyle{plainurl}
 
-\title{Mostly Monomorphic, Mostly on the Heap: Dynamic Dispatch and Allocation in Open Source Java Libraries}
-\titlerunning{Mostly Monomorphic, Mostly on the Heap}
+\title{Why Not Static? How Often Java Programmers Choose Objects over Static Methods, and What For}
+\titlerunning{Why Not Static?}
 
 \author{Vladimir Zakharov}{Huawei, Moscow, Russia}{volodya.lombrozo@gmail.com}{https://orcid.org/0009-0007-2420-5675}{}
 \author{Yegor Bugayenko}{Huawei, Moscow, Russia \and Innopolis University, Kazan, Russia}{yegor256@gmail.com}{https://orcid.org/0000-0001-6370-0678}{}
@@ -69,7 +70,7 @@
 \ccsdesc[500]{Software and its engineering~Object oriented languages}
 \ccsdesc[300]{General and reference~Empirical studies}
 
-\keywords{object-oriented programming, dynamic dispatch, escape analysis, application runtime behavior}
+\keywords{object-oriented programming, static methods, object allocation, escape analysis, empirical study}
 
 \tolerance=2000
 

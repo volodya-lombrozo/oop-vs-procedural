@@ -1,35 +1,32 @@
 \begin{abstract}
-Objects in Java need two things at runtime that static methods do not:
-  a call to an instance method may be dispatched by the class of its receiver,
-  and the receiver must be allocated first.
-Just-in-time compilers remove both where they can,
-  by binding the calls whose sites see few receiver classes
-  and by removing the objects that do not escape.
-This study asks how much dynamic dispatch and allocation remains, after such optimizations,
-  in widely used Java libraries.
+A static method in Java needs no object, so a call to one allocates nothing,
+  while an instance method needs an object on the heap.
+Nothing in the language forces a program to create objects of its own,
+  yet programmers create them.
+This study asks how often programmers choose objects over static methods in their own code,
+  and what the object does that a static method could not.
 It picks \embed{tmp/selection-count.tex} open-source Java frameworks by hand,
   runs programs built on them under a Java agent of our own,
-  which records the entries into every method of a program as its profile,
-  and observes \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
-  profiles, one per source repository.
-The agent counted the receiver classes and the target methods that every call site of these
-  libraries saw, and the bytes that the programs allocated with escape analysis on and off,
-  under two JIT compilers of HotSpot, C2 and Graal.
-Little dispatch remains:
-  megamorphic calls, which the JIT compiler cannot bind, make up
-  \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the calls of a library on average
-  and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% at most.
-Allocation remains:
-  the escape analysis of C2 removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
-  that a program allocated on average and \embed{tmp/allocation-removed-bytes-max.tex}\% at most,
-  and that of Graal \embed{tmp/allocation-graal-removed-bytes-mean.tex}\%
-  and \embed{tmp/allocation-graal-removed-bytes-max.tex}\%.
-Both findings agree with what earlier studies report for benchmark programs,
-  and the study adds to them the view of dispatch by library;
-  it counts calls and bytes and measures no time in the libraries.
+  and observes \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of
+  these programs, one per source repository.
+The premise of the study holds in these libraries:
+  escape analysis removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
+  that a program allocated on average under C2 and \embed{tmp/allocation-graal-removed-bytes-mean.tex}\%
+  under Graal,
+  while megamorphic calls, which the JIT compiler cannot bind, make up
+  \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the calls of a library on average,
+  so what an object needs that a static method does not is an allocation.
 These libraries are written with objects:
   static methods make up between \embed{tmp/declared-static-min.tex}\%
   and \embed{tmp/declared-static-max.tex}\% of the methods that developers declared in a library,
-  \embed{tmp/declared-static-mean.tex}\% on average,
-  and outnumber instance methods and constructors \embed{tmp/declared-static-above-half.tex}.
+  \embed{tmp/declared-static-mean.tex}\% on average.
+On average, \embed{tmp/selfless-declared-mean.tex}\% of the instance methods of a library never
+  use their object, override no method, and are overridden by no class of the library,
+  which makes them candidates for static methods,
+  and the sites that create an object for a single call and then drop it
+  make \embed{tmp/disposable-executed-mean.tex}\% of its allocations.
+To learn what the objects do, a language model classifies uses of objects sampled from the traces
+  into categories fixed in advance, checked against labels that two humans give by hand.
+\placeholder{The answer to RQ2 goes here once the classification has run.}
+The study counts calls, objects, and bytes, and measures no time.
 \end{abstract}

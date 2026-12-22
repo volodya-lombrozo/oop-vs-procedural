@@ -8,19 +8,19 @@ import java.nio.file.Paths;
 import java.util.Properties;
 
 /**
- * Command line entry that turns the timings of the motivating example into one LaTeX
+ * Command line entry that turns the allocations of the motivating example into one LaTeX
  * fragment of the paper, found by its name.
  */
 public final class Paper {
 
     public static void main(final String... args) throws IOException {
-        final Properties timings = new Properties();
+        final Properties allocations = new Properties();
         try (Reader reader = Files.newBufferedReader(Paths.get(args[1]), StandardCharsets.UTF_8)) {
-            timings.load(reader);
+            allocations.load(reader);
         }
         Files.write(
             Paths.get(args[2]),
-            new Fragment(timings, args[0]).text().getBytes(StandardCharsets.UTF_8)
+            new Fragment(allocations, args[0]).text().getBytes(StandardCharsets.UTF_8)
         );
     }
 }
