@@ -1,32 +1,12 @@
 \section{Threats to Validity}\label{sec:threats}
 
-We group the threats to our answer into construct, internal, and external ones,
-  and assess for each of them which half of the answer it touches and in which direction it could
-  move it.
+We group the threats by what they touch:
+  the answer to RQ1, the classification planned for RQ2, and the check of the premise,
+  and assess for each of them in which direction it could move what we report.
 
-\subsection{Construct Validity}
+\subsection{RQ1: Objects and Static Methods}
 
-\emph{Counts instead of times.}
-An instance method is not always dynamically dispatched:
-  private methods and constructors are bound statically,
-  and the JIT compiler devirtualizes many monomorphic calls.
-The counts of \cref{sec:rq1} therefore do not tell how the calls are bound;
-  they concern the style that developers chose.
-The counts of \cref{sec:dispatch} tell more, but through proxies.
-The receiver classes and the targets that a site saw tell whether HotSpot could bind its calls,
-  not whether it did, since inlining also depends on the size of the callee and on how deep the
-  compiler has already inlined.
-A target counts as one when all receivers that the site saw run one method,
-  while class hierarchy analysis considers every class that the JVM has loaded.
-We measured no times in the libraries,
-  so our counts tell what the JIT compiler can bind and what escape analysis removes,
-  not what a program gains or loses:
-  a megamorphic call may take little time next to the work of its callee,
-  and the bytes that stay on the heap say nothing about the time that allocation and garbage
-  collection take.
-Whether a library would run faster with fewer objects, this study cannot tell.
-
-\emph{Counts of the context.}
+\emph{Declarations as choices.}
 We read a static method as a procedure and every other declaration as a part of an object,
   yet not every declaration is a free choice.
 A method that overrides another or implements an interface cannot be static,
@@ -39,17 +19,52 @@ Neither is likely to decide what \cref{sec:rq1} shows:
   in \embed{tmp/declared-static-mean.tex}\% of their declarations on average.
 Even if every private instance method is counted as a procedure,
   the share of such declarations exceeds one half \embed{tmp/declared-bound-above-half.tex}.
+These counts tell the style that developers chose, not how the JVM binds the calls,
+  since private methods and constructors are bound statically
+  and the JIT compiler devirtualizes many monomorphic calls.
 The symbol solver could not resolve some call sites,
   even with the declared dependencies of each library on its path,
   so a poor resolution may move the static share of call sites in either direction.
 
-\emph{Weights of libraries.}
-We average the shares across libraries, giving each library the same weight,
-  so a library that made few calls moves an average as much as one that made many.
-This choice moves only the averages that we report, not the numbers of each library,
-  which \cref{tab:dispatch,tab:declarations} list.
+\emph{Methods that never use their object.}
+We find these methods in the bytecode of a library alone,
+  so we count some methods that must stay instance methods:
+  those that code outside the library overrides,
+  those that the JVM or a framework calls by reflection on an instance,
+  such as the \texttt{readResolve} hook of serialization or a \texttt{@Bean} method of Spring,
+  and the methods of inner and anonymous classes, which cannot be static before Java 16.
+These methods raise the share, which cannot make it look rarer than it is.
+Other methods lower it:
+  a method that loads \texttt{this} only to call another such method counts as one that uses its
+  object,
+  and a method whose ancestors no JAR holds counts apart as unresolved,
+  though it stays among the instance methods that the share divides by.
 
-\subsection{Internal Validity}
+\emph{Objects created for a single call.}
+Our rule for such an object is narrow:
+  it must reach its constructor and one call, and nothing else.
+An object that a program stores in a local variable before its one call does not count,
+  nor does one whose call returns a class of the object, as the call of a builder does,
+  nor one whose constructor or call the analysis cannot follow, such as a native method.
+The allocations that we divide by also include the string builders that the compiler writes
+  for a concatenation of strings, which no developer chose,
+  and the allocations that we could not match with the bytecode.
+All of these lower the share.
+One choice raises it:
+  a site counts whatever class it allocates,
+  so sites of a library that allocate a class of the JDK or of a dependency count too.
+Most of our choices thus lower the share,
+  so it may understate how often programmers create an object for a single call,
+  which is the direction that weighs against our answer that such code is rare.
+
+\emph{Own code.}
+We count only the classes in the packages of each library,
+  so the objects that the JDK or a dependency creates on behalf of a library stay out,
+  even when the library chose to call the code that creates them.
+Packages stand in for authorship only roughly:
+  classes that an annotation processor writes into them at build time,
+  such as the loggers of JBoss Logging, are in the bytecode but not in the sources,
+  so they raise the share of methods that never use their object, though no developer wrote them.
 
 \emph{Instrumentation.}
 Our agent adds a counter to every method of a program outside the JDK,
@@ -60,6 +75,109 @@ Since we compare counts of calls, not their durations, the slowdown matters only
 The calls of the agent itself stay out of the counts, as \cref{sec:method} describes.
 Every run counted calls only after a warm-up,
   so that the counts show the steady state of a program, not its start.
+Across the runs that counted executed calls, the share of static methods in a library moved by
+  at most \embed{tmp/spread-static.tex} percentage points.
+
+\emph{Weights of libraries.}
+We average the shares across libraries, giving each library the same weight,
+  so a library that made few calls moves an average as much as one that made many.
+This choice moves only the averages that we report, not the numbers of each library,
+  which \cref{tab:dispatch,tab:declarations} list.
+
+\emph{Matching and filtering.}
+We matched the calls of a profile with compiled methods by their classes, names, and descriptors,
+  and counted apart the calls that matched no method, as \cref{sec:method} describes;
+  three programs with known code confirmed that the matching labels each call correctly.
+We chose by hand the threshold of calls per request above which a profile holds a library,
+  and the floor of distinct methods below which we left a library out.
+The build of the paper fails if any part of a profile above the threshold falls under neither a
+  library nor a stated reason, so no library disappeared without our notice.
+Other limits would add or remove libraries that the programs used lightly,
+  and since each library weighs the same in our averages, they would move them.
+\Cref{tab:floors} therefore repeats our numbers without the floor
+  and under three other floors.
+We set the floor after we had seen the libraries below it,
+  and it removes the extremes that we would report without it.
+Megamorphic calls stay below one call in ten in every library only with the floor:
+  without it, their largest share is \embed{tmp/floor-0-megamorphic.tex}\%.
+Static methods take up to \embed{tmp/floor-0-top.tex}\% of the executed calls of a library
+  without the floor and up to \embed{tmp/max-static.tex}\% with it,
+  and they outnumber the other declarations in \embed{tmp/floor-0-majority.tex} of the
+  \embed{tmp/floor-0-libraries.tex} libraries without the floor
+  and \embed{tmp/declared-static-above-half.tex} with it.
+A floor of distinct methods also depends on the window, unlike the threshold:
+  a library that works on a timer enters more methods in a longer run,
+  so our floor holds for windows of \embed{tmp/runs-window.tex} seconds.
+We did not vary the threshold of calls per request.
+
+\emph{Sample of frameworks.}
+Our study is limited to \embed{tmp/workload-programs.tex} programs
+  and \embed{tmp/libraries-count.tex} libraries.
+We picked their frameworks by hand, and some of them fail our own criteria
+  (see \cref{tab:selection}), so they form a convenience sample, not a systematic one,
+  and neither our answer to RQ1 nor our check of the premise generalizes to Java libraries at
+  large, let alone to applications or to other languages.
+The libraries do not belong to a particular open source community: they are made,
+  for example, by the Apache and Eclipse foundations, VMware, Red Hat, FasterXML, QOS.ch,
+  and the communities of Netty, Micronaut, H2, and Thymeleaf,
+  so our numbers do not reflect the style of one group of developers.
+A larger and systematic sample is needed to confirm them.
+
+\emph{Workloads.}
+Our loads were not the traffic of production.
+Five plans sent varied requests to applications that the teams of the frameworks wrote,
+  and four of them submitted forms or bodies;
+  the Tomcat, Derby, and Kafka plans repeated the same kinds of requests,
+  and the Derby and Kafka plans only rewrote and selected single rows of one table or sent messages.
+Four of the five applications are samples, and a sample demonstrates its framework,
+  so it may call the framework more broadly, and classes of business logic less,
+  than an application in production does.
+Plans ran one thread in \embed{tmp/workload-single.tex} of the \embed{tmp/workload-programs.tex}
+  programs, so their profiles show no requests that competed with each other.
+Every plan repeats a fixed list of requests, as \cref{tab:workloads} reports,
+  and an application that serves more kinds of requests may call its libraries differently.
+We checked that the responses of every program kept their size through a window,
+  but not that a request needed the same work from the program at both ends of it.
+The declarations, the call sites, and the methods that never use their object rest on the code
+  alone, so no workload affects them, although the profiles decided which libraries we counted.
+The executed calls and the allocations of \cref{sec:rq1} come from the runs,
+  so they hold for our workloads only.
+
+\subsection{RQ2: What Objects Do}
+
+The classification of RQ2 has not run yet, so its threats are those of its plan.
+The cases will come only from allocation sites that ran in our traces,
+  so our workloads and our libraries decide which uses of objects the model sees.
+The list of categories will be fixed before the run and will give each case one category,
+  so an object that does two things will be counted for one of them,
+  and a reason that the list misses will fall under ``other''.
+The model will see the code around each case, not the whole library,
+  and may give a reason that sounds right but that the code does not support.
+The two of us who will label cases by hand know what the study expects,
+  and may lean towards it;
+  agreement between them and the model will show that the answers are consistent,
+  not that they are right.
+The checks against facts in the code, such as mocks in tests, the fields of a class,
+  and an instance reused in a trace, will cover only some of the categories.
+A pinned version at temperature zero will narrow the variation of the answers
+  but not remove it, and a withdrawn model cannot be asked again,
+  so others will check the published answers, not a new run.
+
+\subsection{The Premise: Dispatch and Allocation}
+
+\emph{Counts instead of times.}
+The receiver classes and the targets that a site saw tell whether HotSpot could bind its calls,
+  not whether it did, since inlining also depends on the size of the callee and on how deep the
+  compiler has already inlined.
+A target counts as one when all receivers that the site saw run one method,
+  while class hierarchy analysis considers every class that the JVM has loaded.
+We measured no times in the libraries,
+  so our counts tell what the JIT compiler can bind and what escape analysis removes,
+  not what a program gains or loses:
+  a megamorphic call may take little time next to the work of its callee,
+  and the bytes that stay on the heap say nothing about the time that allocation and garbage
+  collection take.
+Whether a library would run faster with fewer objects, this study cannot tell.
 
 \emph{Separate runs.}
 The probed runs differ from the runs in which we chose the libraries and counted their executed
@@ -80,8 +198,9 @@ In a trial with Spring, the method that dispatches each request had not reached 
   after 30 seconds of load,
   and escape analysis removed many more bytes after 300 seconds than after 30.
 A warm-up that is too short therefore understates the share of bytes that escape analysis removes,
-  which touches only the allocation half of our answer:
-  the counts of calls, receivers, and targets do not depend on the JIT compiler.
+  in the direction that favors the premise;
+  it touches only the check of allocation,
+  since the counts of calls, receivers, and targets do not depend on the JIT compiler.
 
 \emph{Two compilers.}
 C2 and Graal ran on two builds of the same Java release,
@@ -114,69 +233,9 @@ The share of bytes that escape analysis removed has a range for each program
 In a program whose range reaches zero,
   our runs cannot tell what escape analysis removed from the difference between two runs.
 With \embed{tmp/runs-repeats.tex} runs of a mode we report these ranges and no confidence
-  intervals, and our answer for allocation holds at the top of every range.
-Across the runs that counted executed calls, the share of static methods in a library moved by
-  at most \embed{tmp/spread-static.tex} percentage points.
+  intervals, and the premise holds at the top of every range.
 
-\emph{Matching and filtering.}
-We matched the calls of a profile with compiled methods by their classes, names, and descriptors,
-  and counted apart the calls that matched no method, as \cref{sec:method} describes;
-  three programs with known code confirmed that the matching labels each call correctly.
-We chose by hand the threshold of calls per request above which a profile holds a library,
-  and the floor of distinct methods below which we left a library out.
-The build of the paper fails if any part of a profile above the threshold falls under neither a
-  library nor a stated reason, so no library disappeared without our notice.
-Other limits would add or remove libraries that the programs used lightly,
-  and since each library weighs the same in our averages, they would move them.
-\Cref{tab:floors} therefore repeats our numbers without the floor
-  and under three other floors.
-We set the floor after we had seen the libraries below it,
-  and it removes the extremes that we would report without it.
-Megamorphic calls stay below one call in ten in every library only with the floor:
-  without it, their largest share is \embed{tmp/floor-0-megamorphic.tex}\%.
-Static methods take up to \embed{tmp/floor-0-top.tex}\% of the executed calls of a library
-  without the floor and up to \embed{tmp/max-static.tex}\% with it,
-  and they outnumber the other declarations in \embed{tmp/floor-0-majority.tex} of the
-  \embed{tmp/floor-0-libraries.tex} libraries without the floor
-  and \embed{tmp/declared-static-above-half.tex} with it.
-A floor of distinct methods also depends on the window, unlike the threshold:
-  a library that works on a timer enters more methods in a longer run,
-  so our floor holds for windows of \embed{tmp/runs-window.tex} seconds.
-We did not vary the threshold of calls per request.
-
-\subsection{External Validity}
-
-\emph{Sample of frameworks.}
-Our study is limited to \embed{tmp/workload-programs.tex} programs
-  and \embed{tmp/libraries-count.tex} libraries.
-We picked their frameworks by hand, and some of them fail our own criteria
-  (see \cref{tab:selection}), so they form a convenience sample, not a systematic one,
-  and our answer does not generalize to Java libraries at large, let alone to applications or to
-  other languages.
-The libraries do not belong to a particular open source community: they are made,
-  for example, by the Apache and Eclipse foundations, VMware, Red Hat, FasterXML, QOS.ch,
-  and the communities of Netty, Micronaut, H2, and Thymeleaf,
-  so our numbers do not reflect the style of one group of developers.
-A larger and systematic sample is needed to confirm them.
-
-\emph{Workloads.}
-Our loads were not the traffic of production.
-Five plans sent varied requests to applications that the teams of the frameworks wrote,
-  and four of them submitted forms or bodies;
-  the Tomcat, Derby, and Kafka plans repeated the same kinds of requests,
-  and the Derby and Kafka plans only rewrote and selected single rows of one table or sent messages.
-Four of the five applications are samples, and a sample demonstrates its framework,
-  so it may call the framework more broadly, and classes of business logic less,
-  than an application in production does.
-Plans ran one thread in \embed{tmp/workload-single.tex} of the \embed{tmp/workload-programs.tex}
-  programs, so their profiles show no requests that competed with each other.
-Every plan repeats a fixed list of requests, as \cref{tab:workloads} reports,
-  and an application that serves more kinds of requests may call its libraries differently.
-We checked that the responses of every program kept their size through a window,
-  but not that a request needed the same work from the program at both ends of it.
-Our answer therefore holds for our workloads only.
-This weighs most on dispatch:
+\emph{Variety of requests.}
+Our workloads weigh most on dispatch:
   a program that repeats a few kinds of requests sends few receiver classes through each site,
   so more varied requests could make more sites megamorphic.
-The declarations and the call sites of \cref{sec:rq1} rest on the sources alone,
-  so no workload affects them, although the profiles decided which libraries we counted.
