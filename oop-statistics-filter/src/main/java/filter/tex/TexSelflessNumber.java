@@ -14,8 +14,9 @@ import java.util.stream.StreamSupport;
  * One number from the selfless CSV, found by its name, that the paper may input in its text:
  * how many instance methods of the libraries never use their object and could have been
  * declared static, how many instance methods with a body they declare, how many never use
- * their object but a class of the library overrides them, and how many could not be decided
- * since an ancestor of their class is missing, all summed over the libraries; the mean, the
+ * their object but a class of the library overrides them, how many could not be decided
+ * since an ancestor of their class is missing, and how many belong to classes that no
+ * production source declares, all summed over the libraries; the mean, the
  * smallest, and the largest share of selfless methods among the instance methods of a library,
  * and of the executed calls of a library that reached them, averaged over the runs, and the
  * same for unresolved methods, with the name of the library that holds each largest share;
@@ -47,6 +48,7 @@ public final class TexSelflessNumber implements Tex {
         numbers.put("selfless-instance", () -> sum.apply("Declared Instance"));
         numbers.put("selfless-overridden", () -> sum.apply("Declared Overridden"));
         numbers.put("selfless-unresolved", () -> sum.apply("Declared Unresolved"));
+        numbers.put("selfless-unsourced", () -> sum.apply("Declared Unsourced"));
         final Map<String, String> kinds = new LinkedHashMap<>(0);
         kinds.put("declared", "Declared Selfless");
         kinds.put("executed", "Executed Selfless");

@@ -64,8 +64,12 @@ We count only the classes in the packages of each library,
   even when the library chose to call the code that creates them.
 Packages stand in for authorship only roughly:
   classes that an annotation processor writes into them at build time,
-  such as generated logger classes, are in the bytecode but not in the sources,
-  so they raise the share of methods that never use their object, though no developer wrote them.
+  such as generated logger classes, are in the bytecode but not in the sources.
+We leave out the methods of such unsourced classes,
+  which also drops a few classes that developers wrote, in Kotlin or under directories
+  named after examples,
+  and the calls of these classes stay among the calls that the executed share divides by,
+  which may lower that share.
 
 \emph{Instrumentation.}
 Our agent adds a counter to every method of a program outside the JDK,

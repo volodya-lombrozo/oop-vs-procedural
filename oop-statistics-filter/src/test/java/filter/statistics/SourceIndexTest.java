@@ -71,6 +71,29 @@ final class SourceIndexTest {
         );
     }
 
+    @Test
+    void keepsTailThatTwoFilesShareAmongTails(@TempDir final Path dir) throws IOException {
+        final String name = String.format("Мох%d", ThreadLocalRandom.current().nextInt(1, 100_000));
+        this.file(dir, String.format("a-mod/src/main/java/org/z/%s.java", name));
+        this.file(dir, String.format("b-mod/src/main/java/org/z/%s.java", name));
+        MatcherAssert.assertThat(
+            "drops a tail that two files share from the tails of the sources",
+            new SourceIndex(dir).tails(),
+            Matchers.hasItem(String.format("org/z/%s.java", name))
+        );
+    }
+
+    @Test
+    void leavesTestFilesOutOfTails(@TempDir final Path dir) throws IOException {
+        final String name = String.format("Сок%d", ThreadLocalRandom.current().nextInt(1, 100_000));
+        this.file(dir, String.format("src/test/java/org/u/%s.java", name));
+        MatcherAssert.assertThat(
+            "gives a tail of a file of the tests",
+            new SourceIndex(dir).tails(),
+            Matchers.not(Matchers.hasItem(String.format("org/u/%s.java", name)))
+        );
+    }
+
     private Path file(final Path dir, final String path) throws IOException {
         final Path file = dir.resolve(path);
         Files.createDirectories(file.getParent());

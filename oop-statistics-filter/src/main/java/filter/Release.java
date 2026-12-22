@@ -12,6 +12,7 @@ import filter.statistics.StatisticsCaseDisposable;
 import filter.statistics.StatisticsCaseSelfless;
 import filter.statistics.Selflessness;
 import filter.statistics.SelflessMethods;
+import filter.statistics.SourcedMethods;
 import filter.statistics.StatisticsCaseWithModifiers;
 import java.nio.file.Path;
 import java.util.Collections;
@@ -59,7 +60,9 @@ final class Release {
     }
 
     Stream<StatisticsCase> selfless(final String title, final Iterable<CSV> runs, final String... filters) {
-        final Map<String, Selflessness> methods = new SelflessMethods(this.jars, this.dependencies, filters).methods();
+        final Map<String, Selflessness> methods = new SourcedMethods(
+            new SelflessMethods(this.jars, this.dependencies, filters), this.jars, this.sources
+        ).methods();
         return StreamSupport.stream(runs.spliterator(), false)
             .map(run -> new StatisticsCaseSelfless(title, run, methods, filters));
     }

@@ -14,13 +14,15 @@ import java.util.stream.Collectors;
 /**
  * One row of the selfless CSV: the title of a library, the instance methods with a body that
  * its classes compile, counted by what their bytecode tells about their need for an object,
- * and, for one traced run, all executed calls of the library next to the calls that reached
- * its selfless methods and its unresolved ones.
+ * next to the methods of its classes that no production source declares, and, for one traced
+ * run, all executed calls of the library next to the calls that reached its selfless methods
+ * and its unresolved ones.
  *
  * <p>The share of selfless declarations, and of unresolved ones, is taken among the instance
- * methods with a body, and the share of selfless calls, and of unresolved ones, among all calls
- * of the library that the run counted, constructors and methods that no JAR compiles included,
- * as the libraries CSV counts them.
+ * methods with a body of the classes that a production source declares, and the share of
+ * selfless calls, and of unresolved ones, among all calls of the library that the run counted,
+ * constructors, methods that no JAR compiles, and methods of classes that no production source
+ * declares included, as the libraries CSV counts them.
  * The declarations are the same in every run, so they repeat in every row of a library.</p>
  */
 public final class StatisticsCaseSelfless implements StatisticsCase {
@@ -53,9 +55,10 @@ public final class StatisticsCaseSelfless implements StatisticsCase {
         final long total = calls.values().stream().mapToLong(Long::longValue).sum();
         final long executed = this.executed(calls, Selflessness.SELFLESS);
         final long unresolved = this.executed(calls, Selflessness.UNRESOLVED);
+        final long instance = this.methods.size() - this.declared(Selflessness.UNSOURCED);
         return Arrays.asList(
             new CSVCell("Application", this.title),
-            new CSVCell("Declared Instance", this.methods.size()),
+            new CSVCell("Declared Instance", instance),
             new CSVCell("Declared Bound", this.declared(Selflessness.BOUND)),
             new CSVCell("Declared Overriding", this.declared(Selflessness.OVERRIDING)),
             new CSVCell("Declared Overridden", this.declared(Selflessness.OVERRIDDEN)),
@@ -63,17 +66,18 @@ public final class StatisticsCaseSelfless implements StatisticsCase {
             new CSVCell("Declared Inner", this.declared(Selflessness.INNER)),
             new CSVCell("Declared Unresolved", this.declared(Selflessness.UNRESOLVED)),
             new CSVCell("Declared Selfless", this.declared(Selflessness.SELFLESS)),
+            new CSVCell("Declared Unsourced", this.declared(Selflessness.UNSOURCED)),
             new CSVCell("Total", total),
             new CSVCell("Executed Selfless", executed),
             new CSVCell("Executed Unresolved", unresolved),
             new CSVCell(
                 "Declared Selfless, %",
-                this.percent(this.declared(Selflessness.SELFLESS), this.methods.size())
+                this.percent(this.declared(Selflessness.SELFLESS), instance)
             ),
             new CSVCell("Executed Selfless, %", this.percent(executed, total)),
             new CSVCell(
                 "Declared Unresolved, %",
-                this.percent(this.declared(Selflessness.UNRESOLVED), this.methods.size())
+                this.percent(this.declared(Selflessness.UNRESOLVED), instance)
             ),
             new CSVCell("Executed Unresolved, %", this.percent(unresolved, total))
         );

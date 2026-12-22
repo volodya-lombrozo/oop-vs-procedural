@@ -263,7 +263,10 @@ For each library, we took the share of static methods among all of its calls in 
 To find the instance methods that never use their object,
   we read the bytecode of each library in the JARs of \cref{step:static}.
 We took every instance method with a body,
-  except constructors and the synthetic and bridge methods that the compiler writes.
+  except constructors and the synthetic and bridge methods that the compiler writes,
+  and left out the \embed{tmp/selfless-unsourced.tex} methods of unsourced classes,
+  which no Java file of the production sources of \cref{step:static} declares,
+  such as the logger classes that annotation processors generate at build time.
 Such a method is selfless when its bytecode never loads \texttt{this}, it is not synchronized,
   and it needs no object to be dispatched:
   it overrides or implements no method of an ancestor, by the rules with which the JVM selects
@@ -281,7 +284,7 @@ We counted apart as inner a method that would otherwise be selfless or unresolve
 For each library, we took the share of selfless methods among its instance methods with a body,
   the unresolved ones included,
   and the share of its executed calls in the runs of \cref{step:libraries} that reached them,
-  with the calls to constructors and to unmatched methods among all calls,
+  with the calls to constructors, to unmatched methods, and to unsourced classes among all calls,
   averaged over the runs;
   we took the same two shares of the unresolved methods.
 

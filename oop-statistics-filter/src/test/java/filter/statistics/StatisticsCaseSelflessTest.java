@@ -206,4 +206,70 @@ final class StatisticsCaseSelflessTest {
             Matchers.hasItem(String.format("Declared Hook=%d", count))
         );
     }
+
+    @Test
+    void countsDeclaredUnsourcedMethodsApart() {
+        final int count = ThreadLocalRandom.current().nextInt(1, 50);
+        final Map<String, Selflessness> methods = IntStream.range(0, count).boxed().collect(
+            Collectors.toMap(index -> String.format("fi.Лог_$logger.m%d$str()Ljava/lang/String;", index), index -> Selflessness.UNSOURCED)
+        );
+        methods.put("fi.Лог.warn()V", Selflessness.SELFLESS);
+        MatcherAssert.assertThat(
+            "does not count the declared methods of classes without a production source apart",
+            new StatisticsCaseSelfless(
+                "Лог 1.3",
+                () -> new StringReader("class,method,descriptor,calls\n"),
+                methods,
+                "fi"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Declared Unsourced=%d", count))
+        );
+    }
+
+    @Test
+    void leavesUnsourcedMethodsOutOfInstanceMethods() {
+        final int count = ThreadLocalRandom.current().nextInt(1, 50);
+        final Map<String, Selflessness> methods = IntStream.range(0, count).boxed().collect(
+            Collectors.toMap(index -> String.format("fj.Gen%d.make()V", index), index -> Selflessness.UNSOURCED)
+        );
+        methods.put("fj.Hand.cut()V", Selflessness.SELFLESS);
+        methods.put("fj.Hand.hold()V", Selflessness.BOUND);
+        MatcherAssert.assertThat(
+            "counts the methods of classes without a production source among the instance methods",
+            new StatisticsCaseSelfless(
+                "Hand 2.8",
+                () -> new StringReader("class,method,descriptor,calls\n"),
+                methods,
+                "fj"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Declared Instance=2")
+        );
+    }
+
+    @Test
+    void sharesSelflessMethodsAmongSourcedInstanceMethods() {
+        final Map<String, Selflessness> methods = IntStream.range(0, ThreadLocalRandom.current().nextInt(1, 50)).boxed().collect(
+            Collectors.toMap(index -> String.format("fk.Jaxb%d.value()I", index), index -> Selflessness.UNSOURCED)
+        );
+        methods.put("fk.Pen.ink()V", Selflessness.SELFLESS);
+        methods.put("fk.Pen.cap()V", Selflessness.BOUND);
+        methods.put("fk.Pen.nib()V", Selflessness.BOUND);
+        methods.put("fk.Pen.clip()V", Selflessness.BOUND);
+        MatcherAssert.assertThat(
+            "does not share the selfless methods among the instance methods of classes with a production source",
+            new StatisticsCaseSelfless(
+                "Pen 6.1",
+                () -> new StringReader("class,method,descriptor,calls\n"),
+                methods,
+                "fk"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Declared Selfless, %=25.0000")
+        );
+    }
 }
