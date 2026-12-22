@@ -56,10 +56,11 @@ import org.objectweb.asm.tree.analysis.AnalyzerException;
  * <p>The bytecode of the site alone cannot tell what the constructor or the call do with the
  * object inside: a constructor that registers this somewhere, or a call that stores it, keeps
  * it alive. So a site that the rule above would call disposable is disposable only when the
- * object also stays inside its constructor and its one call, at any depth, as {@link Escapes}
- * decides from the bytecode of the library, of its dependencies, and of the JDK. The object
- * leaks, and the site is kept, when a callee that receives it stores it into a field or an
- * array, returns it, throws it, or captures it in a lambda. The site is unresolved instead when
+ * object also stays inside its constructor, its one call, and the finalize method of its class,
+ * which the VM may call before it drops the object, at any depth, as {@link Escapes} decides
+ * from the bytecode of the library, of its dependencies, and of the JDK. The object leaks, and
+ * the site is kept, when a callee that receives it stores it into a field or an array, returns
+ * it, throws it, or captures it in a lambda. The site is unresolved instead when
  * a callee cannot be known, such as a method of a class that no JAR holds, a native method, or
  * an interface call of another object that takes the object as an argument, or when the search
  * meets more distinct callees than its bound, which is a thousand unless the caller sets
