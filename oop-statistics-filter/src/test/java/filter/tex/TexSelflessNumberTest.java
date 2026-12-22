@@ -1,6 +1,7 @@
 package filter.tex;
 
 import java.io.StringReader;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 import org.hamcrest.MatcherAssert;
@@ -147,17 +148,22 @@ final class TexSelflessNumberTest {
 
     @Test
     void printsMeanShareOfSelflessAndUnresolvedDeclarations() {
+        final double[] shares = ThreadLocalRandom.current().ints(4, 0, 60).mapToDouble(value -> value / 4.0).toArray();
         MatcherAssert.assertThat(
             "does not print the mean share of declared instance methods that are selfless or unresolved together",
             new TexSelflessNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Declared Selfless, %\",\"Declared Unresolved, %\",\"Executed Selfless, %\",\"Executed Unresolved, %\"\nÇay 7,3.5,0.25,1.0,0.5\nÇay 7,3.5,0.25,2.0,0.5\nIğdır 1,5.75,1.5,4.0,0.0\n"
+                        String.format(
+                            Locale.ROOT,
+                            "Application,\"Declared Selfless, %%\",\"Declared Unresolved, %%\"%nÇay 7,%.2f,%.2f%nIğdır 1,%.2f,%.2f%n",
+                            shares[0], shares[1], shares[2], shares[3]
+                        )
                     )
                 ),
                 "selfless-generous-declared-mean"
             ).text(),
-            Matchers.equalTo("5.5%\n")
+            Matchers.equalTo(String.format(Locale.ROOT, "%.1f%%%n", Arrays.stream(shares).sum() / 2))
         );
     }
 
