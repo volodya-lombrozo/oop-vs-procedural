@@ -5,7 +5,7 @@ import java.util.Properties;
 
 /**
  * One fragment of LaTeX that the paper inputs from the allocations of the motivating example:
- * how many megabytes one call of a loop allocates, or a setting of the measurement.
+ * how many bytes one iteration of a loop allocates, or a setting of the measurement.
  */
 public final class Fragment {
 
@@ -20,11 +20,11 @@ public final class Fragment {
 
     public String text() {
         final String value;
-        if (this.name.startsWith("megabytes-")) {
+        if (this.name.startsWith("bytes-")) {
             value = String.format(
                 Locale.ROOT,
                 "%.1f",
-                Double.parseDouble(this.value(this.name.substring("megabytes-".length()))) / 1.0e6
+                Double.parseDouble(this.value(this.name.substring("bytes-".length())))
             );
         } else {
             value = this.value(this.name).replaceAll("([_#&$%])", "\\\\$1");

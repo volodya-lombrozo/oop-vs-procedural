@@ -5,19 +5,19 @@ A Java program in \cref{fig:procedural-simple-sample} uses only static methods
 Its functionally equivalent counterpart in \cref{fig:oop-simple-sample} uses the Decorator
   Pattern~\cite{gamma1995design} and creates two objects in every iteration of its loop.
 Both loops run 40 million iterations and return their sum, so that the compiler cannot remove them.
-We measured the bytes that one call of the |sum| method of each program allocates,
+We measured the bytes that one iteration of each loop allocates,
   with the profiler of the garbage collector in JMH on \embed{tmp/example-jvm.tex},
   in \embed{tmp/example-forks.tex} fresh JVMs,
   each running \embed{tmp/example-warmups.tex} warmup and \embed{tmp/example-iterations.tex}
   measured iterations of \embed*{tmp/example-seconds.tex}~s.
 With escape analysis turned off by the |-XX:-DoEscapeAnalysis| flag,
-  one call of the object-oriented program allocates
-  \embed{tmp/example-megabytes-object-oriented-noescape.tex}~MB,
-  and one call of the procedural program allocates
-  \embed{tmp/example-megabytes-procedural-noescape.tex}~MB.
+  one iteration of the object-oriented program allocates
+  \embed{tmp/example-bytes-object-oriented-noescape.tex}~bytes,
+  and one iteration of the procedural program allocates
+  \embed{tmp/example-bytes-procedural-noescape.tex}~bytes.
 With the default flags of the JVM,
-  the object-oriented program allocates \embed{tmp/example-megabytes-object-oriented.tex}~MB
-  and the procedural one \embed{tmp/example-megabytes-procedural.tex}~MB.
+  the object-oriented program allocates \embed{tmp/example-bytes-object-oriented.tex}~bytes
+  per iteration and the procedural one \embed{tmp/example-bytes-procedural.tex}~bytes.
 
 \begin{figure}
 \ffinput{tmp/procedural.java}

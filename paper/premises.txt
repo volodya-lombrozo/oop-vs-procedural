@@ -8,7 +8,7 @@
 # results.tex: "Our hypothesis thus holds for dynamic dispatch:
 #   megamorphic calls stay below one call in ten in every library",
 #   with "Calls that the JIT compiler cannot bind are rare" (introduction.tex),
-#   "what an object costs is its allocation, not its dispatch" (abstract.tex),
+#   "what an object needs that a static method does not is an allocation" (abstract.tex),
 #   and "The premise holds in these libraries" (abstract.tex and conclusion.tex)
 dispatch-megamorphic-calls-max < 10
 # results.tex: "The floor [...] matters here",
@@ -50,10 +50,19 @@ dispatch-one-receiver-mean > 50
 #   and "so the libraries are written with objects" (discussion.tex)
 declared-static-majority * 2 < declared-count
 # results.tex: "on average, static methods are the smaller part of a library in each of the
-#   three counts", which are the declarations, the call sites, and the executed calls
+#   three counts", which are the declarations, the call sites, and the executed calls,
+#   with "on average, the programmers of these libraries chose objects for most of their methods"
+#   (introduction.tex and conclusion.tex)
 declared-static-mean < 50
 sites-static-mean < 50
 mean-static < 50
+# introduction.tex and conclusion.tex: "and that code that did not need its object was rare",
+#   which rests on the share of selfless methods among the instance methods of a library,
+#   the share of its executed calls that reach them,
+#   and the share of its allocations that disposable sites make, all on average
+selfless-declared-mean < 10
+selfless-executed-mean < 10
+disposable-executed-mean < 10
 # threats.tex: "it removes the extremes that we would report without it", which are the
 #   largest megamorphic share above, the largest static share of executed calls, and the
 #   libraries that declare more static methods than other methods
@@ -68,11 +77,11 @@ workload-drift < 2
 peak-stray == 0
 
 # example.tex: "A static method needs no object, so the procedural loop asks for no memory"
-example-megabytes-procedural < 1
-example-megabytes-procedural-noescape < 1
+example-bytes-procedural < 1
+example-bytes-procedural-noescape < 1
 # example.tex: "so HotSpot removes both with the default flags",
 #   with "escape analysis can remove every allocation that the objects of one of them need"
 #   (related.tex)
-example-megabytes-object-oriented < 1
+example-bytes-object-oriented < 1
 # example.tex: "and the allocations reappear once escape analysis is off"
-example-megabytes-object-oriented-noescape > 100
+example-bytes-object-oriented-noescape > 8

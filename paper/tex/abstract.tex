@@ -15,13 +15,14 @@ The premise holds in these libraries:
   under Graal,
   while megamorphic calls, which the JIT compiler cannot bind, make up
   \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the calls of a library on average,
-  so what an object costs is its allocation, not its dispatch.
+  so what an object needs that a static method does not is an allocation.
 These libraries are written with objects:
   static methods make up between \embed{tmp/declared-static-min.tex}\%
   and \embed{tmp/declared-static-max.tex}\% of the methods that developers declared in a library,
   \embed{tmp/declared-static-mean.tex}\% on average.
 On average, \embed{tmp/selfless-declared-mean.tex}\% of the instance methods of a library never
-  use their object and could be static,
+  use their object, override no method, and are overridden by no class of the library,
+  which makes them candidates for static methods,
   and the sites that create an object for a single call and then drop it
   make \embed{tmp/disposable-executed-mean.tex}\% of its allocations.
 To learn what the objects do, a language model classifies uses of objects sampled from the traces

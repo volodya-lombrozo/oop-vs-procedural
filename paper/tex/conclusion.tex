@@ -12,7 +12,7 @@ The premise of the study holds in these libraries:
   and less than half of them in every program under both,
   while megamorphic calls make up only \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the
   calls of a library on average and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% at most.
-What an object costs that a static method does not is thus its allocation.
+What an object needs that a static method does not is thus an allocation.
 The libraries are written with objects:
   static methods make up only \embed{tmp/declared-static-mean.tex}\% of declarations on average,
   and outnumber instance methods and constructors \embed{tmp/declared-static-above-half.tex}.
@@ -20,5 +20,8 @@ On average, \embed{tmp/selfless-declared-mean.tex}\% of the instance methods of 
   use their object and receive \embed{tmp/selfless-executed-mean.tex}\% of its executed calls,
   and the sites that create an object for a single call and then drop it
   make \embed{tmp/disposable-executed-mean.tex}\% of its allocations.
+By these two narrow counts, our answer to RQ1 is that, on average,
+  the programmers of these libraries chose objects for most of their methods,
+  and that code that did not need its object was rare.
 \placeholder{The answer to RQ2 goes here once the classification has run.}
 How long the objects take stays open, since we measured no time.

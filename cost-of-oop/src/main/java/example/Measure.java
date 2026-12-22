@@ -16,7 +16,7 @@ import org.openjdk.jmh.runner.options.OptionsBuilder;
 import org.openjdk.jmh.runner.options.TimeValue;
 
 /**
- * Command line entry that measures with JMH the bytes that one call of each loop of the
+ * Command line entry that measures with JMH the bytes that one iteration of each loop of the
  * motivating example allocates, once with the default flags of the JVM and once without escape
  * analysis, and saves them together with the settings and the JVM that produced them.
  */
@@ -76,7 +76,7 @@ public final class Measure {
         }
         try (Writer writer = Files.newBufferedWriter(Paths.get(args[0]), StandardCharsets.UTF_8)) {
             allocations.store(
-                writer, "Allocations of the motivating example, in bytes per call of a loop"
+                writer, "Allocations of the motivating example, in bytes per iteration of a loop"
             );
         }
     }
