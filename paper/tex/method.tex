@@ -1,12 +1,18 @@
 \section{Method}\label{sec:method}
 
-The intent of this research was to measure how much dynamic dispatch and allocation remains at
-  runtime in open-source Java libraries.
+The intent of this research was to compare how often programmers choose objects
+  with how often they choose static methods in the code of open-source Java libraries,
+  and to check, in the same libraries, the premise that an object costs an allocation
+  that a static method does not.
 Our research methodology, detailed in this Section, was designed in several steps:
-  the first two measure dispatch and allocation,
-  the next four prepare the programs and the libraries that these two need,
-  and the last one counts how much of the code of the libraries is written with objects.
-\Cref{sec:results} reports the outcome of each step and answers the research question.
+  the first two check the premise by measuring dispatch and allocation,
+  the next four prepare the programs and the libraries that all steps need,
+  and the last one counts how much of the code of the libraries is written with objects,
+  which starts the answer to RQ1.
+\placeholder{The steps that count the instance methods that never use their object
+  and the objects created for a single call, and the classification that answers RQ2,
+  are not described here yet.}
+\Cref{sec:results} reports the outcome of each step.
 
 \step{1}{Dispatch}
 \label{step:dispatch}

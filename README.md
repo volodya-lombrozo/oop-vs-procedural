@@ -1,22 +1,25 @@
-# Object-Oriented vs. Procedural: A Profiling Insight into Java Method Usage Patterns
+# Why Not Static?
+
+How Often Java Programmers Choose Objects over Static Methods, and What For
 
 [![DOI](https://zenodo.org/badge/785611469.svg)](https://zenodo.org/doi/10.5281/zenodo.11060929)
 
-Objects in Java carry two overheads that static methods avoid: a call to an
-instance method may be dispatched at runtime by the class of its receiver, and
-the receiver must be allocated first. Just-in-time compilers remove both where
-they can. This study asks how much dynamic dispatch and allocation remains,
-after such optimizations, in widely used Java libraries. It picks open source
-Java frameworks by hand, runs a program built on each of them under a Java
-agent of our own, and observes the libraries that these programs use heavily,
-one per source repository. The agent counts the receiver classes and the target
-methods that every call site of these libraries sees, and the bytes that the
-programs allocate with escape analysis on and off, under two JIT compilers, C2
-and Graal. As context, the study also
-counts the static methods among the declarations in the sources of these
-libraries, among the calls written in these sources, and among the calls that
-the programs execute, which shows how much of this code is written with
-objects.
+A static method in Java needs no object, so a call to one allocates nothing,
+while an instance method needs an object on the heap. Nothing in the language
+forces a program to create objects of its own, yet programmers create them.
+This study asks how often programmers choose objects over static methods in
+their own code, and what the object does that a static method could not. It
+picks open source Java frameworks by hand, runs a program built on each of them
+under a Java agent of our own, and observes the libraries that these programs
+use heavily, one per source repository. It counts the static and the instance
+methods among the declarations in the sources of these libraries, among the
+calls written in these sources, and among the calls that the programs execute,
+and it counts the instance methods that never use their object and the
+allocation sites whose object serves one call and is dropped. To check the
+premise, the agent also counts the receiver classes and the target methods
+that every call site of these libraries sees, and the bytes that the programs
+allocate with escape analysis on and off, under two JIT compilers, C2 and
+Graal.
 
 ## Structure of the Repository
 

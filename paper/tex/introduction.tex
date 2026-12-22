@@ -10,83 +10,102 @@ Because of this duality, Java may be considered as a hybrid programming language
   and procedures.
 
 The two halves of this mix differ in what a call needs at runtime.
-A call to a static method is bound when the program is compiled,
-  while a call to an instance method needs an object, which must be allocated first,
-  and may be dispatched at runtime by the class of that object.
+A static method needs no object, so a call to one allocates nothing,
+  while an instance method needs an object, which the program must first allocate on the heap.
 Earlier work names dynamic dispatch and object allocation as the two primary sources of
   inefficiency in object-oriented programs~\cite{driesen1996direct,budimlic1999cost}.
-Static methods avoid both, and some object-oriented design patterns,
+A just-in-time (JIT) compiler removes much of the first:
+  it binds and inlines a call whose site sees one or two receiver
+  classes~\cite{holzle1991optimizing,ishizaki2000study},
+  and in most benchmark programs most calls go through such
+  sites~\cite{dufour2003dynamic,sewe2011capo}.
+It removes less of the second:
+  escape analysis removes only the objects that do not
+  escape~\cite{choi1999escape,kotzmann2005escape},
+  which make up a small part of the bytes that most benchmarks
+  allocate~\cite{stadler2014partial}.
+What an object costs that a static method does not is therefore its allocation.
+We make no claim about the speed of the calls themselves.
+
+Nothing in Java forces a program to create objects of its own:
+  a program can be written with static methods alone,
+  and some design patterns,
   such as Singleton~\cite{gamma1995elements} and Static Factory Method~\cite{bloch2008effective},
   rely on them.
-A just-in-time (JIT) compiler, however, removes both where it can:
-  it binds a call whose site sees one or two receiver
-  classes~\cite{holzle1991optimizing,ishizaki2000study},
-  and its escape analysis removes the objects that do not
-  escape~\cite{choi1999escape,kotzmann2005escape}.
-How much dispatch and allocation remains thus depends on the code that runs, not on the language.
-Earlier studies have measured both in benchmark programs:
-  in most of them, most calls go through sites with one receiver class or one target
-  method~\cite{dufour2003dynamic,sewe2011capo},
-  and escape analysis removes a small part of the bytes that most of them
-  allocate~\cite{stadler2014partial}.
-They report these numbers for a benchmark as a whole, or for all of its application code.
-To the best of our knowledge, no study has reported the polymorphism of call sites for each of
-  the libraries that Java applications are built on.
+Yet we suspect that programmers create objects anyway,
+  even where a static method would do the same work without the allocation.
+We ask two research questions:
+\begin{description}
+\item[RQ1:] How often do programmers choose objects over static methods in their own code?
+\item[RQ2:] What does the object do that a static method could not?
+\end{description}
+By their own code we mean the code of the libraries that programs are built on,
+  written by the maintainers of each library,
+  and not the JDK beneath them, which creates objects whatever a library chooses.
 
-We ask one research question:
-  how much dynamic dispatch and allocation remains at runtime in these libraries?
-Its two halves are
-  which share of the calls of a library the JIT compiler cannot bind,
-  and which share of the bytes that a program allocates escape analysis leaves on the heap.
-We hypothesize that little of either remains,
-  since the JIT compiler binds a call whose site sees one or two receiver classes,
-  and escape analysis removes the objects that do not escape.
-
-In order to answer the question, we picked \embed{tmp/selection-count.tex} open source Java
-  frameworks by hand,
+To answer RQ1, we picked \embed{tmp/selection-count.tex} open source Java frameworks by hand,
   and ran programs built on them under a Java agent of our own,
   \embed{tmp/runs-repeats.tex} times in each of six modes.
-With probes at every call site, the agent counted the receiver classes and the target methods
-  that each site of these libraries saw;
-  without probes, it measured the bytes that each program allocated,
-  with escape analysis on and with it off,
-  under C2, the optimizing compiler of HotSpot, and under Graal, which takes its place in GraalVM;
-  and in the last mode, it counted every entry into every method outside the JDK,
+In one mode, the agent counted every entry into every method outside the JDK,
   which gave us a profile of each program and told us what libraries it used.
 We observed \embed{tmp/libraries-count.tex} libraries in \embed{tmp/workload-programs.tex} of the
   profiles, counting each source repository once.
-We found that little dynamic dispatch remains in the libraries:
+We counted the static and the instance methods that developers declared in the sources of these
+  libraries, the calls to them that the sources contain, and the calls to them that the programs
+  executed.
+The libraries are written with objects:
+  static methods make up only \embed{tmp/declared-static-mean.tex}\% of declarations on average,
+  and exceed one half \embed{tmp/declared-static-above-half.tex}.
+We then counted two kinds of code where an object was not needed.
+The first is an instance method that never uses its object, which could have been declared static
+  without any other change:
+  on average, such methods make up \embed{tmp/selfless-declared-mean.tex}\% of the instance
+  methods of a library and receive \embed{tmp/selfless-executed-mean.tex}\% of its executed calls.
+The second is an object created for a single call and then dropped,
+  as in |new Formatter().format(value)|:
+  the sites that create such objects made \embed{tmp/disposable-executed-mean.tex}\% of the
+  allocations of a library on average.
+
+To check the premise in the same libraries, the agent ran in the other modes.
+With probes at every call site, it counted the receiver classes and the target methods
+  that each site of these libraries saw;
+  without probes, it measured the bytes that each program allocated,
+  with escape analysis on and with it off,
+  under C2, the optimizing compiler of HotSpot, and under Graal, which takes its place in GraalVM.
+Calls that the JIT compiler cannot bind are rare:
   megamorphic calls, made at sites with more than two receiver classes and more than one target,
-  make up \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of their calls on average
+  make up \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the calls of a library on average
   and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% at most.
 Allocation remains:
   escape analysis removed \embed{tmp/allocation-removed-bytes-mean.tex}\% of the bytes
   that the programs allocated on average under C2
   and \embed{tmp/allocation-graal-removed-bytes-mean.tex}\% under Graal,
   and less than half of them in every program under both.
-Neither finding is new for Java programs as a whole:
-  both agree with the numbers of the earlier studies, as \cref{sec:comparison} shows.
-What our study adds is the view of dispatch by library:
-  the share of megamorphic calls ranges from \embed{tmp/dispatch-megamorphic-calls-min.tex}\%
-  to \embed{tmp/dispatch-megamorphic-calls-max.tex}\% between the libraries of one sample,
-  which a number for a whole program hides.
-Our data show how many calls and bytes the JIT compiler leaves, not how long they take.
+Most of the bytes that these programs allocate thus reach the heap.
+Our data count calls, objects, and bytes, not how long they take.
 
-To tell how much of the code these numbers concern,
-  we also counted the methods that developers declared in the sources of these libraries,
-  the calls to these methods that the sources contain,
-  and the calls to them that the programs executed.
-The libraries are written with objects:
-  static methods make up only \embed{tmp/declared-static-mean.tex}\% of declarations on average,
-  and exceed one half \embed{tmp/declared-static-above-half.tex}.
+To answer RQ2, we ask a large language model to classify uses of objects,
+  sampled at random from the allocation sites that ran in our traces,
+  into a list of categories that we fixed before the run,
+  such as no reason, reuse across calls, mocking in tests, and state kept between calls,
+  together with ``other'' and ``cannot tell''.
+The model answers what the object does that a static method could not,
+  not what its programmer intended, which no reader of the code can know.
+Two of us label a random part of the same cases by hand,
+  and we report Cohen's kappa between the two humans and between them and the model.
+Where the code shows the answer directly, we check the model against it:
+  whether tests mock the class, how many fields the object has,
+  and whether the trace shows the same instance reused.
+The version of the model is pinned, its temperature is zero,
+  and the prompt and every answer are published.
+\placeholder{The answer to RQ2 goes here once the classification has run.}
 
 The rest of the paper has the following structure:
 \Cref{sec:example} presents a motivating example of two small programs,
-  one with objects and one without, and the time that each takes.
+  one with objects and one without, and the memory that each allocates.
 \Cref{sec:related} offers a review of existing studies that assess the impact of the object-oriented
   approach.
 In \cref{sec:method}, we detail the method used to collect statistics from Java applications.
-\Cref{sec:results} presents the outcomes of each step of this method
-  and answers the research question.
-\Cref{sec:discussion} interprets the answer, \cref{sec:threats} assesses the threats to its
+\Cref{sec:results} presents the outcomes of each step of this method.
+\Cref{sec:discussion} interprets them, \cref{sec:threats} assesses the threats to their
   validity, and \cref{sec:conclusion} summarizes the findings of this study.
