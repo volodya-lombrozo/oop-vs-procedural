@@ -34,7 +34,7 @@ We find these methods in the bytecode of a library alone,
   such as the \texttt{readResolve} hook of serialization or a \texttt{@Bean} method of Spring,
   and the methods of inner and anonymous classes, which cannot be static before Java 16.
 These methods raise the share, which cannot make it look rarer than it is.
-Other methods lower it:
+Other methods lower it, which weighs against our answer that such code is rare:
   a method that loads \texttt{this} only to call another such method counts as one that uses its
   object,
   and a method whose ancestors no JAR holds counts apart as unresolved,
@@ -47,10 +47,11 @@ An object that a program stores in a local variable before its one call does not
   nor does one whose call returns a class of the object, as the call of a builder does,
   nor one whose constructor or call the analysis cannot follow, such as a native method.
 The allocations that we divide by also include the string builders that the compiler writes
-  for a concatenation of strings, which no developer chose,
+  for a concatenation of strings in code compiled for Java before release 9,
+  which no developer chose,
   and the allocations that we could not match with the bytecode.
 All of these lower the share.
-One choice raises it:
+One choice may raise it:
   a site counts whatever class it allocates,
   so sites of a library that allocate a class of the JDK or of a dependency count too.
 Most of our choices thus lower the share,
@@ -63,7 +64,7 @@ We count only the classes in the packages of each library,
   even when the library chose to call the code that creates them.
 Packages stand in for authorship only roughly:
   classes that an annotation processor writes into them at build time,
-  such as the loggers of JBoss Logging, are in the bytecode but not in the sources,
+  such as generated logger classes, are in the bytecode but not in the sources,
   so they raise the share of methods that never use their object, though no developer wrote them.
 
 \emph{Instrumentation.}
@@ -145,7 +146,7 @@ The executed calls and the allocations of \cref{sec:rq1} come from the runs,
 
 \subsection{RQ2: What Objects Do}
 
-The classification of RQ2 has not run yet, so its threats are those of its plan.
+The threats of RQ2 are those of its plan.
 The cases will come only from allocation sites that ran in our traces,
   so our workloads and our libraries decide which uses of objects the model sees.
 The list of categories will be fixed before the run and will give each case one category,
@@ -164,6 +165,9 @@ A pinned version at temperature zero will narrow the variation of the answers
   so others will check the published answers, not a new run.
 
 \subsection{The Premise: Dispatch and Allocation}
+
+The weights of libraries, the floor, the sample, and the workloads touch this check
+  as they touch RQ1.
 
 \emph{Counts instead of times.}
 The receiver classes and the targets that a site saw tell whether HotSpot could bind its calls,
