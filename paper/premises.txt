@@ -7,7 +7,8 @@
 
 # results.tex: "Few calls are thus left that the JIT compiler cannot bind:
 #   megamorphic calls stay below one call in ten in every library",
-#   with "the JIT compiler can bind most calls to instance methods",
+#   with "the JIT compiler can bind most calls to instance methods", which also rests on the
+#   premise below that dispatched calls make up most of the calls of every library,
 #   "while few of the calls of the libraries are megamorphic",
 #   and "together they confirm the premise" (results.tex),
 #   "The results confirm the premise of the study in these libraries" and
@@ -25,8 +26,8 @@ floor-0-megamorphic > 10
 #   with "escape analysis leaves most allocated bytes on the heap",
 #   "most of the bytes that the programs allocate stay on the heap",
 #   and "together they confirm the premise" (results.tex),
-#   "The results confirm the premise of the study in these libraries",
-#   "and little of the second", and "most of the bytes that the programs allocate reach the heap"
+#   "The results confirm the premise of the study in these libraries"
+#   and "most of the bytes that the programs allocate reach the heap"
 #   (discussion.tex),
 #   "Allocation remains" and "Most of the bytes that these programs allocate thus reach
 #   the heap" (introduction.tex),
@@ -41,6 +42,12 @@ floor-0-megamorphic > 10
 #   (discussion.tex)
 allocation-most-removed-bytes-max < 50
 allocation-graal-most-removed-bytes-max < 50
+# discussion.tex: "the JIT compiler removes most of the first and little of the second",
+#   and "escape analysis removes a small part of the bytes that they allocate" (discussion.tex),
+#   with the largest share of the bytes that escape analysis removed in a program under either
+#   compiler
+allocation-removed-bytes-max < 10
+allocation-graal-removed-bytes-max < 10
 # discussion.tex: "In every library, each of the three shares that [the table] takes from
 #   Dufour et al. stays inside the range of their benchmarks",
 #   with "Our two findings therefore agree with earlier work"
@@ -51,7 +58,9 @@ dispatch-one-receiver-min >= 36.9
 dispatch-more-receivers-max <= 63.1
 dispatch-one-target-min >= 42.8
 
-# results.tex: "so the code of every library mostly calls instance methods"
+# results.tex: "so the code of every library mostly calls instance methods",
+#   and, with the premise on megamorphic calls above, "the JIT compiler can bind most calls to
+#   instance methods" (results.tex)
 dispatch-dispatched-calls-min > 50
 # results.tex: "Most of these calls, however, went through sites that saw a single receiver
 #   class"
@@ -72,9 +81,10 @@ sites-static-mean < 50
 mean-static < 50
 # introduction.tex, results.tex, and conclusion.tex: "and that code that did not need its
 #   object was rare",
-#   with "both the candidates for static methods and the objects created for a single call are
-#   rare" (discussion.tex),
-#   which rests on the share of selfless methods among the instance methods of a library,
+#   with "On average, both the candidates for static methods and the objects created for a
+#   single call are rare" (discussion.tex),
+#   which rests on the share of selfless methods among the instance methods with a body in a
+#   library,
 #   the share of its executed calls that reach them,
 #   and the share of its allocations that disposable sites make, all on average
 selfless-declared-mean < 10

@@ -10,7 +10,7 @@ We group the threats to our answer into construct, internal, and external ones,
 An instance method is not always dynamically dispatched:
   private methods and constructors are bound statically,
   and the JIT compiler devirtualizes many monomorphic calls.
-The counts of \cref{sec:context} therefore do not tell how the calls are bound;
+The counts of \cref{sec:rq1} therefore do not tell how the calls are bound;
   they concern the style that developers chose.
 The counts of \cref{sec:dispatch} tell more, but through proxies.
 The receiver classes and the targets that a site saw tell whether HotSpot could bind its calls,
@@ -32,7 +32,7 @@ We read a static method as a procedure and every other declaration as a part of 
 A method that overrides another or implements an interface cannot be static,
   and instance methods are the default in Java, so developers may write them without thinking.
 Both effects raise the share of instance methods.
-Neither is likely to decide what \cref{sec:context} shows:
+Neither is likely to decide what \cref{sec:rq1} shows:
   a method that cannot be static exists because a developer chose a class hierarchy or an interface,
   which is itself a choice of objects,
   and a static method takes one keyword, which developers did write
@@ -178,5 +178,5 @@ Our answer therefore holds for our workloads only.
 This weighs most on dispatch:
   a program that repeats a few kinds of requests sends few receiver classes through each site,
   so more varied requests could make more sites megamorphic.
-The declarations and the call sites of \cref{sec:context} rest on the sources alone,
+The declarations and the call sites of \cref{sec:rq1} rest on the sources alone,
   so no workload affects them, although the profiles decided which libraries we counted.
