@@ -30,8 +30,8 @@ The symbol solver could not resolve some call sites,
 We find these methods without the code that uses a library,
   so we count some methods that must stay instance methods:
   those that code outside the library overrides,
-  and those that the JVM or a framework calls by reflection on an instance,
-  such as the \texttt{readResolve} and \texttt{writeObject} hooks of serialization.
+  and those that a framework calls by reflection on an instance,
+  though we count the hooks of serialization apart.
 These methods raise the share, which cannot make it look rarer than it is.
 Other choices lower it, which weighs against our answer that such code is rare:
   a method that loads \texttt{this} only to call another such method counts as one that uses its

@@ -707,4 +707,404 @@ final class SelflessMethodsTest {
             Matchers.is(Selflessness.OVERRIDING)
         );
     }
+
+    @Test
+    void labelsReadResolveOfSerializableClassAsHook(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label the readResolve method of a serializable class that never loads this as a hook",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "sa/Один",
+                        String.format(
+                            "package sa; final class Один implements java.io.Serializable { static final Один ONE = new Один(); private Object readResolve() { System.out.println(%d); return ONE; } }",
+                            ThreadLocalRandom.current().nextInt(1, 1000)
+                        )
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "sa"
+            ).methods().get("sa.Один.readResolve()Ljava/lang/Object;"),
+            Matchers.is(Selflessness.HOOK)
+        );
+    }
+
+    @Test
+    void labelsWriteReplaceOfSerializableClassAsHook(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label the protected writeReplace method of a serializable class that never loads this as a hook",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "sb/Proxy",
+                        String.format(
+                            "package sb; class Proxy implements java.io.Serializable { protected Object writeReplace() { return Integer.valueOf(%d); } }",
+                            ThreadLocalRandom.current().nextInt(1, 1000)
+                        )
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "sb"
+            ).methods().get("sb.Proxy.writeReplace()Ljava/lang/Object;"),
+            Matchers.is(Selflessness.HOOK)
+        );
+    }
+
+    @Test
+    void labelsPrivateWriteObjectOfSerializableClassAsHook(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label the private writeObject method of a serializable class that never loads this as a hook",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "sc/Tape",
+                        "package sc; final class Tape implements java.io.Serializable { private void writeObject(java.io.ObjectOutputStream out) throws java.io.IOException { out.defaultWriteObject(); } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "sc"
+            ).methods().get("sc.Tape.writeObject(Ljava/io/ObjectOutputStream;)V"),
+            Matchers.is(Selflessness.HOOK)
+        );
+    }
+
+    @Test
+    void labelsPrivateReadObjectOfSerializableClassAsHook(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label the private readObject method of a serializable class that only throws as a hook",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "sd/Seal",
+                        String.format(
+                            "package sd; final class Seal implements java.io.Serializable { private void readObject(java.io.ObjectInputStream in) throws java.io.InvalidObjectException { throw new java.io.InvalidObjectException(\"proxy %d\"); } }",
+                            ThreadLocalRandom.current().nextInt(1, 1000)
+                        )
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "sd"
+            ).methods().get("sd.Seal.readObject(Ljava/io/ObjectInputStream;)V"),
+            Matchers.is(Selflessness.HOOK)
+        );
+    }
+
+    @Test
+    void labelsPrivateReadObjectNoDataOfSerializableClassAsHook(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label the private readObjectNoData method of a serializable class that only throws as a hook",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "se/Blank",
+                        String.format(
+                            "package se; final class Blank implements java.io.Serializable { private void readObjectNoData() throws java.io.InvalidObjectException { throw new java.io.InvalidObjectException(\"stream %d\"); } }",
+                            ThreadLocalRandom.current().nextInt(1, 1000)
+                        )
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "se"
+            ).methods().get("se.Blank.readObjectNoData()V"),
+            Matchers.is(Selflessness.HOOK)
+        );
+    }
+
+    @Test
+    void labelsReadResolveOfClassSerializableThroughAncestorAsHook(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label the readResolve method of a class that is serializable through an ancestor as a hook",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "sf/Leaf",
+                        String.format(
+                            "package sf; interface Trunk extends java.io.Serializable { } class Branch implements Trunk { } final class Leaf extends Branch { Object readResolve() { return Integer.valueOf(%d); } }",
+                            ThreadLocalRandom.current().nextInt(1, 1000)
+                        )
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "sf"
+            ).methods().get("sf.Leaf.readResolve()Ljava/lang/Object;"),
+            Matchers.is(Selflessness.HOOK)
+        );
+    }
+
+    @Test
+    void labelsReadResolveOfExternalizableClassAsHook(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label the readResolve method of an externalizable class that never loads this as a hook",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "sg/Ext",
+                        String.format(
+                            "package sg; public final class Ext implements java.io.Externalizable { private int v; public void writeExternal(java.io.ObjectOutput out) throws java.io.IOException { out.writeInt(this.v); } public void readExternal(java.io.ObjectInput in) throws java.io.IOException { this.v = in.readInt(); } private Object readResolve() { return Integer.valueOf(%d); } }",
+                            ThreadLocalRandom.current().nextInt(1, 1000)
+                        )
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "sg"
+            ).methods().get("sg.Ext.readResolve()Ljava/lang/Object;"),
+            Matchers.is(Selflessness.HOOK)
+        );
+    }
+
+    @Test
+    void labelsPrivateReadObjectOfExternalizableClassAsSelfless(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label the private readObject method of an externalizable class, which serialization never calls, as selfless",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "sh/Ext",
+                        "package sh; public final class Ext implements java.io.Externalizable { private int v; public void writeExternal(java.io.ObjectOutput out) throws java.io.IOException { out.writeInt(this.v); } public void readExternal(java.io.ObjectInput in) throws java.io.IOException { this.v = in.readInt(); } private void readObject(java.io.ObjectInputStream in) throws java.io.InvalidObjectException { throw new java.io.InvalidObjectException(\"never\"); } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "sh"
+            ).methods().get("sh.Ext.readObject(Ljava/io/ObjectInputStream;)V"),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
+
+    @Test
+    void labelsPrivateReadObjectOfRecordAsSelfless(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label the private readObject method of a record, which serialization never calls, as selfless",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "si/Pair",
+                        "package si; record Pair(int left, int right) implements java.io.Serializable { private void readObject(java.io.ObjectInputStream in) throws java.io.InvalidObjectException { throw new java.io.InvalidObjectException(\"never\"); } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "si"
+            ).methods().get("si.Pair.readObject(Ljava/io/ObjectInputStream;)V"),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
+
+    @Test
+    void labelsReadResolveOfEnumAsSelfless(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label the readResolve method of an enum, which serialization never calls, as selfless",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "sj/Tone",
+                        String.format(
+                            "package sj; enum Tone { LOW; Object readResolve() { return Integer.valueOf(%d); } }",
+                            ThreadLocalRandom.current().nextInt(1, 1000)
+                        )
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "sj"
+            ).methods().get("sj.Tone.readResolve()Ljava/lang/Object;"),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
+
+    @Test
+    void labelsReadResolveOfClassThatIsNotSerializableAsSelfless(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label the readResolve method of a class that is not serializable as selfless",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "sk/Plain",
+                        String.format(
+                            "package sk; final class Plain { private Object readResolve() { return Integer.valueOf(%d); } }",
+                            ThreadLocalRandom.current().nextInt(1, 1000)
+                        )
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "sk"
+            ).methods().get("sk.Plain.readResolve()Ljava/lang/Object;"),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
+
+    @Test
+    void labelsReadResolveWithAnotherDescriptorAsSelfless(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a readResolve method that returns its own class instead of Object as selfless",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "sl/Coin",
+                        "package sl; final class Coin implements java.io.Serializable { static final Coin HEAD = new Coin(); private Coin readResolve() { return HEAD; } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "sl"
+            ).methods().get("sl.Coin.readResolve()Lsl/Coin;"),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
+
+    @Test
+    void labelsWriteObjectThatIsNotPrivateAsSelfless(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a writeObject method that is not private, which serialization never calls, as selfless",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "sm/Open",
+                        "package sm; final class Open implements java.io.Serializable { void writeObject(java.io.ObjectOutputStream out) throws java.io.IOException { out.defaultWriteObject(); } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "sm"
+            ).methods().get("sm.Open.writeObject(Ljava/io/ObjectOutputStream;)V"),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
+
+    @Test
+    void labelsReadResolveOfInterfaceAsSelfless(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a default readResolve method of a serializable interface, which serialization never calls, as selfless",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "sn/Face",
+                        String.format(
+                            "package sn; public interface Face extends java.io.Serializable { default Object readResolve() { return Integer.valueOf(%d); } }",
+                            ThreadLocalRandom.current().nextInt(1, 1000)
+                        )
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "sn"
+            ).methods().get("sn.Face.readResolve()Ljava/lang/Object;"),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
+
+    @Test
+    void labelsReadResolveThatLoadsThisAsBound(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a readResolve method that reads a field of its object as bound",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "so/Name",
+                        "package so; final class Name implements java.io.Serializable { private String text = \"x\"; private Object readResolve() { return this.text.intern(); } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "so"
+            ).methods().get("so.Name.readResolve()Ljava/lang/Object;"),
+            Matchers.is(Selflessness.BOUND)
+        );
+    }
+
+    @Test
+    void labelsReadResolveThatOverridesAnotherAsOverriding(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a readResolve method that overrides the one of its superclass as overriding",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "sp/Kid",
+                        "package sp; class Mom implements java.io.Serializable { protected Object readResolve() { return \"mom\"; } } final class Kid extends Mom { @Override protected Object readResolve() { return \"kid\"; } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "sp"
+            ).methods().get("sp.Kid.readResolve()Ljava/lang/Object;"),
+            Matchers.is(Selflessness.OVERRIDING)
+        );
+    }
+
+    @Test
+    void labelsReadResolveOfAnonymousClassBeforeJavaSixteenAsHook(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label the readResolve method of a serializable anonymous class compiled for Java 11 as a hook",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "sq/Kit",
+                        "package sq; final class Kit { Object make() { return new java.io.Serializable() { private Object readResolve() { return \"kit\"; } }; } }",
+                        "--release", "11"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "sq"
+            ).methods().get("sq.Kit$1.readResolve()Ljava/lang/Object;"),
+            Matchers.is(Selflessness.HOOK)
+        );
+    }
+
+    @Test
+    void labelsPrivateReadObjectUnderMissingAncestorAsUnresolved(@TempDir final Path dir) throws IOException {
+        final Path base = new CompiledJar(
+            dir,
+            "sr/dep/Base",
+            "package sr.dep; public class Base implements java.io.Serializable { }"
+        ).path();
+        MatcherAssert.assertThat(
+            "does not label the private readObject method of a class under an ancestor that no JAR holds as unresolved",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "sr/own/Rest",
+                        "package sr.own; final class Rest extends sr.dep.Base { private void readObject(java.io.ObjectInputStream in) throws java.io.InvalidObjectException { throw new java.io.InvalidObjectException(\"lost\"); } }",
+                        "--release", "17", "-cp", base.toString()
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "sr.own"
+            ).methods().get("sr.own.Rest.readObject(Ljava/io/ObjectInputStream;)V"),
+            Matchers.is(Selflessness.UNRESOLVED)
+        );
+    }
+
+    @Test
+    void labelsMethodOfNestedEnumBeforeJavaSixteenAsSelfless(@TempDir final Path dir) throws IOException {
+        final String name = String.format("depth%d", ThreadLocalRandom.current().nextInt(1, 1000));
+        MatcherAssert.assertThat(
+            "does not label a method of an enum nested in a class compiled for Java 11, which is implicitly static, as selfless",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "ss/Sea",
+                        String.format(
+                            "package ss; final class Sea { enum Tide { LOW; int %s(int x) { return x + 2; } } }",
+                            name
+                        ),
+                        "--release", "11"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "ss"
+            ).methods().get(String.format("ss.Sea$Tide.%s(I)I", name)),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
 }
