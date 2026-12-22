@@ -27,36 +27,37 @@ The symbol solver could not resolve some call sites,
   so a poor resolution may move the static share of call sites in either direction.
 
 \emph{Methods that never use their object.}
-We find these methods in the bytecode of a library alone,
+We find these methods without the code that uses a library,
   so we count some methods that must stay instance methods:
   those that code outside the library overrides,
   those that the JVM or a framework calls by reflection on an instance,
-  such as the \texttt{readResolve} hook of serialization or a \texttt{@Bean} method of Spring,
+  such as the \texttt{readResolve} and \texttt{writeObject} hooks of serialization,
   and the methods of inner and anonymous classes, which cannot be static before Java 16.
 These methods raise the share, which cannot make it look rarer than it is.
-Other methods lower it, which weighs against our answer that such code is rare:
+Other choices lower it, which weighs against our answer that such code is rare:
   a method that loads \texttt{this} only to call another such method counts as one that uses its
   object,
-  and a method whose ancestors no JAR holds counts apart as unresolved,
-  though it stays among the instance methods that the share divides by.
+  a method whose ancestors no JAR holds counts apart as unresolved,
+  though it stays among the instance methods that the share divides by,
+  and the executed share divides by all calls of a library, those of constructors and static
+  methods included.
 
 \emph{Objects created for a single call.}
 Our rule for such an object is narrow:
   it must reach its constructor and one call, and nothing else.
 An object that a program stores in a local variable before its one call does not count,
-  nor does one whose call returns a class of the object, as the call of a builder does,
+  nor does one whose call is declared to return the class of the object or one of its ancestors,
+  as a call of a builder or a generic \texttt{get()} is,
   nor one whose constructor or call the analysis cannot follow, such as a native method.
 The allocations that we divide by also include the string builders that the compiler writes
   for a concatenation of strings in code compiled for Java before release 9,
   which no developer chose,
   and the allocations that we could not match with the bytecode.
-All of these lower the share.
-One choice may raise it:
+One choice may raise the share:
   a site counts whatever class it allocates,
   so sites of a library that allocate a class of the JDK or of a dependency count too.
-Most of our choices thus lower the share,
-  so it may understate how often programmers create an object for a single call,
-  which is the direction that weighs against our answer that such code is rare.
+The others lower it, so it may understate how often programmers create an object for a single call,
+  which weighs against our answer that such code is rare.
 
 \emph{Own code.}
 We count only the classes in the packages of each library,
@@ -99,8 +100,6 @@ Other limits would add or remove libraries that the programs used lightly,
   and under three other floors.
 We set the floor after we had seen the libraries below it,
   and it removes the extremes that we would report without it.
-Megamorphic calls stay below one call in ten in every library only with the floor:
-  without it, their largest share is \embed{tmp/floor-0-megamorphic.tex}\%.
 Static methods take up to \embed{tmp/floor-0-top.tex}\% of the executed calls of a library
   without the floor and up to \embed{tmp/max-static.tex}\% with it,
   and they outnumber the other declarations in \embed{tmp/floor-0-majority.tex} of the
@@ -146,7 +145,6 @@ The executed calls and the allocations of \cref{sec:rq1} come from the runs,
 
 \subsection{RQ2: What Objects Do}
 
-The threats of RQ2 are those of its plan.
 The cases will come only from allocation sites that ran in our traces,
   so our workloads and our libraries decide which uses of objects the model sees.
 The list of categories will be fixed before the run and will give each case one category,
@@ -168,6 +166,8 @@ A pinned version at temperature zero will narrow the variation of the answers
 
 The weights of libraries, the floor, the sample, and the workloads touch this check
   as they touch RQ1.
+Megamorphic calls stay below one call in ten in every library only with the floor:
+  without it, their largest share is \embed{tmp/floor-0-megamorphic.tex}\%.
 
 \emph{Counts instead of times.}
 The receiver classes and the targets that a site saw tell whether HotSpot could bind its calls,
@@ -240,6 +240,6 @@ With \embed{tmp/runs-repeats.tex} runs of a mode we report these ranges and no c
   intervals, and the premise holds at the top of every range.
 
 \emph{Variety of requests.}
-Our workloads weigh most on dispatch:
+Repeated requests weigh most on dispatch, in the direction that favors the premise:
   a program that repeats a few kinds of requests sends few receiver classes through each site,
   so more varied requests could make more sites megamorphic.
