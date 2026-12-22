@@ -9,11 +9,10 @@ Our research methodology, detailed in this Section, was designed in several step
   premise leaves out,
   the second checks the premise by measuring allocation,
   the next four prepare the programs and the libraries that all steps need,
-  and the last one counts how much of the code of the libraries is written with objects,
-  which starts the answer to RQ1.
-\placeholder{The steps that count the instance methods that never use their object
-  and the objects created for a single call, and the classification that answers RQ2,
-  are not described here yet.}
+  the seventh counts how much of the code of the libraries is written with objects,
+  which starts the answer to RQ1,
+  and the last two count the code that did not need its object, which completes it.
+\placeholder{The classification that answers RQ2 is not described here yet.}
 \Cref{sec:results} reports the outcome of each step.
 
 \step{1}{Dispatch}
@@ -258,3 +257,48 @@ For each library, we took the share of static methods among all of its calls in 
   where the calls to constructors, to synthetic methods, and to unmatched methods
   are among the calls but not among those to static methods,
   and averaged it over the runs of its program.
+
+\step{8}{Selfless Methods}
+\label{step:selfless}
+To find the instance methods that never use their object,
+  we read the bytecode of each library in the JARs of \cref{step:static}.
+We took every instance method with a body,
+  except constructors and the synthetic and bridge methods that the compiler writes.
+Such a method is selfless when its bytecode never loads \texttt{this}, it is not synchronized,
+  and it needs no object to be dispatched:
+  it overrides or implements no method of an ancestor, by the rules with which the JVM selects
+  methods, and no class of the library overrides it or inherits it to implement an interface.
+We looked up the ancestors of a class in the JARs of the library, of its dependencies,
+  and of the JDK;
+  when one was in none of them, a method that never loads \texttt{this}, is not private,
+  and overrides nothing that we found may still override a method of the missing class,
+  so we counted it apart as unresolved.
+For each library, we took the share of selfless methods among its instance methods with a body,
+  the unresolved ones included,
+  and the share of its executed calls in the runs of \cref{step:libraries} that reached them,
+  with the calls to constructors and to unmatched methods among all calls,
+  averaged over the runs;
+  we took the same two shares of the unresolved methods.
+
+\step{9}{Disposable Objects}
+\label{step:disposable}
+To find the objects created for a single call, as in |new Formatter().format(value)|,
+  we followed the object of every allocation site in the bytecode of each library
+  with the data flow analysis of ASM, on every path through its method.
+A site is disposable when its object reaches only its constructor and one call of another method
+  that takes it as the receiver,
+  and kept when the object reaches anything else, or no call at all.
+The site is chained instead when that call returns a class that the object belongs to,
+  since the call may then pass the object on, as a fluent builder does.
+A disposable site must also keep its object inside its constructor, its call,
+  and the \texttt{finalize} method of its class, at any depth of their callees,
+  in the bytecode of the library, of its dependencies, and of the JDK:
+  the site is kept when a callee stores, returns, throws, or captures the object,
+  and unresolved when a callee cannot be known, such as a native method,
+  or when the search meets more callees than its bound.
+We matched the allocations that the agent counted in the probed runs of \cref{step:dispatch}
+  with these sites by their method and the class that they allocate,
+  and counted apart the allocations that we could not match.
+For each library, we took the share of its allocations in a probed run that disposable sites made,
+  with the unmatched ones among all allocations, averaged over the runs,
+  and the same shares of chained sites, of unresolved sites, and of unmatched allocations.

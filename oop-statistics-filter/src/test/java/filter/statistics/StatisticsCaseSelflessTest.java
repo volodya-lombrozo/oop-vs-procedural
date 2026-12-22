@@ -123,4 +123,45 @@ final class StatisticsCaseSelflessTest {
             Matchers.hasItem(String.format("Executed Unresolved=%d", count))
         );
     }
+
+    @Test
+    void sharesUnresolvedMethodsAmongInstanceMethods() {
+        final Map<String, Selflessness> methods = new HashMap<>(0);
+        methods.put("fe.Reel.spin()V", Selflessness.UNRESOLVED);
+        methods.put("fe.Reel.wind()V", Selflessness.BOUND);
+        methods.put("fe.Reel.cast()V", Selflessness.SELFLESS);
+        methods.put("fe.Reel.drag()V", Selflessness.OVERRIDING);
+        MatcherAssert.assertThat(
+            "does not share the methods whose ancestors are missing among all instance methods with a body",
+            new StatisticsCaseSelfless(
+                "Reel 4.2",
+                () -> new StringReader("class,method,descriptor,calls\n"),
+                methods,
+                "fe"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Declared Unresolved, %=25.0000")
+        );
+    }
+
+    @Test
+    void sharesUnresolvedCallsAmongAllCallsOfLibrary() {
+        final Map<String, Selflessness> methods = new HashMap<>(0);
+        methods.put("ff.Øyne.blink()V", Selflessness.UNRESOLVED);
+        MatcherAssert.assertThat(
+            "does not share the calls of methods whose ancestors are missing among all calls of the library",
+            new StatisticsCaseSelfless(
+                "Øyne 0.9",
+                () -> new StringReader(
+                    "class,method,descriptor,calls\nff.Øyne,blink,()V,3\nff.Øyne,<init>,()V,7\nff.Øyne$$Lambda,run,()V,30\nzz.Other,blink,()V,90\n"
+                ),
+                methods,
+                "ff"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Executed Unresolved, %=7.5000")
+        );
+    }
 }

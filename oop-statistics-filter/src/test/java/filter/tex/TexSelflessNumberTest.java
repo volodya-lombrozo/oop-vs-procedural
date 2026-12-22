@@ -1,6 +1,7 @@
 package filter.tex;
 
 import java.io.StringReader;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 import org.hamcrest.MatcherAssert;
@@ -110,6 +111,75 @@ final class TexSelflessNumberTest {
                 "selfless-nothing"
             ).text(),
             "prints a number that the selfless CSV does not have"
+        );
+    }
+
+    @Test
+    void printsMeanShareOfUnresolvedDeclarations() {
+        MatcherAssert.assertThat(
+            "does not print the mean share of declared instance methods whose ancestors are missing",
+            new TexSelflessNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Declared Unresolved, %\",\"Executed Unresolved, %\"\nÆble 3,0.75,8.0\nÆble 3,0.75,6.0\nWölk 5,2.25,1.0\n"
+                    )
+                ),
+                "selfless-unresolved-declared-mean"
+            ).text(),
+            Matchers.equalTo("1.5%\n")
+        );
+    }
+
+    @Test
+    void printsLargestShareOfUnresolvedCalls() {
+        MatcherAssert.assertThat(
+            "does not print the largest share of executed calls that reach methods whose ancestors are missing",
+            new TexSelflessNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Declared Unresolved, %\",\"Executed Unresolved, %\"\nÆble 3,0.75,8.5\nÆble 3,0.75,6.5\nWölk 5,2.25,1.0\n"
+                    )
+                ),
+                "selfless-unresolved-executed-max"
+            ).text(),
+            Matchers.equalTo("7.5%\n")
+        );
+    }
+
+    @Test
+    void printsMeanShareOfSelflessAndUnresolvedDeclarations() {
+        final double[] shares = ThreadLocalRandom.current().ints(4, 0, 60).mapToDouble(value -> value / 4.0).toArray();
+        MatcherAssert.assertThat(
+            "does not print the mean share of declared instance methods that are selfless or unresolved together",
+            new TexSelflessNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        String.format(
+                            Locale.ROOT,
+                            "Application,\"Declared Selfless, %%\",\"Declared Unresolved, %%\"%nÇay 7,%.2f,%.2f%nIğdır 1,%.2f,%.2f%n",
+                            shares[0], shares[1], shares[2], shares[3]
+                        )
+                    )
+                ),
+                "selfless-generous-declared-mean"
+            ).text(),
+            Matchers.equalTo(String.format(Locale.ROOT, "%.1f%%%n", Arrays.stream(shares).sum() / 2))
+        );
+    }
+
+    @Test
+    void printsMeanShareOfCallsToSelflessAndUnresolvedMethods() {
+        MatcherAssert.assertThat(
+            "does not print the mean share of executed calls that reach selfless or unresolved methods together",
+            new TexSelflessNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Declared Selfless, %\",\"Declared Unresolved, %\",\"Executed Selfless, %\",\"Executed Unresolved, %\"\nÇay 7,3.5,0.25,1.0,0.5\nÇay 7,3.5,0.25,2.0,0.5\nIğdır 1,5.75,1.5,4.0,1.0\n"
+                    )
+                ),
+                "selfless-generous-executed-mean"
+            ).text(),
+            Matchers.equalTo("3.5%\n")
         );
     }
 }

@@ -1,6 +1,7 @@
 package filter.tex;
 
 import java.io.StringReader;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 import org.hamcrest.MatcherAssert;
@@ -149,6 +150,29 @@ final class TexDisposableNumberTest {
                 "disposable-unresolved-max"
             ).text(),
             Matchers.equalTo("3.5%\n")
+        );
+    }
+
+    @Test
+    void printsMeanShareOfAllocationsOfEverySiteNotKept() {
+        final double[] shares = ThreadLocalRandom.current().ints(8, 0, 40).mapToDouble(value -> value / 4.0).toArray();
+        MatcherAssert.assertThat(
+            "does not print the mean share of executed allocations that disposable, chained, unresolved, and unmatched sites made together",
+            new TexDisposableNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        String.format(
+                            Locale.ROOT,
+                            "Application,\"Executed Disposable, %%\",\"Executed Chained, %%\",\"Executed Unresolved, %%\",\"Executed Unmatched, %%\"%nŽaba 2,%.2f,%.2f,%.2f,%.2f%nHéron 6,%.2f,%.2f,%.2f,%.2f%n",
+                            shares[0], shares[1], shares[2], shares[3], shares[4], shares[5], shares[6], shares[7]
+                        )
+                    )
+                ),
+                "disposable-generous-mean"
+            ).text(),
+            Matchers.equalTo(
+                String.format(Locale.ROOT, "%.1f%%%n", Arrays.stream(shares).sum() / 2)
+            )
         );
     }
 }

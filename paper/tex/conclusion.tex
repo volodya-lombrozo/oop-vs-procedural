@@ -16,8 +16,8 @@ What an object needs that a static method does not is thus an allocation.
 The libraries are written with objects:
   static methods make up only \embed{tmp/declared-static-mean.tex}\% of declarations on average,
   and outnumber instance methods and constructors \embed{tmp/declared-static-above-half.tex}.
-On average, \embed{tmp/selfless-declared-mean.tex}\% of the instance methods of a library never
-  use their object, override no method, and are overridden by no class of the library,
+On average, \embed{tmp/selfless-declared-mean.tex}\% of the instance methods with a body in a
+  library never use their object, override no method, and are overridden by no class of the library,
   and they receive \embed{tmp/selfless-executed-mean.tex}\% of its executed calls,
   and the sites that create an object for a single call and then drop it
   make \embed{tmp/disposable-executed-mean.tex}\% of its allocations.

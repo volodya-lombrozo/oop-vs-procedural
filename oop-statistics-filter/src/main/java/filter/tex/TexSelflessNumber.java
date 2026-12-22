@@ -17,9 +17,11 @@ import java.util.stream.StreamSupport;
  * their object but a class of the library overrides them, and how many could not be decided
  * since an ancestor of their class is missing, all summed over the libraries; the mean, the
  * smallest, and the largest share of selfless methods among the instance methods of a library,
- * and of the executed calls of a library that reached them, averaged over the runs, with the
- * name of the library that holds each largest share; and the count and the two shares of one
- * library, under its name.
+ * and of the executed calls of a library that reached them, averaged over the runs, and the
+ * same for unresolved methods, with the name of the library that holds each largest share;
+ * the mean share of selfless and unresolved methods together, among the instance methods and
+ * among the executed calls, which is what the selfless shares would be if every unresolved
+ * method were selfless; and the count and the shares of one library, under its name.
  */
 public final class TexSelflessNumber implements Tex {
 
@@ -48,6 +50,8 @@ public final class TexSelflessNumber implements Tex {
         final Map<String, String> kinds = new LinkedHashMap<>(0);
         kinds.put("declared", "Declared Selfless");
         kinds.put("executed", "Executed Selfless");
+        kinds.put("unresolved-declared", "Declared Unresolved");
+        kinds.put("unresolved-executed", "Executed Unresolved");
         kinds.forEach(
             (kind, column) -> {
                 numbers.put(
@@ -67,6 +71,20 @@ public final class TexSelflessNumber implements Tex {
                     () -> all.stream().max(Comparator.comparingDouble(lib -> lib.share(column))).get().name()
                 );
             }
+        );
+        numbers.put(
+            "selfless-generous-declared-mean",
+            () -> brief.apply(
+                all.stream().mapToDouble(lib -> lib.share("Declared Selfless") + lib.share("Declared Unresolved"))
+                    .average().getAsDouble()
+            )
+        );
+        numbers.put(
+            "selfless-generous-executed-mean",
+            () -> brief.apply(
+                all.stream().mapToDouble(lib -> lib.share("Executed Selfless") + lib.share("Executed Unresolved"))
+                    .average().getAsDouble()
+            )
         );
         all.forEach(
             lib -> {
