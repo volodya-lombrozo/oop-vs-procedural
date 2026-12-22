@@ -82,17 +82,24 @@ mean-static < 50
 # introduction.tex, results.tex, and conclusion.tex: "and that code that did not need its
 #   object was rare",
 #   with "On average, both the candidates for static methods and the objects created for a
-#   single call are rare" (discussion.tex),
+#   single call are rare" (discussion.tex)
+#   and "would raise these three average shares only to [...], below one in ten" (results.tex),
 #   which rests on the share of selfless methods among the instance methods with a body in a
 #   library,
 #   the share of its executed calls that reach them,
-#   and the share of its allocations that disposable sites make, all on average
-selfless-declared-mean < 10
-selfless-executed-mean < 10
-disposable-executed-mean < 10
+#   and the share of its allocations that disposable sites make, all on average,
+#   each even with the unresolved methods counted as selfless
+#   and the chained, unresolved, and unmatched allocations counted as disposable,
+#   so that the shares that the two counts leave out cannot turn the answer
+selfless-generous-declared-mean < 10
+selfless-generous-executed-mean < 10
+disposable-generous-mean < 10
 # threats.tex: "it removes the extremes that we would report without it", which are the
-#   largest megamorphic share above, the largest static share of executed calls, and the
-#   libraries that declare more static methods than other methods
+#   largest static share of executed calls and the libraries that declare more static methods
+#   than other methods;
+#   the largest megamorphic share, the third extreme, is the premise "floor-0-megamorphic" above,
+#   on which "Megamorphic calls stay below one call in ten in every library only with the floor"
+#   (threats.tex) rests
 floor-0-top > max-static
 floor-0-majority > declared-static-majority
 

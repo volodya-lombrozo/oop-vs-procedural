@@ -20,8 +20,8 @@ These libraries are written with objects:
   static methods make up between \embed{tmp/declared-static-min.tex}\%
   and \embed{tmp/declared-static-max.tex}\% of the methods that developers declared in a library,
   \embed{tmp/declared-static-mean.tex}\% on average.
-On average, \embed{tmp/selfless-declared-mean.tex}\% of the instance methods of a library never
-  use their object, override no method, and are overridden by no class of the library,
+On average, \embed{tmp/selfless-declared-mean.tex}\% of the instance methods with a body in a
+  library never use their object, override no method, and are overridden by no class of the library,
   which makes them candidates for static methods,
   and the sites that create an object for a single call and then drop it
   make \embed{tmp/disposable-executed-mean.tex}\% of its allocations.

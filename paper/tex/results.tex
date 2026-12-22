@@ -40,9 +40,10 @@ At runtime, static methods take \embed{tmp/mean-static.tex}\% of the executed ca
 The libraries are therefore written with objects:
   on average, static methods are the smaller part of a library in each of the three counts.
 
+\step{8}{Selfless Methods}
 Two narrower counts look for code that did not need its object.
-An instance method that never uses its object, overrides no method,
-  and is overridden by no class of the library is a candidate for a static method,
+A selfless method never uses its object, overrides no method,
+  and is overridden by no class of the library, which makes it a candidate for a static method,
   though some candidates must stay instance methods,
   such as those that code outside the library overrides or that a framework calls by reflection.
 Such candidates make up \embed{tmp/selfless-declared-mean.tex}\% of the instance methods with a
@@ -51,10 +52,33 @@ Such candidates make up \embed{tmp/selfless-declared-mean.tex}\% of the instance
   and receive \embed{tmp/selfless-executed-mean.tex}\% of its executed calls on average
   and \embed{tmp/selfless-executed-max.tex}\% at most,
   in \embed{tmp/selfless-executed-max-name.tex}.
+The unresolved methods, which the count leaves out,
+  make up \embed{tmp/selfless-unresolved-declared-mean.tex}\% of the instance methods with a body
+  in a library on average and \embed{tmp/selfless-unresolved-declared-max.tex}\% at most,
+  and receive \embed{tmp/selfless-unresolved-executed-mean.tex}\% of its executed calls on average
+  and \embed{tmp/selfless-unresolved-executed-max.tex}\% at most.
+
+\step{9}{Disposable Objects}
 In the probed runs, the sites that create an object for a single call and then drop it
   made \embed{tmp/disposable-executed-mean.tex}\% of the allocations of a library on average,
   and \embed{tmp/disposable-executed-max.tex}\% at most,
   in \embed{tmp/disposable-executed-max-name.tex}.
+Of the allocations that the count leaves out,
+  chained sites made \embed{tmp/disposable-chained-mean.tex}\% on average
+  and \embed{tmp/disposable-chained-max.tex}\% at most,
+  in \embed{tmp/disposable-chained-max-name.tex},
+  unresolved sites \embed{tmp/disposable-unresolved-mean.tex}\%
+  and \embed{tmp/disposable-unresolved-max.tex}\% at most,
+  and unmatched allocations \embed{tmp/disposable-unmatched-mean.tex}\%
+  and \embed{tmp/disposable-unmatched-max.tex}\% at most.
+
+Even counted as selfless and disposable,
+  the methods and the allocations left out would raise these three average shares
+  only to \embed{tmp/selfless-generous-declared-mean.tex}\%,
+  \embed{tmp/selfless-generous-executed-mean.tex}\%,
+  and \embed{tmp/disposable-generous-mean.tex}\%, below one in ten.
+Some choices that \cref{sec:threats} names inflate the counts instead,
+  so they are uncertain in both directions.
 By the count of declarations and by these two narrow counts,
   our answer to RQ1 is that, on average,
   the programmers of these libraries chose objects for most of their methods,
