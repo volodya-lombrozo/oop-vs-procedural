@@ -10,28 +10,31 @@ import org.junit.jupiter.api.Test;
 final class FragmentTest {
 
     @Test
-    void printsRatioOfObjectsToProcedures() {
-        final double procedural = ThreadLocalRandom.current().nextDouble(7.0, 91.0);
-        final Properties timings = new Properties();
-        timings.setProperty("procedural", String.valueOf(procedural));
-        timings.setProperty("object-oriented", String.valueOf(procedural * 2.7));
+    void printsMegabytesThatLoopAllocates() {
+        final long megabytes = ThreadLocalRandom.current().nextLong(300L, 9_000L);
+        final Properties allocations = new Properties();
+        allocations.setProperty(
+            "object-oriented-noescape",
+            String.valueOf(megabytes * 1.0e6 + 611.18)
+        );
         MatcherAssert.assertThat(
-            "does not print how many times the objects run slower",
-            new Fragment(timings, "ratio").text(),
-            Matchers.equalTo("2.7%\n")
+            "does not print the megabytes that one call of the loop allocates",
+            new Fragment(allocations, "megabytes-object-oriented-noescape").text(),
+            Matchers.equalTo(String.format("%d.0%%%n", megabytes))
         );
     }
 
     @Test
-    void printsRatioWithoutEscapeAnalysis() {
-        final double procedural = ThreadLocalRandom.current().nextDouble(3.0, 57.0);
-        final Properties timings = new Properties();
-        timings.setProperty("procedural-noescape", String.valueOf(procedural));
-        timings.setProperty("object-oriented-noescape", String.valueOf(procedural * 4.3));
+    void printsZeroMegabytesForHarnessNoise() {
+        final Properties allocations = new Properties();
+        allocations.setProperty(
+            "procedural",
+            String.valueOf(ThreadLocalRandom.current().nextDouble(120.0, 480.0))
+        );
         MatcherAssert.assertThat(
-            "does not print the ratio measured without escape analysis",
-            new Fragment(timings, "ratio-noescape").text(),
-            Matchers.equalTo("4.3%\n")
+            "does not round the few bytes of the harness down to zero megabytes",
+            new Fragment(allocations, "megabytes-procedural").text(),
+            Matchers.equalTo("0.0%\n")
         );
     }
 
@@ -61,7 +64,7 @@ final class FragmentTest {
     void rejectsUnknownName() {
         Assertions.assertThrows(
             IllegalArgumentException.class,
-            () -> new Fragment(new Properties(), "qwx-ratio").text(),
+            () -> new Fragment(new Properties(), "megabytes-qwx").text(),
             "does not reject a name the measurement never recorded"
         );
     }

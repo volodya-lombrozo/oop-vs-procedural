@@ -7,30 +7,31 @@
 
 # results.tex: "Our hypothesis thus holds for dynamic dispatch:
 #   megamorphic calls stay below one call in ten in every library",
-#   with "Little dispatch remains" (abstract.tex and conclusion.tex)
-#   and "little dynamic dispatch remains in the libraries" (introduction.tex)
+#   with "Calls that the JIT compiler cannot bind are rare" (introduction.tex),
+#   "what an object costs is its allocation, not its dispatch" (abstract.tex),
+#   and "The premise holds in these libraries" (abstract.tex and conclusion.tex)
 dispatch-megamorphic-calls-max < 10
 # results.tex: "The floor [...] matters here",
 #   with "stay below one call in ten in every library only with the floor" (threats.tex)
 floor-0-megamorphic > 10
 # results.tex: "For allocation, our hypothesis does not hold:
 #   escape analysis removed less than half of the allocated bytes in every program",
-#   with "Allocation remains" (abstract.tex, introduction.tex, and conclusion.tex),
+#   with "Allocation remains" and "Most of the bytes that these programs allocate thus reach
+#   the heap" (introduction.tex),
+#   "The premise holds in these libraries" (abstract.tex and conclusion.tex),
 #   "less than half of them in every program under both" (introduction.tex and conclusion.tex),
+#   "in every program that we ran, escape analysis removed less than half of the allocated
+#   bytes" (example.tex),
 #   "under either compiler" and "and below one half in all of them under both" (results.tex),
 #   "does not rest on the escape analysis of one compiler" (discussion.tex),
 #   "holds at the top of every range" (threats.tex),
 #   "escape analysis left most of the allocated bytes on the heap in every program of ours"
-#   (discussion.tex),
-#   and "Mostly on the Heap" in the title (main.tex)
+#   (discussion.tex)
 allocation-most-removed-bytes-max < 50
 allocation-graal-most-removed-bytes-max < 50
 # discussion.tex: "In every library, each of the three shares that [the table] takes from
 #   Dufour et al. stays inside the range of their benchmarks",
-#   with "Our two findings therefore agree with earlier work" (discussion.tex),
-#   "Both findings agree with what earlier studies report" (abstract.tex),
-#   "both agree with the numbers of the earlier studies" (introduction.tex),
-#   and "The findings on dispatch and on allocation agree" (conclusion.tex);
+#   with "Our two findings therefore agree with earlier work" (discussion.tex);
 #   the numbers on the right are the ends of the ranges in Table 6 of Dufour et al.,
 #   whose other ends are 100 and 0
 dispatch-one-receiver-min >= 36.9
@@ -42,8 +43,6 @@ dispatch-dispatched-calls-min > 50
 # results.tex: "Most of these calls, however, went through sites that saw a single receiver
 #   class"
 dispatch-one-receiver-mean > 50
-# main.tex: "Mostly Monomorphic" in the title
-dispatch-one-receiver-min > 50
 
 # results.tex: "The libraries are therefore written with objects",
 #   with "These libraries are written with objects" (abstract.tex),
@@ -68,9 +67,12 @@ workload-drift < 2
 #   from SQL statements"
 peak-stray == 0
 
-# example.tex: "This is why the two programs run at almost the same speed with the default
-#   flags", with "and in this example HotSpot removes it"
-example-ratio > 0.8
-example-ratio < 1.2
-# example.tex: "and why the gap reappears once escape analysis is off"
-example-ratio-noescape > 2
+# example.tex: "A static method needs no object, so the procedural loop asks for no memory"
+example-megabytes-procedural < 1
+example-megabytes-procedural-noescape < 1
+# example.tex: "so HotSpot removes both with the default flags",
+#   with "escape analysis can remove every allocation that the objects of one of them need"
+#   (related.tex)
+example-megabytes-object-oriented < 1
+# example.tex: "and the allocations reappear once escape analysis is off"
+example-megabytes-object-oriented-noescape > 100
