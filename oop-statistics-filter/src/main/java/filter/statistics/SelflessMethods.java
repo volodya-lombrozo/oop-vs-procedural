@@ -54,6 +54,21 @@ import org.objectweb.asm.tree.MethodNode;
  * a declaration of the class, and the method counts as inherited. Classes outside the library
  * may override its methods too, but no bytecode of ours tells which, so they do not count.</p>
  *
+ * <p>Serialization calls a few methods of a serializable class by reflection on an object and
+ * ignores them when they are static, as ObjectStreamClass of the JDK looks them up, so a method
+ * that never loads this, overrides nothing, and is overridden by nothing, but is such a hook,
+ * counts as a hook, apart from the selfless ones, even in an inner class before Java 16, since
+ * it could not be static in any release. The hooks are writeReplace and readResolve, with no
+ * parameters and the return type Object, at any access, and the private writeObject,
+ * readObject, and readObjectNoData, with an ObjectOutputStream, an ObjectInputStream, and no
+ * parameter, returning void. The class must be serializable through one of its ancestors that
+ * were found, and it must be neither an interface, whose methods serialization never looks up,
+ * nor an enum, which serialization writes by name, and the last three count only when it is
+ * neither externalizable nor a record. When an ancestor is missing and such a method is not
+ * known to be a hook, it counts as unresolved, even when it is private. A hook that the class
+ * inherits from a superclass that is not serializable does not count, since no bytecode of the
+ * superclass tells it.</p>
+ *
  * <p>Before JEP 395, an inner class could not declare a static method, so a method that never
  * loads this, overrides nothing, and is overridden by nothing, but belongs to an inner, local,
  * or anonymous class whose class file has a major version below 60, which is Java 16, counts
@@ -79,7 +94,7 @@ import org.objectweb.asm.tree.MethodNode;
  * of a class of the library is missing, a public instance method that the class inherits from
  * a proper superclass, by its nearest declaration, may implement a method of the missing class
  * for it, so it counts as unresolved too. A private method overrides nothing, so it needs no
- * ancestors.</p>
+ * ancestors, unless it has the name and descriptor of a hook.</p>
  */
 public final class SelflessMethods {
 
@@ -163,32 +178,52 @@ public final class SelflessMethods {
         final Selflessness label;
         if ((method.access & Opcodes.ACC_SYNCHRONIZED) != 0 || this.loads(method)) {
             label = Selflessness.BOUND;
-        } else if ((method.access & Opcodes.ACC_PRIVATE) != 0 && this.inner(node)) {
-            label = Selflessness.INNER;
-        } else if ((method.access & Opcodes.ACC_PRIVATE) != 0) {
-            label = Selflessness.SELFLESS;
         } else {
+            final boolean open = (method.access & Opcodes.ACC_PRIVATE) == 0;
             final Set<String> missing = new HashSet<>(0);
-            final boolean overriding = bridged.contains(method.name + method.desc)
-                || this.ancestors(node, entries, owners, headers, missing).stream().anyMatch(
+            final List<ClassNode> ancestors = this.ancestors(node, entries, owners, headers, missing);
+            final boolean overriding = open && (
+                bridged.contains(method.name + method.desc) || ancestors.stream().anyMatch(
                     ancestor -> ancestor.methods.stream().anyMatch(
                         other -> other.name.equals(method.name) && other.desc.equals(method.desc)
                             && this.overrides(node, ancestor, other)
                     )
-                );
+                )
+            );
             if (overriding) {
                 label = Selflessness.OVERRIDING;
-            } else if (overridden) {
+            } else if (open && overridden) {
                 label = Selflessness.OVERRIDDEN;
+            } else if (this.hook(node, method, ancestors)) {
+                label = Selflessness.HOOK;
             } else if (this.inner(node)) {
                 label = Selflessness.INNER;
-            } else if (exposed || !missing.isEmpty()) {
+            } else if ((open || this.hooked(method)) && (exposed || !missing.isEmpty())) {
                 label = Selflessness.UNRESOLVED;
             } else {
                 label = Selflessness.SELFLESS;
             }
         }
         return label;
+    }
+
+    private boolean hook(final ClassNode node, final MethodNode method, final List<ClassNode> ancestors) {
+        final Set<String> names = new HashSet<>(0);
+        ancestors.forEach(ancestor -> names.add(ancestor.name));
+        final boolean serializable = (node.access & Opcodes.ACC_INTERFACE) == 0
+            && names.contains("java/io/Serializable") && !names.contains("java/lang/Enum");
+        final boolean custom = !names.contains("java/io/Externalizable") && !"java/lang/Record".equals(node.superName);
+        return serializable && this.hooked(method)
+            && ("()Ljava/lang/Object;".equals(method.desc) || custom);
+    }
+
+    private boolean hooked(final MethodNode method) {
+        final boolean replacing = "()Ljava/lang/Object;".equals(method.desc)
+            && ("writeReplace".equals(method.name) || "readResolve".equals(method.name));
+        final boolean streaming = "writeObject(Ljava/io/ObjectOutputStream;)V".equals(method.name + method.desc)
+            || "readObject(Ljava/io/ObjectInputStream;)V".equals(method.name + method.desc)
+            || "readObjectNoData()V".equals(method.name + method.desc);
+        return replacing || streaming && (method.access & Opcodes.ACC_PRIVATE) != 0;
     }
 
     private boolean inner(final ClassNode node) {

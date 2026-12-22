@@ -185,4 +185,25 @@ final class StatisticsCaseSelflessTest {
             Matchers.hasItem(String.format("Declared Inner=%d", count))
         );
     }
+
+    @Test
+    void countsDeclaredHookMethodsApart() {
+        final int count = ThreadLocalRandom.current().nextInt(1, 50);
+        final Map<String, Selflessness> methods = IntStream.range(0, count).boxed().collect(
+            Collectors.toMap(index -> String.format("fh.Жар%d.readResolve()Ljava/lang/Object;", index), index -> Selflessness.HOOK)
+        );
+        methods.put("fh.Жар.melt()V", Selflessness.SELFLESS);
+        MatcherAssert.assertThat(
+            "does not count the declared hooks of serialization apart",
+            new StatisticsCaseSelfless(
+                "Жар 0.9",
+                () -> new StringReader("class,method,descriptor,calls\n"),
+                methods,
+                "fh"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Declared Hook=%d", count))
+        );
+    }
 }
