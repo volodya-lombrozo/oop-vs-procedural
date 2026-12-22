@@ -12,7 +12,7 @@ Some programs ran from the binaries that their teams publish,
 We executed each program \embed{tmp/runs-repeats.tex} times in each mode of our agent,
   which the JVM loaded with the \texttt{-javaagent} option.
 The subsections below follow the research questions, not the order of the steps:
-  \cref{sec:context} answers RQ1, \cref{sec:dispatch} checks its premise,
+  \cref{sec:context} answers RQ1, \cref{sec:dispatch} checks the premise of the study,
   and \cref{sec:setup} reports the programs and the libraries on which all steps rest.
 
 \subsection{RQ1: Objects and Static Methods}\label{sec:context}
@@ -82,8 +82,8 @@ Library
 
 \subsection{The Premise: Dispatch and Allocation}\label{sec:dispatch}
 
-RQ1 rests on the premise that what an object needs that a static method does not is an
-  allocation.
+RQ1 rests on the premise of the study,
+  that what an object needs that a static method does not is an allocation.
 Two steps check it in the same libraries:
   the first shows that the JIT compiler can bind most calls to instance methods,
   as it binds the calls to static methods,
@@ -139,8 +139,8 @@ The share of removed bytes of each program carries the range that \cref{tab:allo
   and below one half in all of them under both.
 Both checks rest on \embed{tmp/runs-repeats.tex} runs of each program in each mode,
   and together they confirm the premise:
-  the objects that the programmers chose reach the heap,
-  while few of the calls to their methods are megamorphic.
+  most of the bytes that the programs allocate stay on the heap,
+  while few of the calls of the libraries are megamorphic.
 
 \begin{table*}
 \caption{The calls that the code of each library made in the probed runs,

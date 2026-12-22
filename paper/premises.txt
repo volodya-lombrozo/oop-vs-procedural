@@ -8,9 +8,9 @@
 # results.tex: "Few calls are thus left that the JIT compiler cannot bind:
 #   megamorphic calls stay below one call in ten in every library",
 #   with "the JIT compiler can bind most calls to instance methods",
-#   "while few of the calls to their methods are megamorphic",
+#   "while few of the calls of the libraries are megamorphic",
 #   and "together they confirm the premise" (results.tex),
-#   "The results confirm the premise of RQ1 in these libraries" and
+#   "The results confirm the premise of the study in these libraries" and
 #   "the JIT compiler removes most of the first" (discussion.tex),
 #   "Calls that the JIT compiler cannot bind are rare" (introduction.tex),
 #   "what an object needs that a static method does not is an allocation" (abstract.tex),
@@ -23,9 +23,9 @@ floor-0-megamorphic > 10
 #   under either compiler, escape analysis removed less than half of the allocated bytes in every
 #   program",
 #   with "escape analysis leaves most allocated bytes on the heap",
-#   "the objects that the programmers chose reach the heap",
+#   "most of the bytes that the programs allocate stay on the heap",
 #   and "together they confirm the premise" (results.tex),
-#   "The results confirm the premise of RQ1 in these libraries",
+#   "The results confirm the premise of the study in these libraries",
 #   "and little of the second", and "most of the bytes that the programs allocate reach the heap"
 #   (discussion.tex),
 #   "Allocation remains" and "Most of the bytes that these programs allocate thus reach
@@ -43,8 +43,8 @@ allocation-most-removed-bytes-max < 50
 allocation-graal-most-removed-bytes-max < 50
 # discussion.tex: "In every library, each of the three shares that [the table] takes from
 #   Dufour et al. stays inside the range of their benchmarks",
-#   with "Our two findings therefore agree with earlier work" and "so the premise of RQ1 does not
-#   rest on our libraries alone" (discussion.tex);
+#   with "Our two findings therefore agree with earlier work"
+#   and "so the premise of the study does not rest on our libraries alone" (discussion.tex);
 #   the numbers on the right are the ends of the ranges in Table 6 of Dufour et al.,
 #   whose other ends are 100 and 0
 dispatch-one-receiver-min >= 36.9
