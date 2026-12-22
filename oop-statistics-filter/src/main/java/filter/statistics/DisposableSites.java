@@ -53,10 +53,20 @@ import org.objectweb.asm.tree.analysis.AnalyzerException;
  * another object, such as {@code new BigDecimal(text).add(one)} or a generic {@code get()}, so it
  * leans towards fewer disposable sites.</p>
  *
- * <p>The bytecode of the site cannot tell what the constructor or the call do with the object
- * inside: a constructor that registers this somewhere, or a call that stores it, keeps it alive
- * though its site is disposable. A method whose data flow ASM cannot follow, which a warning
- * names, gives no sites, so its allocations stay unmatched.</p>
+ * <p>The bytecode of the site alone cannot tell what the constructor or the call do with the
+ * object inside: a constructor that registers this somewhere, or a call that stores it, keeps
+ * it alive. So a site that the rule above would call disposable is disposable only when the
+ * object also stays inside its constructor, its one call, and the finalize method of its class,
+ * which the VM may call before it drops the object, at any depth, as {@link Escapes} decides
+ * from the bytecode of the library, of its dependencies, and of the JDK. The object leaks, and
+ * the site is kept, when a callee that receives it stores it into a field or an array, returns
+ * it, throws it, or captures it in a lambda. The site is unresolved instead when
+ * a callee cannot be known, such as a method of a class that no JAR holds, a native method, or
+ * an interface call of another object that takes the object as an argument, or when the search
+ * meets more distinct callees than its bound, which is a thousand unless the caller sets
+ * another. Unresolved sites are counted apart, so the disposable ones are a lower bound. A
+ * method whose data flow ASM cannot follow, which a warning names, gives no sites, so its
+ * allocations stay unmatched.</p>
  *
  * <p>Every body keeps the sites that the agent probes, calls of every kind except invokedynamic
  * and allocations, in the order of the bytecode, so that a row of a probed run can be matched
@@ -69,11 +79,23 @@ public final class DisposableSites {
 
     private final Iterable<Path> dependencies;
 
+    private final int bound;
+
     private final String[] filters;
 
     public DisposableSites(final Iterable<Path> jars, final Iterable<Path> dependencies, final String... filters) {
+        this(jars, dependencies, 1000, filters);
+    }
+
+    public DisposableSites(
+        final Iterable<Path> jars,
+        final Iterable<Path> dependencies,
+        final int bound,
+        final String... filters
+    ) {
         this.jars = jars;
         this.dependencies = dependencies;
+        this.bound = bound;
         this.filters = filters.clone();
     }
 
@@ -90,6 +112,7 @@ public final class DisposableSites {
                 this.index(this.open(jar, files), entries, owners);
             }
             final Lineage lineage = new Lineage(entries, owners, new HashMap<>(0));
+            final Escapes escapes = new Escapes(new Classpath(entries, owners, new HashMap<>(0)), this.bound);
             final Map<String, ProbedBody> all = new LinkedHashMap<>(0);
             for (final String name : own) {
                 if (new Names(this.filters).covers(name.replace('/', '.'))) {
@@ -100,7 +123,7 @@ public final class DisposableSites {
                         throw new UncheckedIOException(String.format("Cannot read the class '%s'", name), ex);
                     }
                     for (final MethodNode method : node.methods) {
-                        this.label(node, method, lineage, all);
+                        this.label(node, method, lineage, escapes, all);
                     }
                 }
             }
@@ -152,6 +175,7 @@ public final class DisposableSites {
         final ClassNode node,
         final MethodNode method,
         final Lineage lineage,
+        final Escapes escapes,
         final Map<String, ProbedBody> all
     ) {
         final List<String> heads = new ArrayList<>(0);
@@ -163,7 +187,7 @@ public final class DisposableSites {
             }
             for (final AbstractInsnNode insn : method.instructions) {
                 if (insn.getOpcode() == Opcodes.NEW) {
-                    labels.put(heads.size(), uses.disposal((TypeInsnNode) insn, lineage));
+                    labels.put(heads.size(), uses.disposal((TypeInsnNode) insn, lineage, escapes));
                     heads.add(String.format("new,%s,,", ((TypeInsnNode) insn).desc.replace('/', '.')));
                 } else if (insn.getType() == AbstractInsnNode.METHOD_INSN) {
                     final MethodInsnNode call = (MethodInsnNode) insn;
