@@ -650,10 +650,10 @@ final class SelflessMethodsTest {
     }
 
     @Test
-    void labelsMethodOfAnonymousClassThatOldCompilerFlaggedStaticAsInner(@TempDir final Path dir) throws IOException {
+    void labelsMethodOfAnonymousClassFlaggedStaticBeforeJavaSixteenAsInner(@TempDir final Path dir) throws IOException {
         final String name = String.format("triple%d", ThreadLocalRandom.current().nextInt(1, 1000));
         MatcherAssert.assertThat(
-            "does not label a method of an anonymous class that a compiler before Java 9 flagged static as inner",
+            "does not label a method of an anonymous class compiled for Java 8 with the static flag as inner",
             new SelflessMethods(
                 Collections.singletonList(new LegacyAnonymousJar(dir, "rf/Мост$1", name).path()),
                 Collections.emptyList(),

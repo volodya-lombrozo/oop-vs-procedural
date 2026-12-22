@@ -60,9 +60,10 @@ import org.objectweb.asm.tree.MethodNode;
  * as inner, apart from the selfless ones, and so does such a method when it is private or its
  * ancestors cannot all be found. The class is inner when the inner classes attribute of its
  * own class file holds an entry for it without the static flag, or an entry without an outer
- * class or a simple name, which marks a local or an anonymous class, since compilers before
- * Java 9 may set the static flag on the anonymous classes of static methods. A static nested class
- * can always declare a static method, and so can any inner class from version 60.</p>
+ * class or a simple name, which marks a local or an anonymous class, whatever its flags, since
+ * such a class could not declare a static method before Java 16 even in a static context. A
+ * static nested class can always declare a static method, and so can any inner class from
+ * version 60.</p>
  *
  * <p>A default method of an interface counts like a method of a class, so it is selfless when
  * it never loads this and no class of the library overrides it, even though a static method of

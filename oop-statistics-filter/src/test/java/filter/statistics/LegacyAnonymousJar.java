@@ -10,10 +10,9 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 /**
- * A JAR, written into a temporary directory, that holds one anonymous class as a compiler
- * before Java 9 wrote it in a static method, with major version 52 and the static flag in its
- * own entry of the inner classes attribute, and with one instance method that never loads
- * this, as a fixture for the bytecode tests.
+ * A JAR, written into a temporary directory, that holds one anonymous class of major version
+ * 52 with the static flag in its own entry of the inner classes attribute, and with one
+ * instance method that never loads this, as a fixture for the bytecode tests.
  */
 final class LegacyAnonymousJar {
 
