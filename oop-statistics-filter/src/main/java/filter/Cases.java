@@ -19,9 +19,9 @@ import org.json.JSONStringer;
  *
  * <p>The JSON document tells, for every program, how many sites ran, how many of them the draw
  * looked at, and how many of those it skipped for want of a source, and then lists the cases,
- * numbered across all programs in the order in which they were drawn, one case on a line. A
- * program with fewer sites than its share gives what it has, and no other program makes up for
- * it.</p>
+ * numbered across all programs in the order in which they were drawn, one case on a line, with
+ * the same line breaks on every platform. A program with fewer sites than its share gives what
+ * it has, and no other program makes up for it.</p>
  */
 final class Cases {
 
@@ -73,10 +73,10 @@ final class Cases {
         }
         return String.format(
             Locale.ROOT,
-            "{%n\"seed\": %d,%n\"size\": %d,%n\"programs\": [%n%s%n],%n\"cases\": [%n%s%n]%n}%n",
+            "{\n\"seed\": %d,\n\"size\": %d,\n\"programs\": [\n%s\n],\n\"cases\": [\n%s\n]\n}\n",
             this.seed, this.size,
-            String.join(String.format(",%n"), summary),
-            String.join(String.format(",%n"), cases)
+            String.join(",\n", summary),
+            String.join(",\n", cases)
         );
     }
 }

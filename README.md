@@ -70,7 +70,8 @@ sources of all libraries into `declarations.csv` and the calls written in them
 into `call-sites.csv`, counts the instance methods that never load `this`
 and their calls into `selfless.csv`, counts the allocation sites whose object
 serves one call and is dropped, and their allocations, into `disposable.csv`,
-measures the picked frameworks against
+draws the cases of RQ2 at random from the allocation sites that ran into
+`cases.json`, measures the picked frameworks against
 the criteria of the paper into `selection.csv`, all of them in `oop-statistics-filter/target/`,
 generates the tables, the histogram, and the numbers of the paper as LaTeX
 files in `paper/tmp/`, checks them against the premises in
@@ -79,7 +80,7 @@ files in `paper/tmp/`, checks them against the premises in
 The aggregation downloads the sources and the JARs of all analyzed libraries
 into `~/.cache/oop-filter-cache`, which takes a few
 minutes the first time. Git ignores all
-these CSV files, since Make generates them from the runs and the
+these CSV and JSON files, since Make generates them from the runs and the
 downloaded sources and JARs.
 
 No build asks GitHub for the stars and forks of the frameworks. They come from

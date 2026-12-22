@@ -2,6 +2,8 @@ package filter.statistics;
 
 import filter.app.FakeApp;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Optional;
@@ -243,5 +245,109 @@ final class CodeTest {
             ).allocation("ki.Use", "run()Ljava/lang/Object;", "ki.Fmt"),
             Matchers.is(Optional.empty())
         );
+    }
+
+    @Test
+    void givesNothingForClassWhoseTailTwoModulesShare(@TempDir final Path dir) throws IOException {
+        final String name = String.format("Foo%d", ThreadLocalRandom.current().nextInt(1, 100_000));
+        final String source = String.join(
+            "\n",
+            "package org.x;",
+            String.format("public final class %s {", name),
+            "    int show() {",
+            "        return 5;",
+            "    }",
+            "}"
+        );
+        final Path root = Files.createTempDirectory(dir, "modules");
+        this.write(
+            root.resolve(String.format("a-mod/src/main/java/org/x/%s.java", name)),
+            String.join(
+                "\n",
+                "package org.x;",
+                "final class Bar {",
+                "    int other() {",
+                "        return 6;",
+                "    }",
+                "}"
+            )
+        );
+        this.write(root.resolve(String.format("b-mod/src/main/java/org/x/%s.java", name)), source);
+        MatcherAssert.assertThat(
+            "gives a source for a class whose file two modules hold under the same tail",
+            new Code(
+                Collections.singletonList(new CompiledJar(dir, String.format("org/x/%s", name), source).path()),
+                new FakeApp(root)
+            ).type(String.format("org.x.%s", name)),
+            Matchers.is(Optional.empty())
+        );
+    }
+
+    @Test
+    void givesNothingForClassOfDefaultPackageFromFileOfAnotherPackage(@TempDir final Path dir) throws IOException {
+        final String name = String.format("Sol%d", ThreadLocalRandom.current().nextInt(1, 100_000));
+        final String source = String.join(
+            "\n",
+            String.format("public final class %s {", name),
+            "    int show() {",
+            "        return 8;",
+            "    }",
+            "}"
+        );
+        MatcherAssert.assertThat(
+            "gives a source for a class of the default package from a file of another package",
+            new Code(
+                Collections.singletonList(new CompiledJar(dir, name, source).path()),
+                new FakeApp(
+                    new SourceTree(
+                        dir,
+                        String.format("org/y/%s.java", name),
+                        String.format("package org.y; %s", source)
+                    ).path()
+                )
+            ).type(name),
+            Matchers.is(Optional.empty())
+        );
+    }
+
+    @Test
+    void givesNothingForFileThatDeclaresAnotherClass(@TempDir final Path dir) throws IOException {
+        final String name = String.format("Kit%d", ThreadLocalRandom.current().nextInt(1, 100_000));
+        final String source = String.join(
+            "\n",
+            "package kj;",
+            String.format("public final class %s {", name),
+            "    int show() {",
+            "        return 9;",
+            "    }",
+            "}"
+        );
+        MatcherAssert.assertThat(
+            "gives a source for a class from a file that does not declare it",
+            new Code(
+                Collections.singletonList(new CompiledJar(dir, String.format("kj/%s", name), source).path()),
+                new FakeApp(
+                    new SourceTree(
+                        dir,
+                        String.format("kj/%s.java", name),
+                        String.join(
+                            "\n",
+                            "package kj;",
+                            "final class Other {",
+                            "    int show() {",
+                            "        return 9;",
+                            "    }",
+                            "}"
+                        )
+                    ).path()
+                )
+            ).type(String.format("kj.%s", name)),
+            Matchers.is(Optional.empty())
+        );
+    }
+
+    private void write(final Path file, final String source) throws IOException {
+        Files.createDirectories(file.getParent());
+        Files.write(file, source.getBytes(StandardCharsets.UTF_8));
     }
 }

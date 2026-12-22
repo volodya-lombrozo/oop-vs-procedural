@@ -41,7 +41,7 @@ final class ProbedSitesTest {
         ).iterator().next().print(json);
         MatcherAssert.assertThat(
             "does not sum the allocations of one site over all probed runs",
-            new JSONObject(json.endObject().toString()).getLong("allocations"),
+            new JSONObject(json.endObject().toString()).getLong("site-allocations"),
             Matchers.is((long) first + second)
         );
     }
@@ -143,7 +143,7 @@ final class ProbedSitesTest {
             json.endObject().toString(),
             Matchers.containsString(
                 String.format(
-                    Locale.ROOT, "\"calls\":[{\"method\":\"show(I)Ljava/lang/String;\",\"calls\":%d}]", count
+                    Locale.ROOT, "\"class-calls\":[{\"method\":\"show(I)Ljava/lang/String;\",\"calls\":%d}]", count
                 )
             )
         );
@@ -168,9 +168,34 @@ final class ProbedSitesTest {
             "fb"
         ).iterator().next().print(json);
         MatcherAssert.assertThat(
-            "does not count the objects of the class that all sites of the library allocated",
-            new JSONObject(json.endObject().toString()).getLong("objects"),
+            "does not count the objects of the class that all sites allocated",
+            new JSONObject(json.endObject().toString()).getLong("class-objects"),
             Matchers.is((long) first + second)
+        );
+    }
+
+    @Test
+    void countsObjectsOfClassFromCallersOutsideLibrary(@TempDir final Path dir) throws IOException {
+        final int inside = ThreadLocalRandom.current().nextInt(1, 100_000);
+        final int outside = ThreadLocalRandom.current().nextInt(1, 100_000);
+        final JSONStringer json = new JSONStringer();
+        json.object();
+        new ProbedSites(
+            "Mill 3.2",
+            Collections.singletonList(
+                new ProbedRun(
+                    dir,
+                    String.format(Locale.ROOT, "5,new,fb.Mill,a()V,fb.Fmt,,,,,%d", inside),
+                    String.format(Locale.ROOT, "6,new,зз.Out,b()V,fb.Fmt,,,,,%d", outside)
+                ).run()
+            ),
+            new Code(Collections.emptyList(), new FakeApp(dir)),
+            "fb"
+        ).iterator().next().print(json);
+        MatcherAssert.assertThat(
+            "does not count the objects of the class that callers outside the library allocated",
+            new JSONObject(json.endObject().toString()).getLong("class-objects"),
+            Matchers.is((long) inside + outside)
         );
     }
 }

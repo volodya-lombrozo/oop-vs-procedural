@@ -5,13 +5,15 @@
 # Each case gets exactly one category, with one sentence of reason.
 # The reader of a case sees the source of the class whose object the site allocates,
 #   the member that allocates it, and the calls that the probed runs made on objects of that
-#   class, and judges what the code shows, not what its programmer intended.
+#   class ("class-calls", counted for every object of the class, not for this site alone),
+#   and judges what the code shows, not what its programmer intended.
 # The cases hold no test code yet, so a reader cannot choose "mock" from a case alone;
 #   the authors decide whether the cases get the tests that name the class or "mock" goes.
 # When several categories fit, the case takes the first of them in the order below,
 #   so that an object that does two things still gets one category.
 #
-# Each category has a name, a one-line definition, and an example on the next line.
+# Each category has a name, a one-line definition, an example on the next line,
+#   and, where one exists, the literature behind it, by its key in main.bib, on the line after.
 
 throw     The object is thrown, or wrapped and thrown, as an exception, which Java allows only for objects.
           Example: throw new ParseException(line, column);
@@ -19,20 +21,25 @@ throw     The object is thrown, or wrapped and thrown, as an exception, which Ja
 mock      Tests of the library replace the object with a mock or a stub, through the constructor, a setter, or a parameter that receives it.
           Example: a test calls new Session(mock(Transport.class)) where the code calls new Session(new SocketTransport(host)).
 
-dispatch  The object is passed, returned, or stored as an interface or a superclass, so that code which does not know its class calls it, as a callback, a listener, a strategy, a task, or an iterator does.
+dispatch  The object is passed, returned, or stored as an interface or a superclass other than Object, so that code which does not know its class calls it, as a callback, a listener, a strategy, a task, or an iterator does.
           Example: executor.submit(new FlushTask(log));
+          Sources: Strategy and Command (gamma1995elements); function objects, Item 21 (bloch2008effective); Function Pointer and Function Object (gil2005micro).
 
 state     The object keeps fields that its methods change after the constructor, so that one call sees what an earlier call left, as a buffer, a counter, a cursor, a cache, or a builder does.
           Example: Buffer buf = new Buffer(); buf.append(head); buf.append(body); return buf.flush();
+          Sources: Box and Compound Box (gil2005micro).
 
 value     The object carries several values that do not change as one unit, which a method returns, a collection holds, or a map uses as a key.
           Example: return new Range(low, high);
+          Sources: Record and Immutable (gil2005micro).
 
-reuse     The object holds data that do not change, or none, and the same object serves many calls, so that the data are given once instead of with every call.
+reuse     The object holds data that do not change and that its methods read, and the same object serves many calls, so that the data are given once instead of with every call; an object that holds no such data is not reuse, however many calls it serves.
           Example: this.matcher = new Matcher(pattern); and then this.matcher.matches(line) for every line.
+          Sources: Immutable and Function Object (gil2005micro); avoiding unnecessary objects, Item 5 (bloch2008effective).
 
-none      The object serves only calls that a static method with the same arguments would serve, and is dropped; a static method would do.
-          Example: return new Formatter(locale).format(value);
+none      A static method would do: the object holds no data that its methods read, whether it is dropped or kept and called many times, or it serves calls that a static method with the same arguments would serve and is dropped.
+          Example: return new Formatter(locale).format(value); or this.parser = new Parser(); for a Parser without fields.
+          Sources: Stateless (gil2005micro); a Function Pointer called through its interface falls to dispatch by the order above.
 
 other     The code shows what the object does, but no category above fits it.
           Example: synchronized (this.lock) { ... } after this.lock = new Lock();

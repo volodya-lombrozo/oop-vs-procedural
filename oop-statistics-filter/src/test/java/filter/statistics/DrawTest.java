@@ -3,13 +3,13 @@ package filter.statistics;
 import filter.app.FakeApp;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -24,6 +24,19 @@ final class DrawTest {
         MatcherAssert.assertThat(
             "draws other cases from the same sites with the same seed",
             this.ids(new Draw(sites, seed, 5).cases()),
+            Matchers.equalTo(this.ids(new Draw(sites, seed, 5).cases()))
+        );
+    }
+
+    @Test
+    void drawsSameCasesFromSitesInAnotherOrder(@TempDir final Path dir) throws IOException {
+        final List<Site> sites = new RanSites(dir, ThreadLocalRandom.current().nextInt(8, 20), 0).list();
+        final List<Site> shuffled = new ArrayList<>(sites);
+        Collections.shuffle(shuffled, ThreadLocalRandom.current());
+        final long seed = ThreadLocalRandom.current().nextLong();
+        MatcherAssert.assertThat(
+            "draws other cases when the same sites come in another order",
+            this.ids(new Draw(shuffled, seed, 5).cases()),
             Matchers.equalTo(this.ids(new Draw(sites, seed, 5).cases()))
         );
     }
@@ -87,36 +100,7 @@ final class DrawTest {
     }
 
     private Iterable<Site> sites(final Path dir, final int count) throws IOException {
-        final String source = String.join(
-            "\n",
-            "package dr;",
-            "final class Fmt {",
-            "    int show() {",
-            "        return 1;",
-            "    }",
-            "}",
-            "public final class Use {",
-            IntStream.range(0, count)
-                .mapToObj(index -> String.format("    int m%d() {%n        return new Fmt().show();%n    }", index))
-                .collect(Collectors.joining("\n")),
-            "}"
-        );
-        return new ProbedSites(
-            "Use 1.0",
-            Collections.singletonList(
-                new ProbedRun(
-                    dir,
-                    IntStream.range(0, count)
-                        .mapToObj(index -> String.format(Locale.ROOT, "%d,new,dr.Use,m%d()I,dr.Fmt,,,,,%d", index, index, index + 1))
-                        .toArray(String[]::new)
-                ).run()
-            ),
-            new Code(
-                Collections.singletonList(new CompiledJar(dir, "dr/Use", source).path()),
-                new FakeApp(new SourceTree(dir, "dr/Use.java", source).path())
-            ),
-            "dr"
-        );
+        return new RanSites(dir, count, 0).list();
     }
 
     private List<String> ids(final List<Optional<Case>> cases) {

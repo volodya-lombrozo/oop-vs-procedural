@@ -53,8 +53,10 @@ import org.objectweb.asm.tree.TypeInsnNode;
  * {@code new} of its class in the bytecode of the method, so a lambda or an anonymous class
  * leads to the member that holds it, and a static initializer to the field that it fills.
  * Each source comes with its comment, as the lines of the file show it. A class that no JAR
- * compiles, a class without line numbers or a source file in the production sources, and a
- * member that the bytecode does not show allocating the class give nothing.</p>
+ * compiles, a class without line numbers or a source file in the production sources, a class
+ * whose file does not declare its package and its outermost class, and a member that the
+ * bytecode does not show allocating the class give nothing, so that a reader never sees the
+ * code of another class.</p>
  */
 public final class Code {
 
@@ -143,7 +145,7 @@ public final class Code {
             final Optional<CompilationUnit> unit = new JavaParser(
                 new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.RAW)
             ).parse(source).getResult();
-            if (unit.isPresent()) {
+            if (unit.isPresent() && this.declares(unit.get(), node.name)) {
                 final List<Node> nodes = pick.apply(unit.get());
                 if (!nodes.isEmpty()) {
                     final String[] rows = source.split("\r\n|\r|\n", -1);
@@ -154,6 +156,14 @@ public final class Code {
             }
         }
         return text;
+    }
+
+    private boolean declares(final CompilationUnit unit, final String name) {
+        final int slash = name.lastIndexOf('/');
+        final String outer = name.substring(slash + 1).split("\\$", -1)[0];
+        return unit.getPackageDeclaration().map(pkg -> pkg.getNameAsString()).orElse("")
+            .equals(name.substring(0, Math.max(slash, 0)).replace('/', '.'))
+            && unit.getTypes().stream().anyMatch(type -> type.getNameAsString().equals(outer));
     }
 
     private Stream<Integer> lines(final MethodNode method, final Predicate<AbstractInsnNode> wanted) {
@@ -222,5 +232,4 @@ public final class Code {
             throw new UncheckedIOException(String.format("Cannot read the source '%s'", file), ex);
         }
     }
-
 }
