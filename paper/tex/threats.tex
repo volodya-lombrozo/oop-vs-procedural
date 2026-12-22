@@ -30,15 +30,15 @@ The symbol solver could not resolve some call sites,
 We find these methods without the code that uses a library,
   so we count some methods that must stay instance methods:
   those that code outside the library overrides,
-  those that the JVM or a framework calls by reflection on an instance,
-  such as the \texttt{readResolve} and \texttt{writeObject} hooks of serialization,
-  and the methods of inner and anonymous classes, which cannot be static before Java 16.
+  and those that the JVM or a framework calls by reflection on an instance,
+  such as the \texttt{readResolve} and \texttt{writeObject} hooks of serialization.
 These methods raise the share, which cannot make it look rarer than it is.
 Other choices lower it, which weighs against our answer that such code is rare:
   a method that loads \texttt{this} only to call another such method counts as one that uses its
   object,
   a method whose ancestors no JAR holds counts apart as unresolved,
-  though it stays among the instance methods that the share divides by,
+  and one of an inner class before Java~16 as inner,
+  though both stay among the instance methods that the share divides by,
   and the executed share divides by all calls of a library, those of constructors and static
   methods included.
 

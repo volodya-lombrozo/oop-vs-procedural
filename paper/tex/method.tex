@@ -268,6 +268,8 @@ Such a method is selfless when its bytecode never loads \texttt{this}, it is not
   and it needs no object to be dispatched:
   it overrides or implements no method of an ancestor, by the rules with which the JVM selects
   methods, and no class of the library overrides it or inherits it to implement an interface.
+We counted a method of an inner, local, or anonymous class compiled for a release before
+  Java~16 apart as inner, since such a class could not declare a static method.
 We looked up the ancestors of a class in the JARs of the library, of its dependencies,
   and of the JDK;
   when one was in none of them, a method that never loads \texttt{this}, is not private,

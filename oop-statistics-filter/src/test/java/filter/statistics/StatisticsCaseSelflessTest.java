@@ -164,4 +164,25 @@ final class StatisticsCaseSelflessTest {
             Matchers.hasItem("Executed Unresolved, %=7.5000")
         );
     }
+
+    @Test
+    void countsDeclaredInnerMethodsApart() {
+        final int count = ThreadLocalRandom.current().nextInt(1, 50);
+        final Map<String, Selflessness> methods = IntStream.range(0, count).boxed().collect(
+            Collectors.toMap(index -> String.format("fg.Vat$1.m%d()V", index), index -> Selflessness.INNER)
+        );
+        methods.put("fg.Vat.stir()V", Selflessness.SELFLESS);
+        MatcherAssert.assertThat(
+            "does not count the declared methods of inner classes before Java 16 apart",
+            new StatisticsCaseSelfless(
+                "Vat 5.4",
+                () -> new StringReader("class,method,descriptor,calls\n"),
+                methods,
+                "fg"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Declared Inner=%d", count))
+        );
+    }
 }
