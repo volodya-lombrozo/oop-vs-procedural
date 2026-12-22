@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
@@ -22,13 +23,17 @@ import org.objectweb.asm.tree.ClassNode;
  *
  * <p>A class has a production source when its package, as a path, followed by the source file
  * that its class file names, is the tail of the path of a production Java file of the checkout,
- * as a nested class names the file of its outer class. A class that a tool generated at build
- * time, such as the logger classes of JBoss Logging, the parsers of JavaCC, the messages of
- * Kafka, or the proxies of HikariCP, has no such file, and neither has a class that the build
- * copied from another project, a class written in another language, such as Kotlin, or a class
- * whose file lies in a directory that the production files leave out, such as one named after
- * examples. The labels of the other methods come from all classes, the unsourced ones included,
- * since a generated class may still override a method that a developer wrote.</p>
+ * as a nested class names the file of its outer class. A class file that names no source file,
+ * as the classes of some multi-release JARs do, stands for the file named after its top-level
+ * class, the part of its simple name before the first dollar sign, so that a bean definition of
+ * Micronaut, whose simple name starts with a dollar sign, finds no file. A class that a tool
+ * generated at build time, such as the logger classes of JBoss Logging, the parsers of JavaCC,
+ * the messages of Kafka, or the proxies of HikariCP, has no such file, and neither has a class
+ * that the build copied from another project, a class written in another language, such as
+ * Kotlin, or a class whose file lies in a directory that the production files leave out, such
+ * as one named after examples. The labels of the other methods come from all classes, the
+ * unsourced ones included, since a generated class may still override a method that a developer
+ * wrote.</p>
  *
  * <p>A library whose production sources declare none of its classes, as a checkout that is
  * missing or of another release would, is rejected, since it would leave no method to count.</p>
@@ -52,9 +57,10 @@ public final class SourcedMethods {
         final Map<String, Selflessness> all = new HashMap<>(this.origin.methods());
         all.replaceAll(
             (signature, label) -> {
-                final String owner = signature.substring(0, signature.lastIndexOf('.', signature.indexOf('(')));
                 final Selflessness found;
-                if (sourced.contains(owner.replace('.', '/'))) {
+                if (sourced.contains(
+                    signature.substring(0, signature.lastIndexOf('.', signature.indexOf('('))).replace('.', '/')
+                )) {
                     found = label;
                 } else {
                     found = Selflessness.UNSOURCED;
@@ -79,8 +85,15 @@ public final class SourcedMethods {
                         try (InputStream input = file.getInputStream(entry)) {
                             new ClassReader(input).accept(node, ClassReader.SKIP_CODE | ClassReader.SKIP_FRAMES);
                         }
-                        if (node.sourceFile != null && tails.contains(
-                            String.format("%s%s", name.substring(0, name.lastIndexOf('/') + 1), node.sourceFile)
+                        final String pkg = name.substring(0, name.lastIndexOf('/') + 1);
+                        if (tails.contains(
+                            String.format(
+                                "%s%s",
+                                pkg,
+                                Optional.ofNullable(node.sourceFile).orElseGet(
+                                    () -> String.format("%s.java", name.substring(pkg.length()).split("\\$", -1)[0])
+                                )
+                            )
                         )) {
                             sourced.add(name);
                         }
@@ -100,4 +113,5 @@ public final class SourcedMethods {
         }
         return sourced;
     }
+
 }

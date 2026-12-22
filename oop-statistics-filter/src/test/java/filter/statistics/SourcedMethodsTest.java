@@ -91,6 +91,64 @@ final class SourcedMethodsTest {
     }
 
     @Test
+    void keepsLabelOfNestedClassCompiledWithoutSourceFileName(@TempDir final Path dir) throws IOException {
+        final String name = String.format("twist%d", ThreadLocalRandom.current().nextInt(1, 100_000));
+        final String source = String.format(
+            "package uh; final class Гайка { static final class Болт { int %s(int x) { return x - 3; } } }", name
+        );
+        final List<Path> jars = Collections.singletonList(
+            new CompiledJar(dir, "uh/Гайка", source, "--release", "17", "-g:none").path()
+        );
+        MatcherAssert.assertThat(
+            "does not keep the label of a nested class whose class file names no source file but whose outer class has a production source",
+            new SourcedMethods(
+                new SelflessMethods(jars, Collections.emptyList(), "uh"),
+                jars,
+                new FakeApp(new SourceTree(dir, "uh/Гайка.java", source).path())
+            ).methods().get(String.format("uh.Гайка$Болт.%s(I)I", name)),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
+
+    @Test
+    void labelsClassCompiledWithoutSourceFileNameAndWithoutFileAsUnsourced(@TempDir final Path dir) throws IOException {
+        final String source = "package ui; final class Cog { int mesh(int x) { return x; } }";
+        final List<Path> jars = Arrays.asList(
+            new CompiledJar(dir, "ui/Cog", source).path(),
+            new CompiledJar(
+                dir,
+                "ui/$Cog$Definition",
+                "package ui; final class $Cog$Definition { int build(int x) { return x * 7; } }",
+                "--release", "17", "-g:none"
+            ).path()
+        );
+        MatcherAssert.assertThat(
+            "does not label a class whose class file names no source file and whose top-level name has no production source as unsourced",
+            new SourcedMethods(
+                new SelflessMethods(jars, Collections.emptyList(), "ui"),
+                jars,
+                new FakeApp(new SourceTree(dir, "ui/Cog.java", source).path())
+            ).methods().get("ui.$Cog$Definition.build(I)I"),
+            Matchers.is(Selflessness.UNSOURCED)
+        );
+    }
+
+    @Test
+    void keepsLabelOfClassInDefaultPackage(@TempDir final Path dir) throws IOException {
+        final String source = "final class Колышек { int drive(int x) { return x + 11; } }";
+        final List<Path> jars = Collections.singletonList(new CompiledJar(dir, "Колышек", source).path());
+        MatcherAssert.assertThat(
+            "does not keep the label of a method of a class in the default package that has a production source",
+            new SourcedMethods(
+                new SelflessMethods(jars, Collections.emptyList(), "Колышек"),
+                jars,
+                new FakeApp(new SourceTree(dir, "Колышек.java", source).path())
+            ).methods().get("Колышек.drive(I)I"),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
+
+    @Test
     void labelsClassWhoseFileLiesInAnotherPackageAsUnsourced(@TempDir final Path dir) throws IOException {
         final String source = "package uy; final class Gear { int spin(int x) { return x; } }";
         final List<Path> jars = Arrays.asList(

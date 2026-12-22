@@ -66,10 +66,12 @@ Packages stand in for authorship only roughly:
   classes that an annotation processor writes into them at build time,
   such as generated logger classes, are in the bytecode but not in the sources.
 We leave out the methods of such unsourced classes,
-  which also drops a few classes that developers wrote, in Kotlin or under directories
-  named after examples,
-  and the calls of these classes stay among the calls that the executed share divides by,
-  which may lower that share.
+  which also drops classes that developers wrote in other languages, such as Kotlin, Groovy,
+  or AspectJ, or under directories named after tests or examples,
+  and the copies of other projects that a library bundles.
+These methods leave both sides of the declared share, so they may move it either way,
+  but their calls stay among the calls that the executed share divides by,
+  which can only lower that share and so favours our answer that such code is rare.
 
 \emph{Instrumentation.}
 Our agent adds a counter to every method of a program outside the JDK,
