@@ -44,6 +44,29 @@ final class InequalityTest {
     }
 
     @Test
+    void acceptsGeneratedZeroRoundedToOneDecimal(@TempDir final Path dir) throws IOException {
+        Files.write(dir.resolve("ż-bytes.tex"), "0.0%\n".getBytes(StandardCharsets.UTF_8));
+        Assertions.assertDoesNotThrow(
+            new Inequality("ż-bytes == 0", dir)::affirm,
+            "rejects a generated zero that is rounded to one decimal"
+        );
+    }
+
+    @Test
+    void rejectsGeneratedFractionAsZero(@TempDir final Path dir) throws IOException {
+        Files.write(
+            dir.resolve("ż-bytes.tex"),
+            String.format(Locale.ROOT, "%.1f%%%n", ThreadLocalRandom.current().nextDouble(0.1, 0.9))
+                .getBytes(StandardCharsets.UTF_8)
+        );
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            new Inequality("ż-bytes == 0", dir)::affirm,
+            "does not reject a generated fraction of a byte as zero"
+        );
+    }
+
+    @Test
     void explainsBrokenPremiseByGeneratedNumbers(@TempDir final Path dir) throws IOException {
         Files.write(dir.resolve("ĝ-cover.tex"), "4%".getBytes(StandardCharsets.UTF_8));
         Files.write(dir.resolve("ĝ-busy.tex"), "3%\n".getBytes(StandardCharsets.UTF_8));

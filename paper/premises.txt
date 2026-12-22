@@ -79,12 +79,12 @@ peak-stray == 0
 # example.tex: "A static method needs no object, so the procedural loop asks for no memory",
 #   with "while the procedural program allocates nothing measurable"
 #   and "neither program allocates anything measurable"
-example-bytes-procedural < 1
-example-bytes-procedural-noescape < 1
+example-bytes-procedural == 0
+example-bytes-procedural-noescape == 0
 # example.tex: "so HotSpot removes both with the default flags",
 #   with "neither program allocates anything measurable"
 #   and "escape analysis can remove every allocation that the objects of one of them need"
 #   (related.tex)
-example-bytes-object-oriented < 1
+example-bytes-object-oriented == 0
 # example.tex: "and the allocations reappear once escape analysis is off"
 example-bytes-object-oriented-noescape > 8
