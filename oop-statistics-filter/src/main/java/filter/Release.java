@@ -2,7 +2,9 @@ package filter;
 
 import filter.maven.Modules;
 import filter.runs.Run;
+import filter.statistics.Code;
 import filter.statistics.DisposableSites;
+import filter.statistics.ProbedSites;
 import filter.statistics.ProbedBody;
 import filter.statistics.StatisticsCaseCallSites;
 import filter.statistics.StatisticsCaseDeclarations;
@@ -66,6 +68,10 @@ final class Release {
         final Map<String, ProbedBody> sites = new DisposableSites(this.jars, this.dependencies, filters).sites();
         return StreamSupport.stream(runs.spliterator(), false)
             .map(run -> new StatisticsCaseDisposable(title, run, sites, filters));
+    }
+
+    ProbedSites cases(final String title, final Iterable<Run> runs, final String... filters) {
+        return new ProbedSites(title, runs, new Code(this.jars, this.sources), filters);
     }
 
     StatisticsCase sites(final String title, final String... filters) {
