@@ -1,5 +1,6 @@
 package filter.tex;
 
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -16,8 +17,9 @@ import java.util.stream.StreamSupport;
  * their object but a class of the library overrides them, and how many could not be decided
  * since an ancestor of their class is missing, all summed over the libraries; the mean, the
  * smallest, and the largest share of selfless methods among the instance methods of a library,
- * and of the executed calls of a library that reached them, averaged over the runs; and the
- * count and the two shares of one library, under its name.
+ * and of the executed calls of a library that reached them, averaged over the runs, with the
+ * name of the library that holds each largest share; and the count and the two shares of one
+ * library, under its name.
  */
 public final class TexSelflessNumber implements Tex {
 
@@ -59,6 +61,10 @@ public final class TexSelflessNumber implements Tex {
                 numbers.put(
                     String.format("selfless-%s-max", kind),
                     () -> brief.apply(all.stream().mapToDouble(lib -> lib.share(column)).max().getAsDouble())
+                );
+                numbers.put(
+                    String.format("selfless-%s-max-name", kind),
+                    () -> all.stream().max(Comparator.comparingDouble(lib -> lib.share(column))).get().name()
                 );
             }
         );

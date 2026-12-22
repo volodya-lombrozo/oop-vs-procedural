@@ -43,6 +43,22 @@ final class TexSelflessNumberTest {
     }
 
     @Test
+    void printsNameOfLibraryWithLargestShare() {
+        MatcherAssert.assertThat(
+            "does not print the name of the library with the largest share of selfless declarations",
+            new TexSelflessNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Declared Selfless,\"Declared Selfless, %\",\"Executed Selfless, %\"\nÄrger 4,3,7.25,1.0\nÄrger 4,3,6.5,3.0\nŁódź 9,9,6.75,2.0\n"
+                    )
+                ),
+                "selfless-declared-max-name"
+            ).text(),
+            Matchers.equalTo("Ärger 4%\n")
+        );
+    }
+
+    @Test
     void sumsSelflessDeclarationsOverLibraries() {
         final int first = ThreadLocalRandom.current().nextInt(1000, 5000);
         final int second = ThreadLocalRandom.current().nextInt(1000, 5000);

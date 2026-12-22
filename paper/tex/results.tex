@@ -11,8 +11,88 @@ Some programs ran from the binaries that their teams publish,
   that ran them in every mode but the two of Graal.
 We executed each program \embed{tmp/runs-repeats.tex} times in each mode of our agent,
   which the JVM loaded with the \texttt{-javaagent} option.
+The subsections below follow the research questions, not the order of the steps:
+  \cref{sec:rq1} answers RQ1, \cref{sec:dispatch} checks the premise of the study,
+  and \cref{sec:setup} reports the programs and the libraries on which all steps rest.
 
-\subsection{Dispatch and Allocation}\label{sec:dispatch}
+\subsection{RQ1: Objects and Static Methods}\label{sec:rq1}
+
+\step{7}{Static Methods}
+\Cref{tab:declarations} shows how much of the code of each library is written with objects,
+  in three counts:
+  the shares of declarations of each kind,
+  the share of call sites that reach static methods,
+  and the share of executed calls that reached them.
+Static methods make up between \embed{tmp/declared-static-min.tex}\%
+  and \embed{tmp/declared-static-max.tex}\% of the declarations of a library,
+  \embed{tmp/declared-static-mean.tex}\% on average,
+  and outnumber instance methods and constructors combined
+  \embed{tmp/declared-static-above-half.tex}.
+Even if private instance methods are counted as procedures, since their calls are bound statically,
+  such declarations exceed one half \embed{tmp/declared-bound-above-half.tex}.
+In the sources, \embed{tmp/sites-static-mean.tex}\% of the call sites of a library reach static
+  methods on average.
+The solver left \embed{tmp/sites-unresolved-mean.tex}\% of the call sites of a library unresolved
+  on average and \embed{tmp/sites-unresolved-max.tex}\% at most,
+  and we cannot tell how many of them reach static methods.
+At runtime, static methods take \embed{tmp/mean-static.tex}\% of the executed calls of a library
+  on average, and \embed{tmp/max-static.tex}\% at most.
+The libraries are therefore written with objects:
+  on average, static methods are the smaller part of a library in each of the three counts.
+
+Two narrower counts look for code that did not need its object.
+An instance method that never uses its object, overrides no method,
+  and is overridden by no class of the library is a candidate for a static method,
+  though some candidates must stay instance methods,
+  such as those that code outside the library overrides or that a framework calls by reflection.
+Such candidates make up \embed{tmp/selfless-declared-mean.tex}\% of the instance methods with a
+  body in a library on average and \embed{tmp/selfless-declared-max.tex}\% at most,
+  in \embed{tmp/selfless-declared-max-name.tex},
+  and receive \embed{tmp/selfless-executed-mean.tex}\% of its executed calls on average
+  and \embed{tmp/selfless-executed-max.tex}\% at most,
+  in \embed{tmp/selfless-executed-max-name.tex}.
+In the probed runs, the sites that create an object for a single call and then drop it
+  made \embed{tmp/disposable-executed-mean.tex}\% of the allocations of a library on average,
+  and \embed{tmp/disposable-executed-max.tex}\% at most,
+  in \embed{tmp/disposable-executed-max-name.tex}.
+By the count of declarations and by these two narrow counts,
+  our answer to RQ1 is that, on average,
+  the programmers of these libraries chose objects for most of their methods,
+  and that code that did not need its object was rare.
+
+\begin{table*}
+\caption{Percentage of declarations of each kind in the production sources of each library,
+  next to the percentage of call sites in the same sources that reach static methods,
+  the percentage of executed calls that reached static methods,
+  averaged over the \embed{tmp/runs-repeats.tex} runs of each program in which the agent counted
+  the entries into its methods,
+  and the percentage of call sites that the solver could not resolve.}
+\label{tab:declarations}
+\footnotesize
+\begin{tabularx}{\textwidth}{X*{7}{>{\ttfamily}r}}
+\toprule
+Library
+    & \rotatebox{90}{\rmfamily Static methods (\%)}
+    & \rotatebox{90}{\rmfamily Private instance methods (\%)}
+    & \rotatebox{90}{\rmfamily Other instance methods (\%)}
+    & \rotatebox{90}{\rmfamily Constructors (\%)}
+    & \rotatebox{90}{\rmfamily Static call sites (\%)}
+    & \rotatebox{90}{\rmfamily Executed static calls (\%)}
+    & \rotatebox{90}{\rmfamily Unresolved call sites (\%)} \\
+\midrule
+\declarationRows
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{The Premise: Dispatch and Allocation}\label{sec:dispatch}
+
+The study rests on its premise,
+  that what an object needs that a static method does not is an allocation.
+Two steps check it in the same libraries:
+  the first shows that the JIT compiler can bind most calls to instance methods,
+  as it binds the calls to static methods,
+  and the second shows that escape analysis leaves most allocated bytes on the heap.
 
 \step{1}{Dispatch}
 \Cref{tab:dispatch} shows how the code of each library bound its calls in the probed runs.
@@ -30,7 +110,7 @@ Sites with more than two receiver classes took at most
 Megamorphic calls, which neither a type check of two classes nor a single target can bind,
   make up \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the calls of a library on average,
   and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% at most.
-Our hypothesis thus holds for dynamic dispatch:
+Few calls are thus left that the JIT compiler cannot bind:
   megamorphic calls stay below one call in ten in every library,
   and their largest share, in \embed{tmp/dispatch-megamorphic-calls-max-name.tex},
   is \embed{tmp/dispatch-megamorphic-calls-max.tex}\%.
@@ -52,7 +132,7 @@ With escape analysis on, a program allocated under Graal
   between \embed{tmp/allocation-graal-relative-bytes-min.tex}\%
   and \embed{tmp/allocation-graal-relative-bytes-max.tex}\%
   of the bytes per request that it allocated under C2.
-For allocation, our hypothesis does not hold:
+Allocation, in contrast, remains:
   under either compiler, escape analysis removed less than half of the allocated bytes in every
   program,
   so most of the bytes that a program allocates without escape analysis stay on the heap with it.
@@ -62,7 +142,10 @@ The share of removed bytes of each program carries the range that \cref{tab:allo
   of the \embed{tmp/workload-programs.tex} programs under C2
   and in \embed{tmp/allocation-graal-least-removed-bytes-positive.tex} under Graal,
   and below one half in all of them under both.
-Both halves of our answer rest on \embed{tmp/runs-repeats.tex} runs of each program in each mode.
+Both checks rest on \embed{tmp/runs-repeats.tex} runs of each program in each mode,
+  and together they confirm the premise:
+  most of the bytes that the programs allocate stay on the heap,
+  while few of the calls of the libraries are megamorphic.
 
 \begin{table*}
 \caption{The calls that the code of each library made in the probed runs,
@@ -360,56 +443,6 @@ Program Code & Description & Libraries Used \\
 Program Code & Requests & Threads & Pause & Methods & Served \\
 \midrule
 \workloadRows
-\bottomrule
-\end{tabularx}
-\end{table*}
-
-\subsection{Context: Static Methods}\label{sec:context}
-
-\step{7}{Context}
-\Cref{tab:declarations} shows how much of the code of each library is written with objects,
-  in three counts:
-  the shares of declarations of each kind,
-  the share of call sites that reach static methods,
-  and the share of executed calls that reached them.
-Static methods make up between \embed{tmp/declared-static-min.tex}\%
-  and \embed{tmp/declared-static-max.tex}\% of the declarations of a library,
-  \embed{tmp/declared-static-mean.tex}\% on average,
-  and outnumber instance methods and constructors combined
-  \embed{tmp/declared-static-above-half.tex}.
-Even if private instance methods are counted as procedures, since their calls are bound statically,
-  such declarations exceed one half \embed{tmp/declared-bound-above-half.tex}.
-In the sources, \embed{tmp/sites-static-mean.tex}\% of the call sites of a library reach static
-  methods on average.
-The solver left \embed{tmp/sites-unresolved-mean.tex}\% of the call sites of a library unresolved
-  on average and \embed{tmp/sites-unresolved-max.tex}\% at most,
-  and we cannot tell how many of them reach static methods.
-At runtime, static methods take \embed{tmp/mean-static.tex}\% of the executed calls of a library
-  on average, and \embed{tmp/max-static.tex}\% at most.
-The libraries are therefore written with objects:
-  on average, static methods are the smaller part of a library in each of the three counts.
-
-\begin{table*}
-\caption{Percentage of declarations of each kind in the production sources of each library,
-  next to the percentage of call sites in the same sources that reach static methods,
-  the percentage of executed calls that reached static methods,
-  averaged over the \embed{tmp/runs-repeats.tex} runs of each program in which the agent counted
-  the entries into its methods,
-  and the percentage of call sites that the solver could not resolve.}
-\label{tab:declarations}
-\footnotesize
-\begin{tabularx}{\textwidth}{X*{7}{>{\ttfamily}r}}
-\toprule
-Library
-    & \rotatebox{90}{\rmfamily Static methods (\%)}
-    & \rotatebox{90}{\rmfamily Private instance methods (\%)}
-    & \rotatebox{90}{\rmfamily Other instance methods (\%)}
-    & \rotatebox{90}{\rmfamily Constructors (\%)}
-    & \rotatebox{90}{\rmfamily Static call sites (\%)}
-    & \rotatebox{90}{\rmfamily Executed static calls (\%)}
-    & \rotatebox{90}{\rmfamily Unresolved call sites (\%)} \\
-\midrule
-\declarationRows
 \bottomrule
 \end{tabularx}
 \end{table*}
