@@ -1,5 +1,6 @@
 package filter.statistics;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -18,11 +19,11 @@ final class Step {
         this.next = next;
     }
 
-    Disposal verdict() {
-        return this.verdict;
+    Disposal worse(final Disposal other) {
+        return this.verdict.worse(other);
     }
 
-    List<Callee> next() {
-        return this.next;
+    void enqueue(final Collection<Callee> queue) {
+        queue.addAll(this.next);
     }
 }

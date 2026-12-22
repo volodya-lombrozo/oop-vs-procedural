@@ -723,7 +723,7 @@ final class DisposableSitesTest {
             )
         ).all();
         MatcherAssert.assertThat(
-            "labels a thread that is created only to be started as disposable",
+            "does not keep a thread that is created only to be started out of the disposable sites",
             new DisposableSites(
                 Collections.singletonList(
                     new CompiledJar(
@@ -747,7 +747,7 @@ final class DisposableSitesTest {
             )
         ).all();
         MatcherAssert.assertThat(
-            "labels a copy of a list whose iterator outlives the call as disposable",
+            "does not keep a copy of a list whose iterator outlives the call out of the disposable sites",
             new DisposableSites(
                 Collections.singletonList(
                     new CompiledJar(
@@ -764,12 +764,6 @@ final class DisposableSitesTest {
 
     @Test
     void labelsBothSitesOfRecursiveLeakAsKept(@TempDir final Path dir) throws IOException {
-        final List<CSVRecord> rows = new ProbedRows(
-            String.format(
-                "%d,new,co.Use,run()I,co.Fmt,,,,,%d",
-                ThreadLocalRandom.current().nextInt(1, 100_000), ThreadLocalRandom.current().nextInt(1, 100_000)
-            )
-        ).all();
         MatcherAssert.assertThat(
             "does not label both sites whose calls recurse into each other before one of them leaks the object as kept",
             new DisposableSites(
@@ -781,8 +775,8 @@ final class DisposableSitesTest {
                 ),
                 Collections.emptyList(),
                 "co"
-            ).sites().get("co.Use,run()I").label(rows.get(0), rows),
-            Matchers.is(Optional.of(Disposal.KEPT))
+            ).sites().get("co.Use,run()I").count(Disposal.KEPT),
+            Matchers.is(2L)
         );
     }
 
@@ -881,6 +875,202 @@ final class DisposableSitesTest {
                 "cr"
             ).sites().get("cr.Use,run()Ljava/lang/String;").label(rows.get(0), rows),
             Matchers.is(Optional.of(Disposal.KEPT))
+        );
+    }
+
+    @Test
+    void labelsAllocationWhosePackagePrivateSuperclassMethodLeaksItDespiteNamesakeInAnotherPackageAsKept(@TempDir final Path dir) throws IOException {
+        final List<CSVRecord> rows = new ProbedRows(
+            String.format(
+                "%d,new,eb.Use,run()I,eb.C,,,,,%d",
+                ThreadLocalRandom.current().nextInt(1, 100_000), ThreadLocalRandom.current().nextInt(1, 100_000)
+            )
+        ).all();
+        MatcherAssert.assertThat(
+            "does not label an allocation whose superclass leaks it in a package-private method that a namesake in another package does not override as kept",
+            new DisposableSites(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir, "eb/C",
+                        "package eb; public class C extends ea.A { public void m() { } } final class Use { int run() { return new C().go(); } }",
+                        Collections.singletonList(new CompiledJar(dir, "ea/A", "package ea; public class A { static Object last; void m() { last = this; } public int go() { this.m(); return 1; } }").path())
+                    ).path()
+                ),
+                Collections.singletonList(new CompiledJar(dir, "ea/A", "package ea; public class A { static Object last; void m() { last = this; } public int go() { this.m(); return 1; } }").path()),
+                "eb"
+            ).sites().get("eb.Use,run()I").label(rows.get(0), rows),
+            Matchers.is(Optional.of(Disposal.KEPT))
+        );
+    }
+
+    @Test
+    void labelsAllocationWhoseMethodOverridesPackagePrivateMethodThroughIntermediateClassAndLeaksItAsKept(@TempDir final Path dir) throws IOException {
+        final List<CSVRecord> rows = new ProbedRows(
+            String.format(
+                "%d,new,ed.Use,run()I,ed.C,,,,,%d",
+                ThreadLocalRandom.current().nextInt(1, 100_000), ThreadLocalRandom.current().nextInt(1, 100_000)
+            )
+        ).all();
+        MatcherAssert.assertThat(
+            "does not label an allocation whose class leaks it in a method that overrides a package-private method of another package through a public method of an intermediate class as kept",
+            new DisposableSites(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir, "ed/C",
+                        "package ed; public class C extends ec.A.B { static Object last; public void m() { last = this; } } final class Use { int run() { return new C().go(); } }",
+                        Collections.singletonList(new CompiledJar(dir, "ec/A", "package ec; public class A { void m() { } public int go() { this.m(); return 1; } public static class B extends A { public void m() { } } }").path())
+                    ).path()
+                ),
+                Collections.singletonList(new CompiledJar(dir, "ec/A", "package ec; public class A { void m() { } public int go() { this.m(); return 1; } public static class B extends A { public void m() { } } }").path()),
+                "ed"
+            ).sites().get("ed.Use,run()I").label(rows.get(0), rows),
+            Matchers.is(Optional.of(Disposal.KEPT))
+        );
+    }
+
+    @Test
+    void labelsAllocationWhosePackagePrivateLeakIsOverriddenInItsOwnPackageAsDisposable(@TempDir final Path dir) throws IOException {
+        final List<CSVRecord> rows = new ProbedRows(
+            String.format(
+                "%d,new,ef.Use,run()I,ef.C,,,,,%d",
+                ThreadLocalRandom.current().nextInt(1, 100_000), ThreadLocalRandom.current().nextInt(1, 100_000)
+            )
+        ).all();
+        MatcherAssert.assertThat(
+            "does not label an allocation whose superclass leaks it in a package-private method that an intermediate class of the same package overrides with a method that keeps it as disposable",
+            new DisposableSites(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir, "ef/C",
+                        "package ef; public class C extends ee.A.B { } final class Use { int run() { return new C().go(); } }",
+                        Collections.singletonList(new CompiledJar(dir, "ee/A", "package ee; public class A { static Object last; void m() { last = this; } public int go() { this.m(); return 1; } public static class B extends A { public void m() { } } }").path())
+                    ).path()
+                ),
+                Collections.singletonList(new CompiledJar(dir, "ee/A", "package ee; public class A { static Object last; void m() { last = this; } public int go() { this.m(); return 1; } public static class B extends A { public void m() { } } }").path()),
+                "ef"
+            ).sites().get("ef.Use,run()I").label(rows.get(0), rows),
+            Matchers.is(Optional.of(Disposal.DISPOSABLE))
+        );
+    }
+
+    @Test
+    void labelsAllocationWhoseConcatenationReachesLeakyToStringAsKept(@TempDir final Path dir) throws IOException {
+        final List<CSVRecord> rows = new ProbedRows(
+            String.format(
+                "%d,new,eg.Use,run()Ljava/lang/String;,eg.Fmt,,,,,%d",
+                ThreadLocalRandom.current().nextInt(1, 100_000), ThreadLocalRandom.current().nextInt(1, 100_000)
+            )
+        ).all();
+        MatcherAssert.assertThat(
+            "does not label an allocation whose call concatenates it into a string through a toString that leaks it as kept",
+            new DisposableSites(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir, "eg/Use",
+                        "package eg; final class Fmt { static Object last; @Override public String toString() { last = this; return \"\"; } String show(String p) { return p + this; } } final class Use { String run() { return new Fmt().show(\"a\"); } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "eg"
+            ).sites().get("eg.Use,run()Ljava/lang/String;").label(rows.get(0), rows),
+            Matchers.is(Optional.of(Disposal.KEPT))
+        );
+    }
+
+    @Test
+    void labelsAllocationWhoseDefaultMethodLeaksItAsKept(@TempDir final Path dir) throws IOException {
+        final List<CSVRecord> rows = new ProbedRows(
+            String.format(
+                "%d,new,eh.Use,run()I,eh.Fmt,,,,,%d",
+                ThreadLocalRandom.current().nextInt(1, 100_000), ThreadLocalRandom.current().nextInt(1, 100_000)
+            )
+        ).all();
+        MatcherAssert.assertThat(
+            "does not label an allocation whose one call is a default method of its interface that leaks it as kept",
+            new DisposableSites(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir, "eh/Use",
+                        "package eh; interface Face { Object[] ALL = new Object[1]; default int go() { ALL[0] = this; return 1; } } final class Fmt implements Face { } final class Use { int run() { return new Fmt().go(); } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "eh"
+            ).sites().get("eh.Use,run()I").label(rows.get(0), rows),
+            Matchers.is(Optional.of(Disposal.KEPT))
+        );
+    }
+
+    @Test
+    void labelsAllocationPassedToFinalMethodOfAnotherObjectThatLeaksItAsKept(@TempDir final Path dir) throws IOException {
+        final List<CSVRecord> rows = new ProbedRows(
+            String.format(
+                "%d,new,ei.Use,run()V,ei.Fmt,,,,,%d",
+                ThreadLocalRandom.current().nextInt(1, 100_000), ThreadLocalRandom.current().nextInt(1, 100_000)
+            )
+        ).all();
+        MatcherAssert.assertThat(
+            "does not label an allocation whose call passes it to a final method of another object of a non-final class that leaks it as kept",
+            new DisposableSites(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir, "ei/Use",
+                        "package ei; class Sink { static Object last; final void take(Object o) { last = o; } } final class Fmt { private final Sink sink = new Sink(); void go() { this.sink.take(this); } } final class Use { void run() { new Fmt().go(); } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "ei"
+            ).sites().get("ei.Use,run()V").label(rows.get(0), rows),
+            Matchers.is(Optional.of(Disposal.KEPT))
+        );
+    }
+
+    @Test
+    void labelsAllocationWhoseInheritedFinalizerLeaksItAsKept(@TempDir final Path dir) throws IOException {
+        final List<CSVRecord> rows = new ProbedRows(
+            String.format(
+                "%d,new,ej.Use,run()Ljava/lang/String;,ej.Fmt,,,,,%d",
+                ThreadLocalRandom.current().nextInt(1, 100_000), ThreadLocalRandom.current().nextInt(1, 100_000)
+            )
+        ).all();
+        MatcherAssert.assertThat(
+            "does not label an allocation whose superclass has a finalizer that leaks it as kept",
+            new DisposableSites(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir, "ej/Use",
+                        "package ej; class Base { static Object last; @Override protected void finalize() { last = this; } } final class Fmt extends Base { String show() { return \"\"; } } final class Use { String run() { return new Fmt().show(); } }"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "ej"
+            ).sites().get("ej.Use,run()Ljava/lang/String;").label(rows.get(0), rows),
+            Matchers.is(Optional.of(Disposal.KEPT))
+        );
+    }
+
+    @Test
+    void labelsAllocationWhoseCalleeCannotBeAnalysedAsUnresolved(@TempDir final Path dir) throws IOException {
+        final List<CSVRecord> rows = new ProbedRows(
+            String.format(
+                "%d,new,ek.Use,run()I,ek.Fmt,,,,,%d",
+                ThreadLocalRandom.current().nextInt(1, 100_000), ThreadLocalRandom.current().nextInt(1, 100_000)
+            )
+        ).all();
+        MatcherAssert.assertThat(
+            "does not label an allocation whose one call has a body that the data flow analysis cannot follow as unresolved",
+            new DisposableSites(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir, "ek/Use",
+                        "package ek; final class Use { int run() { return new Fmt().go(); } }",
+                        Collections.singletonList(new CompiledJar(dir, "ek/Fmt", "package ek; public final class Fmt { public int go() { return 1; } }").path())
+                    ).path()
+                ),
+                Collections.singletonList(new MalformedJar(dir, "ek/Fmt", "go").path()),
+                "ek"
+            ).sites().get("ek.Use,run()I").label(rows.get(0), rows),
+            Matchers.is(Optional.of(Disposal.UNRESOLVED))
         );
     }
 }

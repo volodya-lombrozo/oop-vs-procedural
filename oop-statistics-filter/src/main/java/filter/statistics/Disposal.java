@@ -13,5 +13,17 @@ public enum Disposal {
     DISPOSABLE,
     CHAINED,
     KEPT,
-    UNRESOLVED
+    UNRESOLVED;
+
+    Disposal worse(final Disposal other) {
+        final Disposal verdict;
+        if (this == Disposal.KEPT || other == Disposal.KEPT) {
+            verdict = Disposal.KEPT;
+        } else if (this == Disposal.UNRESOLVED || other == Disposal.UNRESOLVED) {
+            verdict = Disposal.UNRESOLVED;
+        } else {
+            verdict = Disposal.DISPOSABLE;
+        }
+        return verdict;
+    }
 }

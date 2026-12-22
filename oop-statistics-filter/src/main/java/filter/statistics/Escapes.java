@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.MethodInsnNode;
 
 /**
@@ -18,17 +19,18 @@ import org.objectweb.asm.tree.MethodInsnNode;
  * really serves the call and is dropped, as the callees that both of them reach show, at any
  * depth, in the bytecode of the library, of its dependencies, and of the JDK.
  *
- * <p>The search starts at the constructor and at the method that the one call selects, and
- * goes into every callee that receives the object, as {@link Dispatch} finds it: the constructor
- * of the superclass, the private, super, and virtual methods that the object calls on itself,
- * and the methods that take it as an argument. A body that leaks the object makes the site kept.
- * A callee that returns the object leaks it too, even when its caller drops the result, which
- * leans towards fewer disposable sites. A callee that cannot be known or read, and a search that
- * meets more distinct callees than its bound, make the site unresolved, unless a leak shows up
- * first. Recursion visits every callee
- * once. The VM itself may keep an object whose class has a finalizer, which no bytecode of a
- * callee shows, so such objects are not told apart. Each body is read once for each class of object and local variable, and the verdict of
- * each start is kept, so that the sites that allocate one class share their work.</p>
+ * <p>The search starts at the constructor, at the method that the one call selects, and at the
+ * finalize method that the class of the object selects, which the VM may call before it drops
+ * the object and which may store the object again. The empty finalize of Object is the one that
+ * most classes select. The search goes into every callee that receives the object, as
+ * {@link Dispatch} finds it: the constructor of the superclass, the private, super, and virtual
+ * methods that the object calls on itself, and the methods that take it as an argument. A body
+ * that leaks the object makes the site kept. A callee that returns the object leaks it too, even
+ * when its caller drops the result, which leans towards fewer disposable sites. A callee that
+ * cannot be known or read, and a search that meets more distinct callees than its bound, make
+ * the site unresolved, unless a leak shows up first. Recursion visits every callee once. Each
+ * body is read once for each class of object and local variable, and the verdict of each start
+ * is kept, so that the sites that allocate one class share their work.</p>
  */
 final class Escapes {
 
@@ -60,14 +62,17 @@ final class Escapes {
         Disposal verdict = Disposal.DISPOSABLE;
         for (final Optional<List<Callee>> start : Arrays.asList(
             Optional.of(Collections.singletonList(new Callee(kind, init.owner, init.name + init.desc, 0))),
-            new Dispatch(this.classpath, kind).callees(call, 0, false)
+            new Dispatch(this.classpath, kind).callees(call, 0, false),
+            new Dispatch(this.classpath, kind).callees(
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/Object", "finalize", "()V", false), 0, false
+            )
         )) {
             if (start.isPresent()) {
                 for (final Callee callee : start.get()) {
-                    verdict = this.worse(verdict, this.verdict(callee));
+                    verdict = verdict.worse(this.verdict(callee));
                 }
             } else {
-                verdict = this.worse(verdict, Disposal.UNRESOLVED);
+                verdict = verdict.worse(Disposal.UNRESOLVED);
             }
         }
         return verdict;
@@ -94,22 +99,10 @@ final class Escapes {
                     if (!this.steps.containsKey(callee)) {
                         this.steps.put(callee, callee.step(this.classpath));
                     }
-                    verdict = this.worse(verdict, this.steps.get(callee).verdict());
-                    queue.addAll(this.steps.get(callee).next());
+                    verdict = this.steps.get(callee).worse(verdict);
+                    this.steps.get(callee).enqueue(queue);
                 }
             }
-        }
-        return verdict;
-    }
-
-    private Disposal worse(final Disposal first, final Disposal second) {
-        final Disposal verdict;
-        if (first == Disposal.KEPT || second == Disposal.KEPT) {
-            verdict = Disposal.KEPT;
-        } else if (first == Disposal.UNRESOLVED || second == Disposal.UNRESOLVED) {
-            verdict = Disposal.UNRESOLVED;
-        } else {
-            verdict = Disposal.DISPOSABLE;
         }
         return verdict;
     }

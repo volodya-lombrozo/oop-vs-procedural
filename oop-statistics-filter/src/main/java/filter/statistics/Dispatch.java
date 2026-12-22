@@ -24,14 +24,21 @@ import org.objectweb.asm.tree.MethodNode;
  * the method that their owner names, looked up as the JVM resolves it, and so does a virtual
  * or interface call of a private method, which a nestmate makes since Java 11. Any other virtual
  * or interface call whose receiver is the object dispatches by the class of the object, which the
- * allocation fixed, so the callee is the method that the JVM selects from that class up its superclasses,
- * and then among the default methods of its superinterfaces, at any depth. A package-private
- * method that a class of another package redeclares does not override it, so when the nearest
- * method is package-private, every method further up, and every default method, counts too.
- * A call that passes the object as an argument to another receiver reaches a method of a class
- * that nothing here knows, unless the class of the receiver is final or the method is private
- * or final, so its callees cannot be known. The concatenation of strings calls toString on the
- * object. A class that the classpath misses leaves the callees unknown.</p>
+ * allocation fixed, so the callee is the method that the JVM selects, as the fifth chapter of its
+ * specification tells. The call resolves to the method that its owner declares or inherits from
+ * a superclass, or to a public method of an interface. The selected method is the one nearest to
+ * the class of the object, from that class up its superclasses, that overrides the resolved
+ * method, and the resolved method itself when none does. A method overrides another when it is
+ * not private and the other is public or protected, or is package-private and sits in the same
+ * package, or is overridden by a method that the first one overrides in turn, so a method of
+ * another package does not override a package-private method unless a class between them, of
+ * its package, overrides it with a public or a protected one. When no class has the method of
+ * an interface, every default method of the superinterfaces, at any depth, counts. An abstract
+ * method that is selected leaves the callees unknown. A call that passes the object as an
+ * argument to another receiver reaches a method of a class that nothing here knows, unless the
+ * class of the receiver is final or the method is private or final, so its callees cannot be
+ * known. The concatenation of strings calls toString on the object. A class that the classpath
+ * misses leaves the callees unknown.</p>
  */
 final class Dispatch {
 
@@ -87,40 +94,100 @@ final class Dispatch {
         final String desc,
         final int slot
     ) {
-        final List<Callee> found = new ArrayList<>(0);
+        final Optional<ClassNode> top = this.classpath.node(owner);
         final List<ClassNode> chain = new ArrayList<>(0);
-        boolean missing = false;
-        boolean done = false;
+        Optional<MethodNode> declared = Optional.empty();
+        boolean reached = false;
+        boolean missing = !top.isPresent();
         Optional<String> current = Optional.of(start);
-        while (current.isPresent() && !done && !missing) {
+        while (current.isPresent() && !missing && !declared.isPresent()) {
             final Optional<ClassNode> node = this.classpath.node(current.get());
+            missing = !node.isPresent();
             if (node.isPresent()) {
                 chain.add(node.get());
-                for (final MethodNode method : node.get().methods) {
-                    if (method.name.equals(name) && method.desc.equals(desc)
-                        && (method.access & (Opcodes.ACC_STATIC | Opcodes.ACC_ABSTRACT)) == 0
-                        && ((method.access & Opcodes.ACC_PRIVATE) == 0 || node.get().name.equals(owner))) {
-                        found.add(new Callee(this.kind, node.get().name, name + desc, slot));
-                        done = (method.access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED | Opcodes.ACC_PRIVATE)) != 0;
-                    }
+                reached = reached || node.get().name.equals(owner);
+                if (reached) {
+                    declared = this.instance(node.get(), name, desc);
                 }
                 current = Optional.ofNullable(node.get().superName);
-            } else {
-                missing = true;
             }
         }
         Optional<List<Callee>> result = Optional.empty();
-        if (!missing && !done) {
-            result = this.defaults(chain, name, desc, slot).map(
-                defaults -> {
-                    found.addAll(defaults);
-                    return found;
-                }
-            );
-        } else if (!missing) {
-            result = Optional.of(found);
+        if (!missing && declared.isPresent()) {
+            result = this.overriding(chain, declared.get(), owner, name, desc, slot);
+        } else if (!missing && (reached || (top.get().access & Opcodes.ACC_INTERFACE) != 0)) {
+            final Optional<ClassNode> lowest = this.overrider(chain, Opcodes.ACC_PUBLIC, "", name, desc);
+            if (lowest.isPresent()) {
+                result = this.concrete(lowest.get(), name, desc, slot);
+            } else {
+                result = this.defaults(chain, name, desc, slot);
+            }
         }
         return result.filter(list -> !list.isEmpty());
+    }
+
+    private Optional<List<Callee>> overriding(
+        final List<ClassNode> chain,
+        final MethodNode declared,
+        final String owner,
+        final String name,
+        final String desc,
+        final int slot
+    ) {
+        final ClassNode declarer = chain.get(chain.size() - 1);
+        final Optional<List<Callee>> result;
+        if ((declared.access & Opcodes.ACC_PRIVATE) == 0) {
+            result = this.concrete(
+                this.overrider(chain.subList(0, chain.size() - 1), declared.access, this.pack(declarer.name), name, desc)
+                    .orElse(declarer),
+                name, desc, slot
+            );
+        } else if (declarer.name.equals(owner)) {
+            result = Optional.of(Collections.singletonList(new Callee(this.kind, owner, name + desc, slot)));
+        } else {
+            result = Optional.empty();
+        }
+        return result;
+    }
+
+    private Optional<ClassNode> overrider(
+        final List<ClassNode> below,
+        final int access,
+        final String pack,
+        final String name,
+        final String desc
+    ) {
+        final Set<String> packs = new HashSet<>(Collections.singleton(pack));
+        boolean open = (access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED)) != 0;
+        Optional<ClassNode> lowest = Optional.empty();
+        for (int idx = below.size() - 1; idx >= 0; --idx) {
+            final ClassNode node = below.get(idx);
+            final Optional<MethodNode> method = this.instance(node, name, desc)
+                .filter(candidate -> (candidate.access & Opcodes.ACC_PRIVATE) == 0);
+            if (method.isPresent() && (open || packs.contains(this.pack(node.name)))) {
+                lowest = Optional.of(node);
+                open = open || (method.get().access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED)) != 0;
+                packs.add(this.pack(node.name));
+            }
+        }
+        return lowest;
+    }
+
+    private Optional<List<Callee>> concrete(final ClassNode node, final String name, final String desc, final int slot) {
+        return this.instance(node, name, desc)
+            .filter(method -> (method.access & Opcodes.ACC_ABSTRACT) == 0)
+            .map(method -> Collections.singletonList(new Callee(this.kind, node.name, name + desc, slot)));
+    }
+
+    private Optional<MethodNode> instance(final ClassNode node, final String name, final String desc) {
+        return node.methods.stream()
+            .filter(method -> method.name.equals(name) && method.desc.equals(desc))
+            .filter(method -> (method.access & Opcodes.ACC_STATIC) == 0)
+            .findFirst();
+    }
+
+    private String pack(final String name) {
+        return name.substring(0, Math.max(name.lastIndexOf('/'), 0));
     }
 
     private Optional<List<Callee>> defaults(

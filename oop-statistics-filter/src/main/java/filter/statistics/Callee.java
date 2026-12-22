@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.logging.Logger;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -20,7 +21,7 @@ import org.objectweb.asm.tree.analysis.AnalyzerException;
  * <p>The class of the object is part of the callee, since a call that the body makes on the
  * object dispatches by that class. A method that no class of the classpath declares, and an
  * abstract or a native method, which has no body to read, give an unresolved step, and so does a
- * body whose data flow ASM cannot follow.</p>
+ * body whose data flow ASM cannot follow, which a warning names.</p>
  */
 final class Callee {
 
@@ -67,7 +68,12 @@ final class Callee {
                 new Analyzer<>(flow).analyze(this.owner, method.get());
                 step = this.after(flow, new Dispatch(classpath, this.kind));
             } catch (final AnalyzerException ex) {
-                step = new Step(Disposal.UNRESOLVED, Collections.emptyList());
+                Logger.getLogger(Callee.class.getName()).warning(
+                    String.format(
+                        "Cannot follow the data flow of %s.%s, so the sites whose object reaches it stay unresolved: %s",
+                        this.owner, this.method, ex.getMessage()
+                    )
+                );
             }
         }
         return step;
