@@ -9,6 +9,8 @@ import java.util.Properties;
  */
 public final class Fragment {
 
+    private static final String BYTES = "bytes-";
+
     private final Properties allocations;
 
     private final String name;
@@ -20,11 +22,11 @@ public final class Fragment {
 
     public String text() {
         final String value;
-        if (this.name.startsWith("bytes-")) {
+        if (this.name.startsWith(Fragment.BYTES)) {
             value = String.format(
                 Locale.ROOT,
                 "%.1f",
-                Double.parseDouble(this.value(this.name.substring("bytes-".length())))
+                Double.parseDouble(this.value(this.name.substring(Fragment.BYTES.length())))
             );
         } else {
             value = this.value(this.name).replaceAll("([_#&$%])", "\\\\$1");

@@ -9,7 +9,8 @@
 #   megamorphic calls stay below one call in ten in every library",
 #   with "Calls that the JIT compiler cannot bind are rare" (introduction.tex),
 #   "what an object needs that a static method does not is an allocation" (abstract.tex),
-#   and "The premise holds in these libraries" (abstract.tex and conclusion.tex)
+#   "The premise of the first sentence holds in these libraries" (abstract.tex),
+#   and "The premise of the study holds in these libraries" (conclusion.tex)
 dispatch-megamorphic-calls-max < 10
 # results.tex: "The floor [...] matters here",
 #   with "stay below one call in ten in every library only with the floor" (threats.tex)
@@ -18,7 +19,8 @@ floor-0-megamorphic > 10
 #   escape analysis removed less than half of the allocated bytes in every program",
 #   with "Allocation remains" and "Most of the bytes that these programs allocate thus reach
 #   the heap" (introduction.tex),
-#   "The premise holds in these libraries" (abstract.tex and conclusion.tex),
+#   "The premise of the first sentence holds in these libraries" (abstract.tex),
+#   "The premise of the study holds in these libraries" (conclusion.tex),
 #   "less than half of them in every program under both" (introduction.tex and conclusion.tex),
 #   "in every program that we ran, escape analysis removed less than half of the allocated
 #   bytes" (example.tex),
@@ -76,11 +78,14 @@ workload-drift < 2
 #   from SQL statements"
 peak-stray == 0
 
-# example.tex: "A static method needs no object, so the procedural loop asks for no memory"
+# example.tex: "A static method needs no object, so the procedural loop asks for no memory",
+#   with "while the procedural program allocates nothing measurable"
+#   and "neither program allocates anything measurable"
 example-bytes-procedural < 1
 example-bytes-procedural-noescape < 1
 # example.tex: "so HotSpot removes both with the default flags",
-#   with "escape analysis can remove every allocation that the objects of one of them need"
+#   with "neither program allocates anything measurable"
+#   and "escape analysis can remove every allocation that the objects of one of them need"
 #   (related.tex)
 example-bytes-object-oriented < 1
 # example.tex: "and the allocations reappear once escape analysis is off"

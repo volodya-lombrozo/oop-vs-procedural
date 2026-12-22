@@ -13,11 +13,8 @@ We measured the bytes that one iteration of each loop allocates,
 With escape analysis turned off by the |-XX:-DoEscapeAnalysis| flag,
   one iteration of the object-oriented program allocates
   \embed{tmp/example-bytes-object-oriented-noescape.tex}~bytes,
-  and one iteration of the procedural program allocates
-  \embed{tmp/example-bytes-procedural-noescape.tex}~bytes.
-With the default flags of the JVM,
-  the object-oriented program allocates \embed{tmp/example-bytes-object-oriented.tex}~bytes
-  per iteration and the procedural one \embed{tmp/example-bytes-procedural.tex}~bytes.
+  while the procedural program allocates nothing measurable.
+With the default flags of the JVM, neither program allocates anything measurable.
 
 \begin{figure}
 \ffinput{tmp/procedural.java}
