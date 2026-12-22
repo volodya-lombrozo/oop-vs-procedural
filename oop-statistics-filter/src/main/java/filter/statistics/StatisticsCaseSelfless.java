@@ -17,9 +17,10 @@ import java.util.stream.Collectors;
  * and, for one traced run, all executed calls of the library next to the calls that reached
  * its selfless methods and its unresolved ones.
  *
- * <p>The share of selfless declarations is taken among the instance methods with a body,
- * and the share of selfless calls among all calls of the library that the run counted,
- * constructors and methods that no JAR compiles included, as the libraries CSV counts them.
+ * <p>The share of selfless declarations, and of unresolved ones, is taken among the instance
+ * methods with a body, and the share of selfless calls, and of unresolved ones, among all calls
+ * of the library that the run counted, constructors and methods that no JAR compiles included,
+ * as the libraries CSV counts them.
  * The declarations are the same in every run, so they repeat in every row of a library.</p>
  */
 public final class StatisticsCaseSelfless implements StatisticsCase {
@@ -51,6 +52,7 @@ public final class StatisticsCaseSelfless implements StatisticsCase {
             .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         final long total = calls.values().stream().mapToLong(Long::longValue).sum();
         final long executed = this.executed(calls, Selflessness.SELFLESS);
+        final long unresolved = this.executed(calls, Selflessness.UNRESOLVED);
         return Arrays.asList(
             new CSVCell("Application", this.title),
             new CSVCell("Declared Instance", this.methods.size()),
@@ -61,12 +63,17 @@ public final class StatisticsCaseSelfless implements StatisticsCase {
             new CSVCell("Declared Selfless", this.declared(Selflessness.SELFLESS)),
             new CSVCell("Total", total),
             new CSVCell("Executed Selfless", executed),
-            new CSVCell("Executed Unresolved", this.executed(calls, Selflessness.UNRESOLVED)),
+            new CSVCell("Executed Unresolved", unresolved),
             new CSVCell(
                 "Declared Selfless, %",
                 this.percent(this.declared(Selflessness.SELFLESS), this.methods.size())
             ),
-            new CSVCell("Executed Selfless, %", this.percent(executed, total))
+            new CSVCell("Executed Selfless, %", this.percent(executed, total)),
+            new CSVCell(
+                "Declared Unresolved, %",
+                this.percent(this.declared(Selflessness.UNRESOLVED), this.methods.size())
+            ),
+            new CSVCell("Executed Unresolved, %", this.percent(unresolved, total))
         );
     }
 

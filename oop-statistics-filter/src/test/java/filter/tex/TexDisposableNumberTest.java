@@ -151,4 +151,20 @@ final class TexDisposableNumberTest {
             Matchers.equalTo("3.5%\n")
         );
     }
+
+    @Test
+    void printsMeanShareOfAllocationsOfEverySiteNotKept() {
+        MatcherAssert.assertThat(
+            "does not print the mean share of executed allocations that disposable, chained, unresolved, and unmatched sites made together",
+            new TexDisposableNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Executed Disposable, %\",\"Executed Chained, %\",\"Executed Unresolved, %\",\"Executed Unmatched, %\"\nŽaba 2,0.5,3.25,0.25,1.0\nŽaba 2,1.5,2.75,0.75,0.0\nHéron 6,0.0,0.5,0.0,0.5\n"
+                    )
+                ),
+                "disposable-generous-mean"
+            ).text(),
+            Matchers.equalTo("3.0%\n")
+        );
+    }
 }
