@@ -273,6 +273,9 @@ We looked up the ancestors of a class in the JARs of the library, of its depende
   when one was in none of them, a method that never loads \texttt{this}, is not private,
   and overrides nothing that we found may still override a method of the missing class,
   so we counted it apart as unresolved.
+We counted apart as inner a method that would otherwise be selfless or unresolved
+  in an inner, local, or anonymous class compiled before Java~16,
+  which could not declare a static method.
 For each library, we took the share of selfless methods among its instance methods with a body,
   the unresolved ones included,
   and the share of its executed calls in the runs of \cref{step:libraries} that reached them,

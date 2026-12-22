@@ -54,6 +54,17 @@ import org.objectweb.asm.tree.MethodNode;
  * a declaration of the class, and the method counts as inherited. Classes outside the library
  * may override its methods too, but no bytecode of ours tells which, so they do not count.</p>
  *
+ * <p>Before JEP 395, an inner class could not declare a static method, so a method that never
+ * loads this, overrides nothing, and is overridden by nothing, but belongs to an inner, local,
+ * or anonymous class whose class file has a major version below 60, which is Java 16, counts
+ * as inner, apart from the selfless ones, and so does such a method when it is private or its
+ * ancestors cannot all be found. The class is inner when the inner classes attribute of its
+ * own class file holds an entry for it without the static flag, or an entry without an outer
+ * class or a simple name, which marks a local or an anonymous class, whatever its flags, since
+ * such a class could not declare a static method before Java 16 even in a static context. A
+ * static nested class can always declare a static method, and so can any inner class from
+ * version 60.</p>
+ *
  * <p>A default method of an interface counts like a method of a class, so it is selfless when
  * it never loads this and no class of the library overrides it, even though a static method of
  * an interface cannot be called through an instance and so its callers would have to name the
@@ -152,6 +163,8 @@ public final class SelflessMethods {
         final Selflessness label;
         if ((method.access & Opcodes.ACC_SYNCHRONIZED) != 0 || this.loads(method)) {
             label = Selflessness.BOUND;
+        } else if ((method.access & Opcodes.ACC_PRIVATE) != 0 && this.inner(node)) {
+            label = Selflessness.INNER;
         } else if ((method.access & Opcodes.ACC_PRIVATE) != 0) {
             label = Selflessness.SELFLESS;
         } else {
@@ -167,6 +180,8 @@ public final class SelflessMethods {
                 label = Selflessness.OVERRIDING;
             } else if (overridden) {
                 label = Selflessness.OVERRIDDEN;
+            } else if (this.inner(node)) {
+                label = Selflessness.INNER;
             } else if (exposed || !missing.isEmpty()) {
                 label = Selflessness.UNRESOLVED;
             } else {
@@ -174,6 +189,13 @@ public final class SelflessMethods {
             }
         }
         return label;
+    }
+
+    private boolean inner(final ClassNode node) {
+        return (node.version & 0xFFFF) < Opcodes.V16 && node.innerClasses.stream().anyMatch(
+            entry -> entry.name.equals(node.name)
+                && (entry.outerName == null || entry.innerName == null || (entry.access & Opcodes.ACC_STATIC) == 0)
+        );
     }
 
     private boolean candidate(final MethodNode method) {

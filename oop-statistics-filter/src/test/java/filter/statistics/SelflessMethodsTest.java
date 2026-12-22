@@ -544,4 +544,167 @@ final class SelflessMethodsTest {
             Matchers.is(Selflessness.UNRESOLVED)
         );
     }
+
+    @Test
+    void labelsPrivateMethodOfAnonymousClassBeforeJavaSixteenAsInner(@TempDir final Path dir) throws IOException {
+        final String name = String.format("twice%d", ThreadLocalRandom.current().nextInt(1, 1000));
+        MatcherAssert.assertThat(
+            "does not label a private method of an anonymous class compiled for Java 11 as inner",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "ra/Пуск",
+                        String.format(
+                            "package ra; final class Пуск { Runnable job() { return new Runnable() { private int %s(int x) { return x * 2; } public void run() { System.out.println(this.%s(3)); } }; } }",
+                            name, name
+                        ),
+                        "--release", "11"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "ra"
+            ).methods().get(String.format("ra.Пуск$1.%s(I)I", name)),
+            Matchers.is(Selflessness.INNER)
+        );
+    }
+
+    @Test
+    void labelsMethodOfMemberInnerClassBeforeJavaSixteenAsInner(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a method of a member inner class compiled for Java 11 that never loads this as inner",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "rb/Hull",
+                        "package rb; final class Hull { final class Deck { int planks(int rows) { return rows * 9; } } }",
+                        "--release", "11"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "rb"
+            ).methods().get("rb.Hull$Deck.planks(I)I"),
+            Matchers.is(Selflessness.INNER)
+        );
+    }
+
+    @Test
+    void labelsMethodOfLocalClassBeforeJavaSixteenAsInner(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a method of a local class in a static method compiled for Java 11 as inner",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "rc/Farm",
+                        "package rc; final class Farm { static Object barn() { final class Barn { int hay(int bales) { return bales + 4; } } return new Barn(); } }",
+                        "--release", "11"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "rc"
+            ).methods().get("rc.Farm$1Barn.hay(I)I"),
+            Matchers.is(Selflessness.INNER)
+        );
+    }
+
+    @Test
+    void labelsMethodOfStaticNestedClassBeforeJavaSixteenAsSelfless(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a method of a static nested class compiled for Java 11 that never loads this as selfless",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "rd/Dock",
+                        "package rd; final class Dock { static final class Pier { int posts(int span) { return span / 3; } } }",
+                        "--release", "11"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "rd"
+            ).methods().get("rd.Dock$Pier.posts(I)I"),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
+
+    @Test
+    void labelsPrivateMethodOfAnonymousClassFromJavaSixteenAsSelfless(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a private method of an anonymous class compiled for Java 17 as selfless",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "re/Fuse",
+                        "package re; final class Fuse { Runnable job() { return new Runnable() { private int half(int x) { return x / 2; } public void run() { System.out.println(this.half(8)); } }; } }",
+                        "--release", "17"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "re"
+            ).methods().get("re.Fuse$1.half(I)I"),
+            Matchers.is(Selflessness.SELFLESS)
+        );
+    }
+
+    @Test
+    void labelsMethodOfAnonymousClassFlaggedStaticBeforeJavaSixteenAsInner(@TempDir final Path dir) throws IOException {
+        final String name = String.format("triple%d", ThreadLocalRandom.current().nextInt(1, 1000));
+        MatcherAssert.assertThat(
+            "does not label a method of an anonymous class compiled for Java 8 with the static flag as inner",
+            new SelflessMethods(
+                Collections.singletonList(new LegacyAnonymousJar(dir, "rf/Мост$1", name).path()),
+                Collections.emptyList(),
+                "rf"
+            ).methods().get(String.format("rf.Мост$1.%s(I)I", name)),
+            Matchers.is(Selflessness.INNER)
+        );
+    }
+
+    @Test
+    void labelsMethodOfInnerClassUnderMissingAncestorBeforeJavaSixteenAsInner(@TempDir final Path dir) throws IOException {
+        final Path base = new CompiledJar(
+            dir,
+            "rg/dep/Base",
+            "package rg.dep; public class Base { }"
+        ).path();
+        MatcherAssert.assertThat(
+            "does not label a method of an inner class compiled for Java 11 under an ancestor that no JAR holds as inner",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "rg/own/Shed",
+                        "package rg.own; final class Shed { final class Rack extends rg.dep.Base { public int hooks(int width) { return width * 2; } } }",
+                        "--release", "11", "-cp", base.toString()
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "rg.own"
+            ).methods().get("rg.own.Shed$Rack.hooks(I)I"),
+            Matchers.is(Selflessness.INNER)
+        );
+    }
+
+    @Test
+    void labelsOverridingMethodOfAnonymousClassBeforeJavaSixteenAsOverriding(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a method of an anonymous class compiled for Java 11 that implements an interface as overriding",
+            new SelflessMethods(
+                Collections.singletonList(
+                    new CompiledJar(
+                        dir,
+                        "rh/Bell",
+                        "package rh; final class Bell { Runnable ring() { return new Runnable() { public void run() { System.out.println(5); } }; } }",
+                        "--release", "11"
+                    ).path()
+                ),
+                Collections.emptyList(),
+                "rh"
+            ).methods().get("rh.Bell$1.run()V"),
+            Matchers.is(Selflessness.OVERRIDING)
+        );
+    }
 }

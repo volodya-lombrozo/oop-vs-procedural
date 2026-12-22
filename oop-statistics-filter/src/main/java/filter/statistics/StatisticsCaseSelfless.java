@@ -59,6 +59,7 @@ public final class StatisticsCaseSelfless implements StatisticsCase {
             new CSVCell("Declared Bound", this.declared(Selflessness.BOUND)),
             new CSVCell("Declared Overriding", this.declared(Selflessness.OVERRIDING)),
             new CSVCell("Declared Overridden", this.declared(Selflessness.OVERRIDDEN)),
+            new CSVCell("Declared Inner", this.declared(Selflessness.INNER)),
             new CSVCell("Declared Unresolved", this.declared(Selflessness.UNRESOLVED)),
             new CSVCell("Declared Selfless", this.declared(Selflessness.SELFLESS)),
             new CSVCell("Total", total),
