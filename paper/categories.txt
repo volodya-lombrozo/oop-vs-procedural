@@ -6,6 +6,8 @@
 # The reader of a case sees the source of the class whose object the site allocates,
 #   the member that allocates it, and the calls that the probed runs made on objects of that
 #   class, and judges what the code shows, not what its programmer intended.
+# The cases hold no test code yet, so a reader cannot choose "mock" from a case alone;
+#   the authors decide whether the cases get the tests that name the class or "mock" goes.
 # When several categories fit, the case takes the first of them in the order below,
 #   so that an object that does two things still gets one category.
 #

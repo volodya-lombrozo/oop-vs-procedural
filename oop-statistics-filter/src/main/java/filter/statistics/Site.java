@@ -15,7 +15,9 @@ import org.json.JSONWriter;
  *
  * <p>The calls come from every site of the runs whose receiver was an object of the class,
  * so they tell what the program did with objects of the class, not with the objects of this
- * site alone, since a probed run does not follow single objects.</p>
+ * site alone, since a probed run does not follow single objects. For the same reason the
+ * objects of the class that all sites of the library allocated are counted next to the
+ * allocations of this site, so that a reader can set the calls against them.</p>
  */
 public final class Site implements Comparable<Site> {
 
@@ -51,6 +53,12 @@ public final class Site implements Comparable<Site> {
             .key("caller").value(this.place.get(0))
             .key("method").value(this.place.get(1))
             .key("allocations").value(
+                this.rows.stream()
+                    .filter(row -> "new".equals(row.get("kind")))
+                    .filter(row -> this.place.get(0).equals(row.get("caller")) && this.place.get(1).equals(row.get("method")))
+                    .mapToLong(row -> Long.parseLong(row.get("calls"))).sum()
+            )
+            .key("objects").value(
                 this.rows.stream().filter(row -> "new".equals(row.get("kind")))
                     .mapToLong(row -> Long.parseLong(row.get("calls"))).sum()
             )

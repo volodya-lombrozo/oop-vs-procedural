@@ -20,7 +20,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -30,7 +29,6 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 import org.cactoos.scalar.Sticky;
 import org.cactoos.scalar.Unchecked;
 import org.objectweb.asm.ClassReader;
@@ -65,7 +63,7 @@ public final class Code {
     private final Unchecked<Map<String, Path>> files;
 
     public Code(final Iterable<Path> jars, final Application sources) {
-        this(jars, new Unchecked<>(new Sticky<>(() -> Code.index(sources.path()))));
+        this(jars, new Unchecked<>(new Sticky<>(() -> new SourceIndex(sources.path()).files())));
     }
 
     private Code(final Iterable<Path> jars, final Unchecked<Map<String, Path>> files) {
@@ -79,11 +77,11 @@ public final class Code {
                 node,
                 unit -> {
                     final List<Integer> lines = node.methods.stream()
-                        .flatMap(method -> Code.lines(method, insn -> true))
+                        .flatMap(method -> this.lines(method, insn -> true))
                         .collect(Collectors.toList());
                     final List<Node> nodes = new ArrayList<>(0);
                     if (!lines.isEmpty()) {
-                        Code.smallest(
+                        this.smallest(
                             unit,
                             candidate -> candidate instanceof TypeDeclaration
                                 || candidate instanceof ObjectCreationExpr
@@ -108,7 +106,7 @@ public final class Code {
                     final List<Optional<Node>> found = node.methods.stream()
                         .filter(candidate -> method.equals(candidate.name + candidate.desc))
                         .flatMap(
-                            candidate -> Code.lines(
+                            candidate -> this.lines(
                                 candidate,
                                 insn -> insn.getOpcode() == Opcodes.NEW
                                     && ((TypeInsnNode) insn).desc.equals(type.replace('.', '/'))
@@ -117,7 +115,7 @@ public final class Code {
                         .distinct()
                         .sorted()
                         .map(
-                            line -> Code.smallest(
+                            line -> this.smallest(
                                 unit,
                                 candidate -> candidate instanceof BodyDeclaration
                                     && !(candidate instanceof TypeDeclaration)
@@ -141,16 +139,16 @@ public final class Code {
         final String folder = node.name.substring(0, node.name.lastIndexOf('/') + 1);
         Optional<String> text = Optional.empty();
         if (node.sourceFile != null && this.files.value().containsKey(folder + node.sourceFile)) {
-            final String source = Code.read(this.files.value().get(folder + node.sourceFile));
+            final String source = this.read(this.files.value().get(folder + node.sourceFile));
             final Optional<CompilationUnit> unit = new JavaParser(
                 new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.RAW)
             ).parse(source).getResult();
             if (unit.isPresent()) {
                 final List<Node> nodes = pick.apply(unit.get());
                 if (!nodes.isEmpty()) {
-                    final String[] rows = source.split("\\R", -1);
+                    final String[] rows = source.split("\r\n|\r|\n", -1);
                     text = Optional.of(
-                        nodes.stream().map(found -> Code.slice(rows, found)).collect(Collectors.joining("\n\n"))
+                        nodes.stream().map(found -> this.slice(rows, found)).collect(Collectors.joining("\n\n"))
                     );
                 }
             }
@@ -158,7 +156,7 @@ public final class Code {
         return text;
     }
 
-    private static Stream<Integer> lines(final MethodNode method, final Predicate<AbstractInsnNode> wanted) {
+    private Stream<Integer> lines(final MethodNode method, final Predicate<AbstractInsnNode> wanted) {
         final List<Integer> lines = new ArrayList<>(0);
         int line = -1;
         for (final AbstractInsnNode insn : method.instructions) {
@@ -192,7 +190,7 @@ public final class Code {
         return found;
     }
 
-    private static Optional<Node> smallest(
+    private Optional<Node> smallest(
         final CompilationUnit unit,
         final Predicate<Node> kind,
         final int first,
@@ -200,15 +198,15 @@ public final class Code {
     ) {
         return unit.findAll(Node.class).stream()
             .filter(kind)
-            .filter(node -> Code.covers(node, first, last))
+            .filter(node -> this.covers(node, first, last))
             .min(Comparator.comparingInt(node -> node.getRange().map(Range::getLineCount).orElse(Integer.MAX_VALUE)));
     }
 
-    private static boolean covers(final Node node, final int first, final int last) {
+    private boolean covers(final Node node, final int first, final int last) {
         return node.getRange().filter(range -> range.begin.line <= first && range.end.line >= last).isPresent();
     }
 
-    private static String slice(final String[] rows, final Node node) {
+    private String slice(final String[] rows, final Node node) {
         final Range range = node.getRange().get();
         final int begin = node.getComment()
             .flatMap(Node::getRange)
@@ -217,7 +215,7 @@ public final class Code {
         return String.join("\n", Arrays.asList(rows).subList(begin - 1, range.end.line));
     }
 
-    private static String read(final Path file) {
+    private String read(final Path file) {
         try {
             return new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
         } catch (final IOException ex) {
@@ -225,17 +223,4 @@ public final class Code {
         }
     }
 
-    private static Map<String, Path> index(final Path sources) {
-        final Map<String, Path> files = new LinkedHashMap<>(0);
-        for (final Path file : new ProductionFiles(sources)) {
-            final String path = StreamSupport.stream(sources.relativize(file).spliterator(), false)
-                .map(Path::toString)
-                .collect(Collectors.joining("/"));
-            for (int slash = path.indexOf('/'); slash >= 0; slash = path.indexOf('/', slash + 1)) {
-                files.putIfAbsent(path.substring(slash + 1), file);
-            }
-            files.putIfAbsent(path, file);
-        }
-        return files;
-    }
 }

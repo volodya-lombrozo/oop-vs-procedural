@@ -15,8 +15,8 @@ import org.apache.commons.csv.CSVRecord;
 /**
  * The allocation sites of one library that the probed runs of its program saw allocate an
  * object of a class of the same library, in the order of their names, each with the rows
- * of all runs that tell how many objects it allocated and which calls the runs made on
- * objects of its class.
+ * of all runs that tell how many objects it allocated, how many objects of its class all sites
+ * allocated, and which calls the runs made on objects of its class.
  *
  * <p>A row of a probed run names a site by the class and the method that hold it and by the
  * class that it allocates, and its number changes from run to run, so the rows of several runs
@@ -51,6 +51,9 @@ public final class ProbedSites implements Iterable<Site> {
         final Map<String, List<CSVRecord>> calls = rows.stream()
             .filter(row -> "virtual".equals(row.get("kind")) || "interface".equals(row.get("kind")))
             .collect(Collectors.groupingBy(row -> row.get("receiver")));
+        final Map<String, List<CSVRecord>> made = rows.stream()
+            .filter(row -> "new".equals(row.get("kind")))
+            .collect(Collectors.groupingBy(row -> row.get("owner")));
         final Map<List<String>, List<CSVRecord>> sites = rows.stream()
             .filter(row -> "new".equals(row.get("kind")))
             .filter(row -> names.covers(row.get("caller")) && names.covers(row.get("owner")))
@@ -65,7 +68,7 @@ public final class ProbedSites implements Iterable<Site> {
         return sites.entrySet().stream()
             .map(
                 site -> {
-                    final List<CSVRecord> all = new ArrayList<>(site.getValue());
+                    final List<CSVRecord> all = new ArrayList<>(made.get(site.getKey().get(2)));
                     all.addAll(calls.getOrDefault(site.getKey().get(2), new ArrayList<>(0)));
                     return new Site(this.title, site.getKey(), all, this.code);
                 }

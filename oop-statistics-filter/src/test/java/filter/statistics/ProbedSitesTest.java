@@ -148,4 +148,29 @@ final class ProbedSitesTest {
             )
         );
     }
+
+    @Test
+    void countsObjectsOfClassFromAllSites(@TempDir final Path dir) throws IOException {
+        final int first = ThreadLocalRandom.current().nextInt(1, 100_000);
+        final int second = ThreadLocalRandom.current().nextInt(1, 100_000);
+        final JSONStringer json = new JSONStringer();
+        json.object();
+        new ProbedSites(
+            "Mill 3.1",
+            Collections.singletonList(
+                new ProbedRun(
+                    dir,
+                    String.format(Locale.ROOT, "3,new,fb.Mill,a()V,fb.Fmt,,,,,%d", first),
+                    String.format(Locale.ROOT, "9,new,fb.Pod,b()V,fb.Fmt,,,,,%d", second)
+                ).run()
+            ),
+            new Code(Collections.emptyList(), new FakeApp(dir)),
+            "fb"
+        ).iterator().next().print(json);
+        MatcherAssert.assertThat(
+            "does not count the objects of the class that all sites of the library allocated",
+            new JSONObject(json.endObject().toString()).getLong("objects"),
+            Matchers.is((long) first + second)
+        );
+    }
 }

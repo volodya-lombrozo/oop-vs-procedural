@@ -21,7 +21,7 @@ final class CasesTest {
         final String second = String.format("поле%d", ThreadLocalRandom.current().nextInt(1, 100_000));
         MatcherAssert.assertThat(
             "does not name every program in the order of the programs",
-            CasesTest.names(
+            this.names(
                 new Cases(
                     Arrays.asList(
                         new ProfiledProgram(
@@ -42,7 +42,7 @@ final class CasesTest {
         );
     }
 
-    private static Object[] names(final String json) {
+    private Object[] names(final String json) {
         final JSONArray programs = new JSONObject(json).getJSONArray("programs");
         return IntStream.range(0, programs.length())
             .mapToObj(index -> programs.getJSONObject(index).getString("program"))
