@@ -5,6 +5,7 @@ import filter.runs.Allocation;
 import filter.runs.Removal;
 import filter.runs.Run;
 import filter.runs.Series;
+import filter.statistics.Site;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
@@ -59,6 +60,16 @@ final class ProfiledProgram implements Program {
         final Path dir = runs.resolve(this.frameworks[0].program());
         return Stream.of("plain", "noescape", "graal", "graal-noescape", "probed", "traced")
             .flatMap(mode -> StreamSupport.stream(new Series(dir, mode, repeats).spliterator(), false))
+            .collect(Collectors.toList());
+    }
+
+    String directory() {
+        return this.frameworks[0].program();
+    }
+
+    List<Site> cases(final Path runs, final int repeats) {
+        return this.frameworks()
+            .flatMap(framework -> StreamSupport.stream(framework.cases(runs, repeats).spliterator(), false))
             .collect(Collectors.toList());
     }
 

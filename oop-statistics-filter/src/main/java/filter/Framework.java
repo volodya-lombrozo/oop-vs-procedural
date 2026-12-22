@@ -5,6 +5,7 @@ import filter.claim.Names;
 import filter.runs.Dispatch;
 import filter.runs.Series;
 import filter.runs.Traces;
+import filter.statistics.Site;
 import java.nio.file.Path;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -70,6 +71,10 @@ final class Framework implements Claim {
 
     Stream<StatisticsCase> disposable(final Path runs, final int count) {
         return this.release.disposable(this.title, new Series(runs.resolve(this.program), "probed", count), this.filters);
+    }
+
+    Iterable<Site> cases(final Path runs, final int count) {
+        return this.release.cases(this.title, new Series(runs.resolve(this.program), "probed", count), this.filters);
     }
 
     StatisticsCase sites() {

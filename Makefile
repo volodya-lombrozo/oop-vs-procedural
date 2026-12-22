@@ -58,6 +58,11 @@ DISPATCH := $(FILTER)/target/dispatch.csv
 ALLOCATIONS := $(FILTER)/target/allocations.csv
 SELFLESS := $(FILTER)/target/selfless.csv
 DISPOSABLE := $(FILTER)/target/disposable.csv
+CASES := $(FILTER)/target/cases.json
+# How many cases of RQ2 we draw from the allocation sites that ran, the same number from each
+# program, and the seed of the draw, so that the same runs always give the same cases:
+SAMPLE := 320
+SEED := 173
 
 export CACHE WARMUP WINDOW
 # A shell that points this variable at Homebrew makes Java load the libzip of Homebrew instead
@@ -287,7 +292,7 @@ $(RUNS)/verification-%/traced-1.window.csv: cost-of-oop/target/verification-half
 	FLAGS="-javaagent:$(abspath $(AGENT))=methods,$(abspath $(RUNS)/verification-$*/traced-1)" $(PROFILING)/solo.sh $(abspath cost-of-oop/target/verification-$*.jar) $(abspath $(RUNS)/verification-$*/traced-1)
 	$(summary)
 
-aggregation: $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION) $(DISPATCH) $(ALLOCATIONS) $(SELFLESS) $(DISPOSABLE)
+aggregation: $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION) $(DISPATCH) $(ALLOCATIONS) $(SELFLESS) $(DISPOSABLE) $(CASES)
 
 $(CLASSPATH): $(FILTER)/pom.xml $(shell find $(FILTER)/src -name '*.java')
 	mvn -f $(FILTER)/pom.xml -B -q test dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
@@ -337,6 +342,12 @@ $(SELFLESS): $(TRACED) $(CLASSPATH)
 # the allocations of the probed runs that they made:
 $(DISPOSABLE): $(call series,probed) $(CLASSPATH)
 	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterDisposable $(RUNS) $(REPEATS) $@
+	$(summary)
+
+# The cases of RQ2: allocation sites that ran, drawn at random from every program, each with
+# the source of the class whose object it allocates and of the member that allocates it:
+$(CASES): $(call series,probed) $(CLASSPATH)
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterCases $(RUNS) $(REPEATS) $(SEED) $(SAMPLE) $@
 	$(summary)
 
 $(SITES): $(CLASSPATH)
@@ -479,7 +490,7 @@ paper/main.pdf: paper/main.tex $(wildcard paper/tex/*.tex) paper/main.bib paper/
 
 clean:
 	latexmk -cd -C paper/main.tex
-	rm -rf paper/tmp paper/main.vtc paper/latexmk.log $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION) $(DISPATCH) $(ALLOCATIONS) $(SELFLESS) $(DISPOSABLE) runs
+	rm -rf paper/tmp paper/main.vtc paper/latexmk.log $(LIBRARIES) $(VERIFICATION) $(DECLARATIONS) $(SITES) $(SELECTION) $(DISPATCH) $(ALLOCATIONS) $(SELFLESS) $(DISPOSABLE) $(CASES) runs
 	mvn -f cost-of-oop/pom.xml -B -q clean
 	mvn -f $(FILTER)/pom.xml -B -q clean
 	mvn -f agent/pom.xml -B -q clean

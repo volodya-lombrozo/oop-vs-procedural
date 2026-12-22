@@ -1,0 +1,39 @@
+# PROPOSAL, NOT YET CONFIRMED BY THE AUTHORS: nobody may classify a case
+#   with this list until the authors confirm it and delete this paragraph.
+#
+# The categories of RQ2: what the object of one case does that a static method could not.
+# Each case gets exactly one category, with one sentence of reason.
+# The reader of a case sees the source of the class whose object the site allocates,
+#   the member that allocates it, and the calls that the probed runs made on objects of that
+#   class, and judges what the code shows, not what its programmer intended.
+# When several categories fit, the case takes the first of them in the order below,
+#   so that an object that does two things still gets one category.
+#
+# Each category has a name, a one-line definition, and an example on the next line.
+
+throw     The object is thrown, or wrapped and thrown, as an exception, which Java allows only for objects.
+          Example: throw new ParseException(line, column);
+
+mock      Tests of the library replace the object with a mock or a stub, through the constructor, a setter, or a parameter that receives it.
+          Example: a test calls new Session(mock(Transport.class)) where the code calls new Session(new SocketTransport(host)).
+
+dispatch  The object is passed, returned, or stored as an interface or a superclass, so that code which does not know its class calls it, as a callback, a listener, a strategy, a task, or an iterator does.
+          Example: executor.submit(new FlushTask(log));
+
+state     The object keeps fields that its methods change after the constructor, so that one call sees what an earlier call left, as a buffer, a counter, a cursor, a cache, or a builder does.
+          Example: Buffer buf = new Buffer(); buf.append(head); buf.append(body); return buf.flush();
+
+value     The object carries several values that do not change as one unit, which a method returns, a collection holds, or a map uses as a key.
+          Example: return new Range(low, high);
+
+reuse     The object holds data that do not change, or none, and the same object serves many calls, so that the data are given once instead of with every call.
+          Example: this.matcher = new Matcher(pattern); and then this.matcher.matches(line) for every line.
+
+none      The object serves only calls that a static method with the same arguments would serve, and is dropped; a static method would do.
+          Example: return new Formatter(locale).format(value);
+
+other     The code shows what the object does, but no category above fits it.
+          Example: synchronized (this.lock) { ... } after this.lock = new Lock();
+
+unknown   The code shown does not tell what the object does, such as when it goes to a method whose source the case does not hold.
+          Example: registry.add(new Entry(name)); where the case shows nothing of the registry.
