@@ -43,6 +43,22 @@ final class TexDisposableNumberTest {
     }
 
     @Test
+    void printsNameOfLibraryWithLargestShare() {
+        MatcherAssert.assertThat(
+            "does not print the name of the library with the largest share of disposable allocations",
+            new TexDisposableNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Declared Disposable,\"Executed Disposable, %\",\"Executed Unmatched, %\"\nÑandú 3,3,2.5,1.0\nÑandú 3,3,9.75,3.0\nÖl 8,9,5.9,1.5\n"
+                    )
+                ),
+                "disposable-executed-max-name"
+            ).text(),
+            Matchers.equalTo("Ñandú 3%\n")
+        );
+    }
+
+    @Test
     void sumsUnmatchedSitesOverLibraries() {
         final int first = ThreadLocalRandom.current().nextInt(1000, 5000);
         final int second = ThreadLocalRandom.current().nextInt(1000, 5000);

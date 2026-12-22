@@ -1,5 +1,6 @@
 package filter.tex;
 
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -18,7 +19,8 @@ import java.util.stream.StreamSupport;
  * summed over the libraries; the mean, the smallest, and the largest share of disposable sites
  * among the allocation sites of a library, and of the executed allocations of a library that
  * disposable sites, chained sites, unresolved sites, and unmatched sites made, averaged over the
- * runs; and the count and the shares of one library, under its name.
+ * runs, with the name of the library that holds each largest share; and the count and the
+ * shares of one library, under its name.
  */
 public final class TexDisposableNumber implements Tex {
 
@@ -64,6 +66,10 @@ public final class TexDisposableNumber implements Tex {
                 numbers.put(
                     String.format("disposable-%s-max", kind),
                     () -> brief.apply(all.stream().mapToDouble(lib -> lib.share(column)).max().getAsDouble())
+                );
+                numbers.put(
+                    String.format("disposable-%s-max-name", kind),
+                    () -> all.stream().max(Comparator.comparingDouble(lib -> lib.share(column))).get().name()
                 );
             }
         );
