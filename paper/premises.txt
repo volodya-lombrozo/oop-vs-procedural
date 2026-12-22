@@ -5,25 +5,37 @@
 # @todo #51:45min Guard the sentence whose words are vague, once we agree on its threshold:
 #  "almost every call of the libraries" (discussion.tex).
 
-# results.tex: "Our hypothesis thus holds for dynamic dispatch:
+# results.tex: "Few calls are thus left that the JIT compiler cannot bind:
 #   megamorphic calls stay below one call in ten in every library",
-#   with "Calls that the JIT compiler cannot bind are rare" (introduction.tex),
+#   with "the JIT compiler can bind most calls to instance methods",
+#   "while few of the calls to their methods are megamorphic",
+#   and "together they confirm the premise" (results.tex),
+#   "The results confirm the premise of RQ1 in these libraries" and
+#   "the JIT compiler removes most of the first" (discussion.tex),
+#   "Calls that the JIT compiler cannot bind are rare" (introduction.tex),
 #   "what an object needs that a static method does not is an allocation" (abstract.tex),
 #   and "The premise of the study holds in these libraries" (abstract.tex and conclusion.tex)
 dispatch-megamorphic-calls-max < 10
 # results.tex: "The floor [...] matters here",
 #   with "stay below one call in ten in every library only with the floor" (threats.tex)
 floor-0-megamorphic > 10
-# results.tex: "For allocation, our hypothesis does not hold:
-#   escape analysis removed less than half of the allocated bytes in every program",
-#   with "Allocation remains" and "Most of the bytes that these programs allocate thus reach
+# results.tex: "Allocation, in contrast, remains:
+#   under either compiler, escape analysis removed less than half of the allocated bytes in every
+#   program",
+#   with "escape analysis leaves most allocated bytes on the heap",
+#   "the objects that the programmers chose reach the heap",
+#   and "together they confirm the premise" (results.tex),
+#   "The results confirm the premise of RQ1 in these libraries",
+#   "and little of the second", and "most of the bytes that the programs allocate reach the heap"
+#   (discussion.tex),
+#   "Allocation remains" and "Most of the bytes that these programs allocate thus reach
 #   the heap" (introduction.tex),
 #   "The premise of the study holds in these libraries" (abstract.tex and conclusion.tex),
 #   "less than half of them in every program under both" (introduction.tex and conclusion.tex),
 #   "in every program that we ran, escape analysis removed less than half of the allocated
 #   bytes" (example.tex),
 #   "under either compiler" and "and below one half in all of them under both" (results.tex),
-#   "does not rest on the escape analysis of one compiler" (discussion.tex),
+#   "This finding therefore does not rest on the escape analysis of one compiler" (discussion.tex),
 #   "holds at the top of every range" (threats.tex),
 #   "escape analysis left most of the allocated bytes on the heap in every program of ours"
 #   (discussion.tex)
@@ -31,7 +43,8 @@ allocation-most-removed-bytes-max < 50
 allocation-graal-most-removed-bytes-max < 50
 # discussion.tex: "In every library, each of the three shares that [the table] takes from
 #   Dufour et al. stays inside the range of their benchmarks",
-#   with "Our two findings therefore agree with earlier work" (discussion.tex);
+#   with "Our two findings therefore agree with earlier work" and "so the premise of RQ1 does not
+#   rest on our libraries alone" (discussion.tex);
 #   the numbers on the right are the ends of the ranges in Table 6 of Dufour et al.,
 #   whose other ends are 100 and 0
 dispatch-one-receiver-min >= 36.9
@@ -47,16 +60,20 @@ dispatch-one-receiver-mean > 50
 # results.tex: "The libraries are therefore written with objects",
 #   with "These libraries are written with objects" (abstract.tex),
 #   "The libraries are written with objects" (introduction.tex and conclusion.tex),
-#   and "so the libraries are written with objects" (discussion.tex)
+#   and "so the libraries are written with objects" and "the programmers chose objects all the
+#   same" (discussion.tex)
 declared-static-majority * 2 < declared-count
 # results.tex: "on average, static methods are the smaller part of a library in each of the
 #   three counts", which are the declarations, the call sites, and the executed calls,
 #   with "on average, the programmers of these libraries chose objects for most of their methods"
-#   (introduction.tex and conclusion.tex)
+#   (introduction.tex, results.tex, and conclusion.tex)
 declared-static-mean < 50
 sites-static-mean < 50
 mean-static < 50
-# introduction.tex and conclusion.tex: "and that code that did not need its object was rare",
+# introduction.tex, results.tex, and conclusion.tex: "and that code that did not need its
+#   object was rare",
+#   with "both the candidates for static methods and the objects created for a single call are
+#   rare" (discussion.tex),
 #   which rests on the share of selfless methods among the instance methods of a library,
 #   the share of its executed calls that reach them,
 #   and the share of its allocations that disposable sites make, all on average
