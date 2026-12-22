@@ -9,8 +9,7 @@
 #   megamorphic calls stay below one call in ten in every library",
 #   with "Calls that the JIT compiler cannot bind are rare" (introduction.tex),
 #   "what an object needs that a static method does not is an allocation" (abstract.tex),
-#   "The premise of the first sentence holds in these libraries" (abstract.tex),
-#   and "The premise of the study holds in these libraries" (conclusion.tex)
+#   and "The premise of the study holds in these libraries" (abstract.tex and conclusion.tex)
 dispatch-megamorphic-calls-max < 10
 # results.tex: "The floor [...] matters here",
 #   with "stay below one call in ten in every library only with the floor" (threats.tex)
@@ -19,8 +18,7 @@ floor-0-megamorphic > 10
 #   escape analysis removed less than half of the allocated bytes in every program",
 #   with "Allocation remains" and "Most of the bytes that these programs allocate thus reach
 #   the heap" (introduction.tex),
-#   "The premise of the first sentence holds in these libraries" (abstract.tex),
-#   "The premise of the study holds in these libraries" (conclusion.tex),
+#   "The premise of the study holds in these libraries" (abstract.tex and conclusion.tex),
 #   "less than half of them in every program under both" (introduction.tex and conclusion.tex),
 #   "in every program that we ran, escape analysis removed less than half of the allocated
 #   bytes" (example.tex),
