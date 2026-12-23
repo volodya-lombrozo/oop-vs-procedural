@@ -52,10 +52,10 @@ The allocations that we divide by also include the string builders that the comp
   for a concatenation of strings in code compiled for Java before release 9,
   which no developer chose,
   and the allocations that we could not match with the bytecode.
-One choice may raise the share:
-  a site counts whatever class it allocates,
-  so sites of a library that allocate a class of the JDK or of a dependency count too.
-The others lower it, so it may understate how often programmers create an object for a single call,
+Our answer counts only the sites that allocate a class of the library itself,
+  while the allocations that we divide by include those of other classes,
+  which also lowers the share.
+These choices may understate how often programmers create an object for a single call,
   which weighs against our answer that such code is rare.
 
 \emph{Own code.}

@@ -307,6 +307,9 @@ A disposable site must also keep its object inside its constructor, its call,
 We matched the allocations that the agent counted in the probed runs of \cref{step:dispatch}
   with these sites by their method and the class that they allocate,
   and counted apart the allocations that we could not match.
+Among the disposable sites, we also counted those that allocate a class of the library itself,
+  since its authors could not have made static the methods of a class of the JDK or of a dependency.
 For each library, we took the share of its allocations in a probed run that disposable sites made,
   with the unmatched ones among all allocations, averaged over the runs,
-  and the same shares of chained sites, of unresolved sites, and of unmatched allocations.
+  and the same shares of the disposable sites of its own classes, of chained sites,
+  of unresolved sites, and of unmatched allocations.

@@ -71,7 +71,9 @@ import org.objectweb.asm.tree.analysis.AnalyzerException;
  * <p>Every body keeps the sites that the agent probes, calls of every kind except invokedynamic
  * and allocations, in the order of the bytecode, so that a row of a probed run can be matched
  * with one of them, as {@link ProbedBody} explains. A class that several JARs of the library hold
- * counts once, from the first of them.</p>
+ * counts once, from the first of them. The filters choose the classes whose sites count, and
+ * every site counts whatever class it allocates, so that {@link StatisticsCaseDisposable} can
+ * count apart the disposable sites that allocate a class of the library itself.</p>
  */
 public final class DisposableSites {
 

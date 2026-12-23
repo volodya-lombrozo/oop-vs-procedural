@@ -68,8 +68,8 @@ The first is an instance method that never uses its object,
 The second is an object created for a single call and then dropped,
   as in |new Formatter().format(value)|:
   in the runs with probes described next,
-  the sites that create such objects made \embed{tmp/disposable-executed-mean.tex}\% of the
-  allocations of a library on average.
+  the sites that create such objects of the classes of a library made
+  \embed{tmp/disposable-own-executed-mean.tex}\% of its allocations on average.
 By the count of declarations and by these two narrow counts,
   our answer to RQ1 is that, on average,
   the programmers of these libraries chose objects for most of their methods,

@@ -88,6 +88,7 @@ mean-static < 50
 #   library,
 #   the share of its executed calls that reach them,
 #   and the share of its allocations that disposable sites make, all on average,
+#   of the classes of the library or of any class,
 #   each even with the unresolved methods counted as selfless
 #   and the chained, unresolved, and unmatched allocations counted as disposable,
 #   so that the shares that the two counts leave out cannot turn the answer

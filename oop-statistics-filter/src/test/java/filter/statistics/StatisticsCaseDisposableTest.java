@@ -199,4 +199,88 @@ final class StatisticsCaseDisposableTest {
             Matchers.hasItem(String.format("Executed Unresolved=%d", count))
         );
     }
+
+    @Test
+    void countsDeclaredDisposableSitesThatAllocateClassesOfLibrary(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 50);
+        final Map<Integer, Disposal> labels = new HashMap<>(0);
+        labels.put(0, Disposal.DISPOSABLE);
+        labels.put(1, Disposal.DISPOSABLE);
+        MatcherAssert.assertThat(
+            "does not count apart the declared disposable sites whose allocated class belongs to the library",
+            new StatisticsCaseDisposable(
+                "Жёлоб 2.4",
+                new ProbedRun(dir).run(),
+                IntStream.range(0, count).boxed().collect(
+                    Collectors.toMap(
+                        index -> String.format("жё.Жёлоб,q%d()V", index),
+                        index -> new ProbedBody(Arrays.asList("new,жё.Gutter$Pipe,,", "new,java.util.HashSet,,"), labels)
+                    )
+                ),
+                "жё"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Declared Own Disposable=%d", count))
+        );
+    }
+
+    @Test
+    void countsExecutedAllocationsOfDisposableSitesThatAllocateClassesOfLibrary(@TempDir final Path dir)
+        throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 100_000);
+        final Map<Integer, Disposal> labels = new HashMap<>(0);
+        labels.put(0, Disposal.DISPOSABLE);
+        labels.put(2, Disposal.DISPOSABLE);
+        MatcherAssert.assertThat(
+            "does not count apart the executed allocations of disposable sites whose allocated class belongs to the library",
+            new StatisticsCaseDisposable(
+                "Sluice 8.3",
+                new ProbedRun(
+                    dir,
+                    String.format(Locale.ROOT, "61,new,fh.Sluice,open()V,fh.Gate,,,,,%d", count),
+                    "62,special,fh.Sluice,open()V,fh.Gate,<init>,()V,,,7",
+                    "63,new,fh.Sluice,open()V,java.io.File,,,,,7"
+                ).run(),
+                Collections.singletonMap(
+                    "fh.Sluice,open()V",
+                    new ProbedBody(
+                        Arrays.asList("new,fh.Gate,,", "special,fh.Gate,<init>,()V", "new,java.io.File,,"),
+                        labels
+                    )
+                ),
+                "fh"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Executed Own Disposable=%d", count))
+        );
+    }
+
+    @Test
+    void sharesOwnDisposableAllocationsAmongAllAllocationsOfLibrary(@TempDir final Path dir) throws IOException {
+        final Map<Integer, Disposal> labels = new HashMap<>(0);
+        labels.put(0, Disposal.DISPOSABLE);
+        labels.put(1, Disposal.DISPOSABLE);
+        MatcherAssert.assertThat(
+            "does not share the own disposable allocations among all allocations of the library",
+            new StatisticsCaseDisposable(
+                "Weir 1.6",
+                new ProbedRun(
+                    dir,
+                    "30,new,fi.Weir,hold()V,fi.Dam,,,,,3",
+                    "31,new,fi.Weir,hold()V,io.netty.Buf,,,,,9",
+                    "32,new,fi.Weir$$Proxy,hold()V,fi.Dam,,,,,12"
+                ).run(),
+                Collections.singletonMap(
+                    "fi.Weir,hold()V",
+                    new ProbedBody(Arrays.asList("new,fi.Dam,,", "new,io.netty.Buf,,"), labels)
+                ),
+                "fi"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Executed Own Disposable, %=12.5000")
+        );
+    }
 }
