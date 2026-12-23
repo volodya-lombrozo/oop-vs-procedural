@@ -28,7 +28,9 @@ import org.objectweb.asm.tree.MethodNode;
  * The instance methods with a body that the classes of a library compile, each under the
  * text with which the agent names it in a profile, labelled by what their bytecode tells
  * about their need for an object, so that the paper can count the methods that never load
- * this and could have been declared static without any other change.
+ * this, override nothing, are overridden by no class of the library, and are neither hooks of
+ * serialization, nor methods of inner classes compiled before Java 16, nor undecided for a
+ * missing ancestor, which makes them candidates for static methods.
  *
  * <p>Constructors, static initializers, static, abstract, and native methods, and the
  * synthetic and bridge methods that the compiler writes, are not decisions of a developer
