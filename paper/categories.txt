@@ -38,7 +38,7 @@ reuse     The object holds data that do not change and that its methods read, an
           Sources: Immutable and Function Object (gil2005micro); avoiding unnecessary objects, Item 5 (bloch2008effective).
 
 none      A static method would do: the object holds no data that its methods read, whether it is dropped or kept and called many times, or it serves calls that a static method with the same arguments would serve and is dropped.
-          Example: return new Slug(title).toString(); or this.parser = new Parser(); for a Parser without fields.
+          Example: return new Slug(title).text(); or this.parser = new Parser(); for a Parser without fields.
           Sources: Stateless (gil2005micro); a Function Pointer called through its interface falls to dispatch by the order above.
 
 other     The code shows what the object does, but no category above fits it.

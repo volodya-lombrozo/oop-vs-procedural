@@ -290,7 +290,7 @@ For each library, we took the share of selfless methods among its instance metho
 
 \step{9}{Disposable Objects}
 \label{step:disposable}
-To find the objects created for a single call, as in |new Slug(title).toString()|,
+To find the objects created for a single call, as in |new Slug(title).text()|,
   we followed the object of every allocation site in the bytecode of each library
   with the data flow analysis of ASM, on every path through its method.
 A site is disposable when its object reaches only its constructor and one call of another method

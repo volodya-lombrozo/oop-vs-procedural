@@ -28,7 +28,7 @@ import org.objectweb.asm.tree.analysis.AnalyzerException;
  * under the text with which the agent names that method in a probed run, labelled by what
  * the bytecode does with the object that the site creates, so that the paper can count the
  * objects that a program creates only to call one method on them, as in
- * {@code new Slug(title).toString()}, which a static method would serve without any object.
+ * {@code new Slug(title).text()}, which a static method would serve without any object.
  *
  * <p>A site is disposable when its object, once the compiler pushed it with a new and copied
  * it with a dup, reaches exactly two instructions: the invokespecial of its constructor and
