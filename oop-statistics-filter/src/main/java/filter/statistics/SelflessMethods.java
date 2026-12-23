@@ -88,13 +88,14 @@ import org.objectweb.asm.tree.MethodNode;
  * <p>The ancestors of a class are looked up in the JARs of the library first, then in the
  * JARs of its dependencies, and then in the JDK that runs the filter, which is the JDK that
  * ran the profiles, never in the classpath of the filter itself. When an ancestor is missing
- * from all of them, a method that is not private and overrides nothing that was found may
- * still override a method of the missing class, so it counts as unresolved, apart from the
- * selfless ones, and a warning names the missing class. For the same reason, when an ancestor
- * of a class of the library is missing, a public instance method that the class inherits from
- * a proper superclass, by its nearest declaration, may implement a method of the missing class
- * for it, so it counts as unresolved too. A private method overrides nothing, so it needs no
- * ancestors, unless it has the name and descriptor of a hook.</p>
+ * from all of them, a method that is not private, overrides nothing that was found, is
+ * overridden by nothing, and is neither a hook nor inner may still override a method of the
+ * missing class, so it counts as unresolved, apart from the selfless ones, and a warning names
+ * the missing class. For the same reason, when an ancestor of a class of the library is
+ * missing, a public instance method that the class inherits from a proper superclass, by its
+ * nearest declaration, may implement a method of the missing class for it, so it counts as
+ * unresolved too. A private method overrides nothing, so it needs no ancestors, unless it has
+ * the name and descriptor of a hook.</p>
  */
 public final class SelflessMethods {
 
