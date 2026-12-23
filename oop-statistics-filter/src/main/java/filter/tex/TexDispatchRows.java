@@ -24,16 +24,16 @@ public final class TexDispatchRows implements Tex {
             .map(
                 lib -> String.format(
                     Locale.ROOT,
-                    "%s & %.1f & %.1f & %.1f & %.1f & %.1f & %.1f & %.1f & %.1f & %d \\\\%n",
+                    "%s & %s & %s & %s & %s & %s & %s & %s & %s & %d \\\\%n",
                     lib.name(),
-                    lib.share("Static Calls"),
-                    lib.share("Special Calls"),
-                    lib.share("Dispatched Calls"),
-                    lib.share("One Receiver"),
-                    lib.share("Two Receivers"),
-                    lib.share("More Receivers"),
-                    lib.share("One Target"),
-                    lib.share("Megamorphic Calls"),
+                    new Decimal(lib.share("Static Calls"), 1).text(),
+                    new Decimal(lib.share("Special Calls"), 1).text(),
+                    new Decimal(lib.share("Dispatched Calls"), 1).text(),
+                    new Decimal(lib.share("One Receiver"), 1).text(),
+                    new Decimal(lib.share("Two Receivers"), 1).text(),
+                    new Decimal(lib.share("More Receivers"), 1).text(),
+                    new Decimal(lib.share("One Target"), 1).text(),
+                    new Decimal(lib.share("Megamorphic Calls"), 1).text(),
                     lib.count("Allocations per Request")
                 )
             )

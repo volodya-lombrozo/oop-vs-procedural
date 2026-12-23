@@ -25,12 +25,12 @@ public final class TexSelflessRows implements Tex {
             .map(
                 lib -> String.format(
                     Locale.ROOT,
-                    "%s & %,d & %,d & %.1f & %.1f & %,d \\\\%n",
+                    "%s & %,d & %,d & %s & %s & %,d \\\\%n",
                     lib.name(),
                     lib.count("Declared Instance"),
                     lib.count("Declared Selfless"),
-                    lib.share("Declared Selfless"),
-                    lib.share("Executed Selfless"),
+                    new Decimal(lib.share("Declared Selfless"), 1).text(),
+                    new Decimal(lib.share("Executed Selfless"), 1).text(),
                     lib.count("Declared Unresolved")
                 )
             )

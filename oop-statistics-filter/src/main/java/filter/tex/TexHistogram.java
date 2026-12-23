@@ -1,7 +1,6 @@
 package filter.tex;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
@@ -52,7 +51,7 @@ public final class TexHistogram implements Tex {
                     all.stream()
                         .map(
                             lib -> String.format(
-                                Locale.ROOT, "(%s,%.2f)", lib.name(), lib.shares().get(column)
+                                "(%s,%s)", lib.name(), new Decimal(lib.shares().get(column), 2).text()
                             )
                         )
                         .collect(Collectors.joining(" "))

@@ -34,15 +34,15 @@ public final class TexDeclaredRows implements Tex {
             .map(
                 lib -> String.format(
                     Locale.ROOT,
-                    "%s & %.1f & %.1f & %.1f & %.1f & %.1f & %.1f & %.1f \\\\%n",
+                    "%s & %s & %s & %s & %s & %s & %s & %s \\\\%n",
                     lib.name(),
-                    lib.share("Static"),
-                    lib.share("Instance Private"),
-                    lib.share("Instance Other"),
-                    lib.share("Constructors"),
-                    new Shares(this.sites).share(lib.name(), "Static"),
-                    new Shares(this.executed).share(lib.name(), "Static"),
-                    new Shares(this.sites).share(lib.name(), "Unresolved")
+                    new Decimal(lib.share("Static"), 1).text(),
+                    new Decimal(lib.share("Instance Private"), 1).text(),
+                    new Decimal(lib.share("Instance Other"), 1).text(),
+                    new Decimal(lib.share("Constructors"), 1).text(),
+                    new Decimal(new Shares(this.sites).share(lib.name(), "Static"), 1).text(),
+                    new Decimal(new Shares(this.executed).share(lib.name(), "Static"), 1).text(),
+                    new Decimal(new Shares(this.sites).share(lib.name(), "Unresolved"), 1).text()
                 )
             )
             .collect(Collectors.joining("", "\\newcommand{\\declarationRows}{%\n", "}\n"));

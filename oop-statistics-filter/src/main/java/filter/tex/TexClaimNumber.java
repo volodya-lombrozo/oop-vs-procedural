@@ -189,6 +189,6 @@ public final class TexClaimNumber implements Tex {
     }
 
     private String brief(final double share) {
-        return String.format(Locale.ROOT, "%.1f", share);
+        return new Decimal(share, 1).text();
     }
 }

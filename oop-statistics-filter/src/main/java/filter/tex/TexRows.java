@@ -21,12 +21,12 @@ public final class TexRows implements Tex {
             .map(
                 lib -> String.format(
                     Locale.ROOT,
-                    "%s & %.2f & %.2f & %.2f & %.2f \\\\%n",
+                    "%s & %s & %s & %s & %s \\\\%n",
                     lib.name(),
-                    lib.share("Static"),
-                    lib.share("Instance"),
-                    lib.share("Constructors"),
-                    lib.share("Synthetic")
+                    new Decimal(lib.share("Static"), 2).text(),
+                    new Decimal(lib.share("Instance"), 2).text(),
+                    new Decimal(lib.share("Constructors"), 2).text(),
+                    new Decimal(lib.share("Synthetic"), 2).text()
                 )
             )
             .collect(Collectors.joining("", "\\newcommand{\\libraryRows}{%\n", "}\n"));

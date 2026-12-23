@@ -26,14 +26,14 @@ public final class TexDisposableRows implements Tex {
             .map(
                 lib -> String.format(
                     Locale.ROOT,
-                    "%s & %,d & %,d & %.1f & %.1f & %.1f & %.1f \\\\%n",
+                    "%s & %,d & %,d & %s & %s & %s & %s \\\\%n",
                     lib.name(),
                     lib.count("Declared Sites"),
                     lib.count("Declared Disposable"),
-                    lib.share("Executed Disposable"),
-                    lib.share("Executed Chained"),
-                    lib.share("Executed Unresolved"),
-                    lib.share("Executed Unmatched")
+                    new Decimal(lib.share("Executed Disposable"), 1).text(),
+                    new Decimal(lib.share("Executed Chained"), 1).text(),
+                    new Decimal(lib.share("Executed Unresolved"), 1).text(),
+                    new Decimal(lib.share("Executed Unmatched"), 1).text()
                 )
             )
             .collect(Collectors.joining("", "\\newcommand{\\disposableRows}{%\n", "}\n"));

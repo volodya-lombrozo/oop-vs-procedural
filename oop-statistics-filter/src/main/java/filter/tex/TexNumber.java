@@ -37,9 +37,7 @@ public final class TexNumber implements Tex {
             .collect(Collectors.toList());
         final Function<Library, String> slug = lib -> lib.name().toLowerCase(Locale.ROOT)
             .replace(' ', '-');
-        final Function<Double, String> brief = value -> String.format(
-            Locale.ROOT, "%.1f", value
-        );
+        final Function<Double, String> brief = value -> new Decimal(value, 1).text();
         final BiFunction<List<Library>, String, Double> pooled = (some, prefix) ->
             100.0 * some.stream().mapToLong(lib -> lib.count(prefix)).sum()
                 / some.stream().mapToLong(Library::calls).sum();
@@ -135,7 +133,7 @@ public final class TexNumber implements Tex {
                     lib -> {
                         numbers.put(
                             String.format("%s-%s", slug.apply(lib), kind),
-                            () -> String.format(Locale.ROOT, "%.2f", lib.share(prefix))
+                            () -> new Decimal(lib.share(prefix), 2).text()
                         );
                         numbers.put(
                             String.format("pooled-%s-without-%s", kind, slug.apply(lib)),

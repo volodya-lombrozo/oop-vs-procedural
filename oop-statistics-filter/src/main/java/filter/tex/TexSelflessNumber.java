@@ -39,7 +39,7 @@ public final class TexSelflessNumber implements Tex {
     public String text() {
         final List<Library> all = StreamSupport.stream(this.libraries.spliterator(), false)
             .collect(Collectors.toList());
-        final Function<Double, String> brief = value -> String.format(Locale.ROOT, "%.1f", value);
+        final Function<Double, String> brief = value -> new Decimal(value, 1).text();
         final Function<String, String> sum = column -> String.format(
             Locale.ROOT, "%,d", all.stream().mapToLong(lib -> lib.count(column)).sum()
         );
