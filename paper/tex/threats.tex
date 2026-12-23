@@ -11,7 +11,7 @@ We read a static method as a procedure and every other declaration as a part of 
   yet not every declaration is a free choice.
 A method that overrides another or implements an interface cannot be static,
   and instance methods are the default in Java, so developers may write them without thinking.
-Both effects raise the share of instance methods.
+Both effects raise the share of instance methods and so favor our answer.
 Neither is likely to decide what \cref{sec:rq1} shows:
   a method that cannot be static exists because a developer chose a class hierarchy or an interface,
   which is itself a choice of objects,
@@ -32,8 +32,8 @@ We find these methods without the code that uses a library,
   those that code outside the library overrides,
   and those that a framework calls by reflection on an instance,
   though we count the hooks of serialization apart.
-These methods raise the share, which cannot make it look rarer than it is.
-Other choices lower it, which weighs against our answer that such code is rare:
+These methods raise the share, which weighs against our answer.
+Other choices lower it, which favors our answer that such code is rare:
   a method that loads \texttt{this} only to call another such method counts as one that uses its
   object,
   a method whose ancestors no JAR holds counts apart as unresolved,
@@ -56,7 +56,7 @@ Our answer counts only the sites that allocate a class of the library itself,
   while the allocations that we divide by include those of other classes,
   which also lowers the share.
 These choices may understate how often programmers create an object for a single call,
-  which weighs against our answer that such code is rare.
+  which favors our answer that such code is rare.
 
 \emph{Own code.}
 We count only the classes in the packages of each library,
@@ -71,7 +71,7 @@ We leave out the methods of such unsourced classes,
   and the copies of other projects that a library bundles.
 These methods leave both sides of the declared share, so they may move it either way,
   but their calls stay among the calls that the executed share divides by,
-  which can only lower that share and so favours our answer that such code is rare.
+  which can only lower that share and so favors our answer that such code is rare.
 
 \emph{Instrumentation.}
 Our agent adds a counter to every method of a program outside the JDK,
