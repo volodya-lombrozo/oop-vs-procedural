@@ -268,18 +268,19 @@ We took every instance method with a body,
   which no Java file of the production sources of \cref{step:static} declares,
   such as the logger classes that annotation processors generate at build time.
 A method that loads \texttt{this} or is synchronized uses its object.
-Of the other methods, we took each one that is not private
-  and overrides or implements a method of an ancestor, by the rules with which the JVM selects
-  methods, or that a class of the library, unsourced or not, overrides or inherits to implement
-  an interface, as one that needs an object to be dispatched.
-We gave each remaining method the first of four labels that fits it.
+Of the other methods, one that is not private needs an object to be dispatched
+  when it overrides or implements a method of an ancestor, by the rules with which the JVM
+  selects methods or through a bridge of its class that calls it,
+  or when a class of the library, unsourced or not, overrides it,
+  or inherits it to implement an interface or for a bridge of that class to call.
+We gave each remaining method the first of the following labels that fits it.
 It is a hook when serialization calls it on a serializable class, such as \texttt{readResolve},
   since serialization ignores such methods when they are static.
 It is inner when its class is an inner, local, or anonymous class compiled before Java~16,
   which could not declare a static method.
 It is unresolved when it is not private or has the name and descriptor of a hook,
   and an ancestor of its class is in none of the JARs of the library, of its dependencies,
-  and of the JDK, since it may then override a method of the missing class or be a hook;
+  or of the JDK, since it may then override a method of the missing class or be a hook;
   so is a public method that a class of the library, unsourced or not, inherits from a proper
   superclass, by its nearest declaration, when an ancestor of that class is missing.
 Otherwise it is selfless.
