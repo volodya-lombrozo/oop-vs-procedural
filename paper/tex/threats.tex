@@ -194,7 +194,7 @@ The probed runs differ from the runs in which we chose the libraries and counted
   calls:
   the agent counted the calls at their sites instead of at the entries into methods,
   so the two kinds of runs served their loads at different speeds.
-The probes of the probed runs slow a program down and keep its receivers from escaping,
+The probes of the probed runs slow a program down and let its receivers escape,
   so we took the bytes from the runs without probes;
   the counts of calls do not depend on the speed of the program,
   but the requests that it served inside the window do, and we divided by them.
