@@ -175,4 +175,59 @@ final class TexDisposableNumberTest {
             )
         );
     }
+
+    @Test
+    void printsMeanShareOfOwnDisposableAllocations() {
+        MatcherAssert.assertThat(
+            "does not print the mean share of executed allocations whose object of the library serves one call",
+            new TexDisposableNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Executed Disposable, %\",\"Executed Own Disposable, %\"\nÅs 4,7.5,2.25\nÆble 9,3.0,0.75\n"
+                    )
+                ),
+                "disposable-own-executed-mean"
+            ).text(),
+            Matchers.equalTo("1.5%\n")
+        );
+    }
+
+    @Test
+    void printsNameOfLibraryWithLargestOwnShare() {
+        MatcherAssert.assertThat(
+            "does not print the name of the library with the largest share of own disposable allocations",
+            new TexDisposableNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Executed Disposable, %\",\"Executed Own Disposable, %\"\nÅs 4,9.5,0.25\nÆble 9,3.0,1.75\n"
+                    )
+                ),
+                "disposable-own-executed-max-name"
+            ).text(),
+            Matchers.equalTo("Æble 9%\n")
+        );
+    }
+
+    @Test
+    void sumsOwnDisposableSitesOverLibraries() {
+        final int first = ThreadLocalRandom.current().nextInt(1000, 5000);
+        final int second = ThreadLocalRandom.current().nextInt(1000, 5000);
+        MatcherAssert.assertThat(
+            "does not sum the declared disposable sites that allocate classes of their library over all libraries",
+            new TexDisposableNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        String.format(
+                            Locale.ROOT,
+                            "Application,Declared Disposable,Declared Own Disposable,\"Executed Own Disposable, %%\"%nA 1,9999,%d,4.0%nB 2,9999,%d,9.0%n",
+                            first,
+                            second
+                        )
+                    )
+                ),
+                "disposable-own-count"
+            ).text(),
+            Matchers.equalTo(String.format(Locale.ROOT, "%,d%%%n", first + second))
+        );
+    }
 }

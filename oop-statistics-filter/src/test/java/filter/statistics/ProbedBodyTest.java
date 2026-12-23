@@ -1,5 +1,6 @@
 package filter.statistics;
 
+import filter.claim.Names;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -118,6 +119,26 @@ final class ProbedBodyTest {
                 labels
             ).label(rows.get(0), rows),
             Matchers.is(Optional.empty())
+        );
+    }
+
+    @Test
+    void countsOnlySitesThatAllocateClassesOfLibrary() {
+        final Map<Integer, Disposal> labels = new HashMap<>(0);
+        labels.put(0, Disposal.DISPOSABLE);
+        labels.put(2, Disposal.DISPOSABLE);
+        labels.put(3, Disposal.DISPOSABLE);
+        labels.put(4, Disposal.KEPT);
+        MatcherAssert.assertThat(
+            "does not count only the disposable sites that allocate a class of the library",
+            new ProbedBody(
+                Arrays.asList(
+                    "new,цв.Petal,,", "special,цв.Petal,<init>,()V", "new,java.util.HashSet,,",
+                    "new,цв.Stem$Leaf,,", "new,цв.Root,,"
+                ),
+                labels
+            ).count(Disposal.DISPOSABLE, new Names("цв")),
+            Matchers.equalTo(2L)
         );
     }
 }

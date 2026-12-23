@@ -59,11 +59,18 @@ The unresolved methods, which the count leaves out,
   and \embed{tmp/selfless-unresolved-executed-max.tex}\% at most.
 
 \step{9}{Disposable Objects}
-In the probed runs, the sites that create an object for a single call and then drop it
-  made \embed{tmp/disposable-executed-mean.tex}\% of the allocations of a library on average,
+In the probed runs, the sites that create an object of a class of the library for a single call
+  and then drop it made \embed{tmp/disposable-own-executed-mean.tex}\% of the allocations of a
+  library on average, and \embed{tmp/disposable-own-executed-max.tex}\% at most,
+  in \embed{tmp/disposable-own-executed-max-name.tex}.
+With the sites that create such an object of a class of the JDK or of a dependency,
+  whose methods the authors could not have made static,
+  the share is \embed{tmp/disposable-executed-mean.tex}\% on average
   and \embed{tmp/disposable-executed-max.tex}\% at most,
-  in \embed{tmp/disposable-executed-max-name.tex}.
+  in \embed{tmp/disposable-executed-max-name.tex};
+  the first share answers RQ1.
 Of the allocations that the count leaves out,
+  besides the disposable sites of other classes,
   chained sites made \embed{tmp/disposable-chained-mean.tex}\% on average
   and \embed{tmp/disposable-chained-max.tex}\% at most,
   in \embed{tmp/disposable-chained-max-name.tex},

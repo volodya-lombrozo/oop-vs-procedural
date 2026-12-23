@@ -28,7 +28,7 @@ import org.objectweb.asm.tree.analysis.AnalyzerException;
  * under the text with which the agent names that method in a probed run, labelled by what
  * the bytecode does with the object that the site creates, so that the paper can count the
  * objects that a program creates only to call one method on them, as in
- * {@code new Formatter().format(value)}, which a static method would serve without any object.
+ * {@code new Slug(title).text()}, which a static method would serve without any object.
  *
  * <p>A site is disposable when its object, once the compiler pushed it with a new and copied
  * it with a dup, reaches exactly two instructions: the invokespecial of its constructor and
@@ -71,7 +71,9 @@ import org.objectweb.asm.tree.analysis.AnalyzerException;
  * <p>Every body keeps the sites that the agent probes, calls of every kind except invokedynamic
  * and allocations, in the order of the bytecode, so that a row of a probed run can be matched
  * with one of them, as {@link ProbedBody} explains. A class that several JARs of the library hold
- * counts once, from the first of them.</p>
+ * counts once, from the first of them. The filters choose the classes whose sites count, and
+ * every site counts whatever class it allocates, so that {@link StatisticsCaseDisposable} can
+ * count apart the disposable sites that allocate a class of the library itself.</p>
  */
 public final class DisposableSites {
 

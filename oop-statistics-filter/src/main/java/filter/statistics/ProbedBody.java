@@ -1,5 +1,6 @@
 package filter.statistics;
 
+import filter.claim.Names;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -12,7 +13,9 @@ import org.apache.commons.csv.CSVRecord;
 /**
  * The sites that the agent probes in one method body, in the order of the bytecode, each
  * named as a row of a probed run names it, by its kind, its owner, its name, and its
- * descriptor, with the label of every allocation site among them.
+ * descriptor, with the label of every allocation site among them, so that the label of a site
+ * can be counted apart for the sites whose allocated class, which the head of an allocation
+ * names in place of its owner, belongs to the library.
  *
  * <p>The agent numbers the sites of a class one after another, in the order of the bytecode,
  * when a class loader loads the class, so the sites of one method body usually get consecutive
@@ -43,6 +46,13 @@ public final class ProbedBody {
 
     long count(final Disposal label) {
         return this.labels.values().stream().filter(label::equals).count();
+    }
+
+    long count(final Disposal label, final Names names) {
+        return this.labels.entrySet().stream()
+            .filter(entry -> label.equals(entry.getValue()))
+            .filter(entry -> names.covers(this.heads.get(entry.getKey()).split(",", -1)[1]))
+            .count();
     }
 
     long allocations() {

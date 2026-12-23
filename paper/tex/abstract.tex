@@ -23,8 +23,8 @@ These libraries are written with objects:
 On average, \embed{tmp/selfless-declared-mean.tex}\% of the instance methods with a body in a
   library never use their object, override no method, and are overridden by no class of the library,
   which makes them candidates for static methods,
-  and the sites that create an object for a single call and then drop it
-  make \embed{tmp/disposable-executed-mean.tex}\% of its allocations.
+  and the sites that create an object of a class of the library for a single call and then drop it
+  make \embed{tmp/disposable-own-executed-mean.tex}\% of its allocations.
 To learn what the objects do, a language model classifies uses of objects sampled from the traces
   into categories fixed in advance, checked against labels that two humans give by hand.
 \placeholder{The answer to RQ2 goes here once the classification has run.}
