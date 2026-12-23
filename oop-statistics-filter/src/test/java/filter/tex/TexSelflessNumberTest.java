@@ -182,4 +182,28 @@ final class TexSelflessNumberTest {
             Matchers.equalTo("3.5%\n")
         );
     }
+
+    @Test
+    void sumsUnsourcedDeclarationsOverLibraries() {
+        final int first = ThreadLocalRandom.current().nextInt(1000, 5000);
+        final int second = ThreadLocalRandom.current().nextInt(1000, 5000);
+        MatcherAssert.assertThat(
+            "does not sum the declarations of classes without a production source over all libraries",
+            new TexSelflessNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        String.format(
+                            Locale.ROOT,
+                            "Application,Declared Unsourced,\"Declared Selfless, %%\",\"Executed Selfless, %%\"%nŽaba 2,%d,4.0,1.0%nŽaba 2,%d,4.0,3.0%nKöy 8,%d,9.0,2.0%n",
+                            first,
+                            first,
+                            second
+                        )
+                    )
+                ),
+                "selfless-unsourced"
+            ).text(),
+            Matchers.equalTo(String.format(Locale.ROOT, "%,d%%%n", first + second))
+        );
+    }
 }
