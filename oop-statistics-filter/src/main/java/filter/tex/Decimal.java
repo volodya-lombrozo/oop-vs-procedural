@@ -21,7 +21,7 @@ public final class Decimal implements Tex {
 
     @Override
     public String text() {
-        final String text = String.format(Locale.ROOT, String.format("%%.%df", this.digits), this.value);
+        final String text = String.format(Locale.ROOT, "%." + this.digits + "f", this.value);
         return text.matches("-0\\.?0*") ? text.substring(1) : text;
     }
 }

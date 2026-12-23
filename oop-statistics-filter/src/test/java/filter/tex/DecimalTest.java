@@ -30,7 +30,7 @@ final class DecimalTest {
     void printsTinyNegativeShareWithTwoDigitsWithoutSign() {
         MatcherAssert.assertThat(
             "does not drop the sign of a share that rounds to zero with two digits",
-            new Decimal(-0.004, 2).text(),
+            new Decimal(-ThreadLocalRandom.current().nextDouble(0.0001, 0.0049), 2).text(),
             Matchers.equalTo("0.00")
         );
     }
@@ -59,6 +59,24 @@ final class DecimalTest {
         MatcherAssert.assertThat(
             "does not print a positive share as the plain format does",
             new Decimal(share, 2).text(),
+            Matchers.equalTo(String.format(Locale.ROOT, "%.2f", share))
+        );
+    }
+
+    @Test
+    void printsLatinDigitsUnderDefaultLocaleWithNativeDigits() {
+        final Locale origin = Locale.getDefault();
+        final double share = ThreadLocalRandom.current().nextDouble(0, 100);
+        final String text;
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ar-EG"));
+            text = new Decimal(share, 2).text();
+        } finally {
+            Locale.setDefault(origin);
+        }
+        MatcherAssert.assertThat(
+            "does not print a share with Latin digits under a default locale with native digits",
+            text,
             Matchers.equalTo(String.format(Locale.ROOT, "%.2f", share))
         );
     }
