@@ -53,7 +53,7 @@ The allocations that we divide by also include the string builders that the comp
   for a concatenation of strings in code compiled for Java before release 9,
   which no developer chose,
   and the allocations that we could not match with the bytecode.
-The share that we report counts only the sites that allocate a class of the library itself,
+The share that answers RQ1 counts only the sites that allocate a class of the library itself,
   while the allocations that we divide by include those of other classes,
   which also lowers the share.
 These choices may understate how often programmers create an object for a single call,
