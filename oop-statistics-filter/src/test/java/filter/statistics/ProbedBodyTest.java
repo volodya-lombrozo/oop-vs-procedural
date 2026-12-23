@@ -130,7 +130,7 @@ final class ProbedBodyTest {
         labels.put(3, Disposal.DISPOSABLE);
         labels.put(4, Disposal.KEPT);
         MatcherAssert.assertThat(
-            "counts a disposable site whose allocated class is not of the library",
+            "does not count only the disposable sites that allocate a class of the library",
             new ProbedBody(
                 Arrays.asList(
                     "new,цв.Petal,,", "special,цв.Petal,<init>,()V", "new,java.util.HashSet,,",

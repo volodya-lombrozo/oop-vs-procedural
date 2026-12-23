@@ -63,13 +63,13 @@ public final class StatisticsCaseDisposable implements StatisticsCase {
 
     @Override
     public List<CSVCell> cells() {
-        final List<Map.Entry<Optional<Disposal>, CSVRecord>> rows = this.rows();
+        final Names names = new Names(this.filters);
+        final List<Map.Entry<Optional<Disposal>, CSVRecord>> rows = this.rows(names);
         final long total = rows.stream().mapToLong(row -> Long.parseLong(row.getValue().get("calls"))).sum();
         final long declared = this.sites.values().stream().mapToLong(ProbedBody::allocations).sum();
         final long disposable = this.executed(rows, Optional.of(Disposal.DISPOSABLE));
-        final long own = this.executed(
-            rows, Optional.of(Disposal.DISPOSABLE), row -> new Names(this.filters).covers(row.get("owner"))
-        );
+        final long owned = this.declared(Disposal.DISPOSABLE, names);
+        final long own = this.executed(rows, Optional.of(Disposal.DISPOSABLE), row -> names.covers(row.get("owner")));
         final long chained = this.executed(rows, Optional.of(Disposal.CHAINED));
         final long unresolved = this.executed(rows, Optional.of(Disposal.UNRESOLVED));
         final long unmatched = this.executed(rows, Optional.empty());
@@ -77,7 +77,7 @@ public final class StatisticsCaseDisposable implements StatisticsCase {
             new CSVCell("Application", this.title),
             new CSVCell("Declared Sites", declared),
             new CSVCell("Declared Disposable", this.declared(Disposal.DISPOSABLE)),
-            new CSVCell("Declared Own Disposable", this.declared(Disposal.DISPOSABLE, new Names(this.filters))),
+            new CSVCell("Declared Own Disposable", owned),
             new CSVCell("Declared Chained", this.declared(Disposal.CHAINED)),
             new CSVCell("Declared Unresolved", this.declared(Disposal.UNRESOLVED)),
             new CSVCell("Total", total),
@@ -88,10 +88,7 @@ public final class StatisticsCaseDisposable implements StatisticsCase {
             new CSVCell("Executed Unmatched", unmatched),
             new CSVCell("Unmatched Sites", rows.stream().filter(row -> !row.getKey().isPresent()).count()),
             new CSVCell("Declared Disposable, %", this.percent(this.declared(Disposal.DISPOSABLE), declared)),
-            new CSVCell(
-                "Declared Own Disposable, %",
-                this.percent(this.declared(Disposal.DISPOSABLE, new Names(this.filters)), declared)
-            ),
+            new CSVCell("Declared Own Disposable, %", this.percent(owned, declared)),
             new CSVCell("Executed Disposable, %", this.percent(disposable, total)),
             new CSVCell("Executed Own Disposable, %", this.percent(own, total)),
             new CSVCell("Executed Chained, %", this.percent(chained, total)),
@@ -100,9 +97,9 @@ public final class StatisticsCaseDisposable implements StatisticsCase {
         );
     }
 
-    private List<Map.Entry<Optional<Disposal>, CSVRecord>> rows() {
+    private List<Map.Entry<Optional<Disposal>, CSVRecord>> rows(final Names names) {
         return this.run.sites().stream()
-            .filter(row -> new Names(this.filters).covers(row.get("caller")))
+            .filter(row -> names.covers(row.get("caller")))
             .collect(Collectors.groupingBy(row -> String.format("%s,%s", row.get("caller"), row.get("method"))))
             .entrySet().stream()
             .flatMap(
