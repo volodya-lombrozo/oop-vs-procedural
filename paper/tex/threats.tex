@@ -11,7 +11,8 @@ We read a static method as a procedure and every other declaration as a part of 
   yet not every declaration is a free choice.
 A method that overrides another or implements an interface cannot be static,
   and instance methods are the default in Java, so developers may write them without thinking.
-Both effects raise the share of instance methods and so favor our answer.
+Both effects raise the share of instance methods
+  and so favor our answer that the programmers chose objects for most of their methods.
 Neither is likely to decide what \cref{sec:rq1} shows:
   a method that cannot be static exists because a developer chose a class hierarchy or an interface,
   which is itself a choice of objects,
@@ -32,8 +33,8 @@ We find these methods without the code that uses a library,
   those that code outside the library overrides,
   and those that a framework calls by reflection on an instance,
   though we count the hooks of serialization apart.
-These methods raise the share, which weighs against our answer.
-Other choices lower it, which favors our answer that such code is rare:
+These methods raise the share, which weighs against our answer that such code is rare.
+Other choices lower it, which favors that answer:
   a method that loads \texttt{this} only to call another such method counts as one that uses its
   object,
   a method whose ancestors no JAR holds counts apart as unresolved,
@@ -52,7 +53,7 @@ The allocations that we divide by also include the string builders that the comp
   for a concatenation of strings in code compiled for Java before release 9,
   which no developer chose,
   and the allocations that we could not match with the bytecode.
-Our answer counts only the sites that allocate a class of the library itself,
+The share that we report counts only the sites that allocate a class of the library itself,
   while the allocations that we divide by include those of other classes,
   which also lowers the share.
 These choices may understate how often programmers create an object for a single call,
