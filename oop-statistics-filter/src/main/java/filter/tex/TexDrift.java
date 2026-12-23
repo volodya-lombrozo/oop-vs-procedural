@@ -1,7 +1,6 @@
 package filter.tex;
 
 import filter.runs.Run;
-import java.util.Locale;
 import java.util.stream.StreamSupport;
 
 /**
@@ -20,12 +19,14 @@ public final class TexDrift implements Tex {
     @Override
     public String text() {
         return String.format(
-            Locale.ROOT,
-            "%.2f%%%n",
-            StreamSupport.stream(this.runs.spliterator(), false)
-                .mapToDouble(Run::drift)
-                .max()
-                .orElseThrow(() -> new IllegalStateException("There are no runs whose drift we could print"))
+            "%s%%%n",
+            new Decimal(
+                StreamSupport.stream(this.runs.spliterator(), false)
+                    .mapToDouble(Run::drift)
+                    .max()
+                    .orElseThrow(() -> new IllegalStateException("There are no runs whose drift we could print")),
+                2
+            ).text()
         );
     }
 }

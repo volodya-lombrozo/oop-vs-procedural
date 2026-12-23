@@ -44,7 +44,7 @@ public final class TexShareNumber implements Tex {
             .collect(Collectors.toList());
         final Map<String, String> numbers = new LinkedHashMap<>(0);
         final Function<String, String> slug = text -> text.toLowerCase(Locale.ROOT).replace(' ', '-');
-        final Function<Double, String> brief = share -> String.format(Locale.ROOT, "%.1f", share);
+        final Function<Double, String> brief = share -> new Decimal(share, 1).text();
         for (final String column : all.get(0).shares().keySet()) {
             numbers.put(
                 String.format("%s-%s-mean", this.scope, slug.apply(column)),

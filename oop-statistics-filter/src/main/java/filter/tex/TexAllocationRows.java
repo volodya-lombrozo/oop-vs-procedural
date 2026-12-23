@@ -25,18 +25,18 @@ public final class TexAllocationRows implements Tex {
             .map(
                 program -> String.format(
                     Locale.ROOT,
-                    "%s & %d & %d & %d & %d & %.1f & %.1f & %.1f & %.1f & %.1f & %.1f & %d \\\\%n",
+                    "%s & %d & %d & %d & %d & %s & %s & %s & %s & %s & %s & %d \\\\%n",
                     program.name(),
                     program.count("Requests On"),
                     program.count("Bytes On"),
                     program.count("Requests Off"),
                     program.count("Bytes Off"),
-                    program.share("Removed Bytes"),
-                    program.share("Least Removed Bytes"),
-                    program.share("Most Removed Bytes"),
-                    program.share("Graal Removed Bytes"),
-                    program.share("Graal Least Removed Bytes"),
-                    program.share("Graal Most Removed Bytes"),
+                    new Decimal(program.share("Removed Bytes"), 1).text(),
+                    new Decimal(program.share("Least Removed Bytes"), 1).text(),
+                    new Decimal(program.share("Most Removed Bytes"), 1).text(),
+                    new Decimal(program.share("Graal Removed Bytes"), 1).text(),
+                    new Decimal(program.share("Graal Least Removed Bytes"), 1).text(),
+                    new Decimal(program.share("Graal Most Removed Bytes"), 1).text(),
                     program.count("Allocations per Request")
                 )
             )

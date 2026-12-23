@@ -58,24 +58,24 @@ public final class TexSitesNumber implements Tex {
         numbers.put("sites-limit", String.valueOf(limit));
         numbers.put(
             "sites-static-mean",
-            String.format(
-                Locale.ROOT, "%.1f",
-                all.stream().mapToDouble(lib -> lib.share("Static")).average().getAsDouble()
-            )
+            new Decimal(
+                all.stream().mapToDouble(lib -> lib.share("Static")).average().getAsDouble(),
+                1
+            ).text()
         );
         numbers.put(
             "sites-unresolved-mean",
-            String.format(
-                Locale.ROOT, "%.1f",
-                all.stream().mapToDouble(lib -> lib.share("Unresolved")).average().getAsDouble()
-            )
+            new Decimal(
+                all.stream().mapToDouble(lib -> lib.share("Unresolved")).average().getAsDouble(),
+                1
+            ).text()
         );
         numbers.put(
             "sites-unresolved-max",
-            String.format(
-                Locale.ROOT, "%.1f",
-                all.stream().mapToDouble(lib -> lib.share("Unresolved")).max().getAsDouble()
-            )
+            new Decimal(
+                all.stream().mapToDouble(lib -> lib.share("Unresolved")).max().getAsDouble(),
+                1
+            ).text()
         );
         numbers.put(
             "sites-above-declared",
@@ -133,7 +133,7 @@ public final class TexSitesNumber implements Tex {
                     .count()
             )
         );
-        final Function<Double, String> brief = value -> String.format(Locale.ROOT, "%.1f", value);
+        final Function<Double, String> brief = value -> new Decimal(value, 1).text();
         all.stream()
             .filter(lib -> lib.share("Unresolved") < limit)
             .filter(lib -> lib.share("Static") > declarations.share(lib.name(), "Static"))
@@ -165,7 +165,7 @@ public final class TexSitesNumber implements Tex {
                     "sites-%s-static",
                     lib.name().toLowerCase(Locale.ROOT).replace(' ', '-')
                 ),
-                String.format(Locale.ROOT, "%.1f", lib.share("Static"))
+                new Decimal(lib.share("Static"), 1).text()
             )
         );
         if (!numbers.containsKey(this.name)) {

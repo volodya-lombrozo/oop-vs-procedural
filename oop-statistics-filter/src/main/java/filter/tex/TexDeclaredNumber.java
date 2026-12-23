@@ -48,34 +48,34 @@ public final class TexDeclaredNumber implements Tex {
         numbers.put("declared-count", String.valueOf(all.size()));
         numbers.put(
             "declared-static-mean",
-            String.format(
-                Locale.ROOT, "%.1f",
-                all.stream().mapToDouble(lib -> lib.share("Static")).average().getAsDouble()
-            )
+            new Decimal(
+                all.stream().mapToDouble(lib -> lib.share("Static")).average().getAsDouble(),
+                1
+            ).text()
         );
         numbers.put(
             "declared-static-min",
-            String.format(
-                Locale.ROOT, "%.1f",
-                all.stream().mapToDouble(lib -> lib.share("Static")).min().getAsDouble()
-            )
+            new Decimal(
+                all.stream().mapToDouble(lib -> lib.share("Static")).min().getAsDouble(),
+                1
+            ).text()
         );
         numbers.put(
             "declared-static-max",
-            String.format(
-                Locale.ROOT, "%.1f",
-                all.stream().mapToDouble(lib -> lib.share("Static")).max().getAsDouble()
-            )
+            new Decimal(
+                all.stream().mapToDouble(lib -> lib.share("Static")).max().getAsDouble(),
+                1
+            ).text()
         );
         numbers.put(
             "declared-bound-max",
-            String.format(
-                Locale.ROOT, "%.1f",
+            new Decimal(
                 all.stream()
                     .mapToDouble(lib -> lib.share("Static") + lib.share("Instance Private"))
                     .max()
-                    .getAsDouble()
-            )
+                    .getAsDouble(),
+                1
+            ).text()
         );
         numbers.put(
             "declared-static-majority",
@@ -103,15 +103,15 @@ public final class TexDeclaredNumber implements Tex {
             .collect(Collectors.toList());
         numbers.put(
             "declared-difference-median",
-            String.format(
-                Locale.ROOT, "%.1f",
-                (differences.get((differences.size() - 1) / 2) + differences.get(differences.size() / 2)) / 2
-            )
+            new Decimal(
+                (differences.get((differences.size() - 1) / 2) + differences.get(differences.size() / 2)) / 2,
+                1
+            ).text()
         );
         if ("declared-difference-probability".equals(this.name)) {
             numbers.put(
                 this.name,
-                String.format(Locale.ROOT, "%.2f", new SignedRanks(differences).probability())
+                new Decimal(new SignedRanks(differences).probability(), 2).text()
             );
         }
         final Map<String, ToDoubleFunction<Library>> kinds = new LinkedHashMap<>(0);
@@ -136,7 +136,7 @@ public final class TexDeclaredNumber implements Tex {
                             numbers.put(String.format("declared-%s-runner-up-name", kind), lib.name());
                             numbers.put(
                                 String.format("declared-%s-runner-up", kind),
-                                String.format(Locale.ROOT, "%.1f", share.applyAsDouble(lib))
+                                new Decimal(share.applyAsDouble(lib), 1).text()
                             );
                         }
                     );
@@ -148,10 +148,10 @@ public final class TexDeclaredNumber implements Tex {
             .ifPresent(
                 lib -> {
                     numbers.put("declared-busiest-name", lib.name());
-                    numbers.put("declared-busiest-static", String.format(Locale.ROOT, "%.1f", lib.share("Static")));
+                    numbers.put("declared-busiest-static", new Decimal(lib.share("Static"), 1).text());
                     numbers.put(
                         "declared-busiest-executed",
-                        String.format(Locale.ROOT, "%.1f", runs.share(lib.name(), "Static"))
+                        new Decimal(runs.share(lib.name(), "Static"), 1).text()
                     );
                 }
             );
@@ -161,7 +161,7 @@ public final class TexDeclaredNumber implements Tex {
                     "declared-%s-static",
                     lib.name().toLowerCase(Locale.ROOT).replace(' ', '-')
                 ),
-                String.format(Locale.ROOT, "%.1f", lib.share("Static"))
+                new Decimal(lib.share("Static"), 1).text()
             )
         );
         if (!numbers.containsKey(this.name)) {
