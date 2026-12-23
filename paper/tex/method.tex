@@ -138,14 +138,14 @@ and
 Some of our own loads, described in \cref{sec:results}, did not escape the second weakness:
   they repeated the same few kinds of requests, so each ran the same paths of its program over and over
   (see \cref{sec:threats}).
-We compiled the programs developed with the frameworks
-  and obtained pre-compiled binaries for the remaining programs directly from official sources.
+We compiled some of the programs from their sources
+  and ran the others from the binaries that their teams publish.
 We did not intend to maintain a one-to-one relationship between programs and frameworks:
   some programs used more than one framework,
   and some contributed more than one library to the analysis.
 
 \label{text:application-types}
-All programs were Java applications, packaged as JAR files and executable from the command line.
+All programs were Java applications that we started from the command line.
 These programs ran indefinitely in foreground mode and interacted through their APIs.
 We reached the web programs over HTTP, the Derby database over JDBC,
   and the Kafka broker over its own binary protocol, through a Kafka producer.
@@ -164,7 +164,6 @@ and
 \label{step:workloads}
 With the help of Apache JMeter\footnote{\url{https://jmeter.apache.org/}},
   we sent a steady stream of requests to each program in every run, whatever the mode of the agent.
-We needed a tool that kept sending requests to a program while the agent measured it.
 We considered several alternatives, including ApacheBench, WAPT Pro, HP LoadRunner, Siege,
   and Locust, but ultimately selected JMeter for several reasons:
 \begin{inparaenum}[a)]
