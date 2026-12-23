@@ -267,20 +267,23 @@ We took every instance method with a body,
   and left out the \embed{tmp/selfless-unsourced.tex} methods of unsourced classes,
   which no Java file of the production sources of \cref{step:static} declares,
   such as the logger classes that annotation processors generate at build time.
-Such a method is selfless when its bytecode never loads \texttt{this}, it is not synchronized,
-  and it needs no object to be dispatched:
-  it overrides or implements no method of an ancestor, by the rules with which the JVM selects
-  methods, and no class of the library overrides it or inherits it to implement an interface.
-We counted apart as hooks the methods of a serializable class that serialization calls,
-  such as \texttt{readResolve}, since it ignores them when they are static.
-We looked up the ancestors of a class in the JARs of the library, of its dependencies,
-  and of the JDK;
-  when one was in none of them, a method that never loads \texttt{this}, is not private,
-  and overrides nothing that we found may still override a method of the missing class,
-  so we counted it apart as unresolved.
-We counted apart as inner a method that would otherwise be selfless or unresolved
-  in an inner, local, or anonymous class compiled before Java~16,
+A method that loads \texttt{this} or is synchronized uses its object.
+Of the other methods, one that is not private needs an object to be dispatched
+  when it overrides or implements a method of an ancestor, by the rules with which the JVM
+  selects methods or through a bridge of its class that calls it,
+  or when a class of the library, unsourced or not, overrides it,
+  or inherits it to implement an interface or for a bridge of that class to call.
+We gave each remaining method the first of the following labels that fits it.
+It is a hook when serialization calls it on a serializable class, such as \texttt{readResolve},
+  since serialization ignores such methods when they are static.
+It is inner when its class is an inner, local, or anonymous class compiled before Java~16,
   which could not declare a static method.
+It is unresolved when it is not private or has the name and descriptor of a hook,
+  and an ancestor of its class is in none of the JARs of the library, of its dependencies,
+  or of the JDK, since it may then override a method of the missing class or be a hook;
+  so is a public method that a class of the library, unsourced or not, inherits from a proper
+  superclass, by its nearest declaration, when an ancestor of that class is missing.
+Otherwise it is selfless.
 For each library, we took the share of selfless methods among its instance methods with a body,
   the unresolved ones included,
   and the share of its executed calls in the runs of \cref{step:libraries} that reached them,
