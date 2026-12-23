@@ -12,8 +12,8 @@ import java.util.stream.StreamSupport;
 
 /**
  * One number from the selfless CSV, found by its name, that the paper may input in its text:
- * how many instance methods of the libraries never use their object and could have been
- * declared static, how many instance methods with a body they declare, how many never use
+ * how many instance methods of the libraries never use their object and are candidates for
+ * static methods, how many instance methods with a body they declare, how many never use
  * their object but a class of the library overrides them, how many could not be decided
  * since an ancestor of their class is missing, and how many belong to classes that no
  * production source declares, all summed over the libraries; the mean, the

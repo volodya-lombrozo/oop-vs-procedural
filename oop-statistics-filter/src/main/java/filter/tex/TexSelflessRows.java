@@ -6,7 +6,7 @@ import java.util.stream.StreamSupport;
 
 /**
  * Macro with rows of the table that puts the instance methods with a body of each library
- * next to the ones that never use their object and could have been declared static, their
+ * next to the ones that never use their object and are candidates for static methods, their
  * share among the instance methods, the share of executed calls that reached them, averaged
  * over the runs, and the instance methods that could not be decided since an ancestor of
  * their class is missing.
