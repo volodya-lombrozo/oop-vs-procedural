@@ -217,6 +217,8 @@ We counted private instance methods apart from the others, because they cannot b
   so the calls to them are bound statically, just like the calls to static methods.
 We counted only the classes in the packages of the library,
   and skipped every directory whose name mentions tests, benchmarks, demos, or examples.
+We also skipped, by name, the few modules that a library builds but ships in no JAR,
+  such as benchmarks, a test kit, documentation snippets, and build logic.
 Second, we counted the call sites in the same sources:
   every method call and every object creation,
   resolved to the declaration that it reaches by the symbol solver of JavaParser,
