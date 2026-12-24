@@ -65,4 +65,90 @@ final class ProductionFilesTest {
             Matchers.hasItem(file)
         );
     }
+
+    @Test
+    void keepsPackageNamedAfterExamplesUnderSourceRoot(@TempDir final Path dir) throws IOException {
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("Ж%s/src/main/java/org/x/examples", UUID.randomUUID()))
+            ).resolve(String.format("ﬀ%s.java", UUID.randomUUID().toString().substring(0, 7)))
+        );
+        MatcherAssert.assertThat(
+            "drops a package named after examples under the source root",
+            new ProductionFiles(dir),
+            Matchers.hasItem(file)
+        );
+    }
+
+    @Test
+    void skipsModuleNamedAfterExamples(@TempDir final Path dir) throws IOException {
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("ж%s-examples/src/main/java/org/x", UUID.randomUUID()))
+            ).resolve(String.format("Ǆ%s.java", UUID.randomUUID().toString().substring(0, 6)))
+        );
+        MatcherAssert.assertThat(
+            "keeps a file of a module named after examples",
+            new ProductionFiles(dir),
+            Matchers.not(Matchers.hasItem(file))
+        );
+    }
+
+    @Test
+    void skipsTestSourceSet(@TempDir final Path dir) throws IOException {
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("ф%s/src/test/java/org/x", UUID.randomUUID()))
+            ).resolve(String.format("Ꙩ%s.java", UUID.randomUUID().toString().substring(0, 9)))
+        );
+        MatcherAssert.assertThat(
+            "keeps a file of the test source set",
+            new ProductionFiles(dir),
+            Matchers.not(Matchers.hasItem(file))
+        );
+    }
+
+    @Test
+    void skipsExamplesWithoutSourceRoot(@TempDir final Path dir) throws IOException {
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("Ψ%s/examples/lf5", UUID.randomUUID()))
+            ).resolve(String.format("ŋ%s.java", UUID.randomUUID().toString().substring(0, 8)))
+        );
+        MatcherAssert.assertThat(
+            "keeps a file under examples in a tree without a source root",
+            new ProductionFiles(dir),
+            Matchers.not(Matchers.hasItem(file))
+        );
+    }
+
+    @Test
+    void skipsModuleThatTheCallerNames(@TempDir final Path dir) throws IOException {
+        final String module = String.format("ꙮ%s", UUID.randomUUID().toString().substring(0, 7));
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("%s/src/main/java/org/ǈ", module))
+            ).resolve(String.format("Ꚙ%s.java", UUID.randomUUID().toString().substring(0, 5)))
+        );
+        MatcherAssert.assertThat(
+            String.format("keeps a file of the module '%s', which the caller names as not shipped", module),
+            new ProductionFiles(dir, UUID.randomUUID().toString(), module),
+            Matchers.not(Matchers.hasItem(file))
+        );
+    }
+
+    @Test
+    void keepsPackageWhoseNameMatchesModuleNotShipped(@TempDir final Path dir) throws IOException {
+        final String module = String.format("ǋ%s", UUID.randomUUID().toString().substring(0, 6));
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("ж%s/src/main/java/org/%s", UUID.randomUUID(), module))
+            ).resolve(String.format("Ꙃ%s.java", UUID.randomUUID().toString().substring(0, 8)))
+        );
+        MatcherAssert.assertThat(
+            String.format("drops a package named '%s' under the source root, as if it were a module", module),
+            new ProductionFiles(dir, module),
+            Matchers.hasItem(file)
+        );
+    }
 }
