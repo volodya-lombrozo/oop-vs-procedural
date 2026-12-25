@@ -42,7 +42,9 @@ final class ProductionFilesTest {
         strings = {
             "log4j-perf", "http-server-tck", "spring-boot-docs", "framework-docs", "buildSrc", "documentation",
             "local-build-plugins", "performance", "tck-runner", "samples", "log4j-samples",
-            "log4j-spring-cloud-config-samples", "dropwizard-e2e"
+            "log4j-spring-cloud-config-samples", "dropwizard-e2e", "generator", "src/tools/org/h2/build",
+            "src/tools/org/h2/jcr", "src/jcstress", "metrics-jcstress", "apps/showcase", "apps/rest-showcase",
+            "java/build", "ci/images/releasescripts", "webapps/docs"
         }
     )
     void skipsModuleThatHoldsNoProductionCode(final String module, @TempDir final Path dir) throws IOException {
@@ -55,6 +57,50 @@ final class ProductionFilesTest {
             String.format("keeps a file of the module '%s', which holds no production code", module),
             new ProductionFiles(dir),
             Matchers.not(Matchers.hasItem(file))
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"src/tools/org/h2/build", "src/tools/org/h2/jcr", "java/build", "webapps/docs"})
+    void skipsDirectoryThatHoldsNoProductionCodeWithoutSourceRoot(final String path, @TempDir final Path dir)
+        throws IOException {
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("ꙩ%s/%s/org/ǉ", UUID.randomUUID(), path))
+            ).resolve(String.format("Ꙟ%s.java", UUID.randomUUID().toString().substring(0, 7)))
+        );
+        MatcherAssert.assertThat(
+            String.format("keeps a file under '%s' in a tree without a source root, which holds no production code", path),
+            new ProductionFiles(dir),
+            Matchers.not(Matchers.hasItem(file))
+        );
+    }
+
+    @Test
+    void keepsExperimentalCodeOfToolsInTreeWithoutSourceRoot(@TempDir final Path dir) throws IOException {
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("ꙮ%s/src/tools/org/h2/dev/ǋ", UUID.randomUUID()))
+            ).resolve(String.format("Ꙓ%s.java", UUID.randomUUID().toString().substring(0, 5)))
+        );
+        MatcherAssert.assertThat(
+            "drops experimental code under 'src/tools/org/h2/dev', as if it were build logic",
+            new ProductionFiles(dir),
+            Matchers.hasItem(file)
+        );
+    }
+
+    @Test
+    void keepsPackageNamedGeneratorUnderSourceRoot(@TempDir final Path dir) throws IOException {
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("ǆ%s/src/main/java/org/x/generator", UUID.randomUUID()))
+            ).resolve(String.format("Ꙑ%s.java", UUID.randomUUID().toString().substring(0, 6)))
+        );
+        MatcherAssert.assertThat(
+            "drops a package named 'generator' under the source root, as if it were the module of build logic",
+            new ProductionFiles(dir),
+            Matchers.hasItem(file)
         );
     }
 

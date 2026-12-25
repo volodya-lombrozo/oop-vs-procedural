@@ -15,8 +15,8 @@ import java.util.stream.StreamSupport;
 /**
  * Java source files of one library that belong to its production code, which leaves out
  * every module or source set named after tests, benchmarks, demos, or examples, and every
- * module or source set that holds documentation snippets, benchmarks, samples, test kits,
- * test fixtures, or build logic under a name that avoids those words, whether the library
+ * module or source set that holds documentation snippets, benchmarks, samples, tests, test
+ * kits, test fixtures, or build logic under a name that avoids those words, whether the library
  * publishes it or not. Each such name is a path of one or more directories, such as
  * buildSrc or src/it, which skips a file when its directories hold them in a row. Only the
  * directories above the last src/main/java on the path of a file count, so that a package
@@ -35,7 +35,9 @@ final class ProductionFiles implements Iterable<Path> {
             sources,
             "log4j-perf", "http-server-tck", "spring-boot-docs", "framework-docs", "buildSrc", "documentation",
             "local-build-plugins", "performance", "tck-runner", "samples", "log4j-samples",
-            "log4j-spring-cloud-config-samples", "dropwizard-e2e", "src/it"
+            "log4j-spring-cloud-config-samples", "dropwizard-e2e", "src/it", "generator",
+            "src/tools/org/h2/build", "src/tools/org/h2/jcr", "src/jcstress", "metrics-jcstress",
+            "apps/showcase", "apps/rest-showcase", "java/build", "ci/images/releasescripts", "webapps/docs"
         );
     }
 
