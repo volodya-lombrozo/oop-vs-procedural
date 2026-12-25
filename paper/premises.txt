@@ -131,3 +131,11 @@ example-bytes-procedural-noescape == 0
 example-bytes-object-oriented == 0
 # example.tex: "and the allocations reappear once escape analysis is off"
 example-bytes-object-oriented-noescape > 8
+
+# threats.tex: "The calls to the methods of unsourced classes and the allocations that their code
+#   makes also stay in the static and disposable shares: they make up at most [...] of the calls
+#   of a library, in [...], and at most [...] of the allocations of a library, in [...]",
+#   which names a library only while some library calls methods of unsourced classes and some
+#   library allocates in their code
+max-unsourced > 0
+disposable-unsourced-max > 0
