@@ -9,6 +9,7 @@ import filter.tex.TexRows;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -43,6 +44,7 @@ final class StatisticsCaseWithModifiersTest {
                         "package bz; final class Pine { static <T> T first(java.util.List<T> all) { return all.get(0); } }"
                     ).path()
                 ),
+                Collections.emptySet(),
                 "bz"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -68,6 +70,7 @@ final class StatisticsCaseWithModifiersTest {
                 Collections.singletonList(
                     new CompiledJar(dir, "cy/Moss", "package cy; class Moss { void grow() {} }").path()
                 ),
+                Collections.emptySet(),
                 "cy"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -95,6 +98,7 @@ final class StatisticsCaseWithModifiersTest {
                 Collections.singletonList(
                     new CompiledJar(dir, "vz/Elm", "package vz; class Elm { void grow() {} }").path()
                 ),
+                Collections.emptySet(),
                 "vz"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -120,6 +124,7 @@ final class StatisticsCaseWithModifiersTest {
                 Collections.singletonList(
                     new CompiledJar(dir, "vz/Elm", "package vz; class Elm { void grow() {} }").path()
                 ),
+                Collections.emptySet(),
                 "org.apache.derby"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -145,6 +150,7 @@ final class StatisticsCaseWithModifiersTest {
                 Collections.singletonList(
                     new CompiledJar(dir, "db/Oak", "package db; class Oak { void grow() {} }").path()
                 ),
+                Collections.emptySet(),
                 "db"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -171,6 +177,7 @@ final class StatisticsCaseWithModifiersTest {
                 Collections.singletonList(
                     new CompiledJar(dir, "kl/Maple", "package kl; class Maple { void grow() {} }").path()
                 ),
+                Collections.emptySet(),
                 "kl",
                 "org.apache.derby.exe"
             ).cells().stream()
@@ -202,6 +209,7 @@ final class StatisticsCaseWithModifiersTest {
                         "package tu; final class Cup implements java.util.function.Supplier<String> { public String get() { return \"\"; } }"
                     ).path()
                 ),
+                Collections.emptySet(),
                 "tu"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -226,6 +234,7 @@ final class StatisticsCaseWithModifiersTest {
                 Collections.singletonList(
                     new CompiledJar(dir, "fr/Fir", "package fr; class Fir { void grow() {} }").path()
                 ),
+                Collections.emptySet(),
                 "fr"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -250,6 +259,7 @@ final class StatisticsCaseWithModifiersTest {
                 Collections.singletonList(
                     new CompiledJar(dir, "gr/Fir", "package gr; class Fir { void grow() {} }").path()
                 ),
+                Collections.emptySet(),
                 "gr.Fir"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -280,6 +290,7 @@ final class StatisticsCaseWithModifiersTest {
                         "package dz; final class Fir { void grow() { } void fall() { } }"
                     ).path()
                 ),
+                Collections.emptySet(),
                 "dz"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -307,6 +318,7 @@ final class StatisticsCaseWithModifiersTest {
                                     "package nk; final class Cup implements java.util.function.Supplier<String> { Cup() { } static int size() { return 1; } public String get() { return \"\"; } }"
                                 ).path()
                             ),
+                            Collections.emptySet(),
                             "nk",
                             "org.apache.derby.exe"
                         )
@@ -334,6 +346,7 @@ final class StatisticsCaseWithModifiersTest {
                                 "package nk; final class Cup implements java.util.function.Supplier<String> { Cup() { } static int size() { return 1; } public String get() { return \"\"; } }"
                             ).path()
                         ),
+                        Collections.emptySet(),
                         "nk",
                         "org.apache.derby.exe"
                     )
@@ -353,6 +366,138 @@ final class StatisticsCaseWithModifiersTest {
                 "23.1%\n", "50.6%\n", "13.8%\n", "8.1%\n", "4.4%\n",
                 "23.1%\n", "3%\n"
             )
+        );
+    }
+
+    @Test
+    void countsCallsOfUnsourcedClassApart(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 100_000);
+        MatcherAssert.assertThat(
+            "does not count the calls of a class that no production source declares apart",
+            new StatisticsCaseWithModifiers(
+                "Пул 5.0",
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "class,method,descriptor,calls%npe.HikariProxyСвязь,close,()V,%d%npe.Пул,take,()V,17%n",
+                        count
+                    )
+                ),
+                Arrays.asList(
+                    new CompiledJar(dir, "pe/HikariProxyСвязь", "package pe; class HikariProxyСвязь { void close() {} }").path(),
+                    new CompiledJar(dir, "pe/Пул", "package pe; class Пул { void take() {} }").path()
+                ),
+                Collections.singleton("pe.HikariProxyСвязь"),
+                "pe"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Unsourced Methods=%d", count))
+        );
+    }
+
+    @Test
+    void keepsKindOfCallsOfUnsourcedClass(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 100_000);
+        MatcherAssert.assertThat(
+            "does not keep the kind of the calls of a class that no production source declares",
+            new StatisticsCaseWithModifiers(
+                "Кафка 3.4",
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT, "class,method,descriptor,calls%npf.ЗапросData,read,()V,%d%n", count
+                    )
+                ),
+                Collections.singletonList(
+                    new CompiledJar(dir, "pf/ЗапросData", "package pf; class ЗапросData { static void read() {} }").path()
+                ),
+                Collections.singleton("pf.ЗапросData"),
+                "pf"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Static Package-Private Methods=%d", count))
+        );
+    }
+
+    @Test
+    void countsNoUnmatchedCallsAsUnsourced(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "counts the calls that match no compiled method as unsourced",
+            new StatisticsCaseWithModifiers(
+                "Шаблон 4.1",
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "class,method,descriptor,calls%npg.IntObjectHashMap,grow,(I)V,%d%n",
+                        ThreadLocalRandom.current().nextInt(1, 100_000)
+                    )
+                ),
+                Collections.singletonList(
+                    new CompiledJar(dir, "pg/IntObjectHashMap", "package pg; class IntObjectHashMap { void put() {} }").path()
+                ),
+                Collections.singleton("pg.IntObjectHashMap"),
+                "pg"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Unsourced Methods=0")
+        );
+    }
+
+    @Test
+    void namesUnsourcedColumnThatNumbersOfPaperFind(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not name its column of unsourced calls as the numbers of the paper ask for it",
+            new TexNumber(
+                new Libraries(
+                    new Sheet(
+                        new StatisticsCaseWithModifiers(
+                            "Ольха 2.7",
+                            () -> new StringReader(
+                                "class,method,descriptor,calls\nph.Cup,size,()I,30\nph.Cup_$logger,get,()V,10\n"
+                            ),
+                            Arrays.asList(
+                                new CompiledJar(dir, "ph/Cup", "package ph; final class Cup { static int size() { return 1; } }").path(),
+                                new CompiledJar(dir, "ph/Cup_$logger", "package ph; final class Cup_$logger { void get() { } }").path()
+                            ),
+                            Collections.singleton("ph.Cup_$logger"),
+                            "ph"
+                        )
+                    )
+                ),
+                "max-unsourced"
+            ).text(),
+            Matchers.equalTo("25.0%\n")
+        );
+    }
+
+    @Test
+    void keepsStaticShareOfLibraryWithUnsourcedCalls(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "changes the static share of a library when some of its calls reach a class that no production source declares",
+            new TexNumber(
+                new Libraries(
+                    new Sheet(
+                        new StatisticsCaseWithModifiers(
+                            "Ольха 2.8",
+                            () -> new StringReader(
+                                "class,method,descriptor,calls\npi.Cup,size,()I,30\npi.Cup_$logger,get,()V,10\npi.Cup_$logger,warn,()V,60\n"
+                            ),
+                            Arrays.asList(
+                                new CompiledJar(dir, "pi/Cup", "package pi; final class Cup { static int size() { return 1; } }").path(),
+                                new CompiledJar(
+                                    dir, "pi/Cup_$logger", "package pi; final class Cup_$logger { void get() { } static void warn() { } }"
+                                ).path()
+                            ),
+                            Collections.singleton("pi.Cup_$logger"),
+                            "pi"
+                        )
+                    )
+                ),
+                "mean-static"
+            ).text(),
+            Matchers.equalTo("90.0%\n")
         );
     }
 }

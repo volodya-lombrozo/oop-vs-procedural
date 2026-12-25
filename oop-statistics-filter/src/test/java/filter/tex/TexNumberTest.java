@@ -278,4 +278,52 @@ final class TexNumberTest {
             "does not reject the spread of a library that ran only once"
         );
     }
+
+    @Test
+    void printsLargestShareOfUnsourcedCalls() {
+        MatcherAssert.assertThat(
+            "does not print the largest share of calls that reach classes without a production source",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Unsourced Methods\nПул 5,800,468\nПул 5,1200,702\nКафка 3,1000,69\n"
+                    )
+                ),
+                "max-unsourced"
+            ).text(),
+            Matchers.equalTo("58.5%\n")
+        );
+    }
+
+    @Test
+    void printsNameOfLibraryWithLargestShareOfUnsourcedCalls() {
+        MatcherAssert.assertThat(
+            "does not print the name of the library whose calls reach classes without a production source most",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Unsourced Methods\nNetty 4,400,10\nПул 5,800,468\nКафка 3,1000,69\n"
+                    )
+                ),
+                "max-unsourced-name"
+            ).text(),
+            Matchers.equalTo("Пул 5%\n")
+        );
+    }
+
+    @Test
+    void printsShareOfUnsourcedCallsOfOneLibrary() {
+        MatcherAssert.assertThat(
+            "does not print the share of calls of one library that reach classes without a production source",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Unsourced Methods\nNetty 4.1,400,10\nКафка 3.4,1000,69\n"
+                    )
+                ),
+                "netty-4.1-unsourced"
+            ).text(),
+            Matchers.equalTo("2.50%\n")
+        );
+    }
 }

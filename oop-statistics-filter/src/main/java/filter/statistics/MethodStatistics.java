@@ -61,6 +61,10 @@ class MethodStatistics {
         return this.modifiers.isNotFound();
     }
 
+    boolean isUnsourced() {
+        return this.modifiers.isUnsourced();
+    }
+
     boolean isStray() {
         return this.modifiers.isStray();
     }

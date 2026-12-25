@@ -317,7 +317,7 @@ snapshot: $(CLASSPATH)
 	printf '👍🏻 %s is refreshed in %ds\n' '$(SNAPSHOT)' "$${SECONDS}"
 
 $(VERIFICATION): $(VERIFIED) cost-of-oop/target/verification-half.jar $(CLASSPATH)
-	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterVerificationApplications $(RUNS) $@ cost-of-oop/target
+	java -cp "$(FILTER)/target/classes:$$(cat $(CLASSPATH))" filter.FilterVerificationApplications $(RUNS) $@ cost-of-oop/target cost-of-oop/src/main/java
 	$(summary)
 
 $(DECLARATIONS): $(CLASSPATH)

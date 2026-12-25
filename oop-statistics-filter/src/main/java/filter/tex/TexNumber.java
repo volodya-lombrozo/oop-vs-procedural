@@ -19,6 +19,9 @@ import java.util.stream.StreamSupport;
  * it by hand.
  * The most stray calls that a library made in one run come without a separator of thousands,
  * since a premise of the paper reads them as a number.
+ * The calls that reached classes without a production source are a part of the other calls,
+ * not a kind of their own, so their share of the calls of a library, its largest value, and the
+ * library that holds it come from the counts, not from a share column.
  */
 public final class TexNumber implements Tex {
 
@@ -149,6 +152,21 @@ public final class TexNumber implements Tex {
                     }
                 );
             }
+        );
+        final Function<Library, Double> unsourced = lib -> 100.0 * lib.count("Unsourced Methods") / lib.calls();
+        numbers.put(
+            "max-unsourced",
+            () -> brief.apply(all.stream().mapToDouble(unsourced::apply).max().getAsDouble())
+        );
+        numbers.put(
+            "max-unsourced-name",
+            () -> all.stream().max(Comparator.comparingDouble(unsourced::apply)).get().name()
+        );
+        all.forEach(
+            lib -> numbers.put(
+                String.format("%s-unsourced", slug.apply(lib)),
+                () -> new Decimal(unsourced.apply(lib), 2).text()
+            )
         );
         numbers.put(
             "peak-stray",

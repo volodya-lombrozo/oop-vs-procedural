@@ -73,6 +73,10 @@ We leave out the methods of such unsourced classes,
 These methods leave both sides of the declared share, so they may move it either way,
   but their calls stay among the calls that the executed share divides by,
   which can only lower that share and so favors our answer that such code is rare.
+The calls and allocations of unsourced classes also stay in the static and disposable shares:
+  they make up at most \embed{tmp/max-unsourced.tex}\% of the calls of a library,
+  in \embed{tmp/max-unsourced-name.tex},
+  and at most \embed{tmp/disposable-unsourced-max.tex}\% of its allocations.
 Our hand-made list of modules and source sets that hold no production code may miss some,
   and each one that it misses adds its methods to the declarations and the call sites.
 

@@ -3,6 +3,8 @@ package filter.statistics;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.EnumSet;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.EqualsAndHashCode;
 
 /**
@@ -15,6 +17,10 @@ public final class Modifiers {
 
     Modifiers(Modifier... modifiers) {
         this(Arrays.asList(modifiers));
+    }
+
+    Modifiers(final Modifiers origin, final Modifier extra) {
+        this(Stream.concat(origin.modifiers.stream(), Stream.of(extra)).collect(Collectors.toList()));
     }
 
     Modifiers(final Collection<Modifier> modifiers) {
@@ -71,6 +77,10 @@ public final class Modifiers {
 
     boolean isNotFound() {
         return this.modifiers.contains(Modifier.NOT_FOUND);
+    }
+
+    boolean isUnsourced() {
+        return this.modifiers.contains(Modifier.UNSOURCED);
     }
 
     boolean isStray() {

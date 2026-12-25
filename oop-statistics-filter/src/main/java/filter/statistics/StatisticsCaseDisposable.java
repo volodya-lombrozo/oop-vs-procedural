@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import org.apache.commons.csv.CSVRecord;
@@ -29,6 +30,12 @@ import org.apache.commons.csv.CSVRecord;
  * bytecode and a row of the probed run name the class they allocate, so every disposable site
  * falls on one side or the other.</p>
  *
+ * <p>The sites of the classes that no production source of the library declares, as
+ * {@link UnsourcedClasses} tells, and the allocations that the run made at them, also count
+ * apart as unsourced, by the class that holds the site, not by the class that it allocates.
+ * They keep their labels and stay among all sites and all allocations, so the unsourced ones
+ * are a part of the others. A row of a class that no JAR holds is never unsourced.</p>
+ *
  * <p>A row of the probed run names an allocation site by the class and the method that hold
  * it and by the class that it allocates, so the rows of one method body are matched with the
  * sites of that body in the bytecode, as {@link ProbedBody} explains. A row stays unmatched
@@ -47,17 +54,21 @@ public final class StatisticsCaseDisposable implements StatisticsCase {
 
     private final Map<String, ProbedBody> sites;
 
+    private final Set<String> unsourced;
+
     private final String[] filters;
 
     public StatisticsCaseDisposable(
         final String title,
         final Run run,
         final Map<String, ProbedBody> sites,
+        final Set<String> unsourced,
         final String... filters
     ) {
         this.title = title;
         this.run = run;
         this.sites = sites;
+        this.unsourced = unsourced;
         this.filters = filters.clone();
     }
 
@@ -73,6 +84,10 @@ public final class StatisticsCaseDisposable implements StatisticsCase {
         final long chained = this.executed(rows, Optional.of(Disposal.CHAINED));
         final long unresolved = this.executed(rows, Optional.of(Disposal.UNRESOLVED));
         final long unmatched = this.executed(rows, Optional.empty());
+        final long foreign = rows.stream()
+            .filter(row -> this.unsourced.contains(row.getValue().get("caller")))
+            .mapToLong(row -> Long.parseLong(row.getValue().get("calls")))
+            .sum();
         return Arrays.asList(
             new CSVCell("Application", this.title),
             new CSVCell("Declared Sites", declared),
@@ -80,12 +95,20 @@ public final class StatisticsCaseDisposable implements StatisticsCase {
             new CSVCell("Declared Own Disposable", owned),
             new CSVCell("Declared Chained", this.declared(Disposal.CHAINED)),
             new CSVCell("Declared Unresolved", this.declared(Disposal.UNRESOLVED)),
+            new CSVCell(
+                "Declared Unsourced",
+                this.sites.entrySet().stream()
+                    .filter(entry -> this.unsourced.contains(entry.getKey().substring(0, entry.getKey().indexOf(','))))
+                    .mapToLong(entry -> entry.getValue().allocations())
+                    .sum()
+            ),
             new CSVCell("Total", total),
             new CSVCell("Executed Disposable", disposable),
             new CSVCell("Executed Own Disposable", own),
             new CSVCell("Executed Chained", chained),
             new CSVCell("Executed Unresolved", unresolved),
             new CSVCell("Executed Unmatched", unmatched),
+            new CSVCell("Executed Unsourced", foreign),
             new CSVCell("Unmatched Sites", rows.stream().filter(row -> !row.getKey().isPresent()).count()),
             new CSVCell("Declared Disposable, %", this.percent(this.declared(Disposal.DISPOSABLE), declared)),
             new CSVCell("Declared Own Disposable, %", this.percent(owned, declared)),
@@ -93,7 +116,8 @@ public final class StatisticsCaseDisposable implements StatisticsCase {
             new CSVCell("Executed Own Disposable, %", this.percent(own, total)),
             new CSVCell("Executed Chained, %", this.percent(chained, total)),
             new CSVCell("Executed Unresolved, %", this.percent(unresolved, total)),
-            new CSVCell("Executed Unmatched, %", this.percent(unmatched, total))
+            new CSVCell("Executed Unmatched, %", this.percent(unmatched, total)),
+            new CSVCell("Executed Unsourced, %", this.percent(foreign, total))
         );
     }
 
