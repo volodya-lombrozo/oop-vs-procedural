@@ -35,7 +35,9 @@ final class ProductionFiles implements Iterable<Path> {
             sources,
             "log4j-perf", "http-server-tck", "spring-boot-docs", "framework-docs", "buildSrc", "documentation",
             "local-build-plugins", "performance", "tck-runner", "samples", "log4j-samples",
-            "log4j-spring-cloud-config-samples", "dropwizard-e2e", "src/it"
+            "log4j-spring-cloud-config-samples", "dropwizard-e2e", "src/it", "generator", "src/tools",
+            "src/jcstress", "metrics-jcstress", "apps/showcase", "apps/rest-showcase", "java/build",
+            "ci/images/releasescripts", "webapps/docs"
         );
     }
 
