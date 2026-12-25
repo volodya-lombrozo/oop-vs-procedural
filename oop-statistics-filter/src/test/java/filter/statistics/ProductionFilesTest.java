@@ -38,29 +38,35 @@ final class ProductionFilesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"log4j-perf", "http-server-tck", "spring-boot-docs", "framework-docs", "buildSrc"})
-    void skipsModuleThatTheLibraryDoesNotShip(final String module, @TempDir final Path dir) throws IOException {
+    @ValueSource(
+        strings = {
+            "log4j-perf", "http-server-tck", "spring-boot-docs", "framework-docs", "buildSrc", "documentation",
+            "local-build-plugins", "performance", "tck-runner", "samples", "log4j-samples",
+            "log4j-spring-cloud-config-samples", "dropwizard-e2e"
+        }
+    )
+    void skipsModuleThatHoldsNoProductionCode(final String module, @TempDir final Path dir) throws IOException {
         final Path file = Files.createFile(
             Files.createDirectories(
                 dir.resolve(String.format("ж%s/%s/src/main/java/org/ǅ", UUID.randomUUID(), module))
             ).resolve(String.format("Ф%s.java", UUID.randomUUID().toString().substring(0, 6)))
         );
         MatcherAssert.assertThat(
-            String.format("keeps a file of the module '%s', which its library does not ship", module),
+            String.format("keeps a file of the module '%s', which holds no production code", module),
             new ProductionFiles(dir),
             Matchers.not(Matchers.hasItem(file))
         );
     }
 
     @Test
-    void keepsModuleWhoseNameOnlyStartsWithThatOfOneNotShipped(@TempDir final Path dir) throws IOException {
+    void keepsModuleWhoseNameOnlyStartsWithThatOfOneWithoutProductionCode(@TempDir final Path dir) throws IOException {
         final Path file = Files.createFile(
             Files.createDirectories(
                 dir.resolve(String.format("spring-boot-docs-ǆ%s/src/main/java/org/x", UUID.randomUUID()))
             ).resolve(String.format("Ꙋ%s.java", UUID.randomUUID().toString().substring(0, 8)))
         );
         MatcherAssert.assertThat(
-            "drops a file of a module whose name only starts with that of a module not shipped",
+            "drops a file of a module whose name only starts with that of a module that holds no production code",
             new ProductionFiles(dir),
             Matchers.hasItem(file)
         );
@@ -131,14 +137,14 @@ final class ProductionFilesTest {
             ).resolve(String.format("Ꚙ%s.java", UUID.randomUUID().toString().substring(0, 5)))
         );
         MatcherAssert.assertThat(
-            String.format("keeps a file of the module '%s', which the caller names as not shipped", module),
+            String.format("keeps a file of the module '%s', which the caller names as holding no production code", module),
             new ProductionFiles(dir, UUID.randomUUID().toString(), module),
             Matchers.not(Matchers.hasItem(file))
         );
     }
 
     @Test
-    void keepsPackageWhoseNameMatchesModuleNotShipped(@TempDir final Path dir) throws IOException {
+    void keepsPackageWhoseNameMatchesSkippedModule(@TempDir final Path dir) throws IOException {
         final String module = String.format("ǋ%s", UUID.randomUUID().toString().substring(0, 6));
         final Path file = Files.createFile(
             Files.createDirectories(
@@ -149,6 +155,81 @@ final class ProductionFilesTest {
             String.format("drops a package named '%s' under the source root, as if it were a module", module),
             new ProductionFiles(dir, module),
             Matchers.hasItem(file)
+        );
+    }
+
+    @Test
+    void skipsSourceSetOfIntegrationTests(@TempDir final Path dir) throws IOException {
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("ж%s/src/it/ꙋ%s/src/main/java/org/x", UUID.randomUUID(), UUID.randomUUID()))
+            ).resolve(String.format("Ǳ%s.java", UUID.randomUUID().toString().substring(0, 7)))
+        );
+        MatcherAssert.assertThat(
+            "keeps a file of a fixture in the source set of integration tests",
+            new ProductionFiles(dir),
+            Matchers.not(Matchers.hasItem(file))
+        );
+    }
+
+    @Test
+    void keepsModuleNamedIt(@TempDir final Path dir) throws IOException {
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("ф%s/it/src/main/java/org/x", UUID.randomUUID()))
+            ).resolve(String.format("Ꝏ%s.java", UUID.randomUUID().toString().substring(0, 6)))
+        );
+        MatcherAssert.assertThat(
+            "drops a file of a module named 'it', as if it were the source set of integration tests",
+            new ProductionFiles(dir),
+            Matchers.hasItem(file)
+        );
+    }
+
+    @Test
+    void skipsRunOfDirectoriesThatTheCallerNames(@TempDir final Path dir) throws IOException {
+        final String first = String.format("ǲ%s", UUID.randomUUID().toString().substring(0, 4));
+        final String second = String.format("ꙁ%s", UUID.randomUUID().toString().substring(0, 9));
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("Ж%s/%s/%s/ǻ/src/main/java/org/x", UUID.randomUUID(), first, second))
+            ).resolve(String.format("Ꙥ%s.java", UUID.randomUUID().toString().substring(0, 8)))
+        );
+        MatcherAssert.assertThat(
+            String.format("keeps a file under '%s/%s', which the caller names as a run of directories", first, second),
+            new ProductionFiles(dir, String.format("%s/%s", first, second)),
+            Matchers.not(Matchers.hasItem(file))
+        );
+    }
+
+    @Test
+    void keepsDirectoriesOfRunThatStandApart(@TempDir final Path dir) throws IOException {
+        final String first = String.format("ǰ%s", UUID.randomUUID().toString().substring(0, 6));
+        final String second = String.format("Ꙭ%s", UUID.randomUUID().toString().substring(0, 5));
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("%s/ф%s/%s/src/main/java/org/x", first, UUID.randomUUID(), second))
+            ).resolve(String.format("ǽ%s.java", UUID.randomUUID().toString().substring(0, 7)))
+        );
+        MatcherAssert.assertThat(
+            String.format("drops a file whose directories hold '%s' and '%s' apart, as if they were a run", first, second),
+            new ProductionFiles(dir, String.format("%s/%s", first, second)),
+            Matchers.hasItem(file)
+        );
+    }
+
+    @Test
+    void skipsModuleThatTheCallerNamesAboveLastSourceRoot(@TempDir final Path dir) throws IOException {
+        final String module = String.format("Ꚛ%s", UUID.randomUUID().toString().substring(0, 8));
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("ж%s/src/main/java/%s/src/main/java/org/x", UUID.randomUUID(), module))
+            ).resolve(String.format("Ꙙ%s.java", UUID.randomUUID().toString().substring(0, 6)))
+        );
+        MatcherAssert.assertThat(
+            String.format("keeps a file of the module '%s' between two source roots, which the caller names", module),
+            new ProductionFiles(dir, module),
+            Matchers.not(Matchers.hasItem(file))
         );
     }
 }
