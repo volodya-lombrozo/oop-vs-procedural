@@ -76,7 +76,8 @@ These methods leave both sides of the declared share, so they may move it either
 The calls and allocations of unsourced classes also stay in the static and disposable shares:
   they make up at most \embed{tmp/max-unsourced.tex}\% of the calls of a library,
   in \embed{tmp/max-unsourced-name.tex},
-  and at most \embed{tmp/disposable-unsourced-max.tex}\% of its allocations.
+  and at most \embed{tmp/disposable-unsourced-max.tex}\% of the allocations of a library,
+  in \embed{tmp/disposable-unsourced-max-name.tex}.
 Our hand-made list of modules and source sets that hold no production code may miss some,
   and each one that it misses adds its methods to the declarations and the call sites.
 
