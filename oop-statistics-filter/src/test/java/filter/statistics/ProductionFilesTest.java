@@ -42,7 +42,7 @@ final class ProductionFilesTest {
         strings = {
             "log4j-perf", "http-server-tck", "spring-boot-docs", "framework-docs", "buildSrc", "documentation",
             "local-build-plugins", "performance", "tck-runner", "samples", "log4j-samples",
-            "log4j-spring-cloud-config-samples", "dropwizard-e2e",
+            "log4j-spring-cloud-config-samples", "dropwizard-e2e"
         }
     )
     void skipsModuleThatHoldsNoProductionCode(final String module, @TempDir final Path dir) throws IOException {
@@ -59,14 +59,14 @@ final class ProductionFilesTest {
     }
 
     @Test
-    void keepsModuleWhoseNameOnlyStartsWithThatOfOneNotShipped(@TempDir final Path dir) throws IOException {
+    void keepsModuleWhoseNameOnlyStartsWithThatOfOneWithoutProductionCode(@TempDir final Path dir) throws IOException {
         final Path file = Files.createFile(
             Files.createDirectories(
                 dir.resolve(String.format("spring-boot-docs-ǆ%s/src/main/java/org/x", UUID.randomUUID()))
             ).resolve(String.format("Ꙋ%s.java", UUID.randomUUID().toString().substring(0, 8)))
         );
         MatcherAssert.assertThat(
-            "drops a file of a module whose name only starts with that of a module not shipped",
+            "drops a file of a module whose name only starts with that of a module that holds no production code",
             new ProductionFiles(dir),
             Matchers.hasItem(file)
         );
@@ -137,14 +137,14 @@ final class ProductionFilesTest {
             ).resolve(String.format("Ꚙ%s.java", UUID.randomUUID().toString().substring(0, 5)))
         );
         MatcherAssert.assertThat(
-            String.format("keeps a file of the module '%s', which the caller names as not shipped", module),
+            String.format("keeps a file of the module '%s', which the caller names as holding no production code", module),
             new ProductionFiles(dir, UUID.randomUUID().toString(), module),
             Matchers.not(Matchers.hasItem(file))
         );
     }
 
     @Test
-    void keepsPackageWhoseNameMatchesModuleNotShipped(@TempDir final Path dir) throws IOException {
+    void keepsPackageWhoseNameMatchesSkippedModule(@TempDir final Path dir) throws IOException {
         final String module = String.format("ǋ%s", UUID.randomUUID().toString().substring(0, 6));
         final Path file = Files.createFile(
             Files.createDirectories(
