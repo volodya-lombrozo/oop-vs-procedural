@@ -87,19 +87,6 @@ final class TexShareNumberTest {
     }
 
     @Test
-    void countsRowsWhoseShareIsPrintedAboveZero() {
-        MatcherAssert.assertThat(
-            "does not count only the rows whose share, as the paper prints it, lies above zero",
-            new TexShareNumber(
-                new Libraries(() -> new StringReader("Application,\"Least Removed Bytes, %\"\nazure-ëel,-1.4\nplum-yak,0\nteal-fox,3.31\ngrey-emu,0.04\n")),
-                "allocation",
-                "allocation-least-removed-bytes-positive"
-            ).text(),
-            Matchers.equalTo("1%\n")
-        );
-    }
-
-    @Test
     void printsSmallestShareOfColumn() {
         MatcherAssert.assertThat(
             "does not print the smallest share of a column across the rows",

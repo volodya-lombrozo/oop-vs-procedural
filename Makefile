@@ -430,7 +430,7 @@ paper/tmp/runs-graal.tex: $(MEASURES)
 
 paper/tmp/runs-os.tex: $(MEASURES) $(TRACED)
 	mkdir -p paper/tmp
-	printf '%s %s (%s)%%\n' "$$(uname -s)" "$$(uname -r)" "$$(uname -m)" | sed 's/_/\\_/g' > $@
+	printf '%s %s (%s)%%\n' "$$(uname -s)" "$$(uname -r | cut -d- -f1)" "$$(uname -m)" | sed 's/_/\\_/g' > $@
 	$(summary)
 
 paper/tmp/selection-%.tex: $(SELECTION) $(CLASSPATH)

@@ -19,10 +19,8 @@ import java.util.stream.StreamSupport;
  * second largest value.
  * The statistic "max-name" stands for the name of the row that holds the largest value, so
  * that the paper never names a library by hand.
- * The statistic "positive" counts the rows whose value lies above zero as the paper prints it,
- * with one digit after the point, so that the count agrees with the table, and "spread" is the
- * widest distance between the smallest and the largest value of a row over its runs, which
- * exists only when every row ran at least twice.
+ * The statistic "spread" is the widest distance between the smallest and the largest value of a
+ * row over its runs, which exists only when every row ran at least twice.
  */
 public final class TexShareNumber implements Tex {
 
@@ -73,14 +71,6 @@ public final class TexShareNumber implements Tex {
                         brief.apply(share)
                     )
                 );
-            numbers.put(
-                String.format("%s-%s-positive", this.scope, slug.apply(column)),
-                String.valueOf(
-                    all.stream()
-                        .filter(row -> Double.parseDouble(brief.apply(row.share(column))) > 0.0)
-                        .count()
-                )
-            );
             if (all.stream().allMatch(row -> row.runs() > 1)) {
                 numbers.put(
                     String.format("%s-%s-spread", this.scope, slug.apply(column)),
