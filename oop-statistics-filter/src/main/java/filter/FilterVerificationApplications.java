@@ -4,8 +4,10 @@ import filter.csv.CSVLocal;
 import filter.statistics.StatisticsCaseWithModifiers;
 import filter.statistics.UnsourcedClasses;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collections;
+import java.util.List;
 
 /**
  * CSV profiling filter.
@@ -16,33 +18,30 @@ import java.util.Collections;
  */
 public class FilterVerificationApplications {
     public static void main(final String[] args) throws IOException {
+        final List<Path> half = Collections.singletonList(Paths.get(args[2], "verification-half.jar"));
+        final List<Path> instances = Collections.singletonList(Paths.get(args[2], "verification-instances.jar"));
+        final List<Path> statics = Collections.singletonList(Paths.get(args[2], "verification-statics.jar"));
         new Report(
             args[1],
             new StatisticsCaseWithModifiers(
                 "Verification Half",
                 new CSVLocal(Paths.get(args[0]), "verification-half/traced-1.methods.csv"),
-                Collections.singletonList(Paths.get(args[2], "verification-half.jar")),
-                new UnsourcedClasses(
-                    Collections.singletonList(Paths.get(args[2], "verification-half.jar")), Paths.get(args[3])
-                ).names(),
+                half,
+                new UnsourcedClasses(half, Paths.get(args[3])).names(),
                 "verification.half"
             ),
             new StatisticsCaseWithModifiers(
                 "Verification Instance",
                 new CSVLocal(Paths.get(args[0]), "verification-instances/traced-1.methods.csv"),
-                Collections.singletonList(Paths.get(args[2], "verification-instances.jar")),
-                new UnsourcedClasses(
-                    Collections.singletonList(Paths.get(args[2], "verification-instances.jar")), Paths.get(args[3])
-                ).names(),
+                instances,
+                new UnsourcedClasses(instances, Paths.get(args[3])).names(),
                 "verification.instances"
             ),
             new StatisticsCaseWithModifiers(
                 "Verification Statics",
                 new CSVLocal(Paths.get(args[0]), "verification-statics/traced-1.methods.csv"),
-                Collections.singletonList(Paths.get(args[2], "verification-statics.jar")),
-                new UnsourcedClasses(
-                    Collections.singletonList(Paths.get(args[2], "verification-statics.jar")), Paths.get(args[3])
-                ).names(),
+                statics,
+                new UnsourcedClasses(statics, Paths.get(args[3])).names(),
                 "verification.statics"
             )
         ).make();

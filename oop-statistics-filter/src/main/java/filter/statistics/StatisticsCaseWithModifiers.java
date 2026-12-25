@@ -30,9 +30,7 @@ public final class StatisticsCaseWithModifiers implements StatisticsCase {
 
     private final CSV csv;
 
-    private final Iterable<Path> jars;
-
-    private final Set<String> unsourced;
+    private final CompiledMethods compiled;
 
     private final String[] filters;
 
@@ -43,10 +41,18 @@ public final class StatisticsCaseWithModifiers implements StatisticsCase {
         final Set<String> unsourced,
         final String... filters
     ) {
+        this(title, csv, new CompiledMethods(jars, unsourced), filters);
+    }
+
+    public StatisticsCaseWithModifiers(
+        final String title,
+        final CSV csv,
+        final CompiledMethods compiled,
+        final String... filters
+    ) {
         this.title = title;
         this.csv = csv;
-        this.jars = jars;
-        this.unsourced = unsourced;
+        this.compiled = compiled;
         this.filters = filters;
     }
 
@@ -59,7 +65,7 @@ public final class StatisticsCaseWithModifiers implements StatisticsCase {
     }
 
     private StatisticsWithModifiers statistics() {
-        final Map<String, Modifiers> methods = new CompiledMethods(this.jars).methods();
+        final Map<String, Modifiers> methods = this.compiled.methods();
         final StatisticsWithModifiers stats = new StatisticsWithModifiers();
         new Profile(this.csv).counts().entrySet().stream()
             .filter(entry -> new Names(this.filters).covers(entry.getKey()))
@@ -71,8 +77,6 @@ public final class StatisticsCaseWithModifiers implements StatisticsCase {
                             () -> String.format("No compiled method of %s matches %s", this.title, entry.getKey())
                         );
                         modifiers = new UnmatchedMethod(entry.getKey()).modifiers();
-                    } else if (this.unsourced.contains(new Owner(entry.getKey()).name())) {
-                        modifiers = new Modifiers(methods.get(entry.getKey()), Modifier.UNSOURCED);
                     } else {
                         modifiers = methods.get(entry.getKey());
                     }

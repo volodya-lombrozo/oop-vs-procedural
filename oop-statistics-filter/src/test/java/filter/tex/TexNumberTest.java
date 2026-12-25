@@ -326,4 +326,38 @@ final class TexNumberTest {
             Matchers.equalTo("2.50%\n")
         );
     }
+
+    @Test
+    void readsUnsourcedCallsAmongColumnsOfTableOfLibraries() {
+        MatcherAssert.assertThat(
+            "does not read the calls of unsourced classes among the columns that the table of libraries holds",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Distinct Methods,Instance Private Methods,Instance Package-Private Methods,Instance Protected,Instance Public Methods,Static Private Methods,Static Package-Private Methods,Static Protected,Static Public Methods,Constructors,Synthetic Methods,Not Found Methods,Stray Methods,Unsourced Methods,\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\",\"Instance Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Static Public Methods, %\",\"Constructors, %\",\"Synthetic Methods, %\",\"Not Found Methods, %\"\n"
+                        + "Ольха 2.7,40,2,0,10,0,0,0,30,0,0,0,0,0,0,10,0,25,0,0,0,75,0,0,0,0,0\n"
+                    )
+                ),
+                "max-unsourced"
+            ).text(),
+            Matchers.equalTo("25.0%\n")
+        );
+    }
+
+    @Test
+    void keepsStaticShareOfLibraryWithUnsourcedCalls() {
+        MatcherAssert.assertThat(
+            "changes the static share of a library when some of its calls reach a class that no production source declares",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Distinct Methods,Instance Private Methods,Instance Package-Private Methods,Instance Protected,Instance Public Methods,Static Private Methods,Static Package-Private Methods,Static Protected,Static Public Methods,Constructors,Synthetic Methods,Not Found Methods,Stray Methods,Unsourced Methods,\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\",\"Instance Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Static Public Methods, %\",\"Constructors, %\",\"Synthetic Methods, %\",\"Not Found Methods, %\"\n"
+                        + "Ольха 2.8,100,3,0,10,0,0,0,90,0,0,0,0,0,0,70,0,10,0,0,0,90,0,0,0,0,0\n"
+                    )
+                ),
+                "mean-static"
+            ).text(),
+            Matchers.equalTo("90.0%\n")
+        );
+    }
 }

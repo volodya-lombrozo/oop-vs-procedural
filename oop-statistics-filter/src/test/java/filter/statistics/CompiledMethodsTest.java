@@ -206,4 +206,46 @@ final class CompiledMethodsTest {
             Matchers.not(Matchers.hasKey("yz.Step.later()V"))
         );
     }
+
+    @Test
+    void labelsMethodOfUnsourcedClassAsUnsourced(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not label a method of a class that no production source declares as unsourced",
+            new CompiledMethods(
+                Collections.singletonList(
+                    new CompiledJar(dir, "мк/ПроксиСвязь", "package мк; class ПроксиСвязь { void shut() {} }").path()
+                ),
+                Collections.singleton("мк.ПроксиСвязь")
+            ).methods().get("мк.ПроксиСвязь.shut()V").isUnsourced(),
+            Matchers.is(true)
+        );
+    }
+
+    @Test
+    void keepsKindOfMethodOfUnsourcedClass(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not keep the kind of a method of a class that no production source declares",
+            new CompiledMethods(
+                Collections.singletonList(
+                    new CompiledJar(dir, "нл/Лог_$logger", "package нл; class Лог_$logger { static void warn() {} }").path()
+                ),
+                Collections.singleton("нл.Лог_$logger")
+            ).methods().get("нл.Лог_$logger.warn()V").isStaticPackagePrivate(),
+            Matchers.is(true)
+        );
+    }
+
+    @Test
+    void labelsNoMethodOfSourcedClassAsUnsourced(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "labels a method of a class that a production source declares as unsourced",
+            new CompiledMethods(
+                Collections.singletonList(
+                    new CompiledJar(dir, "оп/Пул", "package оп; class Пул { void take() {} }").path()
+                ),
+                Collections.singleton("оп.Пул$Прокси")
+            ).methods().get("оп.Пул.take()V").isUnsourced(),
+            Matchers.is(false)
+        );
+    }
 }
