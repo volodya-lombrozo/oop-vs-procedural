@@ -35,13 +35,21 @@ floor-0-megamorphic > 10
 #   "less than half of them in every program under both" (introduction.tex and conclusion.tex),
 #   "in every program that we ran, escape analysis removed less than half of the allocated
 #   bytes" (example.tex),
-#   "under either compiler" and "and below one half in all of them under both" (results.tex),
+#   "under either compiler" and "and stays below one half in all of them" (results.tex),
 #   "This finding therefore does not rest on the escape analysis of one compiler" (discussion.tex),
 #   "holds at the top of every range" (threats.tex),
 #   "escape analysis left most of the allocated bytes on the heap in every program of ours"
 #   (discussion.tex)
 allocation-most-removed-bytes-max < 50
 allocation-graal-most-removed-bytes-max < 50
+# results.tex: "under either compiler, this range stays above zero in some programs,
+#   falls to zero or below in others", which rests on the least share of removed bytes that
+#   the runs of a program allow, since a count of the programs whose least share stays above
+#   zero moves between two sets of runs of the same code
+allocation-least-removed-bytes-max > 0
+allocation-least-removed-bytes-min <= 0
+allocation-graal-least-removed-bytes-max > 0
+allocation-graal-least-removed-bytes-min <= 0
 # discussion.tex: "the JIT compiler removes most of the first and little of the second",
 #   and "escape analysis removes a small part of the bytes that they allocate" (discussion.tex),
 #   with the largest share of the bytes that escape analysis removed in a program under either

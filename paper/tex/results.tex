@@ -142,9 +142,7 @@ Megamorphic calls, which neither a type check of two classes nor a single target
   make up \embed{tmp/dispatch-megamorphic-calls-mean.tex}\% of the calls of a library on average,
   and \embed{tmp/dispatch-megamorphic-calls-max.tex}\% at most.
 Few calls are thus left that the JIT compiler cannot bind:
-  megamorphic calls stay below one call in ten in every library,
-  and their largest share, in \embed{tmp/dispatch-megamorphic-calls-max-name.tex},
-  is \embed{tmp/dispatch-megamorphic-calls-max.tex}\%.
+  megamorphic calls stay below one call in ten in every library.
 The floor of \cref{step:libraries} matters here:
   without it, the largest share would be \embed{tmp/floor-0-megamorphic.tex}\%,
   as the first row of \cref{tab:floors} shows.
@@ -169,10 +167,9 @@ Allocation, in contrast, remains:
   so most of the bytes that a program allocates without escape analysis stay on the heap with it.
 The share of removed bytes of each program carries the range that \cref{tab:allocations} lists,
   from the least to the most that any two of its runs allow:
-  this range stays above zero in \embed{tmp/allocation-least-removed-bytes-positive.tex}
-  of the \embed{tmp/workload-programs.tex} programs under C2
-  and in \embed{tmp/allocation-graal-least-removed-bytes-positive.tex} under Graal,
-  and below one half in all of them under both.
+  under either compiler, this range stays above zero in some programs,
+  falls to zero or below in others,
+  and stays below one half in all of them.
 Both checks rest on \embed{tmp/runs-repeats.tex} runs of each program in each mode,
   and together they confirm the premise:
   most of the bytes that the programs allocate stay on the heap,
