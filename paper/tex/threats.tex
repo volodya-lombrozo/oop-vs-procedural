@@ -242,7 +242,7 @@ Between its probed runs, the megamorphic share of a library moved by at most
 The share of bytes that escape analysis removed has a range for each program
   in \cref{tab:allocations}, the widest that any run with escape analysis and any run without it
   give together.
-In a program whose range reaches zero,
+In a program whose range does not stay above zero,
   our runs cannot tell what escape analysis removed from the difference between two runs.
 With \embed{tmp/runs-repeats.tex} runs of a mode we report these ranges and no confidence
   intervals, and the premise holds at the top of every range.

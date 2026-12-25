@@ -167,8 +167,9 @@ Allocation, in contrast, remains:
   so most of the bytes that a program allocates without escape analysis stay on the heap with it.
 The share of removed bytes of each program carries the range that \cref{tab:allocations} lists,
   from the least to the most that any two of its runs allow:
-  under either compiler, it stays above zero in some programs and reaches zero in others,
-  and it stays below one half in all of them.
+  under either compiler, this range stays above zero in some programs,
+  falls to zero or below in others,
+  and stays below one half in all of them.
 Both checks rest on \embed{tmp/runs-repeats.tex} runs of each program in each mode,
   and together they confirm the premise:
   most of the bytes that the programs allocate stay on the heap,
