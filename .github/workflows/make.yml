@@ -11,6 +11,10 @@ name: make
 concurrency:
   group: make-${{ github.ref }}
   cancel-in-progress: true
+# The JDK that SDKMAN installs, which compiles the programs in the cache below, so that the
+# cache, and every cache it falls back to, holds only programs that this JDK compiled:
+env:
+  JDK: 24.0.2-zulu
 jobs:
   make:
     timeout-minutes: 90
@@ -28,10 +32,10 @@ jobs:
           path: |
             ~/.cache/oop-experiment
             ~/.cache/oop-filter-cache
-          key: ${{ runner.os }}-oop-${{ hashFiles('Makefile', 'oop-statistics-filter/src/main/java/filter/Programs.java', 'oop-statistics-filter/src/main/java/filter/Picks.java') }}
+          key: ${{ runner.os }}-oop-${{ env.JDK }}-${{ hashFiles('Makefile', 'oop-statistics-filter/src/main/java/filter/Programs.java', 'oop-statistics-filter/src/main/java/filter/Picks.java') }}
           restore-keys: |
-            ${{ runner.os }}-oop-${{ hashFiles('Makefile', 'oop-statistics-filter/src/main/java/filter/Programs.java', 'oop-statistics-filter/src/main/java/filter/Picks.java') }}-
-            ${{ runner.os }}-oop-
+            ${{ runner.os }}-oop-${{ env.JDK }}-${{ hashFiles('Makefile', 'oop-statistics-filter/src/main/java/filter/Programs.java', 'oop-statistics-filter/src/main/java/filter/Picks.java') }}-
+            ${{ runner.os }}-oop-${{ env.JDK }}-
       # The list of awesome-java at the commit that the snapshot pins never changes, so it is
       # kept apart from the downloads above, whose save is skipped on an exact hit:
       - id: pages
@@ -42,7 +46,7 @@ jobs:
       - uses: sdkman/sdkman-action@main
         with:
           candidate: java
-          version: 24.0.2-zulu
+          version: ${{ env.JDK }}
       # The runner exports the JAVA_HOME of its own JDK, which the launchers of Kafka and Tomcat
       # would take instead of the java that SDKMAN puts first in the path, so JAVA_HOME becomes
       # the home that this java itself reports, for every step below:

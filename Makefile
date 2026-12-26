@@ -173,10 +173,32 @@ $(eval $(call unpack,kafka_2.13-3.4.0/bin/kafka-server-start.sh,https://archive.
 $(eval $(call unpack,apache-tomcat-10.1.8/bin/catalina.sh,https://archive.apache.org/dist/tomcat/tomcat-10/v10.1.8/bin/apache-tomcat-10.1.8.tar.gz))
 $(eval $(call unpack,jetty-home-10.0.15/start.jar,https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-home/10.0.15/jetty-home-10.0.15.tar.gz))
 
-$(CACHE)/spring-petclinic/target/spring-petclinic-3.0.0-SNAPSHOT.jar:
+# The JDK whose compiler builds the four programs below, by its vendor, its VM, and its build.
+# The file changes only when that JDK changes, and then all four programs go stale, so that no
+# program runs on one JDK while its classes come from the compiler of another. Its recipe runs
+# on every call of Make, even with "-n", after "jdk" has checked that JAVA_HOME, from which
+# Maven takes its compiler, holds the JDK of the java of the path. The first file it writes is
+# dated 1980, so that programs which are already built count as built by the JDK of today:
+COMPILER := $(CACHE)/compiler.txt
+
+$(COMPILER): jdk
+	+mkdir -p $(CACHE)
+	"$${JAVA_HOME}/bin/java" -XshowSettings:properties -version 2>&1 | sed -n -e 's/^ *java.vendor = //p' -e 's/^ *java.vm.name = //p' -e 's/^ *java.runtime.version = //p' > $@.new
+	test -s $@.new || { echo "The java of $${JAVA_HOME} reports no vendor, VM, or build, so we cannot tell which JDK compiles the programs" >&2; exit 1; }
+	if [ ! -e $@ ]; then
+	  touch -t 198001010000 $@.new
+	  mv $@.new $@
+	elif cmp -s $@.new $@; then
+	  rm $@.new
+	else
+	  mv $@.new $@
+	  $(summary)
+	fi
+
+$(CACHE)/spring-petclinic/target/spring-petclinic-3.0.0-SNAPSHOT.jar: $(COMPILER)
 	test -d $(CACHE)/spring-petclinic || git -c http.lowSpeedLimit=10240 -c http.lowSpeedTime=60 clone -q https://github.com/spring-projects/spring-petclinic.git $(CACHE)/spring-petclinic
 	git -C $(CACHE)/spring-petclinic checkout -q e8e37b35c3c1f8c49582b8bcaa53df957729ec33
-	mvn -f $(CACHE)/spring-petclinic/pom.xml -B -q -DskipTests package
+	mvn -f $(CACHE)/spring-petclinic/pom.xml -B -q -DskipTests clean package
 	$(summary)
 
 # Checks out the commit $(3) of the Git repository $(2) into the directory $(1) of the cache,
@@ -200,28 +222,28 @@ $(SHOWCASE):
 # The Gradle build of Micronaut Launch 3.9.3 does not run on the JDK that we use, so the
 # POM next to its start script builds its web module with Maven, from the sources at the
 # tag v3.9.3 and from the libraries of Launch that the Micronaut team published:
-$(LAUNCH): $(PROFILING)/micronaut/pom.xml
+$(LAUNCH): $(PROFILING)/micronaut/pom.xml $(COMPILER)
 	$(call checkout,micronaut-starter,https://github.com/micronaut-projects/micronaut-starter.git,e895287a0b5da8de760c4561abef1e5c2d649450)
-	mvn -f $(PROFILING)/micronaut/pom.xml -B -q -Dlaunch=$(CACHE)/micronaut-starter/starter-web-netty -Doutput=$(CACHE)/micronaut-launch compile dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=$(CACHE)/micronaut-launch/lib
+	mvn -f $(PROFILING)/micronaut/pom.xml -B -q -Dlaunch=$(CACHE)/micronaut-starter/starter-web-netty -Doutput=$(CACHE)/micronaut-launch clean compile dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=$(CACHE)/micronaut-launch/lib
 	touch $@
 	$(summary)
 
 # The example fixes its port in its source, which is the only line of it that we change,
 # and its POM is too old to pack a JAR with the Maven of today, so we stop at its classes.
 # The compiler of the JDK that we use processes annotations only when asked to:
-$(TRANSACTIONS):
+$(TRANSACTIONS): $(COMPILER)
 	$(call checkout,vertx-examples,https://github.com/vert-x3/vertx-examples.git,e43a2ab0890d91f4ce82ba32e82c993dcfff6056)
 	verticle=$(CACHE)/vertx-examples/web-api-service-example/src/main/java/io/vertx/examples/webapiservice/WebApiServiceExampleMainVerticle.java
 	sed 's/setPort(8080)/setPort(Integer.getInteger("http.port"))/' "$${verticle}" > "$${verticle}.new"
 	mv "$${verticle}.new" "$${verticle}"
 	grep -q 'setPort(Integer.getInteger("http.port"))' "$${verticle}"
-	JDK_JAVAC_OPTIONS=-proc:full mvn -f $(CACHE)/vertx-examples/web-api-service-example/pom.xml -B -q -Dmaven.compiler.fork=true compile dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=$(CACHE)/vertx-examples/web-api-service-example/target/lib
+	JDK_JAVAC_OPTIONS=-proc:full mvn -f $(CACHE)/vertx-examples/web-api-service-example/pom.xml -B -q -Dmaven.compiler.fork=true clean compile dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=$(CACHE)/vertx-examples/web-api-service-example/target/lib
 	touch $@
 	$(summary)
 
-$(PEOPLE):
+$(PEOPLE): $(COMPILER)
 	$(call checkout,dropwizard,https://github.com/dropwizard/dropwizard.git,cfd9586186870ec9d078988c6d6a521d8756eafe)
-	mvn -f $(CACHE)/dropwizard/dropwizard-example/pom.xml -B -q -DskipTests package
+	mvn -f $(CACHE)/dropwizard/dropwizard-example/pom.xml -B -q -DskipTests clean package
 	touch $@
 	$(summary)
 
