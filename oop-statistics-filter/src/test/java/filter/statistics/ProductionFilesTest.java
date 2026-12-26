@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -276,6 +277,51 @@ final class ProductionFilesTest {
             String.format("keeps a file of the module '%s' between two source roots, which the caller names", module),
             new ProductionFiles(dir, module),
             Matchers.not(Matchers.hasItem(file))
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"examples", "docoverride"})
+    void skipsTopLevelPackageOfDocumentationSnippets(final String pkg, @TempDir final Path dir) throws IOException {
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("ж%s/src/main/java/%s/ǅ%s", UUID.randomUUID(), pkg, UUID.randomUUID()))
+            ).resolve(String.format("Ꙩ%s.java", UUID.randomUUID().toString().substring(0, 7)))
+        );
+        MatcherAssert.assertThat(
+            String.format("keeps a file of the top-level package '%s', which holds documentation snippets", pkg),
+            new ProductionFiles(dir),
+            Matchers.not(Matchers.hasItem(file))
+        );
+    }
+
+    @Test
+    void skipsTopLevelPackageThatTheCallerNames(@TempDir final Path dir) throws IOException {
+        final String pkg = String.format("ꙭ%s", UUID.randomUUID().toString().substring(0, 6));
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("ж%s/src/main/java/%s", UUID.randomUUID(), pkg))
+            ).resolve(String.format("Ǆ%s.java", UUID.randomUUID().toString().substring(0, 9)))
+        );
+        MatcherAssert.assertThat(
+            String.format("keeps a file of the top-level package '%s', which the caller names", pkg),
+            new ProductionFiles(dir, Collections.emptyList(), Collections.singletonList(pkg)),
+            Matchers.not(Matchers.hasItem(file))
+        );
+    }
+
+    @Test
+    void keepsDeeperPackageNamedAfterSkippedTopLevelPackage(@TempDir final Path dir) throws IOException {
+        final String pkg = String.format("Ꙟ%s", UUID.randomUUID().toString().substring(0, 5));
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("ф%s/src/main/java/io/%s", UUID.randomUUID(), pkg))
+            ).resolve(String.format("ǩ%s.java", UUID.randomUUID().toString().substring(0, 8)))
+        );
+        MatcherAssert.assertThat(
+            String.format("drops a file of the package 'io.%s', as if it were the top-level package '%s'", pkg, pkg),
+            new ProductionFiles(dir, Collections.emptyList(), Collections.singletonList(pkg)),
+            Matchers.hasItem(file)
         );
     }
 }

@@ -21,8 +21,10 @@ import java.util.stream.StreamSupport;
  * buildSrc or src/it, which skips a file when its directories hold them in a row. Only the
  * directories above the last src/main/java on the path of a file count, so that a package
  * of the library, such as one named after examples, stays in; a path without src/main/java
- * counts all its directories. The files come in the order of their paths, so that every walk
- * over the same sources gives the same sequence.
+ * counts all its directories. Below the last src/main/java, it also leaves out every
+ * top-level package that holds documentation snippets and ships in no JAR, such as examples,
+ * while a package of the same name deeper in the library stays in. The files come in the
+ * order of their paths, so that every walk over the same sources gives the same sequence.
  */
 final class ProductionFiles implements Iterable<Path> {
 
@@ -30,20 +32,30 @@ final class ProductionFiles implements Iterable<Path> {
 
     private final List<String> paths;
 
+    private final List<String> packages;
+
     ProductionFiles(final Path sources) {
         this(
             sources,
-            "log4j-perf", "http-server-tck", "spring-boot-docs", "framework-docs", "buildSrc", "documentation",
-            "local-build-plugins", "performance", "tck-runner", "samples", "log4j-samples",
-            "log4j-spring-cloud-config-samples", "dropwizard-e2e", "src/it", "generator",
-            "src/tools/org/h2/build", "src/tools/org/h2/jcr", "src/jcstress", "metrics-jcstress",
-            "apps/showcase", "apps/rest-showcase", "java/build", "ci/images/releasescripts", "webapps/docs"
+            Arrays.asList(
+                "log4j-perf", "http-server-tck", "spring-boot-docs", "framework-docs", "buildSrc", "documentation",
+                "local-build-plugins", "performance", "tck-runner", "samples", "log4j-samples",
+                "log4j-spring-cloud-config-samples", "dropwizard-e2e", "src/it", "generator",
+                "src/tools/org/h2/build", "src/tools/org/h2/jcr", "src/jcstress", "metrics-jcstress",
+                "apps/showcase", "apps/rest-showcase", "java/build", "ci/images/releasescripts", "webapps/docs"
+            ),
+            Arrays.asList("examples", "docoverride")
         );
     }
 
     ProductionFiles(final Path sources, final String... paths) {
+        this(sources, Arrays.asList(paths.clone()), Collections.emptyList());
+    }
+
+    ProductionFiles(final Path sources, final List<String> paths, final List<String> packages) {
         this.sources = sources;
-        this.paths = Arrays.asList(paths.clone());
+        this.paths = paths;
+        this.packages = packages;
     }
 
     @Override
@@ -65,10 +77,18 @@ final class ProductionFiles implements Iterable<Path> {
 
     private boolean production(final Path file) {
         final Path dirs = this.sources.relativize(file).getParent();
-        return dirs == null || this.kept(this.prefix(dirs));
+        return dirs == null || this.kept(
+            StreamSupport.stream(dirs.spliterator(), false).map(Path::toString).collect(Collectors.toList())
+        );
     }
 
     private boolean kept(final List<String> names) {
+        final int root = Collections.lastIndexOfSubList(names, Arrays.asList("src", "main", "java"));
+        return this.module(names.subList(0, root < 0 ? names.size() : root))
+            && (root < 0 || this.pkg(names.subList(root + 3, names.size())));
+    }
+
+    private boolean module(final List<String> names) {
         return names.stream()
             .noneMatch(dir -> dir.toLowerCase(Locale.ROOT).matches(".*(test|bench|jmh|demo|example).*"))
             && this.paths.stream().noneMatch(
@@ -76,11 +96,9 @@ final class ProductionFiles implements Iterable<Path> {
             );
     }
 
-    private List<String> prefix(final Path dirs) {
-        final List<String> names = StreamSupport.stream(dirs.spliterator(), false)
-            .map(Path::toString)
-            .collect(Collectors.toList());
-        final int root = Collections.lastIndexOfSubList(names, Arrays.asList("src", "main", "java"));
-        return names.subList(0, root < 0 ? names.size() : root);
+    private boolean pkg(final List<String> names) {
+        return this.packages.stream().noneMatch(
+            name -> Collections.indexOfSubList(names, Arrays.asList(name.split("\\."))) == 0
+        );
     }
 }
