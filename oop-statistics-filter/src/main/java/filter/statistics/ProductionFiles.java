@@ -3,6 +3,7 @@ package filter.statistics;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
@@ -49,13 +50,13 @@ final class ProductionFiles implements Iterable<Path> {
     }
 
     ProductionFiles(final Path sources, final String... paths) {
-        this(sources, Arrays.asList(paths.clone()), Collections.emptyList());
+        this(sources, Arrays.asList(paths), Collections.emptyList());
     }
 
     ProductionFiles(final Path sources, final List<String> paths, final List<String> packages) {
         this.sources = sources;
-        this.paths = paths;
-        this.packages = packages;
+        this.paths = Collections.unmodifiableList(new ArrayList<>(paths));
+        this.packages = Collections.unmodifiableList(new ArrayList<>(packages));
     }
 
     @Override

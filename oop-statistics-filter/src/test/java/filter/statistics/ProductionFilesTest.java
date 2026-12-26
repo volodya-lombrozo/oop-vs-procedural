@@ -311,6 +311,24 @@ final class ProductionFilesTest {
     }
 
     @Test
+    void skipsTopLevelPackageAfterTheCallerClearsItsList(@TempDir final Path dir) throws IOException {
+        final String pkg = String.format("ꚙ%s", UUID.randomUUID().toString().substring(0, 8));
+        final Path file = Files.createFile(
+            Files.createDirectories(
+                dir.resolve(String.format("ѯ%s/src/main/java/%s", UUID.randomUUID(), pkg))
+            ).resolve(String.format("Ꙃ%s.java", UUID.randomUUID().toString().substring(0, 4)))
+        );
+        final List<String> packages = new ArrayList<>(Collections.singletonList(pkg));
+        final ProductionFiles files = new ProductionFiles(dir, new ArrayList<>(0), packages);
+        packages.clear();
+        MatcherAssert.assertThat(
+            String.format("keeps a file of the top-level package '%s' once the caller clears its list", pkg),
+            files,
+            Matchers.not(Matchers.hasItem(file))
+        );
+    }
+
+    @Test
     void keepsDeeperPackageNamedAfterSkippedTopLevelPackage(@TempDir final Path dir) throws IOException {
         final String pkg = String.format("Ꙟ%s", UUID.randomUUID().toString().substring(0, 5));
         final Path file = Files.createFile(
