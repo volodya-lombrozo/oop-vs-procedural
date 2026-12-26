@@ -25,8 +25,8 @@ import org.apache.commons.csv.CSVPrinter;
  * paper, taking its stars, its forks, and the day when its repository was created from the
  * snapshot of GitHub that we keep under version control, its listing from the curated list
  * at the commit that the snapshot names, which it downloads only once, with a few attempts,
- * and keeps in a local cache, and its age on the day of the first profile that we recorded, and writes one row
- * per framework into a CSV file.
+ * and keeps in a local cache, and its age on the day of the first profile that we recorded,
+ * and writes one row per framework into a CSV file.
  */
 public final class FilterSelection {
 
