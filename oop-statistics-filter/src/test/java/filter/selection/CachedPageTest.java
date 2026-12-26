@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -48,19 +49,47 @@ final class CachedPageTest {
 
     @Test
     void leavesNoFileWhenOriginFails(@TempDir final Path dir) {
-        final Path file = dir.resolve("e5ŋ.md");
-        try {
+        Assertions.assertThrows(
+            IllegalStateException.class,
             new CachedPage(
                 () -> {
                     throw new IllegalStateException("The page answers with the status 503");
                 },
-                file
-            ).text();
-        } catch (final IllegalStateException ex) {
-        }
+                dir.resolve("e5ŋ.md")
+            )::text,
+            "does not fail when the origin fails"
+        );
         MatcherAssert.assertThat(
             "does not leave the directory empty when the origin fails",
             dir.toFile().list(),
+            Matchers.emptyArray()
+        );
+    }
+
+    @Test
+    void leavesNoPartFileWhenMoveFails(@TempDir final Path dir) {
+        final Path file = dir.resolve("ŧ4k.md");
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            new CachedPage(
+                () -> {
+                    try {
+                        Files.write(
+                            Files.createDirectories(file).resolve("ŷ.txt"),
+                            "ŝ".getBytes(StandardCharsets.UTF_8)
+                        );
+                    } catch (final IOException ex) {
+                        throw new IllegalStateException("Cannot block the move into the file", ex);
+                    }
+                    return "## Ĝraphs\n* [Ĵung](https://ĵ.example)\n";
+                },
+                file
+            )::text,
+            "does not fail when the move into the file fails"
+        );
+        MatcherAssert.assertThat(
+            "does not leave the directory free of temporary files when the move fails",
+            dir.toFile().list((parent, name) -> name.endsWith(".part")),
             Matchers.emptyArray()
         );
     }

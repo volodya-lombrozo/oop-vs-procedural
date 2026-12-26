@@ -34,8 +34,12 @@ public final class CachedPage implements Text {
                 final byte[] body = this.origin.text().getBytes(StandardCharsets.UTF_8);
                 Files.createDirectories(this.file.toAbsolutePath().getParent());
                 final Path part = Files.createTempFile(this.file.toAbsolutePath().getParent(), "page", ".part");
-                Files.write(part, body);
-                Files.move(part, this.file, StandardCopyOption.ATOMIC_MOVE);
+                try {
+                    Files.write(part, body);
+                    Files.move(part, this.file, StandardCopyOption.ATOMIC_MOVE);
+                } finally {
+                    Files.deleteIfExists(part);
+                }
             }
             return new String(Files.readAllBytes(this.file), StandardCharsets.UTF_8);
         } catch (final IOException ex) {
