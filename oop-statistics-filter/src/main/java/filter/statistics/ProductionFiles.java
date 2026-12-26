@@ -21,9 +21,9 @@ import java.util.stream.StreamSupport;
  * buildSrc or src/it, which skips a file when its directories hold them in a row. Only the
  * directories above the last src/main/java on the path of a file count, so that a package
  * of the library, such as one named after examples, stays in; a path without src/main/java
- * counts all its directories. Below the last src/main/java, it also leaves out every
- * top-level package that holds documentation snippets and ships in no JAR, such as examples,
- * while a package of the same name deeper in the library stays in. The files come in the
+ * counts all its directories. Below the last src/main/java, it also leaves out a hand-made
+ * list of top-level packages that hold documentation snippets, such as examples, while a
+ * package of the same name deeper in the library stays in. The files come in the
  * order of their paths, so that every walk over the same sources gives the same sequence.
  */
 final class ProductionFiles implements Iterable<Path> {
