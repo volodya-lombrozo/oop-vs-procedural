@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 
 public class StatisticsWithModifiers implements Statistics {
 
@@ -195,6 +196,6 @@ public class StatisticsWithModifiers implements Statistics {
     }
 
     private static String percent(final double value) {
-        return String.format("%.4f", 100 * value);
+        return String.format(Locale.ROOT, "%.4f", 100 * value);
     }
 }

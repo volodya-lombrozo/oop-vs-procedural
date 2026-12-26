@@ -1,6 +1,7 @@
 package filter.tex;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
@@ -35,10 +36,10 @@ public final class TexHistogram implements Tex {
             final String color;
             if (column.startsWith("Instance")) {
                 instance += 1;
-                color = String.format("blue!%d!white", 100 - 13 * (instance - 1));
+                color = String.format(Locale.ROOT, "blue!%d!white", 100 - 13 * (instance - 1));
             } else if (column.startsWith("Static")) {
                 statics += 1;
-                color = String.format("orange!%d!yellow", 100 - 30 * (statics - 1));
+                color = String.format(Locale.ROOT, "orange!%d!yellow", 100 - 30 * (statics - 1));
             } else if (column.startsWith("Constructors")) {
                 color = "green!60!black";
             } else if (column.startsWith("Synthetic")) {

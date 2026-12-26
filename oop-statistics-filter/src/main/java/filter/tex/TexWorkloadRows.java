@@ -1,6 +1,7 @@
 package filter.tex;
 
 import filter.workload.Workload;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
@@ -21,6 +22,7 @@ public final class TexWorkloadRows implements Tex {
         return StreamSupport.stream(this.workloads.spliterator(), false)
             .map(
                 work -> String.format(
+                    Locale.ROOT,
                     "%s & %s & %d & %d & %d & %d \\\\%n",
                     work.program(),
                     work.request(),

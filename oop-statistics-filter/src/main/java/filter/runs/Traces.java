@@ -4,6 +4,7 @@ import filter.CSV;
 import filter.csv.CSVLocal;
 import java.nio.file.Path;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -26,7 +27,7 @@ public final class Traces implements Iterable<CSV> {
     @Override
     public Iterator<CSV> iterator() {
         return IntStream.rangeClosed(1, this.count)
-            .mapToObj(run -> (CSV) new CSVLocal(this.dir, String.format("traced-%d.methods.csv", run)))
+            .mapToObj(run -> (CSV) new CSVLocal(this.dir, String.format(Locale.ROOT, "traced-%d.methods.csv", run)))
             .collect(Collectors.toList())
             .iterator();
     }

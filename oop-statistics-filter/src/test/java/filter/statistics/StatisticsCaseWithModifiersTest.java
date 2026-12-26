@@ -444,4 +444,36 @@ final class StatisticsCaseWithModifiersTest {
             Matchers.hasItem("Unsourced Methods=0")
         );
     }
+
+    @Test
+    void writesShareWithPointUnderCommaDecimalLocale(@TempDir final Path dir) throws IOException {
+        final Path jar = new CompiledJar(dir, "pk/Ель", "package pk; class Ель { void grow() {} }").path();
+        final Locale origin = Locale.getDefault();
+        final List<String> cells;
+        try {
+            Locale.setDefault(Locale.GERMANY);
+            cells = new StatisticsCaseWithModifiers(
+                "Ель 3.7",
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "class,method,descriptor,calls%npk.Ель$$Proxy,grow,()V,%d%n",
+                        ThreadLocalRandom.current().nextInt(1, 100_000)
+                    )
+                ),
+                Collections.singletonList(jar),
+                Collections.emptySet(),
+                "pk"
+            ).cells().stream()
+                .map(cell -> String.format(Locale.ROOT, "%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList());
+        } finally {
+            Locale.setDefault(origin);
+        }
+        MatcherAssert.assertThat(
+            "does not write a share with a decimal point under a default locale with a decimal comma",
+            cells,
+            Matchers.hasItem("Not Found Methods, %=100.0000")
+        );
+    }
 }
