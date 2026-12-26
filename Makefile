@@ -262,7 +262,7 @@ $(foreach app,$(APPS),$(eval $(foreach mode,$(MODES) traced,$(foreach turn,$(TUR
 # $(4), on a port that no other program holds, and writes the files of the run under the
 # prefix $(2). The program runs on the JVM of the GraalVM whose home is $(5), and on the java
 # of the path when $(5) is empty, whatever GRAALVM the environment holds:
-run = mkdir -p $(RUNS)/$(1) && JMETER=$(JMETER) GRAALVM="$(5)" FLAGS="$(4) -javaagent:$(abspath $(AGENT))=$(3),$(abspath $(RUNS)/$(1)/$(2))" $(PROFILING)/run.sh $(abspath $(PROFILING)/$(1)/start.sh) $(abspath $(wildcard $(PROFILING)/$(1)/*.jmx)) "$$($(PROFILING)/port.sh)" $(abspath $(RUNS)/$(1)/$(2))
+run = mkdir -p $(RUNS)/$(1); JMETER=$(JMETER) GRAALVM="$(5)" FLAGS="$(4) -javaagent:$(abspath $(AGENT))=$(3),$(abspath $(RUNS)/$(1)/$(2))" $(PROFILING)/run.sh $(abspath $(PROFILING)/$(1)/start.sh) $(abspath $(wildcard $(PROFILING)/$(1)/*.jmx)) "$$($(PROFILING)/port.sh)" $(abspath $(RUNS)/$(1)/$(2))
 
 $(call series,probed): $(RUNS)/%.window.csv: $(AGENT) $(JMETER)/bin/ApacheJMeter.jar $(PROFILING)/run.sh $(PROFILING)/window.sh $(KNOBS)
 	$(call run,$(*D),$(*F),sites,)
