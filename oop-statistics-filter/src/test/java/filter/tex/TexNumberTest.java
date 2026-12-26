@@ -15,7 +15,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\",\"Instance Public Methods, %\",\"Constructors, %\",\"Not Found Methods, %\"\nZyx Core 3.2,1,80,17.255,1.745\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Instance Public Methods, %\",\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\",\"Constructors, %\",\"Not Found Methods, %\"\nZyx Core 3.2,1,0,0,0,80,0,0,0,17.255,1.745\n"
                     )
                 ),
                 "zyx-core-3.2-constructors"
@@ -31,7 +31,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,Total,\"Static Public Methods, %\",\"Instance Public Methods, %\",\"Constructors, %\",\"Not Found Methods, %\"\nA 1,613,10,70,10,10\nB 2,47,5,81,4,10\n"
+                        "Application,Total,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Instance Public Methods, %\",\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\",\"Constructors, %\",\"Not Found Methods, %\"\nA 1,613,10,0,0,0,70,0,0,0,10,10\nB 2,47,5,0,0,0,81,0,0,0,4,10\n"
                     )
                 ),
                 "mean-instance"
@@ -95,7 +95,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,Total,\"Static Public Methods, %\",\"Instance Public Methods, %\",\"Constructors, %\",\"Not Found Methods, %\"\nA 1,613,10,70,10,10\nB 2,47,5,81,4,10\nC 3,2908,1,1,1,97\n"
+                        "Application,Total,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Instance Public Methods, %\",\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\",\"Constructors, %\",\"Not Found Methods, %\"\nA 1,613,10,0,0,0,70,0,0,0,10,10\nB 2,47,5,0,0,0,81,0,0,0,4,10\nC 3,2908,1,0,0,0,1,0,0,0,1,97\n"
                     )
                 ),
                 "libraries-count"
@@ -111,7 +111,7 @@ final class TexNumberTest {
             () -> new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nQ 7,40,60\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Instance Public Methods, %\",\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\"\nQ 7,40,0,0,0,60,0,0,0\n"
                     )
                 ),
                 "mean-ёлка"
@@ -127,7 +127,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,Total,Static Public Methods,Instance Public Methods,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nQux 0.9,1013,97,916,9.5755,90.4245\nBar 4.1,23,19,4,82.6087,17.3913\n"
+                        "Application,Total,Static Public Methods,Static Private Methods,Static Package-Private Methods,Static Protected,Instance Public Methods,Instance Private Methods,Instance Package-Private Methods,Instance Protected,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Instance Public Methods, %\",\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\"\nQux 0.9,1013,97,0,0,0,916,0,0,0,9.5755,0,0,0,90.4245,0,0,0\nBar 4.1,23,19,0,0,0,4,0,0,0,82.6087,0,0,0,17.3913,0,0,0\n"
                     )
                 ),
                 "pooled-static"
@@ -143,7 +143,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,Total,Static Public Methods,Instance Public Methods,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nQux 0.9,1013,97,916,9.5755,90.4245\nBar 4.1,23,19,4,82.6087,17.3913\n"
+                        "Application,Total,Static Public Methods,Static Private Methods,Static Package-Private Methods,Static Protected,Instance Public Methods,Instance Private Methods,Instance Package-Private Methods,Instance Protected,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Instance Public Methods, %\",\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\"\nQux 0.9,1013,97,0,0,0,916,0,0,0,9.5755,0,0,0,90.4245,0,0,0\nBar 4.1,23,19,0,0,0,4,0,0,0,82.6087,0,0,0,17.3913,0,0,0\n"
                     )
                 ),
                 "pooled-static-without-qux-0.9"
@@ -159,7 +159,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,Total,Static Public Methods,Instance Public Methods,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nQux 0.9,23,19,4,82.6087,17.3913\nДерби 10.1,1013,97,916,9.5755,90.4245\n"
+                        "Application,Total,Static Public Methods,Static Private Methods,Static Package-Private Methods,Static Protected,Instance Public Methods,Instance Private Methods,Instance Package-Private Methods,Instance Protected,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Instance Public Methods, %\",\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\"\nQux 0.9,23,19,0,0,0,4,0,0,0,82.6087,0,0,0,17.3913,0,0,0\nДерби 10.1,1013,97,0,0,0,916,0,0,0,9.5755,0,0,0,90.4245,0,0,0\n"
                     )
                 ),
                 "largest-name"
@@ -175,7 +175,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,Total,Static Public Methods,Instance Public Methods,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nQux 0.9,1013,97,916,9.5755,90.4245\nBar 4.1,23,19,4,82.6087,17.3913\n"
+                        "Application,Total,Static Public Methods,Static Private Methods,Static Package-Private Methods,Static Protected,Instance Public Methods,Instance Private Methods,Instance Package-Private Methods,Instance Protected,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Instance Public Methods, %\",\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\"\nQux 0.9,1013,97,0,0,0,916,0,0,0,9.5755,0,0,0,90.4245,0,0,0\nBar 4.1,23,19,0,0,0,4,0,0,0,82.6087,0,0,0,17.3913,0,0,0\n"
                     )
                 ),
                 "pooled-static-without-largest"
@@ -191,7 +191,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,Total,Static Public Methods,Instance Public Methods,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nQux 0.9,1013,97,916,9.5755,90.4245\nBar 4.1,23,19,4,82.6087,17.3913\n"
+                        "Application,Total,Static Public Methods,Static Private Methods,Static Package-Private Methods,Static Protected,Instance Public Methods,Instance Private Methods,Instance Package-Private Methods,Instance Protected,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Instance Public Methods, %\",\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\"\nQux 0.9,1013,97,0,0,0,916,0,0,0,9.5755,0,0,0,90.4245,0,0,0\nBar 4.1,23,19,0,0,0,4,0,0,0,82.6087,0,0,0,17.3913,0,0,0\n"
                     )
                 ),
                 "qux-0.9-calls"
@@ -207,7 +207,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,Total,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nA 1,613,2.5,97.5\nB 2,47,31,69\nC 3,2908,9.25,90.75\nD 4,75,4,96\n"
+                        "Application,Total,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Instance Public Methods, %\",\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\"\nA 1,613,2.5,0,0,0,97.5,0,0,0\nB 2,47,31,0,0,0,69,0,0,0\nC 3,2908,9.25,0,0,0,90.75,0,0,0\nD 4,75,4,0,0,0,96,0,0,0\n"
                     )
                 ),
                 "median-static"
@@ -223,7 +223,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,Total,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nA 1,613,2.5,97.5\nB 2,47,31,69\nC 3,2908,9.25,90.75\nD 4,75,4,96\n"
+                        "Application,Total,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Instance Public Methods, %\",\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\"\nA 1,613,2.5,0,0,0,97.5,0,0,0\nB 2,47,31,0,0,0,69,0,0,0\nC 3,2908,9.25,0,0,0,90.75,0,0,0\nD 4,75,4,0,0,0,96,0,0,0\n"
                     )
                 ),
                 "min-static"
@@ -239,7 +239,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,Total,\"Static Public Methods, %\",\"Instance Public Methods, %\"\nA 1,613,2.5,97.5\nB 2,47,31,69\nC 3,2908,9.25,90.75\nD 4,75,4,96\n"
+                        "Application,Total,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Instance Public Methods, %\",\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\"\nA 1,613,2.5,0,0,0,97.5,0,0,0\nB 2,47,31,0,0,0,69,0,0,0\nC 3,2908,9.25,0,0,0,90.75,0,0,0\nD 4,75,4,0,0,0,96,0,0,0\n"
                     )
                 ),
                 "max-static"
@@ -255,7 +255,7 @@ final class TexNumberTest {
             new TexNumber(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,Total,\"Static Public Methods, %\"\nĄ 1,613,10\nĄ 1,47,12.5\nĆ 2,2908,30\nĆ 2,75,36.25\nĆ 2,613,31\n"
+                        "Application,Total,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nĄ 1,613,10,0,0,0\nĄ 1,47,12.5,0,0,0\nĆ 2,2908,30,0,0,0\nĆ 2,75,36.25,0,0,0\nĆ 2,613,31,0,0,0\n"
                     )
                 ),
                 "spread-static"
@@ -268,7 +268,7 @@ final class TexNumberTest {
     void rejectsSpreadOfSingleRun() {
         final TexNumber number = new TexNumber(
             new Libraries(
-                () -> new StringReader("Application,Total,\"Static Public Methods, %\"\nĘ 1,613,10\nĘ 1,47,12\nŃ 2,2908,30\n")
+                () -> new StringReader("Application,Total,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nĘ 1,613,10,0,0,0\nĘ 1,47,12,0,0,0\nŃ 2,2908,30,0,0,0\n")
             ),
             "spread-static"
         );

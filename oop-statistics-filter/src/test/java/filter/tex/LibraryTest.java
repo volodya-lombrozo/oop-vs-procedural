@@ -25,7 +25,7 @@ final class LibraryTest {
                         pub
                     )
                 )
-            ).iterator().next().share("Static"),
+            ).iterator().next().share("Static", 2),
             Matchers.closeTo(priv + pub, 0.001)
         );
     }
@@ -45,7 +45,7 @@ final class LibraryTest {
                         pub
                     )
                 )
-            ).iterator().next().count("Static"),
+            ).iterator().next().count("Static", 2),
             Matchers.equalTo(priv + pub)
         );
     }
@@ -96,7 +96,7 @@ final class LibraryTest {
                 () -> new StringReader(
                     "Application,\"Static Public Methods, %\",\"Static Private Methods, %\"\nŁoś 4.1,12.5,1.5\nŁoś 4.1,3.25,7\nŁoś 4.1,20,0\n"
                 )
-            ).iterator().next().low("Static"),
+            ).iterator().next().low("Static", 2),
             Matchers.closeTo(10.25, 0.001)
         );
     }
@@ -271,6 +271,92 @@ final class LibraryTest {
                 () -> new StringReader("Application,\"Constructors, %\"\nÞ 8.6,7.75\nÞ 8.6,9.5\n")
             ).iterator().next().high("Synthetic"),
             "does not reject the highest share of a prefix that no column of the CSV has"
+        );
+    }
+
+    @Test
+    void rejectsShareOverFewerColumnsThanReaderExpects() {
+        MatcherAssert.assertThat(
+            "does not name the library, the prefix, and the columns of a share that lost one of them",
+            Assertions.assertThrows(
+                IllegalStateException.class,
+                () -> new Libraries(
+                    () -> new StringReader(
+                        "Application,\"Static Private Methods, %\",\"Public Static Methods, %\"\nĂ 1,1.5,40.25\n"
+                    )
+                ).iterator().next().share("Static", 2)
+            ).getMessage(),
+            Matchers.equalTo(
+                "The library 'Ă 1' has 1 share columns that start with 'Static', not 2: [Static Private Methods]"
+            )
+        );
+    }
+
+    @Test
+    void rejectsShareOverMoreColumnsThanReaderExpects() {
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> new Libraries(
+                () -> new StringReader(
+                    "Application,\"Static Private Methods, %\",\"Static Public Methods, %\",\"Static Hidden Methods, %\"\nŢ 9,2.5,30,0.75\n"
+                )
+            ).iterator().next().share("Static", 2),
+            "does not reject a share over more columns than its reader expects"
+        );
+    }
+
+    @Test
+    void rejectsShareOfPrefixThatSeveralColumnsHave() {
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> new Libraries(
+                () -> new StringReader(
+                    String.format(
+                        Locale.ROOT,
+                        "Application,\"Instance Private Methods, %%\",\"Instance Public Methods, %%\"%nŮ 4,%.4f,%.4f%n",
+                        ThreadLocalRandom.current().nextDouble(0, 50),
+                        ThreadLocalRandom.current().nextDouble(0, 50)
+                    )
+                )
+            ).iterator().next().share("Instance"),
+            "does not reject a share of one column whose prefix several columns have"
+        );
+    }
+
+    @Test
+    void rejectsCountOverFewerColumnsThanReaderExpects() {
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> new Libraries(
+                () -> new StringReader(
+                    "Application,Instance Private Methods,Instance Public Methods,Protected Instance Methods\nŇ 2,7,31,4\n"
+                )
+            ).iterator().next().count("Instance", 3),
+            "does not reject a count over fewer columns than its reader expects"
+        );
+    }
+
+    @Test
+    void rejectsCountOfPrefixThatSeveralColumnsHave() {
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> new Libraries(
+                () -> new StringReader("Application,Static Private Methods,Static Public Methods\nŔ 6,19,83\n")
+            ).iterator().next().count("Static"),
+            "does not reject a count of one column whose prefix several columns have"
+        );
+    }
+
+    @Test
+    void rejectsHighestShareOverFewerColumnsThanReaderExpects() {
+        Assertions.assertThrows(
+            IllegalStateException.class,
+            () -> new Libraries(
+                () -> new StringReader(
+                    "Application,\"Instance Public Methods, %\",\"Instance Private Methods, %\"\nĽ 5,61.5,3\nĽ 5,70,1.25\n"
+                )
+            ).iterator().next().high("Instance", 4),
+            "does not reject the highest share over fewer columns than its reader expects"
         );
     }
 

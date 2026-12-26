@@ -370,6 +370,92 @@ final class StatisticsCaseWithModifiersTest {
     }
 
     @Test
+    void countsCallsOfStaticMethodsOfEveryAccessForPaper(@TempDir final Path dir) throws IOException {
+        final long unit = ThreadLocalRandom.current().nextLong(1, 1_000_000L);
+        MatcherAssert.assertThat(
+            "does not count the calls of static methods of every access as the paper asks for them",
+            new TexNumber(
+                new Libraries(
+                    new Sheet(
+                        new StatisticsCaseWithModifiers(
+                            "Кувшин 1.4",
+                            () -> new StringReader(
+                                String.format(
+                                    Locale.ROOT,
+                                    "class,method,descriptor,calls%njg.Jug,a,()V,%d%njg.Jug,b,()V,%d%njg.Jug,c,()V,%d%njg.Jug,d,()V,%d%njg.Jug,e,()V,%d%njg.Jug,f,()V,%d%njg.Jug,g,()V,%d%njg.Jug,h,()V,%d%n",
+                                    unit, 2 * unit, 4 * unit, 8 * unit, 16 * unit, 32 * unit, 64 * unit, 128 * unit
+                                )
+                            ),
+                            Collections.singletonList(new CompiledJar(dir, "jg/Jug", "package jg; class Jug { private void a() { } void b() { } protected void c() { } public void d() { } private static void e() { } static void f() { } protected static void g() { } public static void h() { } }").path()),
+                            Collections.emptySet(),
+                            "jg"
+                        )
+                    )
+                ),
+                "count-static"
+            ).text(),
+            Matchers.equalTo(String.format(Locale.ROOT, "%,d%%%n", 240 * unit))
+        );
+    }
+
+    @Test
+    void countsCallsOfInstanceMethodsOfEveryAccessForPaper(@TempDir final Path dir) throws IOException {
+        final long unit = ThreadLocalRandom.current().nextLong(1, 1_000_000L);
+        MatcherAssert.assertThat(
+            "does not count the calls of instance methods of every access as the paper asks for them",
+            new TexNumber(
+                new Libraries(
+                    new Sheet(
+                        new StatisticsCaseWithModifiers(
+                            "Кувшин 1.4",
+                            () -> new StringReader(
+                                String.format(
+                                    Locale.ROOT,
+                                    "class,method,descriptor,calls%njg.Jug,a,()V,%d%njg.Jug,b,()V,%d%njg.Jug,c,()V,%d%njg.Jug,d,()V,%d%njg.Jug,e,()V,%d%njg.Jug,f,()V,%d%njg.Jug,g,()V,%d%njg.Jug,h,()V,%d%n",
+                                    unit, 2 * unit, 4 * unit, 8 * unit, 16 * unit, 32 * unit, 64 * unit, 128 * unit
+                                )
+                            ),
+                            Collections.singletonList(new CompiledJar(dir, "jg/Jug", "package jg; class Jug { private void a() { } void b() { } protected void c() { } public void d() { } private static void e() { } static void f() { } protected static void g() { } public static void h() { } }").path()),
+                            Collections.emptySet(),
+                            "jg"
+                        )
+                    )
+                ),
+                "count-instance"
+            ).text(),
+            Matchers.equalTo(String.format(Locale.ROOT, "%,d%%%n", 15 * unit))
+        );
+    }
+
+    @Test
+    void sharesCallsOfMethodsOfEveryAccessInTableOfLibraries(@TempDir final Path dir) throws IOException {
+        final long unit = ThreadLocalRandom.current().nextLong(1, 1_000_000L);
+        MatcherAssert.assertThat(
+            "does not share the calls of methods of every access as the table of libraries asks for them",
+            new TexRows(
+                new Libraries(
+                    new Sheet(
+                        new StatisticsCaseWithModifiers(
+                            "Кувшин 1.4",
+                            () -> new StringReader(
+                                String.format(
+                                    Locale.ROOT,
+                                    "class,method,descriptor,calls%njg.Jug,a,()V,%d%njg.Jug,b,()V,%d%njg.Jug,c,()V,%d%njg.Jug,d,()V,%d%njg.Jug,e,()V,%d%njg.Jug,f,()V,%d%njg.Jug,g,()V,%d%njg.Jug,h,()V,%d%n",
+                                    unit, 2 * unit, 4 * unit, 8 * unit, 16 * unit, 32 * unit, 64 * unit, 128 * unit
+                                )
+                            ),
+                            Collections.singletonList(new CompiledJar(dir, "jg/Jug", "package jg; class Jug { private void a() { } void b() { } protected void c() { } public void d() { } private static void e() { } static void f() { } protected static void g() { } public static void h() { } }").path()),
+                            Collections.emptySet(),
+                            "jg"
+                        )
+                    )
+                )
+            ).text(),
+            Matchers.containsString("Кувшин 1.4 & 94.12 & 5.88 & 0.00 & 0.00 \\\\")
+        );
+    }
+
+    @Test
     void countsCallsOfUnsourcedClassApart(@TempDir final Path dir) throws IOException {
         final int count = ThreadLocalRandom.current().nextInt(1, 100_000);
         MatcherAssert.assertThat(

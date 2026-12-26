@@ -42,7 +42,7 @@ final class StatisticsCaseDeclarationsTest {
             "does not name its shares as the table of declarations asks for them",
             new TexDeclaredRows(
                 new Libraries(new Sheet(new StatisticsCaseDeclarations("Ёж 2.9", new FakeApp(dir), "ru.žuk"))),
-                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\"\nЁж 2.9,31.4\n")),
+                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nЁж 2.9,31.4,0,0,0\n")),
                 new Libraries(
                     () -> new StringReader("Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nЁж 2.9,14.6,2.3\n")
                 )

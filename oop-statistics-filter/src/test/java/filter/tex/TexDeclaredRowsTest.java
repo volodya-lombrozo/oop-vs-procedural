@@ -23,7 +23,7 @@ final class TexDeclaredRowsTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Private Methods, %\",\"Static Public Methods, %\",\"Instance Public Methods, %\"\nЫрк 0.3,10,15.5,74.5\n"
+                        "Application,\"Static Private Methods, %\",\"Static Public Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Instance Public Methods, %\",\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\"\nЫрк 0.3,10,15.5,0,0,74.5,0,0,0\n"
                     )
                 ),
                 new Libraries(
@@ -47,7 +47,7 @@ final class TexDeclaredRowsTest {
                     )
                 ),
                 new Libraries(
-                    () -> new StringReader("Application,\"Static Public Methods, %\"\nЁж 2,30\n")
+                    () -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nЁж 2,30,0,0,0\n")
                 ),
                 new Libraries(
                     () -> new StringReader(

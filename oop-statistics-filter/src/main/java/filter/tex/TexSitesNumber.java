@@ -52,7 +52,7 @@ public final class TexSitesNumber implements Tex {
         final List<Library> all = StreamSupport.stream(this.sites.spliterator(), false)
             .collect(Collectors.toList());
         final Shares declarations = new Shares(this.declared);
-        final Shares runs = new Shares(this.executed);
+        final Shares runs = new Shares(this.executed, 4);
         final Map<String, String> numbers = new LinkedHashMap<>(0);
         final int limit = 5;
         numbers.put("sites-limit", String.valueOf(limit));
