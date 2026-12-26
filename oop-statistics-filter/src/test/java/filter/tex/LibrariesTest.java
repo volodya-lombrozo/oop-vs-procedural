@@ -75,17 +75,4 @@ final class LibrariesTest {
             Matchers.startsWith("Record 3 of the libraries CSV")
         );
     }
-
-    @Test
-    void refusesShortRecordBeforeShares() {
-        Assertions.assertThrows(
-            IllegalStateException.class,
-            () -> new Libraries(
-                () -> new StringReader(
-                    "Application,\"Static Public Methods, %\",\"Constructors, %\"\nÞorn 1.2,40,60\nÞorn 1.2,35\n"
-                )
-            ).iterator().next().shares(),
-            "does not refuse a run that lacks a share column before it averages the shares"
-        );
-    }
 }

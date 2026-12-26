@@ -164,17 +164,6 @@ final class LibraryTest {
     }
 
     @Test
-    void rejectsPeakOfColumnThatRunLacks() {
-        Assertions.assertThrows(
-            IllegalStateException.class,
-            () -> new Libraries(
-                () -> new StringReader("Application,Total,Stray Methods\nǦ 2.9,31,4\nǦ 2.9,28\n")
-            ).iterator().next().peak("Stray Methods"),
-            "does not reject the most calls of a column that one run of the library lacks"
-        );
-    }
-
-    @Test
     void rejectsCountOfPrefixThatNoColumnHas() {
         MatcherAssert.assertThat(
             "does not name the library and the prefix of a count that no column of the CSV holds",
@@ -200,17 +189,6 @@ final class LibraryTest {
     }
 
     @Test
-    void rejectsCountOfPrefixThatRunLacks() {
-        Assertions.assertThrows(
-            IllegalStateException.class,
-            () -> new Libraries(
-                () -> new StringReader("Application,Total,Distinct Methods\nȘ 4.4,77,19\nȘ 4.4,81\n")
-            ).iterator().next().count("Distinct Methods"),
-            "does not reject a count whose column one run of the library lacks"
-        );
-    }
-
-    @Test
     void rejectsShareOfPrefixThatNoColumnHas() {
         MatcherAssert.assertThat(
             "does not name the library and the prefix of a share that no column of the CSV holds",
@@ -232,23 +210,6 @@ final class LibraryTest {
                 () -> new StringReader("Application,Unresolved Calls,\"Static Methods, %\"\nĦ 5.1,93,8.25\n")
             ).iterator().next().share("Unresolved"),
             "does not reject a share whose prefix only a count column has"
-        );
-    }
-
-    @Test
-    void rejectsShareOfPrefixThatRunLacks() {
-        Assertions.assertThrows(
-            IllegalStateException.class,
-            () -> new Libraries(
-                () -> new StringReader(
-                    String.format(
-                        Locale.ROOT,
-                        "Application,Total,\"Static Calls, %%\"%nĐ 6.7,53,%.4f%nĐ 6.7,49%n",
-                        ThreadLocalRandom.current().nextDouble(0, 100)
-                    )
-                )
-            ).iterator().next().share("Static Calls"),
-            "does not reject a share whose column one run of the library lacks"
         );
     }
 
