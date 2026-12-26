@@ -1,6 +1,7 @@
 package filter;
 
 import filter.csv.CSVLocal;
+import filter.selection.CachedPage;
 import filter.selection.Listing;
 import filter.selection.Page;
 import filter.selection.Pick;
@@ -21,8 +22,9 @@ import org.apache.commons.csv.CSVPrinter;
  * Command line entry that measures every picked framework against the criteria of the
  * paper, taking its stars, its forks, and the day when its repository was created from the
  * snapshot of GitHub that we keep under version control, its listing from the curated list
- * at the commit that the snapshot names, and its age on the day of the first profile that
- * we recorded, and writes one row per framework into a CSV file.
+ * at the commit that the snapshot names, which it downloads only once and keeps in a local
+ * cache, and its age on the day of the first profile that we recorded, and writes one row
+ * per framework into a CSV file.
  */
 public final class FilterSelection {
 
@@ -30,13 +32,16 @@ public final class FilterSelection {
         final LocalDate profiled = LocalDate.of(2023, 5, 3);
         final Snapshot snapshot = new Snapshot(new CSVLocal(args[0]));
         final Listing listing = new Listing(
-            new Page(
-                URI.create(
-                    String.format(
-                        "https://raw.githubusercontent.com/akullpp/awesome-java/%s/README.md",
-                        snapshot.commit()
+            new CachedPage(
+                new Page(
+                    URI.create(
+                        String.format(
+                            "https://raw.githubusercontent.com/akullpp/awesome-java/%s/README.md",
+                            snapshot.commit()
+                        )
                     )
-                )
+                ),
+                String.format("awesome-java-%s.md", snapshot.commit())
             ).text()
         );
         try (Writer writer = Files.newBufferedWriter(Paths.get(args[1]), StandardCharsets.UTF_8);
