@@ -174,14 +174,16 @@ $(eval $(call unpack,apache-tomcat-10.1.8/bin/catalina.sh,https://archive.apache
 $(eval $(call unpack,jetty-home-10.0.15/start.jar,https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-home/10.0.15/jetty-home-10.0.15.tar.gz))
 
 $(CACHE)/spring-petclinic/target/spring-petclinic-3.0.0-SNAPSHOT.jar:
-	test -d $(CACHE)/spring-petclinic || git clone -q https://github.com/spring-projects/spring-petclinic.git $(CACHE)/spring-petclinic
+	test -d $(CACHE)/spring-petclinic || git -c http.lowSpeedLimit=10240 -c http.lowSpeedTime=60 clone -q https://github.com/spring-projects/spring-petclinic.git $(CACHE)/spring-petclinic
 	git -C $(CACHE)/spring-petclinic checkout -q e8e37b35c3c1f8c49582b8bcaa53df957729ec33
 	mvn -f $(CACHE)/spring-petclinic/pom.xml -B -q -DskipTests package
 	$(summary)
 
 # Checks out the commit $(3) of the Git repository $(2) into the directory $(1) of the cache,
-# fetching that commit alone, without the history behind it:
-checkout = mkdir -p $(CACHE)/$(1) && git -C $(CACHE)/$(1) init -q && git -C $(CACHE)/$(1) fetch -q --depth 1 $(2) $(3) && git -C $(CACHE)/$(1) checkout -q -f FETCH_HEAD
+# fetching that commit alone, without the history behind it. The commands stand apart, since
+# "bash -e" ignores a failure inside an "&&" list, and a fetch that stays slower than 10
+# kilobytes per second for a minute fails, as a download by "curl" does:
+checkout = mkdir -p $(CACHE)/$(1); git -C $(CACHE)/$(1) init -q; git -c http.lowSpeedLimit=10240 -c http.lowSpeedTime=60 -C $(CACHE)/$(1) fetch -q --depth 1 $(2) $(3); git -C $(CACHE)/$(1) checkout -q -f FETCH_HEAD
 
 SHOWCASE := $(CACHE)/struts2-showcase-6.1.2.war
 LAUNCH := $(CACHE)/micronaut-launch/classes/io/micronaut/starter/netty/Application.class
