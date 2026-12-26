@@ -13,7 +13,7 @@ import java.time.Duration;
  * with a bearer token when one is given, which refuses to exist unless the server finds
  * the page.
  */
-public final class Page {
+public final class Page implements Text {
 
     private final URI uri;
 
@@ -28,6 +28,7 @@ public final class Page {
         this.token = token;
     }
 
+    @Override
     public String text() {
         final HttpRequest.Builder request = HttpRequest.newBuilder(this.uri)
             .timeout(Duration.ofMinutes(1))
