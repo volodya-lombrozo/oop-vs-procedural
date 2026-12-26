@@ -79,8 +79,10 @@ The calls to the methods of unsourced classes and the allocations that their cod
   in \embed{tmp/max-unsourced-name.tex},
   and at most \embed{tmp/disposable-unsourced-max.tex}\% of the allocations of a library,
   in \embed{tmp/disposable-unsourced-max-name.tex}.
-Our hand-made list of modules and source sets that hold no production code may miss some,
-  and each one that it misses adds its methods to the declarations and the call sites.
+Our hand-made lists of modules, source sets, and top-level packages that hold no production code
+  may miss some,
+  and each one that they miss adds its lines to \cref{tab:selection}
+  and may add its methods to the declarations and the call sites.
 
 \emph{Instrumentation.}
 Our agent adds a counter to every method of a program outside the JDK,
