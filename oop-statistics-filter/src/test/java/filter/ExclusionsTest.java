@@ -13,22 +13,38 @@ import org.junit.jupiter.api.Test;
 final class ExclusionsTest {
 
     @Test
-    void leavesOutProxiesOfJdkInSpringProfile() {
+    void leavesOutProxiesOfJdkInEveryProfile() {
         MatcherAssert.assertThat(
-            "does not leave out a proxy in a numbered package of the JDK as a proxy of the Spring profile",
+            "does not leave out the proxies of the JDK in the profile of every program",
             StreamSupport.stream(new Exclusions().spliterator(), false)
                 .filter(claim -> "proxy".equals(claim.kind()))
-                .filter(claim -> "spring-mvc".equals(claim.profile()))
-                .anyMatch(
-                    claim -> claim.covers(
-                        String.format(
-                            "jdk.proxy%d.$Proxy%d.annotationType()Ljava/lang/Class;",
-                            ThreadLocalRandom.current().nextInt(1, 99),
-                            ThreadLocalRandom.current().nextInt(1, 999)
-                        )
-                    )
-                ),
-            Matchers.is(true)
+                .map(Claim::profile)
+                .collect(Collectors.toList()),
+            Matchers.containsInAnyOrder(
+                StreamSupport.stream(new Programs().spliterator(), false)
+                    .map(ProfiledProgram::directory)
+                    .toArray(String[]::new)
+            )
+        );
+    }
+
+    @Test
+    void leavesProxyInPackageOfHibernateToOneClaimInDropwizardProfile() {
+        final String method = String.format(
+            "org.hibernate.boot.$Proxy%d.toString()Ljava/lang/String;",
+            ThreadLocalRandom.current().nextInt(1, 999)
+        );
+        MatcherAssert.assertThat(
+            "does not leave a proxy in a package of Hibernate to the proxies alone in the Dropwizard profile",
+            Stream.concat(
+                StreamSupport.stream(new Frameworks().spliterator(), false),
+                StreamSupport.stream(new Exclusions().spliterator(), false)
+            )
+                .filter(claim -> "dropwizard".equals(claim.profile()))
+                .filter(claim -> claim.covers(method))
+                .map(Claim::kind)
+                .collect(Collectors.toList()),
+            Matchers.contains("proxy")
         );
     }
 
