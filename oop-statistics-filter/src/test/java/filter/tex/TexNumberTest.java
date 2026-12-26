@@ -278,4 +278,86 @@ final class TexNumberTest {
             "does not reject the spread of a library that ran only once"
         );
     }
+
+    @Test
+    void printsLargestShareOfUnsourcedCalls() {
+        MatcherAssert.assertThat(
+            "does not print the largest share of calls that reach classes without a production source",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Unsourced Methods\nПул 5,800,468\nПул 5,1200,702\nКафка 3,1000,69\n"
+                    )
+                ),
+                "max-unsourced"
+            ).text(),
+            Matchers.equalTo("58.5%\n")
+        );
+    }
+
+    @Test
+    void printsNameOfLibraryWithLargestShareOfUnsourcedCalls() {
+        MatcherAssert.assertThat(
+            "does not print the name of the library whose calls reach classes without a production source most",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Unsourced Methods\nNetty 4,400,10\nПул 5,800,468\nКафка 3,1000,69\n"
+                    )
+                ),
+                "max-unsourced-name"
+            ).text(),
+            Matchers.equalTo("Пул 5%\n")
+        );
+    }
+
+    @Test
+    void printsShareOfUnsourcedCallsOfOneLibrary() {
+        MatcherAssert.assertThat(
+            "does not print the share of calls of one library that reach classes without a production source",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Unsourced Methods\nNetty 4.1,400,10\nКафка 3.4,1000,69\n"
+                    )
+                ),
+                "netty-4.1-unsourced"
+            ).text(),
+            Matchers.equalTo("2.50%\n")
+        );
+    }
+
+    @Test
+    void readsUnsourcedCallsAmongColumnsOfTableOfLibraries() {
+        MatcherAssert.assertThat(
+            "does not read the calls of unsourced classes among the columns that the table of libraries holds",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Distinct Methods,Instance Private Methods,Instance Package-Private Methods,Instance Protected,Instance Public Methods,Static Private Methods,Static Package-Private Methods,Static Protected,Static Public Methods,Constructors,Synthetic Methods,Not Found Methods,Stray Methods,Unsourced Methods,\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\",\"Instance Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Static Public Methods, %\",\"Constructors, %\",\"Synthetic Methods, %\",\"Not Found Methods, %\"\n"
+                        + "Ольха 2.7,40,2,0,10,0,0,0,30,0,0,0,0,0,0,10,0,25,0,0,0,75,0,0,0,0,0\n"
+                    )
+                ),
+                "max-unsourced"
+            ).text(),
+            Matchers.equalTo("25.0%\n")
+        );
+    }
+
+    @Test
+    void keepsStaticShareOfLibraryWithUnsourcedCalls() {
+        MatcherAssert.assertThat(
+            "changes the static share of a library when some of its calls reach a class that no production source declares",
+            new TexNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Total,Distinct Methods,Instance Private Methods,Instance Package-Private Methods,Instance Protected,Instance Public Methods,Static Private Methods,Static Package-Private Methods,Static Protected,Static Public Methods,Constructors,Synthetic Methods,Not Found Methods,Stray Methods,Unsourced Methods,\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\",\"Instance Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Static Public Methods, %\",\"Constructors, %\",\"Synthetic Methods, %\",\"Not Found Methods, %\"\n"
+                        + "Ольха 2.8,100,3,0,10,0,0,0,90,0,0,0,0,0,0,70,0,10,0,0,0,90,0,0,0,0,0\n"
+                    )
+                ),
+                "mean-static"
+            ).text(),
+            Matchers.equalTo("90.0%\n")
+        );
+    }
 }

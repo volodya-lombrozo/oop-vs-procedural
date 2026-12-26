@@ -36,6 +36,7 @@ final class StatisticsCaseDisposableTest {
                         )
                     )
                 ),
+                Collections.emptySet(),
                 "ре"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -65,6 +66,7 @@ final class StatisticsCaseDisposableTest {
                         Collections.singletonMap(0, Disposal.DISPOSABLE)
                     )
                 ),
+                Collections.emptySet(),
                 "fb"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -94,6 +96,7 @@ final class StatisticsCaseDisposableTest {
                     "fc.Kiln,fire()V",
                     new ProbedBody(Arrays.asList("new,fc.Coal,,", "new,fc.Ash,,", "static,fc.Kiln,heat,()V"), labels)
                 ),
+                Collections.emptySet(),
                 "fc"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -113,6 +116,7 @@ final class StatisticsCaseDisposableTest {
                     dir, String.format(Locale.ROOT, "3,new,fd.Loom$$Generated,weave()V,fd.Yarn,,,,,%d", count)
                 ).run(),
                 Collections.emptyMap(),
+                Collections.emptySet(),
                 "fd"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -140,6 +144,7 @@ final class StatisticsCaseDisposableTest {
                     "fe.Vat,brew()V",
                     new ProbedBody(Arrays.asList("new,fe.Hop,,", "new,fe.Hop,,"), labels)
                 ),
+                Collections.emptySet(),
                 "fe"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -165,6 +170,7 @@ final class StatisticsCaseDisposableTest {
                         )
                     )
                 ),
+                Collections.emptySet(),
                 "бр"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -192,6 +198,7 @@ final class StatisticsCaseDisposableTest {
                         Collections.singletonMap(0, Disposal.UNRESOLVED)
                     )
                 ),
+                Collections.emptySet(),
                 "fg"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -217,6 +224,7 @@ final class StatisticsCaseDisposableTest {
                         index -> new ProbedBody(Arrays.asList("new,жё.Gutter$Pipe,,", "new,java.util.HashSet,,"), labels)
                     )
                 ),
+                Collections.emptySet(),
                 "жё"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -249,6 +257,7 @@ final class StatisticsCaseDisposableTest {
                         labels
                     )
                 ),
+                Collections.emptySet(),
                 "fh"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
@@ -276,11 +285,107 @@ final class StatisticsCaseDisposableTest {
                     "fi.Weir,hold()V",
                     new ProbedBody(Arrays.asList("new,fi.Dam,,", "new,io.netty.Buf,,"), labels)
                 ),
+                Collections.emptySet(),
                 "fi"
             ).cells().stream()
                 .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
                 .collect(Collectors.toList()),
             Matchers.hasItem("Executed Own Disposable, %=12.5000")
+        );
+    }
+
+    @Test
+    void countsDeclaredSitesOfUnsourcedClassesApart(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 50);
+        final Map<String, ProbedBody> sites = new HashMap<>(0);
+        sites.put(
+            "pa.Пул,get()V",
+            new ProbedBody(Arrays.asList("new,pa.Fmt,,", "new,pa.Pad,,"), Collections.singletonMap(0, Disposal.KEPT))
+        );
+        sites.put(
+            "pa.HikariProxyПул,close()V",
+            new ProbedBody(
+                IntStream.range(0, count).mapToObj(index -> "new,pa.Fmt,,").collect(Collectors.toList()),
+                IntStream.range(0, count).boxed().collect(Collectors.toMap(index -> index, index -> Disposal.DISPOSABLE))
+            )
+        );
+        MatcherAssert.assertThat(
+            "does not count the declared allocation sites of the classes that no production source declares apart",
+            new StatisticsCaseDisposable(
+                "Пул 5.0",
+                new ProbedRun(dir).run(),
+                sites,
+                Collections.singleton("pa.HikariProxyПул"),
+                "pa"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Declared Unsourced=%d", count))
+        );
+    }
+
+    @Test
+    void countsExecutedAllocationsOfUnsourcedClassesApart(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 100_000);
+        MatcherAssert.assertThat(
+            "does not count the executed allocations of the classes that no production source declares apart",
+            new StatisticsCaseDisposable(
+                "Кафка 3.4",
+                new ProbedRun(
+                    dir,
+                    String.format(Locale.ROOT, "6,new,pb.message.Запрос,read()V,pb.Buf,,,,,%d", count),
+                    "7,new,pb.Брокер,serve()V,pb.Buf,,,,,13"
+                ).run(),
+                Collections.emptyMap(),
+                Collections.singleton("pb.message.Запрос"),
+                "pb"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Executed Unsourced=%d", count))
+        );
+    }
+
+    @Test
+    void keepsAllocationsOfUnsourcedClassesInTotal(@TempDir final Path dir) throws IOException {
+        final int count = ThreadLocalRandom.current().nextInt(1, 100_000);
+        MatcherAssert.assertThat(
+            "does not keep the allocations of the classes that no production source declares among all allocations",
+            new StatisticsCaseDisposable(
+                "Netty 4.1",
+                new ProbedRun(
+                    dir,
+                    String.format(Locale.ROOT, "2,new,pc.ObjectHashMap,put()V,pc.Entry,,,,,%d", count),
+                    "3,new,pc.Канал,read()V,pc.Buf,,,,,9"
+                ).run(),
+                Collections.emptyMap(),
+                Collections.singleton("pc.ObjectHashMap"),
+                "pc"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem(String.format("Total=%d", count + 9))
+        );
+    }
+
+    @Test
+    void sharesUnsourcedAllocationsAmongAllAllocationsOfLibrary(@TempDir final Path dir) throws IOException {
+        MatcherAssert.assertThat(
+            "does not share the allocations of the classes that no production source declares among all allocations",
+            new StatisticsCaseDisposable(
+                "Прокси 0.2",
+                new ProbedRun(
+                    dir,
+                    "40,new,pd.Proxy,wrap()V,pd.Conn,,,,,3",
+                    "41,new,pd.Pool,take()V,pd.Conn,,,,,5"
+                ).run(),
+                Collections.emptyMap(),
+                Collections.singleton("pd.Proxy"),
+                "pd"
+            ).cells().stream()
+                .map(cell -> String.format("%s=%s", cell.header(), cell.value()))
+                .collect(Collectors.toList()),
+            Matchers.hasItem("Executed Unsourced, %=37.5000")
         );
     }
 }

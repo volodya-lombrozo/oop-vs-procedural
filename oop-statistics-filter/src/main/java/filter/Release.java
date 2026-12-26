@@ -14,9 +14,11 @@ import filter.statistics.Selflessness;
 import filter.statistics.SelflessMethods;
 import filter.statistics.SourcedMethods;
 import filter.statistics.StatisticsCaseWithModifiers;
+import filter.statistics.UnsourcedClasses;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -51,8 +53,10 @@ final class Release {
         this.dependencies = dependencies;
     }
 
-    StatisticsCase calls(final String title, final CSV csv, final String... filters) {
-        return new StatisticsCaseWithModifiers(title, csv, this.jars, filters);
+    Stream<StatisticsCase> calls(final String title, final Iterable<CSV> runs, final String... filters) {
+        final Set<String> unsourced = new UnsourcedClasses(this.jars, this.sources.path()).names();
+        return StreamSupport.stream(runs.spliterator(), false)
+            .map(run -> new StatisticsCaseWithModifiers(title, run, this.jars, unsourced, filters));
     }
 
     StatisticsCase declarations(final String title, final String... filters) {
@@ -69,8 +73,9 @@ final class Release {
 
     Stream<StatisticsCase> disposable(final String title, final Iterable<Run> runs, final String... filters) {
         final Map<String, ProbedBody> sites = new DisposableSites(this.jars, this.dependencies, filters).sites();
+        final Set<String> unsourced = new UnsourcedClasses(this.jars, this.sources.path()).names();
         return StreamSupport.stream(runs.spliterator(), false)
-            .map(run -> new StatisticsCaseDisposable(title, run, sites, filters));
+            .map(run -> new StatisticsCaseDisposable(title, run, sites, unsourced, filters));
     }
 
     ProbedSites cases(final String title, final Iterable<Run> runs, final String... filters) {

@@ -230,4 +230,20 @@ final class TexDisposableNumberTest {
             Matchers.equalTo(String.format(Locale.ROOT, "%,d%%%n", first + second))
         );
     }
+
+    @Test
+    void printsLargestShareOfUnsourcedAllocations() {
+        MatcherAssert.assertThat(
+            "does not print the largest share of executed allocations that classes without a production source made",
+            new TexDisposableNumber(
+                new Libraries(
+                    () -> new StringReader(
+                        "Application,Declared Disposable,\"Executed Unsourced, %\"\nПул 5,3,40.0\nПул 5,3,20.5\nКафка 3,9,7.25\n"
+                    )
+                ),
+                "disposable-unsourced-max"
+            ).text(),
+            Matchers.equalTo("30.3%\n")
+        );
+    }
 }

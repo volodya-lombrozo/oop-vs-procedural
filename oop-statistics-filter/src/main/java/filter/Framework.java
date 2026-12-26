@@ -57,8 +57,7 @@ final class Framework implements Claim {
     }
 
     Stream<StatisticsCase> calls(final Path runs, final int count) {
-        return StreamSupport.stream(new Traces(runs.resolve(this.program), count).spliterator(), false)
-            .map(run -> this.release.calls(this.title, run, this.filters));
+        return this.release.calls(this.title, new Traces(runs.resolve(this.program), count), this.filters);
     }
 
     StatisticsCase declarations() {

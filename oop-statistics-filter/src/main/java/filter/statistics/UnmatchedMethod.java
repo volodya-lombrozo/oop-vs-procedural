@@ -24,7 +24,7 @@ final class UnmatchedMethod {
                 String.format("The text '%s' names no method of a class", this.text)
             );
         }
-        final String owner = this.text.substring(0, this.text.lastIndexOf('.', this.text.indexOf('(')));
+        final String owner = new Owner(this.text).name();
         final Modifiers modifiers;
         if (owner.matches("org\\.apache\\.derby\\.exe\\.ac[0-9a-f]+(x[0-9a-f]+){4}")) {
             modifiers = new Modifiers(Modifier.NOT_FOUND, Modifier.GENERATED);

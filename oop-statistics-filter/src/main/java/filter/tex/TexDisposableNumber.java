@@ -20,11 +20,12 @@ import java.util.stream.StreamSupport;
  * libraries; the mean, the smallest, and the largest share of disposable sites, and of those
  * that allocate a class of the library, among the allocation sites of a library, and of the
  * executed allocations of a library that disposable sites, disposable sites of its own classes,
- * chained sites, unresolved sites, and unmatched sites made, averaged over the runs, with the
- * name of the library that holds each largest share; the mean share of the executed allocations
- * that all these sites made together, which is what the disposable share would be if every
- * chained, unresolved, and unmatched site were disposable; and the count and the shares of one
- * library, under its name.
+ * chained sites, unresolved sites, unmatched sites, and the sites of classes without a production
+ * source made, averaged over the runs, with the name of the library that holds each largest
+ * share; the mean share of the executed allocations that disposable, chained, unresolved, and
+ * unmatched sites made together, which is what the disposable share would be if every chained,
+ * unresolved, and unmatched site were disposable; and the count and the shares of one library,
+ * under its name.
  */
 public final class TexDisposableNumber implements Tex {
 
@@ -60,6 +61,7 @@ public final class TexDisposableNumber implements Tex {
         kinds.put("chained", "Executed Chained");
         kinds.put("unresolved", "Executed Unresolved");
         kinds.put("unmatched", "Executed Unmatched");
+        kinds.put("unsourced", "Executed Unsourced");
         kinds.forEach(
             (kind, column) -> {
                 numbers.put(

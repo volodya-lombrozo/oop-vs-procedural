@@ -36,6 +36,7 @@ public class StatisticsWithModifiers implements Statistics {
             new CSVCell("Synthetic Methods", this.synthetic()),
             new CSVCell("Not Found Methods", this.notFound()),
             new CSVCell("Stray Methods", this.stray()),
+            new CSVCell("Unsourced Methods", this.unsourced()),
             new CSVCell("Instance Private Methods, %", this.instancePrivatePercent()),
             new CSVCell("Instance Package-Private Methods, %",
                 this.instancePackagePrivatePercent()
@@ -70,6 +71,12 @@ public class StatisticsWithModifiers implements Statistics {
     private long stray() {
         return this.rows.stream()
             .filter(MethodStatistics::isStray)
+            .mapToLong(MethodStatistics::count).sum();
+    }
+
+    private long unsourced() {
+        return this.rows.stream()
+            .filter(MethodStatistics::isUnsourced)
             .mapToLong(MethodStatistics::count).sum();
     }
 
