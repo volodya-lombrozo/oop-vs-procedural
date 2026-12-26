@@ -3,6 +3,7 @@ package filter.tex;
 import filter.workload.Workload;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -51,6 +52,6 @@ public final class TexWorkloadNumber implements Tex {
                 String.format("There is no number '%s' about the workloads", this.name)
             );
         }
-        return String.format("%d%%%n", numbers.get(this.name).get());
+        return String.format(Locale.ROOT, "%d%%%n", numbers.get(this.name).get());
     }
 }

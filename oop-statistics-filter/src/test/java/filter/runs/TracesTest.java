@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
@@ -31,6 +32,29 @@ final class TracesTest {
         MatcherAssert.assertThat(
             "does not leave out the run that the build did not ask for",
             new Profile(new Traces(dir, 2)).counts().get("ü.V.w()V"),
+            Matchers.equalTo(calls)
+        );
+    }
+
+    @Test
+    void readsTraceUnderDefaultLocaleWithNativeDigits(@TempDir final Path dir) throws IOException {
+        final long calls = ThreadLocalRandom.current().nextLong(1, 10_000);
+        Files.write(
+            dir.resolve("traced-1.methods.csv"),
+            String.format(Locale.ROOT, "class,method,descriptor,calls%nö.Ä,ü,()V,%d%n", calls)
+                .getBytes(StandardCharsets.UTF_8)
+        );
+        final Locale origin = Locale.getDefault();
+        final Long count;
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ar-EG"));
+            count = new Profile(new Traces(dir, 1)).counts().get("ö.Ä.ü()V");
+        } finally {
+            Locale.setDefault(origin);
+        }
+        MatcherAssert.assertThat(
+            "does not read the trace of a run under a default locale with native digits",
+            count,
             Matchers.equalTo(calls)
         );
     }

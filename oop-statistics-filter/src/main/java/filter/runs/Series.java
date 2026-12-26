@@ -2,6 +2,7 @@ package filter.runs;
 
 import java.nio.file.Path;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -26,7 +27,7 @@ public final class Series implements Iterable<Run> {
     @Override
     public Iterator<Run> iterator() {
         return IntStream.rangeClosed(1, this.count)
-            .mapToObj(turn -> new Run(this.dir, String.format("%s-%d", this.mode, turn)))
+            .mapToObj(turn -> new Run(this.dir, String.format(Locale.ROOT, "%s-%d", this.mode, turn)))
             .collect(Collectors.toList())
             .iterator();
     }

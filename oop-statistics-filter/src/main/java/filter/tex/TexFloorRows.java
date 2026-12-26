@@ -2,6 +2,7 @@ package filter.tex;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -29,7 +30,7 @@ public final class TexFloorRows implements Tex {
     @Override
     public String text() {
         return Arrays.stream(this.floors)
-            .mapToObj(floor -> String.format("%d & %s \\\\%n", floor, this.row(this.answers.under(floor))))
+            .mapToObj(floor -> String.format(Locale.ROOT, "%d & %s \\\\%n", floor, this.row(this.answers.under(floor))))
             .collect(Collectors.joining("", "\\newcommand{\\floorRows}{%\n", "}\n"));
     }
 

@@ -88,7 +88,7 @@ public final class Plan {
             protocols.put(
                 "HTTP",
                 methods.entrySet().stream()
-                    .map(entry -> String.format("%d \\texttt{%s}", entry.getValue(), entry.getKey()))
+                    .map(entry -> String.format(Locale.ROOT, "%d \\texttt{%s}", entry.getValue(), entry.getKey()))
                     .collect(Collectors.toList())
             );
         }

@@ -2,6 +2,8 @@ package filter.tex;
 
 import filter.workload.FakeWorkload;
 import java.util.Arrays;
+import java.util.Locale;
+import java.util.concurrent.ThreadLocalRandom;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
@@ -81,6 +83,27 @@ final class TexWorkloadNumberTest {
                 "served-медиана"
             ).text(),
             "does not reject a number that the workloads cannot give"
+        );
+    }
+
+    @Test
+    void printsLatinDigitsUnderDefaultLocaleWithNativeDigits() {
+        final int served = ThreadLocalRandom.current().nextInt(10, 100_000);
+        final Locale origin = Locale.getDefault();
+        final String text;
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ar-EG"));
+            text = new TexWorkloadNumber(
+                Arrays.asList(new FakeWorkload("д", "ж", 1, 2, 3, served)),
+                "served-min"
+            ).text();
+        } finally {
+            Locale.setDefault(origin);
+        }
+        MatcherAssert.assertThat(
+            "does not print a number with Latin digits under a default locale with native digits",
+            text,
+            Matchers.equalTo(Integer.toString(served) + "%\n")
         );
     }
 }

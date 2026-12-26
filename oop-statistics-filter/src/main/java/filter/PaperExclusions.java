@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -57,7 +58,7 @@ public final class PaperExclusions {
                 profile -> new Profile(new Traces(dir.resolve(profile), Integer.parseInt(args[2]))),
                 profile -> Math.round(
                     IntStream.rangeClosed(1, Integer.parseInt(args[2]))
-                        .mapToLong(run -> new Run(dir.resolve(profile), String.format("traced-%d", run)).requests())
+                        .mapToLong(run -> new Run(dir.resolve(profile), String.format(Locale.ROOT, "traced-%d", run)).requests())
                         .average()
                         .getAsDouble()
                 ),
