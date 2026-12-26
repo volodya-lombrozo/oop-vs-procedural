@@ -32,6 +32,13 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-oop-${{ hashFiles('Makefile', 'oop-statistics-filter/src/main/java/filter/Programs.java', 'oop-statistics-filter/src/main/java/filter/Picks.java') }}-
             ${{ runner.os }}-oop-
+      # The list of awesome-java at the commit that the snapshot pins never changes, so it is
+      # kept apart from the downloads above, whose save is skipped on an exact hit:
+      - id: pages
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/oop-filter-cache/pages
+          key: ${{ runner.os }}-pages-${{ hashFiles('oop-statistics-filter/selection-snapshot.csv') }}
       - uses: sdkman/sdkman-action@main
         with:
           candidate: java
@@ -71,6 +78,11 @@ jobs:
             ~/.cache/oop-experiment
             ~/.cache/oop-filter-cache
           key: ${{ steps.make.outcome == 'success' && steps.downloads.outputs.cache-primary-key || format('{0}-{1}', steps.downloads.outputs.cache-primary-key, github.run_id) }}
+      - if: always() && steps.pages.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.cache/oop-filter-cache/pages
+          key: ${{ steps.pages.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v7
         with:
           name: paper
