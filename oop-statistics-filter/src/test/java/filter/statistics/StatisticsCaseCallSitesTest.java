@@ -41,7 +41,7 @@ final class StatisticsCaseCallSitesTest {
                         "Application,\"Static Methods, %\",\"Instance Private Methods, %\",\"Instance Other Methods, %\",\"Constructors, %\"\nМю 0.5,12.4,6.3,70.2,11.1\n"
                     )
                 ),
-                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\"\nМю 0.5,33.6\n")),
+                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nМю 0.5,33.6,0,0,0\n")),
                 new Libraries(
                     new Sheet(
                         new StatisticsCaseCallSites("Мю 0.5", new FakeApp(dir), Collections.emptyList(), "mu")

@@ -41,7 +41,7 @@ public final class TexDeclaredRows implements Tex {
                     new Decimal(lib.share("Instance Other"), 1).text(),
                     new Decimal(lib.share("Constructors"), 1).text(),
                     new Decimal(new Shares(this.sites).share(lib.name(), "Static"), 1).text(),
-                    new Decimal(new Shares(this.executed).share(lib.name(), "Static"), 1).text(),
+                    new Decimal(new Shares(this.executed, 4).share(lib.name(), "Static"), 1).text(),
                     new Decimal(new Shares(this.sites).share(lib.name(), "Unresolved"), 1).text()
                 )
             )

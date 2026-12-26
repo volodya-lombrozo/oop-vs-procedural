@@ -1,5 +1,6 @@
 package filter.tex;
 
+import java.util.AbstractMap;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -22,6 +23,9 @@ import java.util.stream.StreamSupport;
  * The calls that reached classes without a production source are a part of the other calls,
  * not a kind of their own, so their share of the calls of a library, its largest value, and the
  * library that holds it come from the counts, not from a share column.
+ * The static and the instance calls each sum the four columns of their kind, one for each
+ * access, and refuse a CSV with any other number of them, so that a renamed column fails
+ * instead of shrinking the sum.
  */
 public final class TexNumber implements Tex {
 
@@ -41,15 +45,15 @@ public final class TexNumber implements Tex {
         final Function<Library, String> slug = lib -> lib.name().toLowerCase(Locale.ROOT)
             .replace(' ', '-');
         final Function<Double, String> brief = value -> new Decimal(value, 1).text();
-        final BiFunction<List<Library>, String, Double> pooled = (some, prefix) ->
-            100.0 * some.stream().mapToLong(lib -> lib.count(prefix)).sum()
+        final BiFunction<List<Library>, Map.Entry<String, Integer>, Double> pooled = (some, columns) ->
+            100.0 * some.stream().mapToLong(lib -> lib.count(columns.getKey(), columns.getValue())).sum()
                 / some.stream().mapToLong(Library::calls).sum();
-        final Map<String, String> kinds = new LinkedHashMap<>(0);
-        kinds.put("static", "Static");
-        kinds.put("instance", "Instance");
-        kinds.put("constructors", "Constructors");
-        kinds.put("synthetic", "Synthetic");
-        kinds.put("unmatched", "Not Found");
+        final Map<String, Map.Entry<String, Integer>> kinds = new LinkedHashMap<>(0);
+        kinds.put("static", new AbstractMap.SimpleImmutableEntry<>("Static", 4));
+        kinds.put("instance", new AbstractMap.SimpleImmutableEntry<>("Instance", 4));
+        kinds.put("constructors", new AbstractMap.SimpleImmutableEntry<>("Constructors", 1));
+        kinds.put("synthetic", new AbstractMap.SimpleImmutableEntry<>("Synthetic", 1));
+        kinds.put("unmatched", new AbstractMap.SimpleImmutableEntry<>("Not Found", 1));
         final Map<String, Supplier<String>> numbers = new LinkedHashMap<>(0);
         numbers.put("libraries-count", () -> String.valueOf(all.size()));
         all.forEach(
@@ -67,18 +71,18 @@ public final class TexNumber implements Tex {
             () -> brief.apply(100.0 * largest.calls() / all.stream().mapToLong(Library::calls).sum())
         );
         kinds.forEach(
-            (kind, prefix) -> {
+            (kind, columns) -> {
                 numbers.put(
                     String.format("mean-%s", kind),
                     () -> brief.apply(
-                        all.stream().mapToDouble(lib -> lib.share(prefix)).average().getAsDouble()
+                        all.stream().mapToDouble(lib -> lib.share(columns.getKey(), columns.getValue())).average().getAsDouble()
                     )
                 );
                 numbers.put(
                     String.format("median-%s", kind),
                     () -> {
                         final double[] sorted = all.stream()
-                            .mapToDouble(lib -> lib.share(prefix))
+                            .mapToDouble(lib -> lib.share(columns.getKey(), columns.getValue()))
                             .sorted()
                             .toArray();
                         return brief.apply(
@@ -89,13 +93,13 @@ public final class TexNumber implements Tex {
                 numbers.put(
                     String.format("min-%s", kind),
                     () -> brief.apply(
-                        all.stream().mapToDouble(lib -> lib.share(prefix)).min().getAsDouble()
+                        all.stream().mapToDouble(lib -> lib.share(columns.getKey(), columns.getValue())).min().getAsDouble()
                     )
                 );
                 numbers.put(
                     String.format("max-%s", kind),
                     () -> brief.apply(
-                        all.stream().mapToDouble(lib -> lib.share(prefix)).max().getAsDouble()
+                        all.stream().mapToDouble(lib -> lib.share(columns.getKey(), columns.getValue())).max().getAsDouble()
                     )
                 );
                 numbers.put(
@@ -109,26 +113,26 @@ public final class TexNumber implements Tex {
                             }
                         );
                         return brief.apply(
-                            all.stream().mapToDouble(lib -> lib.high(prefix) - lib.low(prefix)).max().getAsDouble()
+                            all.stream().mapToDouble(lib -> lib.high(columns.getKey(), columns.getValue()) - lib.low(columns.getKey(), columns.getValue())).max().getAsDouble()
                         );
                     }
                 );
                 numbers.put(
                     String.format("count-%s", kind),
                     () -> String.format(
-                        Locale.ROOT, "%,d", all.stream().mapToLong(lib -> lib.count(prefix)).sum()
+                        Locale.ROOT, "%,d", all.stream().mapToLong(lib -> lib.count(columns.getKey(), columns.getValue())).sum()
                     )
                 );
                 numbers.put(
                     String.format("pooled-%s", kind),
-                    () -> brief.apply(pooled.apply(all, prefix))
+                    () -> brief.apply(pooled.apply(all, columns))
                 );
                 numbers.put(
                     String.format("pooled-%s-without-largest", kind),
                     () -> brief.apply(
                         pooled.apply(
                             all.stream().filter(other -> other != largest).collect(Collectors.toList()),
-                            prefix
+                            columns
                         )
                     )
                 );
@@ -136,7 +140,7 @@ public final class TexNumber implements Tex {
                     lib -> {
                         numbers.put(
                             String.format("%s-%s", slug.apply(lib), kind),
-                            () -> new Decimal(lib.share(prefix), 2).text()
+                            () -> new Decimal(lib.share(columns.getKey(), columns.getValue()), 2).text()
                         );
                         numbers.put(
                             String.format("pooled-%s-without-%s", kind, slug.apply(lib)),
@@ -145,7 +149,7 @@ public final class TexNumber implements Tex {
                                     all.stream()
                                         .filter(other -> other != lib)
                                         .collect(Collectors.toList()),
-                                    prefix
+                                    columns
                                 )
                             )
                         );

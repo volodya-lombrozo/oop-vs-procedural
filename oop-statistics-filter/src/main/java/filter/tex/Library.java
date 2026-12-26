@@ -1,5 +1,6 @@
 package filter.tex;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,9 +13,10 @@ import org.apache.commons.csv.CSVRecord;
  * Aggregated method statistics of one framework, as its rows of a CSV, one row for each run:
  * its shares and its counts are the averages over the runs, and its peak is the largest
  * count of one column in a run, which is zero only when the count is zero in every run.
- * A share or a count sums the columns whose names start with a prefix, and the library
- * refuses a prefix or a column that one of its rows lacks, since the sum of no columns
- * would be a zero that nobody measured.
+ * A share or a count sums the columns whose names start with a prefix, exactly as many of
+ * them as its reader expects, one unless the reader says otherwise, and the library refuses
+ * any other number of them, since a renamed column would silently drop out of the sum, and the
+ * sum of no columns would be a zero that nobody measured.
  */
 public final class Library {
 
@@ -33,24 +35,41 @@ public final class Library {
     }
 
     public double share(final String prefix) {
-        return this.records.stream().mapToDouble(this.part(prefix)).average().getAsDouble();
+        return this.share(prefix, 1);
+    }
+
+    public double share(final String prefix, final int width) {
+        return this.records.stream().mapToDouble(this.part(prefix, width)).average().getAsDouble();
     }
 
     public double low(final String prefix) {
-        return this.records.stream().mapToDouble(this.part(prefix)).min().getAsDouble();
+        return this.low(prefix, 1);
+    }
+
+    public double low(final String prefix, final int width) {
+        return this.records.stream().mapToDouble(this.part(prefix, width)).min().getAsDouble();
     }
 
     public double high(final String prefix) {
-        return this.records.stream().mapToDouble(this.part(prefix)).max().getAsDouble();
+        return this.high(prefix, 1);
+    }
+
+    public double high(final String prefix, final int width) {
+        return this.records.stream().mapToDouble(this.part(prefix, width)).max().getAsDouble();
     }
 
     public long count(final String prefix) {
+        return this.count(prefix, 1);
+    }
+
+    public long count(final String prefix, final int width) {
         return Math.round(
             this.records.stream()
                 .mapToLong(
                     record -> this.cells(
                         record.toMap().entrySet().stream().filter(entry -> !entry.getKey().endsWith(", %")),
                         prefix,
+                        width,
                         "count"
                     ).stream().mapToLong(Long::parseLong).sum()
                 )
@@ -93,17 +112,21 @@ public final class Library {
         return shares;
     }
 
-    private ToDoubleFunction<CSVRecord> part(final String prefix) {
-        return record -> this.cells(this.columns(record).entrySet().stream(), prefix, "share").stream()
+    private ToDoubleFunction<CSVRecord> part(final String prefix, final int width) {
+        return record -> this.cells(this.columns(record).entrySet().stream(), prefix, width, "share").stream()
             .mapToDouble(Double::doubleValue)
             .sum();
     }
 
-    private <T> List<T> cells(final Stream<Map.Entry<String, T>> columns, final String prefix, final String kind) {
-        final List<T> all = columns
+    private <T> List<T> cells(
+        final Stream<Map.Entry<String, T>> columns,
+        final String prefix,
+        final int width,
+        final String kind
+    ) {
+        final Map<String, T> all = columns
             .filter(entry -> entry.getKey().startsWith(prefix))
-            .map(Map.Entry::getValue)
-            .collect(Collectors.toList());
+            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (first, second) -> first, LinkedHashMap::new));
         if (all.isEmpty()) {
             throw new IllegalStateException(
                 String.format(
@@ -111,7 +134,20 @@ public final class Library {
                 )
             );
         }
-        return all;
+        if (all.size() != width) {
+            throw new IllegalStateException(
+                String.format(
+                    "The library '%s' has %d %s columns that start with '%s', not %d: %s",
+                    this.name(),
+                    all.size(),
+                    kind,
+                    prefix,
+                    width,
+                    all.keySet()
+                )
+            );
+        }
+        return new ArrayList<>(all.values());
     }
 
     private Map<String, Double> columns(final CSVRecord record) {

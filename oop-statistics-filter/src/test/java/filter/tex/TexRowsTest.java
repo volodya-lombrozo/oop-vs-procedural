@@ -16,8 +16,8 @@ final class TexRowsTest {
                     () -> new StringReader(
                         String.join(
                             "\n",
-                            "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Instance Public Methods, %\",\"Constructors, %\",\"Synthetic Methods, %\",\"Not Found Methods, %\"",
-                            "Qwe 0.7.1,1.25,2.5,90.125,4,2.125,0"
+                            "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Instance Public Methods, %\",\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\",\"Constructors, %\",\"Synthetic Methods, %\",\"Not Found Methods, %\"",
+                            "Qwe 0.7.1,1.25,2.5,0,0,90.125,0,0,0,4,2.125,0"
                         )
                     )
                 )
@@ -33,7 +33,7 @@ final class TexRowsTest {
             new TexRows(
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\",\"Instance Public Methods, %\",\"Constructors, %\",\"Synthetic Methods, %\"\nЁж 2,10,84.5,3.25,2.25\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\",\"Instance Public Methods, %\",\"Instance Private Methods, %\",\"Instance Package-Private Methods, %\",\"Instance Protected Methods, %\",\"Constructors, %\",\"Synthetic Methods, %\"\nЁж 2,10,0,0,0,84.5,0,0,0,3.25,2.25\n"
                     )
                 )
             ).text(),

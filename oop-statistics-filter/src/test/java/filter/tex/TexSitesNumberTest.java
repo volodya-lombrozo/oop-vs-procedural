@@ -14,7 +14,7 @@ final class TexSitesNumberTest {
             "does not print the mean share of call sites that reach static methods",
             new TexSitesNumber(
                 new Libraries(() -> new StringReader("Application,\"Static Methods, %\"\nA 1,4\nB 2,9\n")),
-                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\"\nA 1,5\nB 2,5\n")),
+                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nA 1,5,0,0,0\nB 2,5,0,0,0\n")),
                 new Libraries(
                     () -> new StringReader(
                         "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nA 1,12.5,3\nB 2,7.25,8\n"
@@ -32,7 +32,7 @@ final class TexSitesNumberTest {
             "does not print the largest share of call sites that the solver could not resolve",
             new TexSitesNumber(
                 new Libraries(() -> new StringReader("Application,\"Static Methods, %\"\nA 1,4\nB 2,9\n")),
-                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\"\nA 1,5\nB 2,5\n")),
+                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nA 1,5,0,0,0\nB 2,5,0,0,0\n")),
                 new Libraries(
                     () -> new StringReader(
                         "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nA 1,12,31.25\nB 2,7,8\n"
@@ -53,7 +53,7 @@ final class TexSitesNumberTest {
                     () -> new StringReader("Application,\"Static Methods, %\"\nA 1,4\nB 2,9\nC 3,20\n")
                 ),
                 new Libraries(
-                    () -> new StringReader("Application,\"Static Public Methods, %\"\nA 1,5\nB 2,5\nC 3,5\n")
+                    () -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nA 1,5,0,0,0\nB 2,5,0,0,0\nC 3,5,0,0,0\n")
                 ),
                 new Libraries(
                     () -> new StringReader(
@@ -73,7 +73,7 @@ final class TexSitesNumberTest {
             new TexSitesNumber(
                 new Libraries(() -> new StringReader("Application,\"Static Methods, %\"\nVert.X 4.4.4,6\n")),
                 new Libraries(
-                    () -> new StringReader("Application,\"Static Public Methods, %\"\nVert.X 4.4.4,30\n")
+                    () -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nVert.X 4.4.4,30,0,0,0\n")
                 ),
                 new Libraries(
                     () -> new StringReader(
@@ -93,7 +93,7 @@ final class TexSitesNumberTest {
             new TexSitesNumber(
                 new Libraries(() -> new StringReader("Application,\"Static Methods, %\"\nA 1,4\nB 2,9\nC 3,2\n")),
                 new Libraries(
-                    () -> new StringReader("Application,\"Static Public Methods, %\"\nA 1,5\nB 2,5\nC 3,5\n")
+                    () -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nA 1,5,0,0,0\nB 2,5,0,0,0\nC 3,5,0,0,0\n")
                 ),
                 new Libraries(
                     () -> new StringReader(
@@ -116,7 +116,7 @@ final class TexSitesNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nA 1,5\nB 2,5\nC 3,5\nD 4,5\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nA 1,5,0,0,0\nB 2,5,0,0,0\nC 3,5,0,0,0\nD 4,5,0,0,0\n"
                     )
                 ),
                 new Libraries(
@@ -140,7 +140,7 @@ final class TexSitesNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nA 1,15\nB 2,25\nC 3,1\nD 4,8\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nA 1,15,0,0,0\nB 2,25,0,0,0\nC 3,1,0,0,0\nD 4,8,0,0,0\n"
                     )
                 ),
                 new Libraries(
@@ -164,7 +164,7 @@ final class TexSitesNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nA 1,15\nB 2,25\nC 3,1\nD 4,6\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nA 1,15,0,0,0\nB 2,25,0,0,0\nC 3,1,0,0,0\nD 4,6,0,0,0\n"
                     )
                 ),
                 new Libraries(
@@ -188,7 +188,7 @@ final class TexSitesNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nЁж 1,15\nB 2,25\nC 3,6\nD 4,9\nE 5,1\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nЁж 1,15,0,0,0\nB 2,25,0,0,0\nC 3,6,0,0,0\nD 4,9,0,0,0\nE 5,1,0,0,0\n"
                     )
                 ),
                 new Libraries(
@@ -208,7 +208,7 @@ final class TexSitesNumberTest {
             "does not name the covered library whose static share of call sites rises most above its declarations while staying below its calls",
             new TexSitesNumber(
                 new Libraries(() -> new StringReader("Application,\"Static Methods, %\"\nНетти 4.1,11\nB 2,5\nC 3,10\nD 4,2\n")),
-                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\"\nНетти 4.1,30\nB 2,12\nC 3,25\nD 4,40\n")),
+                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nНетти 4.1,30,0,0,0\nB 2,12,0,0,0\nC 3,25,0,0,0\nD 4,40,0,0,0\n")),
                 new Libraries(
                     () -> new StringReader(
                         "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nНетти 4.1,21,2\nB 2,10,1\nC 3,24,9\nD 4,45,1\n"
@@ -226,7 +226,7 @@ final class TexSitesNumberTest {
             "does not print the static share of call sites of the library that lies most between declarations and calls",
             new TexSitesNumber(
                 new Libraries(() -> new StringReader("Application,\"Static Methods, %\"\nA 1,11\nB 2,5\n")),
-                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\"\nA 1,30\nB 2,12\n")),
+                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nA 1,30,0,0,0\nB 2,12,0,0,0\n")),
                 new Libraries(
                     () -> new StringReader(
                         "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nA 1,20.95,2\nB 2,10,1\n"
@@ -244,7 +244,7 @@ final class TexSitesNumberTest {
             "does not name the library whose static share of executed calls is the largest multiple of its share of call sites",
             new TexSitesNumber(
                 new Libraries(() -> new StringReader("Application,\"Static Methods, %\"\nA 1,6\nВерт 4.4,6\nC 3,50\n")),
-                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\"\nA 1,30\nВерт 4.4,41\nC 3,100\n")),
+                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nA 1,30,0,0,0\nВерт 4.4,41,0,0,0\nC 3,100,0,0,0\n")),
                 new Libraries(
                     () -> new StringReader(
                         "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nA 1,12,1\nВерт 4.4,9,16\nC 3,54,0\n"
@@ -262,7 +262,7 @@ final class TexSitesNumberTest {
             "does not pass over the library whose static share of executed calls stays below that of its declarations",
             new TexSitesNumber(
                 new Libraries(() -> new StringReader("Application,\"Static Methods, %\"\nЭскейп 1.1,77\nВерт 4.4,6\n")),
-                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\"\nЭскейп 1.1,55\nВерт 4.4,27\n")),
+                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nЭскейп 1.1,55,0,0,0\nВерт 4.4,27,0,0,0\n")),
                 new Libraries(
                     () -> new StringReader(
                         "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nЭскейп 1.1,14,0\nВерт 4.4,10,1\n"
@@ -280,7 +280,7 @@ final class TexSitesNumberTest {
             "does not print the unresolved share of call sites of the library at the far end",
             new TexSitesNumber(
                 new Libraries(() -> new StringReader("Application,\"Static Methods, %\"\nA 1,6\nB 2,6\n")),
-                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\"\nA 1,30\nB 2,41\n")),
+                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nA 1,30,0,0,0\nB 2,41,0,0,0\n")),
                 new Libraries(
                     () -> new StringReader(
                         "Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nA 1,12,1\nB 2,9,16.25\n"
@@ -298,7 +298,7 @@ final class TexSitesNumberTest {
             IllegalArgumentException.class,
             () -> new TexSitesNumber(
                 new Libraries(() -> new StringReader("Application,\"Static Methods, %\"\nA 1,4\n")),
-                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\"\nA 1,5\n")),
+                new Libraries(() -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nA 1,5,0,0,0\n")),
                 new Libraries(
                     () -> new StringReader("Application,\"Static Methods, %\",\"Unresolved Calls, %\"\nA 1,3,1\n")
                 ),
@@ -317,7 +317,7 @@ final class TexSitesNumberTest {
                     () -> new StringReader("Application,\"Static Methods, %\"\nK 1,5\n")
                 ),
                 new Libraries(
-                    () -> new StringReader("Application,\"Static Public Methods, %\"\nK 1,5\n")
+                    () -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nK 1,5,0,0,0\n")
                 ),
                 new Libraries(
                     () -> new StringReader(

@@ -22,7 +22,7 @@ final class TexDeclaredNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nA 1,50\nB 2,50\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nA 1,50,0,0,0\nB 2,50,0,0,0\n"
                     )
                 ),
                 "declared-static-mean"
@@ -43,7 +43,7 @@ final class TexDeclaredNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nA 1,1\nB 2,1\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nA 1,1,0,0,0\nB 2,1,0,0,0\n"
                     )
                 ),
                 "declared-bound-max"
@@ -64,7 +64,7 @@ final class TexDeclaredNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nA 1,1\nB 2,1\nC 3,1\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nA 1,1,0,0,0\nB 2,1,0,0,0\nC 3,1,0,0,0\n"
                     )
                 ),
                 "declared-static-majority"
@@ -94,7 +94,7 @@ final class TexDeclaredNumberTest {
                     () -> new StringReader(
                         String.format(
                             Locale.ROOT,
-                            "Application,\"Static Private Methods, %%\",\"Static Public Methods, %%\"%nQ 3,%.4f,1%nZ 2,%.4f,0%nЖ 1,0,%.4f%n",
+                            "Application,\"Static Private Methods, %%\",\"Static Public Methods, %%\",\"Static Package-Private Methods, %%\",\"Static Protected, %%\"%nQ 3,%.4f,1,0,0%nZ 2,%.4f,0,0,0%nЖ 1,0,%.4f,0,0%n",
                             declared,
                             declared - 1,
                             declared / 2
@@ -119,7 +119,7 @@ final class TexDeclaredNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nVert.X 4.4.4,40\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nVert.X 4.4.4,40,0,0,0\n"
                     )
                 ),
                 "declared-vert.x-4.4.4-static"
@@ -140,7 +140,7 @@ final class TexDeclaredNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nÉchappe 7.0,3\nZork 2.3,3\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nÉchappe 7.0,3,0,0,0\nZork 2.3,3,0,0,0\n"
                     )
                 ),
                 "declared-static-above-half"
@@ -161,7 +161,7 @@ final class TexDeclaredNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nQux 1.1,3\nZork 2.3,3\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nQux 1.1,3,0,0,0\nZork 2.3,3,0,0,0\n"
                     )
                 ),
                 "declared-static-above-half"
@@ -182,7 +182,7 @@ final class TexDeclaredNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nQux 1.1,3\nZork 2.3,3\nBaz 0.4,3\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nQux 1.1,3,0,0,0\nZork 2.3,3,0,0,0\nBaz 0.4,3,0,0,0\n"
                     )
                 ),
                 "declared-static-above-half"
@@ -203,7 +203,7 @@ final class TexDeclaredNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nQux 1.1,3\nZork 2.3,3\nBaz 0.4,3\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nQux 1.1,3,0,0,0\nZork 2.3,3,0,0,0\nBaz 0.4,3,0,0,0\n"
                     )
                 ),
                 "declared-static-above-half"
@@ -224,7 +224,7 @@ final class TexDeclaredNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nQux 1.1,3\nZork 2.3,3\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nQux 1.1,3,0,0,0\nZork 2.3,3,0,0,0\n"
                     )
                 ),
                 "declared-bound-above-half"
@@ -245,7 +245,7 @@ final class TexDeclaredNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nQux 1.1,3\nZork 2.3,3\nBaz 0.4,3\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nQux 1.1,3,0,0,0\nZork 2.3,3,0,0,0\nBaz 0.4,3,0,0,0\n"
                     )
                 ),
                 "declared-static-runner-up-name"
@@ -266,7 +266,7 @@ final class TexDeclaredNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nQux 1.1,3\nZork 2.3,3\nBaz 0.4,3\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nQux 1.1,3,0,0,0\nZork 2.3,3,0,0,0\nBaz 0.4,3,0,0,0\n"
                     )
                 ),
                 "declared-bound-runner-up"
@@ -287,7 +287,7 @@ final class TexDeclaredNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nQux 1.1,90\nVért 4.4,30\nBaz 0.4,0\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nQux 1.1,90,0,0,0\nVért 4.4,30,0,0,0\nBaz 0.4,0,0,0,0\n"
                     )
                 ),
                 "declared-busiest-name"
@@ -308,7 +308,7 @@ final class TexDeclaredNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nQux 1.1,90\nVért 4.4,31.25\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nQux 1.1,90,0,0,0\nVért 4.4,31.25,0,0,0\n"
                     )
                 ),
                 "declared-busiest-executed"
@@ -326,7 +326,7 @@ final class TexDeclaredNumberTest {
                     () -> new StringReader("Application,\"Static Methods, %\",\"Instance Private Methods, %\"\nMissing 9,5,0\n")
                 ),
                 new Libraries(
-                    () -> new StringReader("Application,\"Static Public Methods, %\"\nOther 9,5\n")
+                    () -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nOther 9,5,0,0,0\n")
                 ),
                 "declared-busier"
             ).text(),
@@ -343,7 +343,7 @@ final class TexDeclaredNumberTest {
                     () -> new StringReader("Application,\"Static Methods, %\",\"Instance Private Methods, %\"\nK 1,5,0\n")
                 ),
                 new Libraries(
-                    () -> new StringReader("Application,\"Static Public Methods, %\"\nK 1,5\n")
+                    () -> new StringReader("Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nK 1,5,0,0,0\n")
                 ),
                 "declared-ёлка"
             ).text(),
@@ -372,7 +372,7 @@ final class TexDeclaredNumberTest {
                     () -> new StringReader(
                         String.format(
                             Locale.ROOT,
-                            "Application,\"Static Private Methods, %%\",\"Static Public Methods, %%\"%nQ 3,%.4f,1%nZ 2,%.4f,0%nЖ 1,0,%.4f%n",
+                            "Application,\"Static Private Methods, %%\",\"Static Public Methods, %%\",\"Static Package-Private Methods, %%\",\"Static Protected, %%\"%nQ 3,%.4f,1,0,0%nZ 2,%.4f,0,0,0%nЖ 1,0,%.4f,0,0%n",
                             declared,
                             declared - 1,
                             declared / 2
@@ -397,7 +397,7 @@ final class TexDeclaredNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nD 4,41.5\nC 3,25.75\nB 2,10.5\nA 1,17\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nD 4,41.5,0,0,0\nC 3,25.75,0,0,0\nB 2,10.5,0,0,0\nA 1,17,0,0,0\n"
                     )
                 ),
                 "declared-difference-median"
@@ -418,7 +418,7 @@ final class TexDeclaredNumberTest {
                 ),
                 new Libraries(
                     () -> new StringReader(
-                        "Application,\"Static Public Methods, %\"\nD 4,36\nC 3,33\nB 2,18\nA 1,11\n"
+                        "Application,\"Static Public Methods, %\",\"Static Private Methods, %\",\"Static Package-Private Methods, %\",\"Static Protected, %\"\nD 4,36,0,0,0\nC 3,33,0,0,0\nB 2,18,0,0,0\nA 1,11,0,0,0\n"
                     )
                 ),
                 "declared-difference-probability"
